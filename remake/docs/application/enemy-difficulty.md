@@ -1,13 +1,12 @@
 # Battle difficulty for a journey
 
-**Implemented** at `d12513df58dfd0d5dc20ca13913b598072432841` for
-[#2404](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2404).
-[Rules and saves](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3020) and
-[the shared picker](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3021)
-offer Normal and Focused. The [native trial](../verification/host.md#enemy-strategy-trial)
-covered both languages and a mixed Continue on that build.
+The [#3032 engine](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3032)
+implements four difficulty rows, journey changes and [save compatibility](#continue-and-rollback)
+for [#2404](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2404).
+The [#3033 host](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3033)
+still needs to switch both pickers together. Until then the host explicitly supplies the
+[previous choices](../verification/host.md#enemy-strategy-trial). Do not release this intermediate host.
 
-**Proposed in [#3031](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3031).**
 **High rigor** because a changed score can shift later random draws and a bad restore can
 strand the next automatic turn. Preserve existing journeys first. Offer exactly **Normal**
 (default), **Hard**, **Super**, **Ouch** at New Game and in System. Keep Focused for tests
@@ -61,7 +60,7 @@ in `battleloop/initializecombatants.asm`.
 
 Natural reach, out-of-table results in play and relative challenge remain **Unknown**.
 
-**Confirmed in the current engine.** [Private placement](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs)
+**Two-choice baseline** at `d48e081af791077968d22a3070a28a96d909e17e`. [Private placement](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs)
 admits modifiers through 15. [Score](../../src/Sf2.Remake.Domain/Gameplay/Sf2/PhysicalTargetRules.cs)
 uses the whole high nibble for both attacks. Normal gives enemy scripts **3 / 2 / 3 / 4**,
 3 for other values and 3 for all allies. It lacks script 1. Focused substitutes script 2 and
@@ -78,7 +77,7 @@ still expects 93. Natural use and actual drop remain unverified.
 
 ## One change to attack selection
 
-**Design from here on.** Extend the single [`EnemyTargeting` value](../../src/Sf2.Remake.Domain/Battles/State/BattleInitializationDefinition.cs).
+Use the single [`EnemyTargeting` value](../../src/Sf2.Remake.Domain/Battles/State/BattleInitializationDefinition.cs).
 Use stable wire codes **0 LegacyNormal, 1 Focused, 2 Normal, 3 Hard, 4 Super, 5 Ouch**.
 Map to USA rows by name. Keep raw bootstrap, controlled and absent old choices at 0. Leave
 `difficulty: 0`, both control overrides false and the private input schema unchanged. This
@@ -189,11 +188,13 @@ including the cleared exception. Reject a mismatched ATT even if the other rule 
 
 ## When a choice takes effect
 
-Keep the existing journey handoffs. Require one of 2–5 for player choices, including
-[New Game](../../src/Sf2.Remake.Application/Runtime/OpeningNewGame.cs) and
-[Apply](../../src/Sf2.Remake.Application/Runtime/EnemyTargetingCommand.cs). Keep 0 and 1
-for restore and explicit internal fixtures. Reject unknown values everywhere. Controlled
-policies require 0 and null-policy comparisons retain their current scoring.
+The two-choice host references `EnemyTargeting.Normal` (legacy 0) explicitly. The four rows are
+`UsaNormal` (2, the `NewGameOptions` default), `Hard`, `Super` and `Ouch`. Until the host
+cutover [New Game](../../src/Sf2.Remake.Application/Runtime/OpeningNewGame.cs) still admits
+explicit 0/1 and [Apply](../../src/Sf2.Remake.Application/Runtime/EnemyTargetingCommand.cs)
+admits them only if the pending choice is also legacy. Applying 2–5 is one-way.
+At cutover restrict both player submissions to 2–5 and keep 0/1 for compatibility and tests.
+Controlled policies require 0 and null-policy comparisons retain their current scoring.
 
 | Boundary | Owner and effect |
 | --- | --- |
@@ -259,6 +260,8 @@ previous reader could play the wrong rule or offer recovery over newer progress.
 
 ## One picker in both places
 
+**Pending host work in #3033.**
+
 Use **Difficulty** and the same four rows in [New Game](../../game/src/Entry/NewGameSetupHost.cs)
 and [System](../godot/host-ui.md#enemy-strategy). Give the focused row a short explanation
 in the [shared reading area](../../game/src/Entry/EnemyTargetingHost.cs).
@@ -289,7 +292,7 @@ Localize the same meanings in English and Simplified Chinese.
 
 ## Implementation order and release checks
 
-1. After design review, [#3032](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3032)
+1. [#3032](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3032)
    owns rules, session and storage. Extend the existing targeting tests at the decision,
    command and save boundaries. Prove the duel, a move order, crowded area, ally and
    confused turns, reset/drop/Rain, cap and overflow. Change difficulty across retained

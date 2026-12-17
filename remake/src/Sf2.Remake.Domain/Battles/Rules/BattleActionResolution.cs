@@ -185,7 +185,8 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                 afterDrops = afterDrops.With(sourceLoadout: consumedLoadout, refreshStats: true);
             var expectedLoadout = afterDrops.SourceLoadout;
             bool changedLoadout = !ReferenceEquals(expectedLoadout, old.SourceLoadout);
-            Require(ReferenceEquals(candidate.Deployment, old.Deployment) && candidate.Hp == old.Hp && candidate.Initialized == old.Initialized &&
+            Require(ReferenceEquals(candidate.Deployment, old.Deployment) && candidate.Hp == old.Hp &&
+                candidate.Initialized == old.Initialized && candidate.SuperBase == old.SuperBase &&
                 candidate.Mp == old.Mp && candidate.Exp == old.Exp && candidate.Kills == old.Kills && candidate.Defeats == old.Defeats &&
                 candidate.LastTarget == old.LastTarget && candidate.Attack == afterDrops.Attack && candidate.Status == afterDrops.Status &&
                 candidate.UsesInitialStats == afterDrops.UsesInitialStats &&

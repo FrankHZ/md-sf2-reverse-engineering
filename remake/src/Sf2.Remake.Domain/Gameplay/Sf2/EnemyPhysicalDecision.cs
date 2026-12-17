@@ -36,7 +36,7 @@ internal static class EnemyPhysicalDecision
                 candidates.Add((target, position, grid.CostAt(position)!.Value));
         }
         if (candidates.Count == 0) return new(null, current, [], false);
-        bool focused = PhysicalTargetRules.Focused(current, actor, side);
+        var scoring = PhysicalTargetRules.ForAttack(current, actor, side, spell: false);
         var priorities = new PhysicalTargetPriority[candidates.Count];
         var decisions = new List<BattleEffect>();
         uint thinking = current.ThinkingSeed;
@@ -51,7 +51,7 @@ internal static class EnemyPhysicalDecision
                 if (damage < 0) throw new InvalidOperationException("Invalid physical estimate.");
                 return damage;
             });
-            byte priority = PhysicalTargetRules.Score(actor, candidate.Target, (byte)candidate.Cost, potential, focused, ref thinking, decisions);
+            byte priority = PhysicalTargetRules.Score(actor, candidate.Target, (byte)candidate.Cost, potential, scoring, ref thinking, decisions);
             priorities[index] = new((byte)candidate.Cost, priority, Sf2ClassRules.SourceClass(candidate.Target.Definition.ClassRule));
             decisions.Add(new("ai-candidate", actorRef, candidate.Cost, priority, Target: candidate.Target.Actor));
         }

@@ -12,8 +12,12 @@ namespace Sf2.Remake.Engine.Tests;
 
 public sealed class FairyWoodsTests
 {
-    [Fact]
-    public void DormantEquipmentSaveRestoresFreshAndFailedResetStatesAndRejectsMixedOperands()
+    [Theory]
+    [InlineData(EnemyTargeting.Normal, 35)]
+    [InlineData(EnemyTargeting.Super, 41)]
+    [InlineData(EnemyTargeting.Super, 41, true)]
+    public void DormantEquipmentSaveRestoresFreshAndFailedResetStatesAndRejectsMixedOperands(
+        EnemyTargeting choice, int expected, bool carried = false)
     {
         var input = EngineTestContent.Admitted("hidden-spawns");
         var original = input.Definition.Encounters[input.Start.Encounter];
@@ -24,9 +28,15 @@ public sealed class FairyWoodsTests
             equipment: new(20, [new(35, "Test staff", 0, 10, 1, 1)], allowChanges: false));
         var definition = original.WithDeployments(original.Deployments.Select(d => d.Actor == row.Actor ? d with { Definition = actor } : d));
         var start = new BattleStartInput(input.Start.Encounter,
-            input.Start.Actors.Select(a => a.Actor == row.Actor ? a with { Mp = 20 } : a), 0, 0, 0,
-            new("fresh", "tests", "controlled", 0, true, true, true, false, false, 0), itemCustody: new([], new Dictionary<byte, byte>()));
+            input.Start.Actors.Select(a => a.Actor == row.Actor ? a with
+            {
+                Mp = 20, SourceLoadout = carried ? actor.SourceLoadout : a.SourceLoadout,
+            } : a), 0, 0, 0,
+            new("fresh", "tests", "", 0, false, true, true, false, false, 0)
+            { Origin = BattleStartOrigin.NewGame, BeforeBattleRouted = true, EnemyTargeting = choice }, itemCustody: new([], new Dictionary<byte, byte>()));
         var battle = HiddenSpawnTests.Held(BattleTurnFlow.GenerateRound(BattleTurnFlow.Start(definition, start)));
+        Assert.Equal(30, battle.GetActor(row.Actor).Attack);
+        Assert.Equal(carried ? 163 : 127, battle.GetActor(row.Actor).SourceLoadout!.Items[0]);
         Check(battle);
         var saved = BattleContinuationValues.Capture(battle);
         foreach (var changed in new[] { saved.Actors.Single(a => a.Actor == row.Actor.Value) with { Attack = 31 },
@@ -40,11 +50,13 @@ public sealed class FairyWoodsTests
             battle = battle.With(actors: battle.Actors.Select(a => a.Actor == HiddenSpawnTests.Sentry
                 ? a.With(position: row.Position) : a.Actor == row.Actor ? a.With(hp: 0, clearPosition: true) : a));
             battle = BattleSpawnRules.Populate(battle).Battle;
-            Assert.False(battle.GetActor(row.Actor).Initialized); Check(battle);
+            Assert.False(battle.GetActor(row.Actor).Initialized);
+            Assert.Equal(cycle == 0 ? 30 : expected, battle.GetActor(row.Actor).Attack);
+            Check(battle);
             battle = battle.With(actors: battle.Actors.Select(a => a.Actor == HiddenSpawnTests.Sentry
                 ? a.With(position: new(7, 7)) : a));
             battle = BattleSpawnRules.Populate(battle).Battle;
-            Assert.True(battle.GetActor(row.Actor).Initialized); Assert.Equal(35, battle.GetActor(row.Actor).Attack); Check(battle);
+            Assert.True(battle.GetActor(row.Actor).Initialized); Assert.Equal(expected, battle.GetActor(row.Actor).Attack); Check(battle);
         }
         void Check(EngineBattleState state)
         {

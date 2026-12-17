@@ -122,8 +122,13 @@ public static class BattleEquipment
         if (actor.Definition.Equipment is null) return actor.With(sourceLoadout: loadout, refreshStats: true);
 
         // Enemy initialization adjusts the base before the remaining equipment contributes.
-        byte basis = !actor.IsAlly && actor.Initialized && startPolicy is not null
-            ? BattleInitializationRules.EnemyAttack(actor.Definition.Attack, startPolicy.Difficulty) : actor.BaseAttack;
+        byte basis = actor.BaseAttack;
+        if (!actor.IsAlly && actor.Initialized && startPolicy is not null)
+        {
+            var choice = actor.ProcessingOrder != 143 ? startPolicy.EnemyTargeting :
+                actor.SuperBase ? EnemyTargeting.Super : EnemyTargeting.Normal;
+            basis = BattleInitializationRules.EnemyAttack(actor.Definition.Attack, choice);
+        }
         return actor.With(sourceLoadout: loadout, refreshStats: true,
             attack: EffectiveAttack(basis, actor.Status, actor.Definition, loadout));
     }

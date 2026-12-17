@@ -167,8 +167,9 @@ public sealed class NewGameSetupTests
     [Fact]
     public void ChoiceIsValidatedBeforeContentAndAnOpeningWaitCannotChangeIt()
     {
+        Assert.Equal(EnemyTargeting.UsaNormal, new NewGameOptions().EnemyTargeting);
         Assert.Equal("enemy-targeting", GameSession.PrepareNewGame(new UnreadableSource(),
-            new("Nova", (EnemyTargeting)2), RuleCompositions.Sf2()).Failure!.Code);
+            new("Nova", (EnemyTargeting)6), RuleCompositions.Sf2()).Failure!.Code);
         var (world, start) = OpeningFixture.Create();
         var preselected = OpeningFixture.At(start, start.Map, start.Position, start.Facing,
             party: start.Party.WithEnemyTargeting(EnemyTargeting.Focused));
@@ -181,6 +182,34 @@ public sealed class NewGameSetupTests
         Assert.False(busy.QueryEnemyTargeting().Allowed);
         Assert.NotNull(EngineTestContent.Send(busy, new SetEnemyTargeting(EnemyTargeting.Normal)).Failure);
         Assert.Same(before, busy.Current);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SuperRejectsOverflowBeforeNewGameApplyAndRestore(bool repeat)
+    {
+        var (basis, start) = OpeningFixture.Create();
+        var row = BattleSaveFixture.Create().Current.Battle.Actors.First(a => !a.IsAlly).Deployment;
+        var high = row with { Definition = new(row.Actor, BattleClassRule.Ordinary, 1, 10, 0, 164, 1, 1, false, 2, []) };
+        var source = repeat ? row with { Replacements = new Dictionary<byte, BattleDeploymentDefinition> { [5] = high } } : high;
+        var encounter = basis.Encounters["opening"];
+        var definition = new ScenarioDefinition(basis.Package,
+            [encounter.WithDeployments([.. encounter.Deployments, source])], exploration: basis.Exploration)
+            { SaveRecipeRevision = basis.SaveRecipeRevision };
+        var rules = RuleCompositions.Sf2();
+        var prepared = GameSession.PrepareNewGame(new FixedOpeningSource(new(definition, start)),
+            new("Nova", EnemyTargeting.Super), rules);
+        Assert.Equal("enemy-attack-domain", prepared.Failure!.Code);
+        var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, start, rules)).Session;
+        var before = session.Current;
+        Assert.Equal("enemy-attack-domain", EngineTestContent.Send(session, new SetEnemyTargeting(EnemyTargeting.Super)).Failure!.Code);
+        Assert.Same(before, session.Current);
+        EngineTestContent.Accept(session, new SetEnemyTargeting(EnemyTargeting.Ouch));
+        var saved = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision).Data!.Snapshot;
+        var bad = saved with { Party = saved.Party with { EnemyTargeting = EnemyTargeting.Super } };
+        Assert.Equal("enemy-attack-domain", Assert.IsType<SessionStartFailed>(
+            GameSession.RestoreField(definition, new(bad), rules)).Failure.Code);
     }
 
     internal static (ScenarioDefinition, OpeningSaveData) InitialFixture(EnemyTargeting targeting = EnemyTargeting.Normal)

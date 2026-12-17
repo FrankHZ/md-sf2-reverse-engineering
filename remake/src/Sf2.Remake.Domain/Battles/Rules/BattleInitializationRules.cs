@@ -50,7 +50,7 @@ internal static class BattleInitializationRules
             Require(Enum.IsDefined(deployment.Definition.Mover), "movement-profile", "actors.mover", true);
             if (deployment.Faction == BattleFaction.Enemy)
             {
-                _ = EnemyAttack(deployment.Definition.Attack, policy.Difficulty);
+                _ = EnemyAttack(deployment.Definition.Attack, policy.EnemyTargeting);
                 // Ordinary weapons have only the admitted ATT contribution. Other equipped
                 // effects remain unsupported; placement Herb keeps its existing inert semantics.
                 Require(deployment.Definition.SourceLoadout!.Items.All(word => BattleEquipment.OrdinaryItem(deployment.Definition, word, allowHerb: true)),
@@ -127,22 +127,48 @@ internal static class BattleInitializationRules
             // A recovered ally rebuilds ATT from the same cleared status as DEF and AGI.
             return new BattleActorState(actor.Deployment,
                 heal ? actor.MaxHp : actor.Hp, heal ? actor.MaxMp : actor.Mp, actor.Exp, placed ? actor.Deployment.Position : null,
-                actor.Kills, actor.Defeats, attack: actor.IsAlly ? (heal ? null : actor.Attack) : actor.Definition.Equipment is null
-                    ? EnemyAttack(actor.Definition.Attack, policy.Difficulty)
-                    : BattleEquipment.EffectiveAttack(EnemyAttack(actor.Definition.Attack, policy.Difficulty), 0, actor.Definition, actor.SourceLoadout),
+                actor.Kills, actor.Defeats, attack: actor.IsAlly ? (heal ? null : actor.Attack) : EquippedEnemyAttack(
+                    actor.Definition, actor.SourceLoadout, policy.EnemyTargeting),
+                superBase: !actor.IsAlly && actor.ProcessingOrder == 143 && policy.EnemyTargeting == EnemyTargeting.Super,
                 status: actor.IsAlly && heal ? (ushort)(actor.Status & 7) : actor.Status,
                 activationWord: actor.IsAlly ? actor.ActivationWord : InitialActivationWord(actor.Deployment.Initialization!), progress: progress, sourceLoadout: actor.SourceLoadout);
         });
         return before.With(actors: actors, regions: new(new bool[16], 0));
     }
 
-    // Pinned new-battle difficulty0 branch: source ATT plus its truncated quarter, once.
-    internal static byte EnemyAttack(byte sourceAttack, byte difficulty)
+    // A second pass reads the byte already truncated by the first pass.
+    internal static byte EnemyAttack(byte sourceAttack, EnemyTargeting choice)
     {
-        Require(difficulty == 0, "difficulty", "start.newBattle.difficulty", true);
-        Require(sourceAttack <= 204, "enemy-attack-domain", "actors.attack", true);
-        return (byte)(sourceAttack + sourceAttack / 4);
+        int adjusted = AdjustedAttack(sourceAttack, choice);
+        Require(adjusted <= byte.MaxValue, "enemy-attack-domain", "actors.attack", true);
+        return (byte)adjusted;
     }
+
+    private static int AdjustedAttack(byte sourceAttack, EnemyTargeting choice)
+    {
+        int first = sourceAttack + sourceAttack / 4;
+        return choice == EnemyTargeting.Super ? first + first / 4 : first;
+    }
+
+    internal static byte EquippedEnemyAttack(BattleActorDefinition definition, BattleSourceLoadout? loadout,
+        EnemyTargeting choice)
+    {
+        byte attack = EnemyAttack(definition.Attack, choice);
+        return definition.Equipment is null ? attack : BattleEquipment.EffectiveAttack(attack, 0, definition, loadout);
+    }
+
+    internal static bool SupportsEnemyAttack(IEnumerable<BattleDefinition> encounters, EnemyTargeting choice)
+    {
+        if (choice != EnemyTargeting.Super) return true;
+        foreach (var enemy in encounters.SelectMany(e => e.Deployments).Where(d => d.Faction == BattleFaction.Enemy))
+        {
+            if (AdjustedAttack(enemy.Definition.Attack, choice) > byte.MaxValue ||
+                enemy.Replacements?.Values.Any(r => AdjustedAttack(r.Definition.Attack, choice) > byte.MaxValue) == true)
+                return false;
+        }
+        return true;
+    }
+
     internal static ushort InitialActivationWord(BattleDeploymentInitialization source) =>
         (ushort)((source.EnemyBaseAiWord!.Value & 0xF000) | ((source.SpawnMode & 15) << 8) | source.Filler);
     private static void Require(bool condition, string code, string field, bool unsupported = false)

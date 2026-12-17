@@ -133,7 +133,9 @@ public sealed class EnemySpellDecisionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void EnhancedEnemyScoresRawResistedPowerAndExecutesEnhancedResistedDamage(bool confused)
+    [InlineData(true, EnemyTargeting.Ouch, 3)]
+    public void EnhancedEnemyScoresRawResistedPowerAndExecutesEnhancedResistedDamage(bool confused,
+        EnemyTargeting choice = EnemyTargeting.Focused, int score = 2)
     {
         var battle = Battle(d =>
         {
@@ -147,11 +149,11 @@ public sealed class EnemySpellDecisionTests
         battle = battle.With(actors: battle.Actors.Select(actor => actor.Actor == Mage
             ? actor.With(status: confused ? (ushort)0x18 : (ushort)0, activationWord: 0x3001)
             : actor.Actor == victim ? actor.With(hp: 6) : actor));
-        if (confused) battle = EnemyTargetingTests.Routed(battle);
+        if (confused) battle = EnemyTargetingTests.Routed(battle, choice);
         var (end, events) = MuddleConfusedTurnTests.Play(battle, Mage, Scout, 1680);
         var candidate = Assert.Single(events, e => e.Kind == "ai-spell-candidate");
         Assert.Equal(victim, candidate.Target);
-        Assert.Equal(2, candidate.After); // Raw 6 minus 1 resistance leaves 1 HP, below the kill threshold.
+        Assert.Equal(score, candidate.After); // Raw 6 minus 1 resistance leaves 1 HP, below the kill threshold.
         var hp = Assert.Single(events, e => e.Kind == "hp" && e.Actor == victim);
         Assert.Equal(6, hp.Before);
         Assert.Equal(0, hp.After); // Enhanced 7 minus 1 resistance deals the lethal 6.

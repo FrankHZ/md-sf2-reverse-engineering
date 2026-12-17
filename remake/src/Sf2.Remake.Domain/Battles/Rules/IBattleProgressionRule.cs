@@ -130,7 +130,7 @@ internal static class BattleProgressionRules
         ReferenceEquals(before.Deployment, after.Deployment) && after.Hp == before.Hp && after.Mp == before.Mp &&
         after.Position == before.Position && after.Facing == before.Facing && after.Kills == before.Kills && after.Defeats == before.Defeats &&
         after.Status == before.Status && after.LastTarget == before.LastTarget && after.ActivationWord == before.ActivationWord &&
-        after.AiMemory == before.AiMemory);
+        after.AiMemory == before.AiMemory && after.SuperBase == before.SuperBase);
 
     private static void ValidateDraws(ActorRef actor, uint initial, uint final, IEnumerable<BattleEffect> effects, bool randomOnly)
     {

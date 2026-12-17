@@ -15,7 +15,30 @@ with `CompositionSaveTests`, `NewGameSetupTests`, `SettledFieldSnapshotTests` an
 `BattleSaveReturnTests`. Compare the next command after detached restore and the field
 choice after victory, defeat or a paid exit.
 
-**Confirmed in managed processes.** Build the three managed projects and
+**Four-difficulty managed check (#3032).** Build the managed reader and `LocalSaveStore`
+separately at `d48e081af791077968d22a3070a28a96d909e17e` and the candidate. Use the
+[Map40 preparation](host.md#enemy-strategy-trial) with the registered pins and no mods.
+Keep disposable v10/13, v11/14 and v12/15 pairs with identical slot and UTC header values.
+In separate processes use each newer member as primary, then backup. The two-choice reader
+reported `save-version` in all six cases and refused repair and all three write operations.
+Both files stayed byte-identical. The current validator also protected an unknown next
+choice and a mismatched mod list. Explicit checksum repair restored the valid v12 bytes.
+
+A fresh configured `OpeningRestoreReader` accepted all six records. Advance succeeded
+on the initial saves. A north step from Focused and Super entered Battle01 with the first
+enemy's ATT 8 and 10 respectively from base 7. At Movement the v12 pair 1/0 and v15 pair
+1/3 restored ally-2 at cursor 0, reproduced the bytes on capture and accepted Confirm.
+The first probe expected a bound music cue before observation. The working route submits
+`ObserveBattleMusic` with the battle map's looped cue before Apply and capture.
+[Battle42 → 43](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs) consumed
+Super on the queued warp and initialized the Blue Shaman at 129 ATT. The attempted music
+observation returned `save-battle-story-busy`. Both field palette values remained black
+after [Galam's return](../application/battle43-zeon.md#from-galams-victory-to-zeons-first-action),
+so this Movement input did not qualify for suspend or another change. With the separate
+stairway entry (F443/F493/F542), Super → pending Hard, capture, restore and Confirm succeeded.
+The short campaign checks use managed commands. Native menu acceptance belongs to #3033.
+
+**Two-choice baseline.** Build the three managed projects and
 [`LocalSaveStore`](../../game/src/Persistence/LocalSaveStore.cs) from the current checkout
 and separately from `c64fa04ad40edf75ed07617840f7eb4529e30819`. Keep the two readers in
 different processes. With the same slot, sequence, UTC date, content and seeds, Normal

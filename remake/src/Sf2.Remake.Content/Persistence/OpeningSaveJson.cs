@@ -31,7 +31,7 @@ public static class OpeningSaveJson
                         info.Type == typeof(OpeningSaveData) && property.Name == "enemyTargeting" ||
                         info.Type == typeof(BattleSaveWire.Options) && property.Name == "enemyTargeting" ||
                         info.Type == typeof(BattleSaveWire.Player) && property.Name == "nextEnemyTargeting" ||
-                        info.Type == typeof(BattleSaveWire.Actor) && property.Name == "lastRefreshCounters" ||
+                        info.Type == typeof(BattleSaveWire.Actor) && property.Name is "lastRefreshCounters" or "superBase" ||
                         info.Type == typeof(BattleSaveWire.Data) && property.Name is "hasClassTerms" or "layoutWords" ||
                         info.Type == typeof(SavedAlly) && property.Name is "baseMove" or "currentStats" ||
                         info.Type == typeof(BattleSaveWire.Progress) && property.Name is "classId" or "baseMove" or "currentStats" ||
@@ -198,9 +198,9 @@ public static class OpeningSaveJson
             var format = SingleMember(root, "formatVersion");
             if (format.ValueKind != JsonValueKind.Number || !format.TryGetInt32(out int version))
                 throw new SaveFormatException("save-version");
-            if (version is 1 or OpeningSaveRecord.TargetingVersion) RequireNewGamePayload(root);
+            if (version is 1 or OpeningSaveRecord.TargetingVersion or OpeningSaveRecord.DifficultyVersion) RequireNewGamePayload(root);
             // An unsupported battle kind is also an unavailable reader, never a corrupt older save.
-            else if (version is 2 or 4 or 5 or 7 or BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion)
+            else if (version is 2 or 4 or 5 or 7 or BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion or BattleSaveRecord.DifficultyVersion)
             {
                 var kind = SingleMember(root, "kind");
                 if (kind.ValueKind != JsonValueKind.String || kind.GetString() != "battle-player-input")
@@ -208,14 +208,14 @@ public static class OpeningSaveJson
                 if (version is 2 or 4 or 5 && root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object &&
                     data.TryGetProperty("layoutWords", out _)) throw new SaveFormatException("save-battle-layout");
             }
-            else if (version is not (6 or FieldSnapshotRecord.CurrentVersion or FieldSnapshotRecord.TargetingVersion))
+            else if (version is not (6 or FieldSnapshotRecord.CurrentVersion or FieldSnapshotRecord.TargetingVersion or FieldSnapshotRecord.DifficultyVersion))
                 throw new SaveFormatException("save-version");
 
             EnemyTargetingWire.RequireShape(root, version);
             SaveRecord record = version switch
             {
-                1 or OpeningSaveRecord.TargetingVersion => Bind<OpeningSaveRecord>(payload, Options),
-                6 or FieldSnapshotRecord.CurrentVersion or FieldSnapshotRecord.TargetingVersion =>
+                1 or OpeningSaveRecord.TargetingVersion or OpeningSaveRecord.DifficultyVersion => Bind<OpeningSaveRecord>(payload, Options),
+                6 or FieldSnapshotRecord.CurrentVersion or FieldSnapshotRecord.TargetingVersion or FieldSnapshotRecord.DifficultyVersion =>
                     FieldSnapshotWire.Decode(Bind<FieldSnapshotWire.Record>(payload, version == 6 ? LegacySnapshotOptions : SnapshotOptions)),
                 _ => BattleSaveWire.Decode(Bind<BattleSaveWire.Record>(payload,
                     version is 2 or 4 or 5 or 7 ? LegacyBattleOptions : BattleOptions)),

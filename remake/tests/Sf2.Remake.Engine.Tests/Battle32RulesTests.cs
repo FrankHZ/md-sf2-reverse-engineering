@@ -240,9 +240,12 @@ public sealed class Battle32RulesTests
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(true, true)]
-    public void PaidRetreatFieldColdReadResourceChangeAndFormationPreserveTheSourceSlot(bool muddled, bool clear)
+    [InlineData(true, true, EnemyTargeting.Super, EnemyTargeting.Ouch)]
+    [InlineData(false, false, EnemyTargeting.Hard, EnemyTargeting.Super)]
+    public void PaidRetreatFieldColdReadResourceChangeAndFormationPreserveTheSourceSlot(bool muddled, bool clear,
+        EnemyTargeting origin = EnemyTargeting.Normal, EnemyTargeting next = EnemyTargeting.Normal)
     {
-        var (basis, context, _, target, carry) = CarryContext();
+        var (basis, context, _, target, carry) = CarryContext(origin: origin);
         if (muddled)
         {
             // Produce the carried status through the actual spell effect, not a save edit.
@@ -285,7 +288,7 @@ public sealed class Battle32RulesTests
             context.Battle.StartPolicy, new(new bool[16], 0), itemCustody: context.Battle.ItemCustody);
         var flags = context.Story.Flags.Concat([23, 386]).ToArray();
         var story = context.Story.Copy(null, flags: flags, partyLists: MapPartyMembership.Rebuild(flags, definition.Exploration!.PartyFlags!),
-            fieldPlayer: context.Story.FieldPlayer! with { RetainedEnemy143 = carry });
+            fieldPlayer: context.Story.FieldPlayer! with { RetainedEnemy143 = carry, NextEnemyTargeting = next });
         var returned = BattleSaveReturnTests.End(definition, BattleSaveFixture.At(battle, story), BattleOutcomeKind.Retreat);
         Assert.DoesNotContain((ushort)115, returned.Exploration!.Party.Actors.Single(a => a.Actor == leader.Actor).SourceLoadout!.Items);
         Assert.True(RetainedEnemySlot.Same(carry, returned.Exploration.Party.RetainedEnemy143));
@@ -309,12 +312,54 @@ public sealed class Battle32RulesTests
         var entering = cold.Current.WithStory(cold.Current.Story.Copy(null, enteringBattle: route, continuation: ProgramContinuation.BattleStartFinished));
         var retry = BattleEntry.Continue(definition, entering, [], RuleCompositions.Sf2());
         var retained = retry.Battle.Actors.Single(a => a.ProcessingOrder == 143);
+        Assert.Equal(next, retry.Battle.StartPolicy!.EnemyTargeting);
+        Assert.Equal(origin == EnemyTargeting.Super, retained.SuperBase);
+        Assert.Equal(carry.Actor.Attack, retained.Attack);
         Assert.Equal(clear ? 0 : 5, retained.Hp);
         Assert.Equal(clear ? 15 : 2, retained.Deployment.Initialization!.PrimaryRegion);
         Assert.Equal(muddled ? 0x30 : 0, retained.Status);
         Assert.Equal(clear ? null : new MapPosition(7, 7), retained.Position);
         var missing = captured with { Party = captured.Party with { RetainedEnemy143 = null } };
         Assert.Equal("save-retained-enemy-missing", Assert.Throws<BattleRuleException>(() => missing.Build(definition, RuleCompositions.Sf2())).Code);
+    }
+
+    [Theory]
+    [InlineData(EnemyTargeting.Super, EnemyTargeting.Ouch, 200)]
+    [InlineData(EnemyTargeting.Hard, EnemyTargeting.Super, 190)]
+    public void CappedWeaponRemovalRevealsTheRetainedBaseUntilSuccessfulReset(
+        EnemyTargeting origin, EnemyTargeting active, int expected)
+    {
+        var (_, context, source, target, _) = CarryContext();
+        var armed = source with
+        {
+            Initialization = source.Initialization! with { SpawnMode = 3 },
+            Definition = new(source.Actor, BattleClassRule.Ordinary, 1, 10, 0, 152, 2, 3, false, 2, [],
+                source.Definition.Physical, sourceLoadout: new([161, 127, 127, 127], [63, 63, 63, 63]),
+                equipment: new(152, [new(33, "Spear", 0, 10, 1, 2)], false)),
+        };
+        var hidden = new BattleActorState(armed, 0, 0, null, null, null, null, activationWord: 0x301, initialized: false);
+        hidden = hidden.With(sourceLoadout: new([127, 127, 127, 127], [63, 63, 63, 63]));
+        var prior = EnemyTargetingTests.Routed(context.Battle.With(actors: [hidden]), origin);
+        var cleared = RetainedEnemySlot.Capture(prior, null)!.Clear();
+        Assert.Equal(162, cleared.Actor.Attack);
+        Assert.False(cleared.Actor.SuperBase);
+        cleared.Validate();
+        var appeared = BattleSpawnRules.Reset(prior, 143, hidden);
+        Assert.Equal(200, appeared.Attack);
+        var carry = RetainedEnemySlot.Capture(prior.With(actors: [appeared]), null)!;
+        var bound = carry.Bind(target).Deployments.Single(d => d.ProcessingOrder == 143);
+        var skipped = carry.Rebuild(bound);
+        var battle = EnemyTargetingTests.Routed(context.Battle.With(actors: [skipped]), active);
+        var bare = BattleEquipment.RemoveItem(skipped, 0, battle.StartPolicy);
+        Assert.Equal(expected, bare.Attack);
+        var blocked = BattleSpawnRules.Reset(battle, 143, bare);
+        Assert.False(blocked.Initialized);
+        Assert.Equal(expected, blocked.Attack);
+        Assert.Equal(origin == EnemyTargeting.Super, blocked.SuperBase);
+        var reset = BattleSpawnRules.Reset(battle.With(actors: [blocked]), 143, blocked);
+        Assert.True(reset.Initialized);
+        Assert.Equal(active == EnemyTargeting.Super, reset.SuperBase);
+        Assert.Equal(active == EnemyTargeting.Super ? 200 : 190, BattleEquipment.RemoveItem(reset, 0, battle.StartPolicy).Attack);
     }
 
     [Fact]
@@ -333,14 +378,20 @@ public sealed class Battle32RulesTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void JoinedRetryRetainsOverwrittenOrClearedSlotThroughBattleCodec(bool clear)
+    [InlineData(false, EnemyTargeting.Super, EnemyTargeting.Hard)]
+    [InlineData(true, EnemyTargeting.Super, EnemyTargeting.Hard)]
+    [InlineData(false, EnemyTargeting.UsaNormal, EnemyTargeting.Super)]
+    [InlineData(true, EnemyTargeting.UsaNormal, EnemyTargeting.Super)]
+    public void JoinedRetryRetainsOverwrittenOrClearedSlotThroughBattleCodec(bool clear,
+        EnemyTargeting origin = EnemyTargeting.Normal, EnemyTargeting active = EnemyTargeting.Normal)
     {
-        var (definition, context, source, target, carry) = CarryContext();
+        var (definition, context, source, target, carry) = CarryContext(origin: origin);
         if (clear) carry = carry.Clear();
         var inputs = context.Battle.Actors.Select(actor => actor.ProcessingOrder == 143 ? carry.Start() :
             new BattleActorStartInput(actor.Actor, actor.Hp, actor.Mp, actor.Exp, actor.Kills, actor.Defeats,
                 actor.Status, null, actor.Progress, actor.SourceLoadout, actor.ActivationWord, actor.Initialized)).ToArray();
-        var start = new BattleStartInput("battle-32", inputs, 1, 2, 400, context.Battle.StartPolicy,
+        var start = new BattleStartInput("battle-32", inputs, 1, 2, 400,
+            context.Battle.StartPolicy! with { EnemyTargeting = active },
             [context.Battle.Actors.First(a => a.IsAlly).Actor], context.Battle.ItemCustody, storyFlags: [23, 386], retainedEnemy143: carry);
         var initialized = BattleTurnFlow.Start(target, start);
         var actor = initialized.Actors.Single(a => a.ProcessingOrder == 143);
@@ -357,27 +408,55 @@ public sealed class Battle32RulesTests
         var ready = initialized.With(round: 1, queue: [new(leader.Actor, 20), new(null, 255)], cursor: 0);
         var savedFlags = context.Story.Flags.Concat([23, 386]).ToArray();
         var story = context.Story.Copy(null, flags: savedFlags, partyLists: MapPartyMembership.Rebuild(savedFlags, definition.Exploration!.PartyFlags!),
-            fieldPlayer: context.Story.FieldPlayer! with { RetainedEnemy143 = carry });
+            fieldPlayer: context.Story.FieldPlayer! with { RetainedEnemy143 = carry, NextEnemyTargeting = active });
         var before = BattleSaveFixture.At(ready, story);
         var saved = BattleSaveFixture.Capture(definition, before);
         Assert.Equal(3, saved.BattleRecipeRevision);
         Assert.Null(saved.EnemyDefinitions);
         var record = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, saved)), 1);
         var cold = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, record, RuleCompositions.Sf2())).Session;
+        var restored = cold.Current.Battle.GetActor(actor.Actor);
+        Assert.Equal(origin == EnemyTargeting.Super, restored.SuperBase);
+        Assert.Equal(origin == EnemyTargeting.Super ? 6 : 5, restored.Attack);
+        Assert.Equal(active, cold.QueryEnemyTargeting().ThisBattle);
+        Assert.Equal(active == EnemyTargeting.Normal ? 9 : 15, record.FormatVersion);
+        if (active != EnemyTargeting.Normal)
+        {
+            var entry = saved.Story.Player.RetainedEnemy143!;
+            var board = saved.Battle.Actors.Single(a => a.Actor == actor.Actor.Value);
+            Assert.Equal(restored.SuperBase, board.SuperBase);
+            Assert.Equal(board.SuperBase, entry.Actor.SuperBase);
+            void Reject(SavedBattleActor unit, SavedBattleActor copy)
+            {
+                var altered = saved with
+                {
+                    Battle = saved.Battle with { Actors = saved.Battle.Actors.Select(a => a == board ? unit : a).ToArray() },
+                    Story = saved.Story with { Player = saved.Story.Player with { RetainedEnemy143 = entry with { Actor = copy } } },
+                };
+                Assert.IsType<SessionStartFailed>(GameSession.RestoreBattle(definition, altered, RuleCompositions.Sf2()));
+            }
+            byte other = (byte)(restored.SuperBase ? 5 : 6);
+            Reject(board with { Attack = other }, entry.Actor);
+            Reject(board, entry.Actor with { Attack = other });
+            Reject(board with { SuperBase = null }, entry.Actor);
+            Reject(board, entry.Actor with { SuperBase = null });
+            Reject(board with { Attack = other, SuperBase = !restored.SuperBase }, entry.Actor);
+        }
         Assert.Equal(clear ? 0 : 5, cold.Current.Battle.Actors.Single(a => a.ProcessingOrder == 143).Hp);
         Assert.Equal(carry.Deployment.SourceEnemy, cold.Current.Battle.Actors.Single(a => a.ProcessingOrder == 143).Deployment.SourceEnemy);
         Assert.Null(Send(cold, new Confirm()).Failure);
         Assert.Equal(BattleSelectionStage.ActionChoice, cold.Current.Selection!.Stage);
-        var malformed = carry.Save() with { Encounter = "missing" };
+        var malformed = carry.Save(active) with { Encounter = "missing" };
         Assert.Throws<BattleRuleException>(() => RetainedEnemySlot.Restore(malformed, definition.Encounters));
-        Assert.Throws<BattleRuleException>(() => RetainedEnemySlot.Restore(carry.Save() with { EnemyDefinition = 100 }, definition.Encounters));
+        Assert.Throws<BattleRuleException>(() => RetainedEnemySlot.Restore(carry.Save(active) with { EnemyDefinition = 100 }, definition.Encounters));
         Assert.Throws<BattleRuleException>(() => (carry.Clear() with { Actor = carry.Actor with { Hp = 1 } }).Validate());
         // Ordinary malformed content cannot acquire the retained-region exception.
         var unbound = target.WithDeployments(target.Deployments.Select(row => row.ProcessingOrder == 143 ? source : row));
         Assert.Equal("missing-activation-region", Assert.Throws<BattleRuleException>(() => BattleActivationRules.Validate(unbound)).Code);
     }
 
-    private static (ScenarioDefinition, SessionSnapshot, BattleDeploymentDefinition, BattleDefinition, RetainedEnemySlot) CarryContext(bool full = false)
+    private static (ScenarioDefinition, SessionSnapshot, BattleDeploymentDefinition, BattleDefinition, RetainedEnemySlot) CarryContext(
+        bool full = false, EnemyTargeting origin = EnemyTargeting.Normal)
     {
         var (basis, context) = BattleSaveFixture.Create(encounterId: "battle-32");
         var original = basis.Encounters["battle-32"];
@@ -404,7 +483,7 @@ public sealed class Battle32RulesTests
         var sourceRow = rows.Single(row => row.ProcessingOrder == 143) with { SourceEnemy = 63,
             Initialization = rows.Single(row => row.ProcessingOrder == 143).Initialization! with { PrimaryRegion = 2, SecondaryRegion = 2 } };
         var source = new BattleDefinition("battle-27", original.Map, 20, 20, original.Terrain, [sourceRow], []);
-        var sourceActor = new BattleActorState(sourceRow, 5, 0, null, new(7, 7), null, null, attack: 5, activationWord: 1);
+        var sourceActor = new BattleActorState(sourceRow, 5, 0, null, new(7, 7), null, null, attack: origin == EnemyTargeting.Super ? (byte)6 : (byte)5, activationWord: 1, superBase: origin == EnemyTargeting.Super);
         var sourceBattle = new EngineBattleState(source, [sourceActor], 0, 0, 0, [], 0, 0);
         var carry = RetainedEnemySlot.Capture(sourceBattle, null)!;
         var actors = context.Battle.Actors.Select(actor => actor.ProcessingOrder == 129 ? sourceActor :

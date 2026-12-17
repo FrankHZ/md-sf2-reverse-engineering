@@ -80,7 +80,8 @@ internal sealed record BattleAutomaticAction(EngineBattleState Battle, IReadOnly
         for (int index = 0; index < before.Actors.Count; index++)
         {
             var old = before.Actors[index]; var candidate = Battle.Actors[index];
-            Require(ReferenceEquals(candidate.Deployment, old.Deployment) && candidate.Hp == old.Hp && candidate.Initialized == old.Initialized &&
+            Require(ReferenceEquals(candidate.Deployment, old.Deployment) && candidate.Hp == old.Hp &&
+                candidate.Initialized == old.Initialized && candidate.SuperBase == old.SuperBase &&
                 candidate.Mp == old.Mp && candidate.Exp == old.Exp && candidate.Position == old.Position && candidate.Facing == old.Facing &&
                 candidate.Kills == old.Kills && candidate.Defeats == old.Defeats && candidate.Attack == old.Attack &&
                 candidate.Status == old.Status && candidate.LastRefreshBits == old.LastRefreshBits && candidate.UsesInitialStats == old.UsesInitialStats && Equals(candidate.Progress, old.Progress) &&

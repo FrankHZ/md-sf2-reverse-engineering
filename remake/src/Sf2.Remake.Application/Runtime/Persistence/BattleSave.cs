@@ -74,7 +74,7 @@ internal static class BattleSave
             if (!live.Words.SequenceEqual(loaded.Words)) words = live.Words;
         }
         return new(compatibility, current.Story.FieldPlayer?.RetainedEnemy143 is not null ? 3 : replaced ? 2 : 1,
-            route, BattleContinuationValues.Capture(battle), BattleSaveStory.Capture(current.Story),
+            route, BattleContinuationValues.Capture(battle, current.Story.FieldPlayer!.NextEnemyTargeting), BattleSaveStory.Capture(current.Story),
             replaced ? selectedIds.Select(id => id!.Value).ToArray() : null) { HasClassTerms = changedClass, LayoutWords = words };
     }
 

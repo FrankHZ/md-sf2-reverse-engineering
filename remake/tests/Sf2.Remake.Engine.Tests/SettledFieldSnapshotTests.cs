@@ -36,25 +36,27 @@ public sealed class SettledFieldSnapshotTests
         return Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(session.Definition, saved, session.Rules)).Session;
     }
 
-    [Fact]
-    public void ChurchRecordsTheFieldChoiceOnlyOnPublication()
+    [Theory]
+    [InlineData(EnemyTargeting.Focused, 11, EnemyTargeting.Normal, 8)]
+    [InlineData(EnemyTargeting.Super, 14, EnemyTargeting.UsaNormal, 14)]
+    public void ChurchRecordsTheFieldChoiceOnlyOnPublication(EnemyTargeting choice, int version, EnemyTargeting change, int updated)
     {
         var (definition, input) = OpeningFixture.Create();
         var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, input)).Session;
-        EngineTestContent.Accept(session, new SetEnemyTargeting(EnemyTargeting.Focused));
+        EngineTestContent.Accept(session, new SetEnemyTargeting(choice));
         var before = session.Current;
         var rejected = session.RecordChurchSnapshot(before.SessionId, before.Revision, data =>
         {
-            Assert.Equal(11, new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, data).FormatVersion);
+            Assert.Equal(version, new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, data).FormatVersion);
             return false;
         });
         Assert.NotNull(rejected.Data);
         Assert.Same(before, session.Current);
         var cold = RecordAndContinue(session);
-        Assert.Equal(EnemyTargeting.Focused, cold.QueryEnemyTargeting().NextBattle);
-        EngineTestContent.Accept(cold, new SetEnemyTargeting(EnemyTargeting.Normal));
+        Assert.Equal(choice, cold.QueryEnemyTargeting().NextBattle);
+        EngineTestContent.Accept(cold, new SetEnemyTargeting(change));
         var ordinary = cold.CaptureFieldSnapshot(cold.Current.SessionId, cold.Current.Revision);
-        Assert.Equal(8, new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, ordinary.Data!).FormatVersion);
+        Assert.Equal(updated, new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, ordinary.Data!).FormatVersion);
     }
 
     [Fact]

@@ -20,7 +20,7 @@ internal static class BattleSpawnRules
                 loadout.Items.Count == 4 && loadout.Items.All(word => word <= 255) && loadout.Spells.Count == 4 &&
                 BattleEquipment.OrdinaryAiLoadout(d.Definition, loadout, allowHerb: true, allowEarlySpells: true),
                 "spawn-reset-loadout");
-            _ = BattleInitializationRules.EnemyAttack(d.Definition.Attack, start.NewBattle?.Difficulty ?? 0);
+            _ = BattleInitializationRules.EnemyAttack(d.Definition.Attack, start.NewBattle?.EnemyTargeting ?? EnemyTargeting.Normal);
         }
     }
 
@@ -80,12 +80,11 @@ internal static class BattleSpawnRules
             battle.Actors.Any(actor => actor.Position == enemy.Deployment.Position))
             return enemy.With(hp: 0, initialized: false, clearPosition: true);
 
-        byte attack = BattleInitializationRules.EnemyAttack(enemy.Definition.Attack, battle.StartPolicy?.Difficulty ?? 0);
-        if (enemy.Definition.Equipment is not null)
-            attack = BattleEquipment.EffectiveAttack(attack, 0, enemy.Definition, enemy.Definition.SourceLoadout);
+        var choice = battle.StartPolicy?.EnemyTargeting ?? EnemyTargeting.Normal;
+        byte attack = BattleInitializationRules.EquippedEnemyAttack(enemy.Definition, enemy.Definition.SourceLoadout, choice);
         return new(enemy.Deployment, enemy.Definition.MaxHp, enemy.Definition.MaxMp, 0,
             enemy.Deployment.Position, enemy.Kills, enemy.Defeats, lastTarget: enemy.LastTarget, aiMemory: enemy.AiMemory,
-            attack: attack,
+            attack: attack, superBase: enemy.ProcessingOrder == 143 && choice == EnemyTargeting.Super,
             activationWord: enemy.ActivationWord, sourceLoadout: enemy.Definition.SourceLoadout);
     }
 

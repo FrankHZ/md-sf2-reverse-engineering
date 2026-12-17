@@ -2,6 +2,8 @@ using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Runtime.Exploration;
+using Sf2.Remake.Application.Runtime.Persistence;
+using Sf2.Remake.Content.Persistence;
 using Sf2.Remake.Content.Localization;
 using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
@@ -139,12 +141,52 @@ public sealed class Battle42OutcomeTests
         Assert.Equal("battle-42", session.Current.Battle.Definition.Encounter);
         var active = session.Current.Battle;
         Assert.Equal(EnemyTargeting.Focused, session.QueryEnemyTargeting().NextBattle);
-        Accept(session, new SetEnemyTargeting(EnemyTargeting.Normal));
+        Accept(session, new SetEnemyTargeting(EnemyTargeting.Super));
         Assert.Same(active, session.Current.Battle);
         Assert.Equal(EnemyTargeting.Focused, active.StartPolicy!.EnemyTargeting);
         ReachZeon(session, catalog.Catalog!);
-        Assert.Equal(EnemyTargeting.Normal, session.QueryEnemyTargeting().ThisBattle);
-        Assert.Equal(EnemyTargeting.Normal, session.QueryEnemyTargeting().NextBattle);
+        Assert.Equal(EnemyTargeting.Super, session.QueryEnemyTargeting().ThisBattle);
+        Assert.Equal(EnemyTargeting.Super, session.QueryEnemyTargeting().NextBattle);
+        Accept(session, new Cancel());
+        var battle = session.Current.Battle;
+        var shaman = battle.GetActor(battle.Definition.Initialization!.SourceCombatants[143]);
+        Assert.Equal(129, shaman.Attack);
+        // Galam's queued warp leaves the field display black. Movement works but the
+        // existing suspend boundary still requires a restored field palette.
+        var before = session.Current;
+        Assert.Equal(FullFadeVisibility.Black, before.Story.Display!.Visibility);
+        Assert.Equal("enemy-targeting-busy", Send(session, new SetEnemyTargeting(EnemyTargeting.Hard)).Failure!.Code);
+        Assert.Same(before, session.Current);
+    }
+
+    [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
+    public void DirectZeonEntryKeepsShamanSuperBaseAndPendingHardOnContinue()
+    {
+        var session = AtStairs(ReadSelected(), 443, 493, 542);
+        Accept(session, new SetEnemyTargeting(EnemyTargeting.Super));
+        Accept(session, new Move(North));
+        Complete(session, until: s => s.CanDebugWinBattle);
+        var battle = session.Current.Battle;
+        var shaman = battle.GetActor(battle.Definition.Initialization!.SourceCombatants[143]);
+        Assert.Equal(129, shaman.Attack);
+        var map = session.Current.Story.EnteringBattle!.Outcome!.BattleMap;
+        var visuals = session.Definition.Exploration!.Visuals!;
+        int music = visuals.Maps[map].Music[0].Battle;
+        string cue = visuals.Audio.Single(row => row.Value.Command == music).Key;
+        Accept(session, new ObserveBattleMusic(map, 0, new(cue, [])));
+        Accept(session, new SetEnemyTargeting(EnemyTargeting.Hard));
+        var capture = session.CaptureBattleSave(session.Current.SessionId, session.Current.Revision);
+        Assert.Null(capture.Error);
+        var data = capture.Data!;
+        Assert.True(data.Story.Player.RetainedEnemy143!.Actor.SuperBase);
+        Assert.True(data.Battle.Actors.Single(a => a.Actor == shaman.Actor.Value).SuperBase);
+        var record = new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, data);
+        var cold = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(session.Definition,
+            OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(record), 1), session.Rules)).Session;
+        Assert.Equal(129, cold.Current.Battle.GetActor(shaman.Actor).Attack);
+        Assert.Equal(EnemyTargeting.Hard, cold.QueryEnemyTargeting().NextBattle);
+        Accept(cold, new Confirm());
+        Assert.Equal(BattleSelectionStage.ActionChoice, cold.Current.Selection!.Stage);
     }
 
     [PrivateInputFact(Battle43EntryTests.Bundle)]
@@ -357,15 +399,15 @@ public sealed class Battle42OutcomeTests
     {
         var world = ReadSelected();
         var session = Enter(world: world);
-        Accept(session, new SetEnemyTargeting(EnemyTargeting.Focused));
+        Accept(session, new SetEnemyTargeting(EnemyTargeting.Hard));
         PayEgress(session);
-        Assert.Equal(EnemyTargeting.Focused, session.QueryEnemyTargeting().NextBattle);
+        Assert.Equal(EnemyTargeting.Hard, session.QueryEnemyTargeting().NextBattle);
         // Relocate the actual returned party to the stairs for a short repeat admission.
         var retry = AtStairs(world, session.Current.Exploration!.Party, [442]);
         Accept(retry, new Move(North));
         Complete(retry, until: s => s.CanDebugWinBattle);
         Assert.Equal("battle-42", retry.Current.Battle.Definition.Encounter);
-        Assert.Equal(EnemyTargeting.Focused, retry.QueryEnemyTargeting().ThisBattle);
+        Assert.Equal(EnemyTargeting.Hard, retry.QueryEnemyTargeting().ThisBattle);
     }
 
     private static void PayEgress(GameSession session)

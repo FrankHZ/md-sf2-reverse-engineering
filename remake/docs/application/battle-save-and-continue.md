@@ -116,18 +116,24 @@ and verify the current landing remains independent of the prior return anchor an
 register.
 
 A battle stores the frozen [enemy targeting](enemy-difficulty.md#continue-and-rollback)
-in `battle.options` and the return choice in `story.player`. When either is Focused, v12
-requires both operands. Two Normal choices use v9 and omit both. Restore rebuilds the
-queue and policy directly. Only a fresh entry consumes the return choice.
+in `battle.options` and the return choice in `story.player`. A next choice of 2–5 requires
+v15 with both operands, even for active legacy Normal (0) or Focused (1). Legacy pairs
+containing Focused use v12 and two legacy Normal choices use v9 with both members omitted.
+Restore rebuilds the queue and policy directly. Only a fresh entry consumes the return choice.
 
-Both v9 and v12 require a [stack list](caravan-services-design.md#save-compatibility-for-stacks) and
+In v14 and v15 the retained enemy and live board enemy at slot 143 each carry `superBase`.
+Older records imply false. Validate the entry binding and current actor separately. Joined
+Battle32 can inherit a different base rule until a successful reset. Use the recorded rule
+after a drop even if the equipment cap made the initial ATT identical.
+
+Versions 9, 12 and 15 require a [stack list](caravan-services-design.md#save-compatibility-for-stacks) and
 an explicit `hasClassTerms` flag. It keeps the existing timed status and refresh operands.
 Readers still accept the base-class v2, explicit-class v4, timed v5 and layout-bearing v7 shapes. Continue checks the installed save identity
 and exact roster before publishing the saved actor partition and retained allies. Return routes and
 the battle's optional prior field `SaveAnchor` remain part of the current battle contract.
 
 A settled map-backed battle compares all 4,096 live words with a fresh layout built from
-the saved map, flags, crop and placed leader. Equal words omit `layoutWords` in v9 and v12. Otherwise
+the saved map, flags, crop and placed leader. Equal words omit `layoutWords` in v9, v12 and v15. Otherwise
 the writer stores the unsigned word array. Continue installs these words directly and returns
 the saved queued actor to Movement. A region wait is busy. Stored layouts require a bound map
 and exactly 4,096 valid words. V7 requires this field and earlier versions exclude it.
@@ -324,8 +330,8 @@ and sorted; duplicate deal identities reject before their constructor could norm
 
 The existing base64/SHA-256 envelope checks the exact decoded payload bytes. The 1 MiB encoded-file
 and depth32 limits, duplicate/unknown/missing-key rejection and UTC/slot/positive-sequence header
-checks also apply to [field v6/v8/v11](opening-session-lifecycle.md#reader-and-writer-cutover). After envelope/checksum validation, the untyped top-level version
-and the battle kind or v1/v10 bootstrap recipe are classified before typed payload binding or null/key inspection of that payload.
+checks also apply to [field v6/v8/v11/v14](opening-session-lifecycle.md#reader-and-writer-cutover). After envelope/checksum validation, the untyped top-level version
+and the battle kind or v1/v10/v13 bootstrap recipe are classified before typed payload binding or null/key inspection of that payload.
 Unknown versions/kinds produce `save-version`/`save-kind`, even with unfamiliar/null payload data;
 they do not become a malformed old payload eligible for downgrade. Invalid JSON or excessive depth
 still rejects at the common bounded JSON reader.
@@ -336,7 +342,7 @@ content: its `initializeParty:false` path calls the existing `PrivateBattleConte
 not growth initialization. No battle entry, AI, round generation or route program runs. The payload
 selects no input file or rule implementation. Failed admission returns no mountable session.
 
-[LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs) accepts v1/v10 New Game bootstrap, settled field
+[LocalSaveStore](../../game/src/Persistence/LocalSaveStore.cs) accepts v1/v10/v13 New Game bootstrap, settled field
 and battle records with one validator. All use one slot lock, sequence calculation, same-directory temp,
 WriteThrough/flush, validated temp readback, atomic Move/Replace and validated final readback.
 Readbacks also compare exact bytes, in addition to sequence; this is an inexpensive transaction
@@ -443,7 +449,7 @@ checksum after changing the version or adding the unknown member. The bundle ret
 ### Future shape protection and binary rollback
 
 The Creed and regional-format comparisons below are historical. Current early dispatch accepts
-v1/v10 `new-game`, v6/v8/v11 settled field and v2/v4/v5/v7/v9/v12 battle. Retired regional v1 tags and v3 versions
+v1/v10/v13 `new-game`, v6/v8/v11/v14 settled field and v2/v4/v5/v7/v9/v12/v15 battle. Retired regional v1 tags and v3 versions
 report `save-version`. The bootstrap requires names and depot. Removed regional keys report
 `save-shape` through strict binding. Both diagnostics protect the primary even with a valid
 backup. An unsupported backup also blocks ordinary slot writes.

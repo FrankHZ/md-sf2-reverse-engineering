@@ -27,6 +27,9 @@ public sealed class CompositionSaveTests
     [InlineData(10)]
     [InlineData(11)]
     [InlineData(12)]
+    [InlineData(13)]
+    [InlineData(14)]
+    [InlineData(15)]
     public void OnlyTheAdmittedCompositionCanResumeAndTakeInput(int format)
     {
         SaveComposition?[] choices = [null, Original, Enabled];
@@ -46,17 +49,17 @@ public sealed class CompositionSaveTests
                     continue;
                 }
                 var session = Assert.IsType<SessionStarted>(outcome).Session;
-                var expected = format >= 10 ? EnemyTargeting.Focused : EnemyTargeting.Normal;
+                var expected = Choice(format);
                 Assert.Equal(expected, session.QueryEnemyTargeting().NextBattle);
                 switch (format)
                 {
-                    case 1 or 10:
+                    case 1 or 10 or 13:
                         Assert.Equal("field-snapshot-busy", session.QueryFieldSnapshot().Error);
                         var wait = Assert.IsType<TickWait>(session.Current.Story.Wait);
                         EngineTestContent.Accept(session, new AdvanceSimulation(wait.Token));
                         Assert.Equal(wait.Remaining - 1, Assert.IsType<TickWait>(session.Current.Story.Wait).Remaining);
                         break;
-                    case 8 or 11:
+                    case 8 or 11 or 14:
                         EngineTestContent.Accept(session, new Move(ExplorationDirection.South));
                         Assert.False(session.Current.CanWaitAtInput);
                         break;
@@ -146,7 +149,7 @@ public sealed class CompositionSaveTests
     }
 
     private static ScenarioDefinition Definition(int format, SaveComposition? composition) =>
-        Bind(format is 9 or 12 ? BattleSaveFixture.Create().Definition : OpeningFixture.Create().Definition, format, composition);
+        Bind(format is 9 or 12 or 15 ? BattleSaveFixture.Create().Definition : OpeningFixture.Create().Definition, format, composition);
 
     private static ScenarioDefinition Bind(ScenarioDefinition basis, int format, SaveComposition? composition)
     {
@@ -155,7 +158,7 @@ public sealed class CompositionSaveTests
         var provenance = new ExplorationProvenance(source.Repository, source.Commit, source.RomSha256,
             source.Sources, source.ControlledBoundary) { Composition = composition };
         var map = world.Maps[new("map-3")];
-        var field = format is 1 or 10
+        var field = format is 1 or 10 or 13
             ? new ExplorationDefinition([new(map.Map, map.Layout, map.Traversal, map.Entities, map.Events,
                 onLoad: new("opening", 0), population: map.Population, basePalette: map.BasePalette, viewAreas: map.ViewAreas)],
                 [new("opening", [new WaitProgramTicks(4), new EndProgram()])],
@@ -166,23 +169,30 @@ public sealed class CompositionSaveTests
             { SaveRecipeRevision = basis.SaveRecipeRevision };
     }
 
+    private static EnemyTargeting Choice(int format) => format switch
+    {
+        >= 13 => EnemyTargeting.Super,
+        >= 10 => EnemyTargeting.Focused,
+        _ => EnemyTargeting.Normal,
+    };
+
     internal static SaveRecord Capture(int format, SaveComposition? composition)
     {
-        if (format is 9 or 12)
+        if (format is 9 or 12 or 15)
         {
             var (battle, current) = BattleSaveFixture.Create();
-            if (format == 12)
+            if (format is 12 or 15)
                 current = current.WithStory(current.Story.Copy(null, fieldPlayer:
-                    current.Story.FieldPlayer! with { NextEnemyTargeting = EnemyTargeting.Focused }));
+                    current.Story.FieldPlayer! with { NextEnemyTargeting = Choice(format) }));
             return new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch,
                 BattleSaveFixture.Capture(Bind(battle, format, composition), current));
         }
         var (basis, start) = OpeningFixture.Create();
         var definition = Bind(basis, format, composition);
-        if (format is 8 or 11)
+        if (format is 8 or 11 or 14)
         {
             var session = Assert.IsType<SessionStarted>(GameSession.Start(definition, start, Rules)).Session;
-            if (format == 11) EngineTestContent.Accept(session, new SetEnemyTargeting(EnemyTargeting.Focused));
+            if (format is 11 or 14) EngineTestContent.Accept(session, new SetEnemyTargeting(Choice(format)));
             var capture = session.CaptureFieldSnapshot(session.Current.SessionId, session.Current.Revision);
             Assert.Null(capture.Error);
             return new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, capture.Data!);
@@ -197,7 +207,7 @@ public sealed class CompositionSaveTests
         var input = new ExplorationStartInput(start.Map, start.Player, start.Position, start.Facing, start.Speed,
             start.Flags, party, display: start.Display, textSettings: start.TextSettings, stepCounter: 0, egressMap: start.Map);
         var prepared = GameSession.PrepareNewGame(new Source(new(definition, input)),
-            new("Nova", format == 10 ? EnemyTargeting.Focused : EnemyTargeting.Normal), Rules);
+            new("Nova", Choice(format)), Rules);
         Assert.Null(prepared.Failure);
         return new OpeningSaveRecord(OpeningSaveRecord.VersionFor(prepared.Save!), 1, 1, DateTimeOffset.UnixEpoch, prepared.Save!);
     }

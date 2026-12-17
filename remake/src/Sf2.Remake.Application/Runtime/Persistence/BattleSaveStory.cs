@@ -58,7 +58,7 @@ internal static class BattleSaveStory
             story.EntityServices, story.WindowFixPending, story.SaveAnchor is null ? null : story.SaveAnchor with { },
             new(music.Map.Value, music.Area, music.Cue, Array.AsReadOnly(music.Previous.ToArray())),
             new(player.Player.Value, player.Speed, Array.AsReadOnly((player.RetainedAllies ?? []).Select(BattleContinuationValues.Carried).ToArray()),
-                player.RetainedEnemy143?.Save(), player.NextEnemyTargeting),
+                player.RetainedEnemy143?.Save(player.NextEnemyTargeting), player.NextEnemyTargeting),
             SavedRaft.Capture(story.Raft));
     }
 

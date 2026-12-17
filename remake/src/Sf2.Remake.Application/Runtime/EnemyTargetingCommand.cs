@@ -1,3 +1,4 @@
+using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Application.Runtime.Persistence;
@@ -36,12 +37,17 @@ internal static class EnemyTargetingCommand
         return Offer(null);
     }
 
-    internal static SessionResult Submit(SessionSnapshot current, SessionRules rules, SetEnemyTargeting command)
+    internal static SessionResult Submit(ScenarioDefinition definition, SessionSnapshot current, SessionRules rules, SetEnemyTargeting command)
     {
         if (!Enum.IsDefined(command.Choice))
             return BattleCommandDispatcher.Reject(current, "enemy-targeting", "command.choice");
         var offer = Query(current, rules);
         if (offer.Error is { } error) return BattleCommandDispatcher.Reject(current, error, "command");
+        // The two-choice host may still edit its own journeys until the picker cutover.
+        if (command.Choice < EnemyTargeting.UsaNormal && offer.NextBattle >= EnemyTargeting.UsaNormal)
+            return BattleCommandDispatcher.Reject(current, "enemy-targeting", "command.choice");
+        if (!BattleInitializationRules.SupportsEnemyAttack(definition.Encounters.Values, command.Choice))
+            return BattleCommandDispatcher.Reject(current, "enemy-attack-domain", "command.choice");
         if (offer.NextBattle == command.Choice) return new(current, [], current.StopReason);
 
         var active = current.Active;
