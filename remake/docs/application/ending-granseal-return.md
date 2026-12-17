@@ -198,6 +198,70 @@ uses the 20 declarations and also takes its music/fade return. Both setups
 publish the source entity events (16 and 19 rows including defaults), returning
 zone, search descriptions and item tables.
 
+## Walking to the castle
+
+**Confirmed in managed play** for [#3076](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3076).
+The [village default](campaign-ending-publication.md#resolved-content) blocks the castle
+**before Astral's invitation**. Follow the [session route](../../tests/Sf2.Remake.Engine.Tests/Ending/EpilogueCastleTests.cs)
+from home (56,3) to Map3 (29,2) with F543 held and F640/F981/F982 clear. With
+`VoyageModJourneyTests.Read(false)`, the reviewed village pins and empty Mod list,
+North against working word 0x1015 yielded Unavailable at (29,2). Acknowledge and
+South reached (29,3). A controlled start south of the hall at Map19
+(26,30) with F981–984 held gave the same failure after South then North.
+
+The [unselected candidate](../../../src/sf2tool/remake_epilogue_content.py) reuses
+[Map3 row 0](../../../docs/research/chapters/final-confrontations-ending/granseal-epilogue-and-castle-admission.md#west-side-restriction-and-all-nine-warp-rows)
+at $978F0. From home the same North entered Map19 (26,30) Up. Leave, walk back
+in and take the stairs. The Minister at (27,51) blocked the bedside and asked
+for Astral (3944). Retracing the stairs and south exit reached town with F981/F982
+clear. Walking to school and accepting 3933 started the escort, then the council
+at 3967. From (29,10) the royal route passed the Minister, set both hints and
+reached choice 4014.
+
+The [hall positions](../../../docs/research/chapters/final-confrontations-ending/granseal-royal-council-and-chamber-admission.md#who-can-reach-the-south-exit)
+correct the original risk estimate. Three South inputs from (29,10) stopped at
+(29,12) in the retained 20-actor setup. The west tower approach in
+[#3077](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3077)
+also starts on this side. Only the controlled south-side start demonstrated the
+F982 round trip. It restored 18 declarations without Sarah, Kazin or dialogue,
+kept both hints and allowed walking to (29,14). West, North and East were
+blocked there. The same three actors occupied the passage with F26 clear.
+Setting all three reserves to zero HP in a separate rebuilt visit also left it
+blocked. With F640 held the switched exit remained unavailable.
+
+### Reproduce the unselected castle route
+
+Use the [locked workflow](../development-and-verification.md#locked-net-workflow)
+and [serial 2 GiB Jobs](campaign-ending-publication.md#reproducing-the-readback).
+Verify the registered USA ROM. From the checkout root use fresh ignored scratch
+and the reviewed village roles. Run the filter after a locked Release Engine.Tests build.
+
+```powershell
+uv run --locked python -m sf2tool.remake_epilogue_content --output "$scratch/candidate" > "$scratch/producer.json"
+if ($LASTEXITCODE) { throw 'Castle preparation failed' }
+$env:SF2_PRIVATE_EPILOGUE_WORLD = (Resolve-Path "$scratch/candidate").Path
+$env:SF2_REQUIRE_PRIVATE_TESTS = '1'
+Push-Location remake
+try {
+    & $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests -c Release --no-build --no-restore `
+        --artifacts-path $artifacts --filter FullyQualifiedName~EpilogueCastleTests
+    if ($LASTEXITCODE) { throw 'Castle session failed' }
+} finally { Pop-Location }
+```
+
+All three cases passed. Compare every relative file against gameplay plus its separate
+catalog. Of 260 files, 259 matched byte for byte. Replacing the F543 row and removing
+`map-3-warp-0` from the old JSON gave structural equality. The bundle is 660,638,597 B,
+138 B smaller. Receipt growth includes the separately supplied 366,800 B catalog.
+
+From Map3 (29,2) before invitation, use the same party and `MitulaReturnTests.ColdRestore`
+with each definition. Registered default, explicit @2 and the standalone candidate
+(no composition) each restored its own serialized field snapshot and accepted movement.
+Passing the other records to `SaveRecordRestore.Restore` rejected a different composition
+in both directions between default and each alternative, and for @2 into the candidate.
+These checks cover managed records only. Selection, reviewed release identity, native
+Continue and closure await joint publication. No installed game changed.
+
 ## Exploring the royal chamber
 
 **Confirmed:** With F543, F981 and F982 held, an ordinary east step from Castle2F
