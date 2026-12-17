@@ -1,8 +1,8 @@
-# Campaign locations from New Game through first Pacalon
+# Campaign locations from New Game through Battle00
 
 Use this index to find what changes at a place, how the party enters or leaves, and what a return
-or Continue restores. It covers New Game through the drought-state Pacalon town and castle and
-the departure onto Map71 after Battle26, before Battle27. This is the location slice of the
+or Continue restores. Detailed rows through first Pacalon lead into a [route by segment](#after-first-pacalon)
+for the rest of the campaign. This is the location slice of the
 [Standard-rigor campaign lifecycle agreement](../../../docs/design/documentation-roadmap.md#campaign-lifecycle-indexes).
 Use the [item index](campaign-items.md) for custody and effects, the [flag index](campaign-flags.md)
 for writers and lifetimes, and the [feature trace](../capability-status.md#campaign-feature-trace)
@@ -17,24 +17,15 @@ for implemented actions and their acceptance.
 | Southern travel | [Raft, Kraken, Hassan, East Shrine and Ancient Hall, Taros, Caravan, Elven Village and Harpy Pond](#southern-travel) |
 | Creed and the dry river | [Fairy Cave, mansion, Desktop Kingdom, Floor World, Willard Burrow, Evil Spirit and the mine](#creed-and-the-dry-river) |
 | Northern travel | [North Cliff and Cave, Ketto, Pacalon and Map71 departure](#northern-travel) |
-| Back on Grans | [Dwarven Village and the smith](#dwarven-village) · [Player directions](../quickstart.md#dwarven-village) |
+| After first Pacalon | [Tristan and Mitula, rain return, Moun, Nazca, Dojo and Roft](#after-first-pacalon) |
+| Back on Grans | [Dwarven Village and the smith](#dwarven-village) · [Galam road, Magic Tunnel and Yeel](#return-to-grans) |
+| Final chapter | [Ancient Shrine, Devil’s Head, tower, Granseal and Battle00](#tower-and-ending) |
 | Returning or loading | [Local exit, CURRENT, scroll, fresh entry, battle outcomes, Church Save and cold Continue](#return-and-continue) |
 
-The [tracked selection](../../content/private/pre-voyage-opening.json) has **52 distinct map IDs**
-in `maps`, including scene and encounter maps. Of those, 27 IDs have additional
-`setups` entries and 49 appear in `searchMaps`. In the preceding
-[Yeel F650 publication](../application/opening-session-lifecycle.md#yeel-save-and-continue-observation),
-50 maps and 47 Search definitions are present. Only 26 maps have compiled
-replacement setups. Map23 declares its F762 selector but lacks the corresponding
-`ms-map23-flag762` definition and Church savepoint in that publication. The
-[Elven Village observation](../application/battle19-village.md#return-after-creed)
-uses its chapter package. The Map IDs column assigns each selected ID
-to one row. Shared maps and areas are cross-referenced
-wherever they serve another route.
-The IDs are decimal. This count measures the package selection. The location rows identify
-the narrower boundaries of conditional entry, usable services and actual play. The
-[field Search inventory](../application/campaign-field-search.md#map-and-setup-inventory) describes its
-first-raft selection at that chapter's checkpoint. Follow later chapter owners for subsequent additions.
+The [opening map selection](../../content/private/pre-voyage-opening.json) is one input.
+Chapter producers add maps, setups and interactions to the [current release](../application/campaign-ending-publication.md#resolved-content).
+The [field Search inventory](../application/campaign-field-search.md#map-and-setup-inventory)
+describes its own checkpoint. A listed map or pickup alone does not establish a walking route.
 
 The original column summarizes **Confirmed** source behavior at the linked static or observed
 boundary. **Inferred** marks a source-supported interpretation and **Unknown** an unresolved
@@ -103,18 +94,42 @@ have different requests, markers and return anchors.
 | Map IDs and place | Original entry, population and change | Remake routes, services and returns |
 | --- | --- | --- |
 | Map25 · Ketto | The Map72 road enters Map25 (16,30), Up. One default eight-resident setup serves both visits. F800 changes the merchant and woman's placements and shop callbacks. The Church and woman's repeat talk use visit latches. The south row returns to Map72; the separate eastern road scene can request Battle26. [Entry](../../../docs/research/chapters/northern-travel-mitula/battle25-outcomes-through-ketto-entry.md) · [Residents and counters](../../../docs/research/chapters/northern-travel-mitula/ketto-interactions-and-merchant-relocation.md) · [Battle26 request](../../../docs/research/chapters/northern-travel-mitula/battle26-admission-and-geshp-confrontation.md) | Before relocation the woman offers a choice, with a shorter repeat on F257. Ordinary relocation opens weapon shop 9 and item shop 27. The Church, Search, purchases and exit/reentry were observed. Fresh entry keeps F800 and both moved placements but clears F256/F257 and rebuilds merchant speed 32. Cold Continue from the settled relocation preserves speed 64. Cancelling Church Save keeps the prior anchor; recording sets Ketto (12,11), Up for returns. South exit lands at Map72 (31,27) with its own save. Both actual Battle26 retreat and defeat used Ketto. [Ketto visit and saves](../application/ketto-town.md) · [Battle26 return and retry](../application/battle26-higins.md#retreat-defeat-and-victory) |
-| Map02 · Pacalon town and drought road from Map71 | After Battle26 the east scroll from Map72 reaches the drought road. Both town tiles (21,15)/(22,15) request Map02 (21,30), Up. The battle selector can intercept before town init if F431 is held. The drought town has ten residents, weapon and item counters, Church and Search. The north row sends the party to the castle; the south exit reaches Map71 (22,16), Down. [Road and selector](../../../docs/research/chapters/northern-travel-mitula/battle26-return-through-pacalon-entry.md) · [Town and castle handoff](../../../docs/research/chapters/northern-travel-mitula/pacalon-interactions-and-castle-handoff.md) | Ordinary drought entry with F431/F530 clear, talks, shops 10/25, Church, Search and castle entry. Controlled F526-clear entry and F431 with either F531 state exercise selection separately; Battle31 is unavailable. Town Church Save selects Map02 (41,10), Up; cold Continue restores the settled town. South exit reaches the admitted Map71 departure. The departure slot comparison was controlled. [Pacalon town](../application/pacalon-first-visit.md#town) · [Church and Continue](../application/pacalon-first-visit.md#church-and-continue) |
+| Map02 · Pacalon town and drought road from Map71 | After Battle26 the east scroll from Map72 reaches the drought road. Both town tiles (21,15)/(22,15) request Map02 (21,30), Up. The battle selector can intercept before town init if F431 is held. The drought town has ten residents, weapon and item counters, Church and Search. The north row sends the party to the castle; the south exit reaches Map71 (22,16), Down. [Road and selector](../../../docs/research/chapters/northern-travel-mitula/battle26-return-through-pacalon-entry.md) · [Town and castle handoff](../../../docs/research/chapters/northern-travel-mitula/pacalon-interactions-and-castle-handoff.md) | Ordinary drought entry with F431/F530 clear, talks, shops 10/25, Church, Search and castle entry. Controlled F526-clear entry and F431 with either F531 state exercise selection separately. See [rainy Pacalon](#after-first-pacalon) for Battle31. Town Church Save selects Map02 (41,10), Up; cold Continue restores the settled town. South exit reaches the admitted Map71 departure. The departure slot comparison was controlled. [Pacalon town](../application/pacalon-first-visit.md#town) · [Church and Continue](../application/pacalon-first-visit.md#church-and-continue) |
 | Map36 · Pacalon Castle | Two fixed town-north entrances take priority over the row's X-preserving warp. The drought cast includes Frayja and twelve other declarations. F810 gates the centaur scene; the upper rooms use two separate pairs of CURRENT stairs. The south exit retains X and returns to Map02 row 1, Down. The castle Church has its own return anchor. [Castle routes, actors and pickups](../../../docs/research/chapters/northern-travel-mitula/pacalon-castle-entry-and-first-visit.md) | Frayja talks and remains outside the party on the witnessed visits. Ordinary castle Church and Search, including the Mithril chest. CURRENT stairs retain the centaur at his moved position (9,23) and keep the chest open. Explicit exit and reentry rebuild the centaur at (4,22); F810 skips the motion and the receipt restores the chest's open block. Cold Continue carries the settled scene. The castle priest promotes eligible Bowie to HERO in both ordinary parties. [Rite and battle return](../application/church-promotion-design.md#playable-hero-and-reproduction). Castle Church Save selects Map36 (40,5), Up independently of town. Paid Battle26 EGRESS exercised each anchor on a separate route. Changed joined/following Frayja states lie outside the ordinary visits. [Castle](../application/pacalon-first-visit.md#castle) · [Independent anchors](../application/pacalon-first-visit.md#church-and-continue) |
 
-**Later north.** The original Map74 route can arm Battle27 beyond this departure. After the rain,
-F530 substitutes Map78 for Map71 and selects changed Pacalon town and castle states, including
-the changed well and later Frayja branches. F431 and F531 have separate roles in Battle31 admission
-and completion. Map74 and Map78 are outside the selection. Rainy revisits, later Frayja and Battle31
-play are outside the implemented journey. [Battle27 road](../../../docs/research/chapters/northern-travel-mitula/pacalon-departure-to-battle27-admission.md) · [Rainy return](../../../docs/research/chapters/northern-travel-mitula/pacalon-return-frayja-and-battle31-admission.md) · [Campaign boundary](../application/remaining-campaign-risk-baseline.md)
+## After first Pacalon
+
+Follow the US chapter links for entrance conditions. The last column points to separate
+remake sessions, including controlled starts. Continuous natural travel remains **Unknown**.
+
+| Place | Route and return | Remake checks |
+| --- | --- | --- |
+| [Northern road](../../../docs/design/synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md) · 27–28 | Map71 → 74. The road arms Battles27–30. Either end of Map47 admits the bridge fight when armed. Tristan (15) and its caves (35) do not check bridge victory. A walk around the bridge is unverified. | [Road, bridge and Tristan](campaign-flags.md#battle27-lifetime) |
+| Mitula · 29–30 | Both cave exits lead to Map0. The door scene opens the way to Map1. After Zalbard, F530 changes Tristan and Pacalon and routes Map71 requests to Map78. Check the statue for Taya and return via the caves for Skreech. | [Door, rain and optional recruits](campaign-flags-late-campaign.md#mitula-and-the-rain-return) |
+| [Rainy Pacalon](../../../docs/design/synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md#n17-why-go-back-inside-pacalon-castle) · 31–32 | Map78 → town (2) → castle (36). Frayja’s offer arms 31, 33 and 34. Town can intercept with 31. Retreat there returns to the castle. On Map74 the Battle32 zone requires F527 and F811 with F532 clear, independently of victory in 31. | [Offer and ambush](campaign-flags-late-campaign.md#mitula-and-the-rain-return) · [Jaro and Moun](campaign-flags-late-campaign.md#jaro-and-moun) |
+| [Moun and Nazca](../../../docs/design/synthesis/chapters/moun-nazca-grans/chapter-overview.md) · 33–34 | Enter Map31 from Map74. After the rescue meet Gyan underground (39) to restore the town on reload. Talk to Zynk, then revisit town for the optional Arm. Map75 leads to Map55. Board Map37 after victory. The crash changes the ship exit back through 55 to the wreck on 75. | [Restored Moun](campaign-flags-late-campaign.md#jaro-and-moun) · [cockpit and wreck](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo) |
+| [Dojo and Roft](../../../docs/design/synthesis/chapters/moun-nazca-grans/road-to-granseal.md) · 35 | Detour to Map45 for Sheela or scroll west to Map76. Roft’s entrance to Map38 has no Battle35 victory check. After Petro, cross (12,8) with Zynk following or use the later return route. | [Dojo](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo) · [Roft and second chance](campaign-flags-late-campaign.md#roft-and-the-galam-road) |
+
+## Return to Grans
+
+| Place | Route and return | Remake checks |
+| --- | --- | --- |
+| [Prism Flowers and Red Baron](../../../docs/design/synthesis/chapters/moun-nazca-grans/road-to-granseal.md#m13-do-all-eight-prism-flowers-have-to-fall) · 36–37 | Map77 → 53. Return south to the separate ambush zone on 77. Victory leaves Lemon outside the force. The [smith](#dwarven-village) is optional. | [Both battles and field returns](campaign-flags-late-campaign.md#roft-and-the-galam-road) |
+| [Magic Tunnel](../../../docs/design/synthesis/chapters/moun-nazca-grans/road-to-granseal.md#m16-did-you-bring-the-arm-from-moun) · optional | From Map66 (40,8) walk north, then take the stairs and pipe to Claude. From Map50 the crash opens the door to the bridge. Both lead to Map63. Map64 is a scene only. | [Two entrances, bridge, pipe and Claude](campaign-flags-late-campaign.md#magic-tunnel-and-claude) |
+| [Galam and Geshp](../../../docs/design/synthesis/chapters/moun-nazca-grans/road-to-granseal.md#m17-who-leaves-at-the-drawbridge) · 38 | Map16 → 18. Zynk can leave at the drawbridge and become recruitable again in Roft. South from 77, Map66’s Y9/10 zone arms 38 after 37 while 38 is unfinished. | [Audience and departure](../application/galam-late-return.md#managed-readback) · [Geshp](../application/battle38-geshp.md#map77-south-scroll-and-the-geshp-opening) |
+| [Late Yeel](../../../docs/design/synthesis/chapters/moun-nazca-grans/road-to-granseal.md#m19-how-do-you-bring-lemon-home) · optional | Map5 gives joined Lemon priority over the rain setup. Retry the piano to open the stair. Chaz and Lemon have [separate joins](campaign-characters.md#after-first-pacalon). Back on 66, Y28 arms 39 after 38 while 39 is unfinished. | [Yeel revisits](campaign-flags-late-campaign.md#late-yeel-return) · [Y28](../application/battle39-ancient-shrine.md#map66-y28-and-the-first-menu) |
+
+## Tower and ending
+
+| Place | Route and return | Remake checks |
+| --- | --- | --- |
+| [Shrine and labyrinth](../../../docs/design/synthesis/chapters/final-confrontations-ending/chapter-overview.md) · 39–40 | Battle39 returns to Map66. Reach Map42 via Map41 for the sword. Take the other approach to 41 to open Devil’s Head. The Map28 door lasts one visit. Map54 checks F440 for Odd Eye. | [Sword and door](campaign-flags-late-campaign.md#the-force-sword-and-devils-head) · [Odd Eye](campaign-flags-late-campaign.md#odd-eye) |
+| [Ancient Tower](../../../docs/design/synthesis/chapters/final-confrontations-ending/chapter-overview.md#t6-what-can-creed-do-about-the-climb-back) · 41–43 | Map56 offers Creed’s Church. Record changes refuge. The zone arms Reaper separately. On Map60 F999 redirects the exit to 59. Galam has priority over Zeon. After sealing, return to Granseal (3). | [Stairs, battle scans and return](campaign-flags-late-campaign.md#ancient-tower) |
+| [Epilogue and bonus](../../../docs/design/synthesis/chapters/final-confrontations-ending/epilogue-and-bonus.md) · 00 | Accept Astral’s escort for the council (19). The bedside choice (20) is independent of the hints. No allows a retry. Yes leads through credits and farewell to the jewel wait. Acknowledge the announcement for Battle00 on Map63. | [Castle and terminal](campaign-flags-late-campaign.md#granseal-epilogue). The original resets. The remake offers title or Quit without updating numbered saves. |
 
 ## Dwarven Village
 
-This later stop is outside the Pacalon map count. On the Red Baron road, [Use the Dry Stone](campaign-items.md#story-items-and-mithril)
+On the Red Baron road, [Use the Dry Stone](campaign-items.md#story-items-and-mithril)
 at Map77 (43,42) facing Left. Three steps West lead to Map29 (15,20). The north and south
 exits return to Map77 (41,42). An armed Battle37 can intercept the return.
 [USA warp table](../../../docs/research/chapters/moun-nazca-grans/dwarven-village-and-mithril-smithing.md#all-eighteen-warps-and-f80-lifetime) ·

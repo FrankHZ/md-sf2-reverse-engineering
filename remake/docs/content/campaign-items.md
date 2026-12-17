@@ -1,10 +1,11 @@
-# Campaign items through first Pacalon
+# Campaign items from New Game through Battle00
 
 Find an item by name to trace its pickup, actual pack or storage location, use and save boundary.
-The connected route starts at New Game and ends at the first drought-state Pacalon town and castle
-visit, including departure to Map71 after Battle26 and before Battle27. Later consumers are linked where they explain
-an item already available or listed on the route. See the [campaign feature trace](../capability-status.md#campaign-feature-trace)
-for the journeys and the [flag index](campaign-flags.md#pickup-receipts-and-custody) for receipts.
+For detailed pickups through first Pacalon start with [story items and Mithril](#story-items-and-mithril).
+For the shrine, Moun, Nazca and the return to Grans see [late story items](#late-story-items).
+Follow [items and vehicles](../../../docs/design/synthesis/chapters/story-items-and-vehicles.md) in story order or check
+[receipts](campaign-flags.md#pickup-receipts-and-custody) against the
+[campaign feature trace](../capability-status.md#campaign-feature-trace).
 
 ## Custody and save rules
 
@@ -52,6 +53,8 @@ effect. [Original item definitions](../../../docs/design/contracts/party/item-de
 
 ## Story items and Mithril
 
+For the Arm of Golem, Sky Orb, smith, Force Sword and sealing see [late story items](#late-story-items).
+
 | Item | Original pickup, holder and use | Remake reach, effect and persistence |
 | --- | --- | --- |
 | **Wooden Panel** (112) | **Confirmed** static. After the eastern shrine fight, Search the Map50 Ancient Hall chest (14,2), F152, using the shared field grant. In Ribble stand at (15,19) or (16,19), Up, and Use a held Panel. The tree scene returns before F731 and the joined-inventory removal. With duplicates the scan can remove another holder's copy. Wrong position, facing or repeat use leaves the pack unchanged. [Ribble tree contract](../../../docs/design/synthesis/chapters/southern-travel-creed/ribble-tree-opening-and-achilles-sword.md) | Bowie received it and cold-continued from the Hall. Field Use opens the tree and consumes one Panel. The resulting cold Ribble slot kept F152/F731, with the Panel removed. This is a map action with no Equip or battle Use. [Hall pickup and save](../application/east-shrine-panel.md#battle15-escape-and-the-hall-save) · [Ribble use and save](../application/ribble-sword-rohde.md#observed-in-the-remake) |
@@ -62,7 +65,7 @@ effect. [Original item definitions](../../../docs/design/contracts/party/item-de
 | **Dry Stone** (115) | **Confirmed** static. Map30 loose pickup at (8,10), F156, uses the shared Search grant. Later on Map77, select it from a held slot and Use at the occupied (43,42) facing Left. The first matched use sets F900 and opens the crossing to Dwarven Village. The matched repeat takes the F900 branch. Both keep the Stone, as does a wrong tile or facing. [Map30 receipt](campaign-flags-north.md#mine-and-cannon) · [Map77 caller and retention](../../../docs/research/chapters/moun-nazca-grans/roft-to-galam-and-battle36-admission.md#dry-stone-caller-scene-and-changed-layout-lifetime) | Chester received the Stone when Bowie's pack was full. Mine play and save comparisons cover the inventory and receipt, with empty repeat Search after reentry. On Map77 a joined member can Use the Stone from a pack, including a reserve's. Depot stock alone fails. Walk West three steps into Map29 after the opening. The Stone stays in the pack and has no Equip or battle Use. [Mine pickup and saves](../application/dwarven-mine-cannon.md#acceptance-and-resources) · [Managed controls](../evidence/dwarven-village-access.md#managed-play) · [Native crossing](../evidence/dwarven-village-publication.md#debug-and-save-locations) |
 | **Mithril** (123) | **Confirmed** static. Distinct placements have independent receipts and share one identity. See the placements below. It has no equip effect or Use spell. The later Dwarven Village smith requires a held piece, an eligible promoted customer, confirmation and gold. The ordinary menu limits outstanding orders. An accepted order spends an actual piece from the chosen holder and uses its own readiness and collection rules. [Item definition and smith catalog](../../../docs/design/contracts/party/item-definition-data.md#mithril-catalog) · [Smith order, refusals and collection](../../../docs/design/synthesis/themes/progression-and-economy.md#mithril-orders-placement-readiness-and-collection) | Selected pickups give a bare item to a joined pack. Hassan ordinary play dropped a Search-obtained piece, bought it back through Deals at list price and carried it across cold Continue. A separate cold load with that piece still in Deals restored the listing. Give and depot storage use the common rules. [Hassan Deals](../godot/field-and-shop.md#hassan-deals-and-cold-continue) Fairy Cave and Pacalon prove carried inventory/receipts across Continue. Mithril has no Equip or direct Use. The [Map29 smith](../application/dwarven-village-smithing.md#smith-service) takes one intact piece and 5,000 G per eligible order, up to four outstanding. Payment fixes the weapon and delays all unclaimed orders until a fresh visit. [Collection](../evidence/dwarven-village-smith.md#native-service-and-cold-continue) · [Tower carry checks](../application/opening-session-lifecycle.md#tower-exterior-search-admission) · [Fairy Cave](../application/fairy-cave.md#walk-search-and-return) · [Pacalon](../application/pacalon-first-visit.md#church-and-continue) |
 
-Mithril placements through the campaign boundary, following the pinned
+Mithril placements through first Pacalon, following the pinned
 [map entry pointers](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/maps/entries.asm)
 and [current Search selection](../../content/private/pre-voyage-opening.json):
 
@@ -72,6 +75,22 @@ and [current Search selection](../../content/private/pre-voyage-opening.json):
 | Confirmed marker, approach and placement | Quake Granseal Map4 F217 and Grans overworld Map66 F213 use the shared loose-item grant. A full pack leaves the receipt clear. Individual ordinary pickup remains **Unknown**. [Search audit](../application/pre-voyage-optional-locations.md#granseal-and-outlying-interactions) |
 | Selected, ordinary pickup **Unknown** here | Eastern Parmecia Map70 F188 and Harpy Pond approach Map67 F214. Map67 is now selected. The archived Harpy Pond approach package covered walking and save continuity. [Receipt index](campaign-flags.md#pickup-receipts-and-custody) |
 | Ordinary pickup and retained receipts | Hassan Map9 F154 loose and F201 chest, and Elven Village Map23 F202 chest. The Hassan and overworld Save/Continue routes carry the items and receipts. [Search routes](../application/campaign-field-search.md#hassan-the-shrines-elven-village-and-harpy-pond) · [Hassan](campaign-flags-parmecia.md#hassan-the-shrines-and-taros) · [Elven Village items](../../../docs/research/chapters/southern-travel-creed/elven-village-conversations-and-local-exploration.md#four-item-rows-and-immediate-inventoryflag-consumers) |
+
+## Late story items
+
+| Segment | US acquisition and use | Remake evidence and limits |
+| --- | --- | --- |
+| [Northern road and Mitula](../../../docs/design/synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md#companions-and-finds) | Road Mithril and the shrine’s Mithril chest are separate from the Battle30 drop. Winning alone grants neither pickup. | [Search receipts](campaign-flags.md#pickup-receipts-and-custody) include road F169. The exterior Shining Ball has no known walking approach from the tested arrivals. |
+| [Restored Moun](../../../docs/design/synthesis/chapters/moun-nazca-grans/chapter-overview.md#m5-what-is-worth-a-detour) · optional **Arm of Golem** (117) | Step on (5,2), then face (8,3) and use menu Search. Decline or free space after a full-pack refusal and try again. Reveal it again if you leave empty-handed. Once awarded, even losing it leaves F835 set. | [Same-visit Search](campaign-flags-late-campaign.md#jaro-and-moun) gave the Arm before F835. Bring it before flying if you want Claude. Walking back from the wreck is **Unknown**. |
+| Nazca · **Sky Orb** (113) | First Battle34 victory awards the Orb. Board at (7,7) after victory. Use it at (8,11) facing Left. Without Zynk’s underground Talk you get advice. With F836 you launch. The crash leaves the Orb in the pack and F999 blocks relaunch. | [Award, cockpit and crash](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo). The [Nazca Cannon](../../../docs/design/synthesis/chapters/moun-nazca-grans/chapter-overview.md#companions-and-finds) is a separate ship chest (F185). Ordinary collection remains **Unknown**. |
+| [Dojo and Dwarven Village](campaign-locations.md#dwarven-village) · optional | Dojo Mithril is another source. On Map77, Use the Dry Stone facing Left at (43,42). The crossing persists and the Stone stays. A smith order spends a piece of Mithril and 5,000 G. | [Dojo pickups](campaign-flags-late-campaign.md#sky-orb-crash-and-dojo) · [order and collection](#story-items-and-mithril). Leave the village and return for delivery. |
+| [Magic Tunnel](campaign-flags-late-campaign.md#magic-tunnel-and-claude) · optional **Arm** payment | With F29 clear, talk to Claude or Use the Arm at (21,26) facing Up. Payment precedes the join. The first joined holder can pay even if fallen, in reserve or different from the selected member. F835 records pickup only. | [Both commands](../application/magic-tunnel-access.md#interaction-candidate) worked with F835 clear. Depot-only Talk fails. Use requires a findable copy even though the original callback ignores a failed removal. |
+| [Ancient Shrine and Devil’s Head](../../../docs/design/synthesis/chapters/final-confrontations-ending/chapter-overview.md#t2-why-is-the-sword-still-in-the-rock) · **Force Sword** (67) | Battle39 gives no sword. Face (39,2) on Map42 and use menu Search with F902 clear. Receipt precedes F902. Use the carried sword at Map41 (6,8) facing Up. It opens the passage without equipment or consumption. | [Controlled extraction and Use](campaign-flags-late-campaign.md#the-force-sword-and-devils-head) separate the attraction, one-time award and opening. Peter could open it without F902. |
+| [Sealing](campaign-flags-late-campaign.md#ancient-tower) and [Battle00](../../../docs/design/synthesis/chapters/final-confrontations-ending/epilogue-and-bonus.md#t18-where-will-a-retreat-take-you) | The sealing clears F384/F385 without spending pack items. The ending’s jewel screen leads to the hidden fight. An Angel Wing pays for retreat there. | [Terminal outcomes](../application/battle00-terminal-design.md#connected-verification) leave existing numbered saves unchanged. |
+
+[Full packs at the Orb or Sword](../../../docs/design/synthesis/chapters/story-items-and-vehicles.md#what-should-i-do-before-using-the-sky-orb)
+trigger mandatory replacement in the original. Make room with an ordinary discard.
+The Arm’s optional pickup has no forced discard.
 
 ## Promotion supplies
 
@@ -185,13 +204,11 @@ and the chapter consumers supply the class and effect definitions below.
   [Steel Sword placement](campaign-flags-parmecia.md#hassan-the-shrines-and-taros)
 - **Raft and Caravan** travel state lives in the vehicle and flag owners. The ship plank scene and
   the Jewels discussed in the prison and Creed scenes have their own chapter lifecycles. The
-  cited prison scenes do not grant a pack item. The later Arm of Golem and Sky Orb events sit
-  beyond this index's route. [Transport flags](campaign-flags.md#joined-active-and-following) ·
+  cited prison scenes do not grant a pack item. See [late story items](#late-story-items)
+  for the voyage and sealing. [Transport flags](campaign-flags.md#joined-active-and-following) ·
   [Ship plank](../application/map14-plank-deck.md) ·
   [Prison](../../../docs/research/chapters/grans-opening/battle05-to-battle06-content-route.md) ·
-  [Creed consultation](../../../docs/design/synthesis/chapters/southern-travel-creed/evil-spirit-consultation-and-zone-return.md) ·
-  [Later Arm of Golem caller](../../../docs/research/world/map-event-item-transactions.md#confirmed-static-caller-surface) ·
-  [Later Sky Orb route](../application/remaining-campaign-risk-baseline.md)
+  [Creed consultation](../../../docs/design/synthesis/chapters/southern-travel-creed/evil-spirit-consultation-and-zone-return.md)
 
 ## Whole-game equipment reconciliation
 
