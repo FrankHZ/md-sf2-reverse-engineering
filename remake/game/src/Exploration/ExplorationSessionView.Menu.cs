@@ -30,7 +30,7 @@ public sealed partial class ExplorationSessionView
     private void BeginFieldMenu()
     {
         if (!CanOpenFieldMenu) return;
-        _fieldMenuActive = true; SuspendPacing(); _movementHold.Clear(_input); CancelFieldWait(); _returnFeedback.Dismiss();
+        _fieldMenuActive = true; _worldPointer.Suspend(); SuspendPacing(); _movementHold.Clear(_input); CancelFieldWait(); _returnFeedback.Dismiss();
         _tickTime = 0; _resumeAutomatic = true; _fieldMenu.Begin(); Present();
     }
 
@@ -52,7 +52,7 @@ public sealed partial class ExplorationSessionView
     }
     private void CloseFieldMenu()
     {
-        _fieldMenuActive = false; _fieldMenu.HideMenu(); _partyStatus.Hide();
+        _fieldMenuActive = false; _worldPointer.Suspend(); _fieldMenu.HideMenu(); _partyStatus.Hide();
         _tickTime = 0; _resumeAutomatic = true; _skipRequiresRelease = true;
         _movementHold.Clear(_input); CancelFieldWait(); Present();
     }
@@ -89,10 +89,90 @@ public sealed partial class ExplorationSessionView
         bool preparation = party?.Members.Any(member => _session.QueryFieldActions(member.Carried.Actor).Error is null) == true;
         _fieldMenu.Present(_input, _session.Definition.Exploration?.Visuals, CanOpenFieldMenu && !_fieldMenuActive,
             party is not null, preparation, _session.CanSearch,
-            _fieldMenu.Open ? _session.AdventureDepot : DepotEntry.Unavailable, BeginFieldMenu, ChooseFieldMenu, CloseFieldMenu);
+            _fieldMenu.Open ? _session.AdventureDepot : DepotEntry.Unavailable, ChooseFieldMenu, CloseFieldMenu);
         _guidance.Present(_session, guidance, WorldViewport, _session.Current.Exploration,
             !_partyStatus.Open && !_battleMounted && !MenuEntryPending &&
             !_handedOff && !_battleHandoffPending && PresentationFailure is null && CanProcess(),
             _fieldMenu.OccupiedRect);
+    }
+
+    internal void AttachActionBarEntry(Func<(bool Visible, Godot.Rect2 Rect)> readEntry)
+    {
+        if (_fieldMenu is not null) _fieldMenu.ReadBarEntry = readEntry;
+    }
+
+    internal UI.ActionHintSpec ReadActionHintSpec(Action showSystemMenu, bool menuEnabled)
+    {
+        if (_session is null || _input is null || !IsVisibleInTree() || EndingOwnsView)
+            return new(false, [], MenuAction: new("", "", false, false, null));
+        if (PresentationFailure is not null)
+            return new(true, [], MenuAction: new(_input.MenuBadge(), Localization.GameText.Get("system.entry"),
+                Visible: true, Enabled: menuEnabled, OnPressed: showSystemMenu));
+        if (NativeMembers is not null || _partyStatus.Open)
+            return new(false, [], MenuAction: new(_input.MenuBadge(), Localization.GameText.Get("system.entry"), false, false, null));
+
+        var current = _session.Current;
+        var menu = new UI.ActionBarButtonSpec(_input.MenuBadge(), Localization.GameText.Get("system.entry"),
+            Visible: true, Enabled: menuEnabled, OnPressed: showSystemMenu);
+        List<UI.ActionHintItem> items = [];
+        string? notice = null;
+        UI.ActionBarButtonSpec? secondary = null;
+
+        if (ServiceActive || _fieldMenu.Open)
+        {
+            items.Add(new(_input.MoveBadge(), Localization.GameText.Get("actionbar.select")));
+            items.Add(new(_input.ConfirmBadge(), Localization.GameText.Get("actionbar.confirm")));
+            items.Add(new(_input.CancelBadge(), Localization.GameText.Get("actionbar.back")));
+        }
+        else if (_dialogueView.Panel.IsVisibleInTree())
+        {
+            bool revealed = TextRevealed;
+            if (AutomaticOpeningPlayback)
+            {
+                items.Add(new(_input.ActionBadge(GameAction.Accelerate), Localization.GameText.Get("actionbar.accelerate")));
+            }
+            else if (current.Story.Wait is ChoiceWait choice && revealed && !_dialogueView.Panel.MoreBelow &&
+                (choice.Work is null || current.CanWaitForChoice))
+            {
+                items.Add(new(_input.MoveBadge(), Localization.GameText.Get("actionbar.select")));
+                items.Add(new(_input.ConfirmBadge(), Localization.GameText.Get("actionbar.confirm")));
+                items.Add(new(_input.CancelBadge(), Localization.GameText.Get("actionbar.no")));
+            }
+            else
+            {
+                string verb = !revealed ? "actionbar.reveal" : _dialogueView.Panel.MoreBelow ? "actionbar.more" : "actionbar.continue";
+                items.Add(new(_input.ConfirmBadge(), Localization.GameText.Get(verb)));
+                if (current.Story.Wait is FieldSearchWait && revealed)
+                    items.Add(new(_input.CancelBadge(), Localization.GameText.Get("actionbar.back")));
+            }
+            if ((CanRequestDialogueSkip || BattleEntrySkip.Eligible(current)) && current.Story.SegmentSkip is null && current.Story.EntrySkip is null)
+                items.Add(new(_input.CancelBadge(gameplayEntry: true), Localization.GameText.Get("actionbar.skip")));
+            if (current.Story.SegmentSkip is not null) notice = Localization.GameText.Get("story.skipping-segment");
+            else if (current.Story.EntrySkip is not null) notice = Localization.GameText.Get("story.skipping");
+        }
+        else if (current.CanWaitAtInput && !_battleMounted)
+        {
+            items.Add(new(_input.MoveBadge(), Localization.GameText.Get("actionbar.move")));
+            if (_session.QueryExplorationInteraction(out bool isCaravan) is not null)
+                items.Add(new(_input.ConfirmBadge(), Localization.GameText.Get(isCaravan ? "actionbar.caravan" : "actionbar.talk")));
+            else if (_session.CanSearch)
+                items.Add(new(_input.ConfirmBadge(), Localization.GameText.Get("actionbar.search")));
+            if (CanAccelerate)
+                items.Add(new(_input.ActionBadge(GameAction.Accelerate), Localization.GameText.Get("actionbar.accelerate")));
+            if (!string.IsNullOrWhiteSpace(_dialogueView.ReturnNotice)) notice = _dialogueView.ReturnNotice;
+            if (CanOpenFieldMenu && !_fieldMenuActive && _fieldMenu.AssetError is null)
+                secondary = new UI.ActionBarButtonSpec(_input.CancelBadge(gameplayEntry: true),
+                    Localization.GameText.Get("field-menu.title"), Visible: true, Enabled: true, OnPressed: BeginFieldMenu);
+        }
+        else if (!_battleMounted || BattleEntrySkip.Eligible(current))
+        {
+            notice = !string.IsNullOrWhiteSpace(_dialogueView.StatusNotice) ? _dialogueView.StatusNotice : null;
+            if (BattleEntrySkip.Eligible(current) && current.Story.EntrySkip is null)
+                items.Add(new(_input.CancelBadge(gameplayEntry: true), Localization.GameText.Get("actionbar.skip")));
+            if (CanAccelerate)
+                items.Add(new(_input.ActionBadge(GameAction.Accelerate), Localization.GameText.Get("actionbar.accelerate")));
+        }
+
+        return new(true, items, notice, secondary, menu);
     }
 }

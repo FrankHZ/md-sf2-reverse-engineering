@@ -32,8 +32,9 @@ internal static class StoryTheme
             throw new ArgumentException();
         _font = font;
     }
-    internal const int GameplayInset = 32, MenuMinWidth = 180, MenuHeight = 72, MenuClearance = 24;
-    internal const int BelowMenu = GameplayInset + MenuHeight + MenuClearance;
+    internal const int GameplayInset = 32, ActionBarMaxWidth = 1440, ActionBarBottomInset = 26, ActionBarHeight = 82, ActionBarGap = 12;
+    internal const int AboveActionBar = ActionBarBottomInset + ActionBarHeight + ActionBarGap;
+    internal const int BelowMenu = GameplayInset;
     internal const int BodySize = 36, HintSize = 29;
     internal const string HintRole = "ReadingHint";
     internal const string ActionNormal = "123274", ActionSelected = "1a428e", ActionHover = "1e4999",
@@ -123,6 +124,8 @@ internal static class StoryTheme
         theme.SetTypeVariation(HintRole, "Label");
         theme.SetFontSize("font_size", HintRole, HintSize);
         theme.SetColor("font_color", "Label", new Color("f4f5fc"));
+        theme.SetFontSize("font_size", "TooltipLabel", HintSize);
+        theme.SetColor("font_color", "TooltipLabel", new Color("f4f5fc"));
         var frame = PanelFrame();
         foreach (string type in new[] { "PanelContainer", "Panel", "PopupMenu", "PopupPanel", "TooltipPanel" })
             theme.SetStylebox("panel", type, frame);
@@ -147,6 +150,64 @@ internal static class StoryTheme
     internal static StyleBoxFlat SlotSurfaceStyle(bool selected = false, float horizontal = 12, float vertical = 8) =>
         Box(selected ? "1a428ef2" : "102b66e6", selected ? "e8be4e" : "2f579e",
             horizontal, vertical, borderWidth: selected ? 2 : 1);
+
+    // Shared keycap pill & tactile bottom-bar button kit (#2787): harmonizes with the royal-cobalt
+    // panel interior and gold outer frame without double-gold clashing while reading unmistakably as buttons.
+    internal static StyleBoxFlat KeycapPillStyle() => new()
+    {
+        BgColor = new("081845"),
+        BorderColor = new("3d67b0"),
+        BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
+        CornerRadiusTopLeft = 3, CornerRadiusTopRight = 3, CornerRadiusBottomRight = 3, CornerRadiusBottomLeft = 3,
+        ContentMarginLeft = 10, ContentMarginRight = 10, ContentMarginTop = 1, ContentMarginBottom = 2,
+    };
+
+    internal static StyleBoxFlat ActionBarButtonStyle(string fill, string border, bool elevated = true,
+        float horizontal = 12, float vertical = 2) => new()
+    {
+        BgColor = new(fill),
+        BorderColor = new(border),
+        BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
+        CornerRadiusTopLeft = 5, CornerRadiusTopRight = 5, CornerRadiusBottomRight = 5, CornerRadiusBottomLeft = 5,
+        ShadowColor = elevated ? new Color("030b1fc0") : Colors.Transparent,
+        ShadowSize = elevated ? 3 : 0,
+        ShadowOffset = elevated ? new Vector2(0, 2) : Vector2.Zero,
+        ContentMarginLeft = horizontal, ContentMarginRight = horizontal,
+        ContentMarginTop = vertical, ContentMarginBottom = vertical,
+    };
+
+    internal static Theme CreateActionBarButton(bool primary = false)
+    {
+        var theme = Create();
+        var normal = primary
+            ? ActionBarButtonStyle("1f51ad", "d4aa46", elevated: true)
+            : ActionBarButtonStyle("184296", "618ee0", elevated: true);
+        var hover = primary
+            ? ActionBarButtonStyle("2a66d1", "ffe078", elevated: true)
+            : ActionBarButtonStyle("2459bd", "f0c95c", elevated: true);
+        var pressed = primary
+            ? ActionBarButtonStyle("13367a", "c99d3b", elevated: false)
+            : ActionBarButtonStyle("0f2e6e", "c99d3b", elevated: false);
+        var disabled = ActionBarButtonStyle("0a1d4d", "274178", elevated: false);
+        var focus = new StyleBoxFlat
+        {
+            BgColor = Colors.Transparent,
+            BorderColor = Selected,
+            BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
+            CornerRadiusTopLeft = 5, CornerRadiusTopRight = 5, CornerRadiusBottomRight = 5, CornerRadiusBottomLeft = 5,
+        };
+        theme.SetStylebox("normal", "Button", normal);
+        theme.SetStylebox("hover", "Button", hover);
+        theme.SetStylebox("pressed", "Button", pressed);
+        theme.SetStylebox("hover_pressed", "Button", pressed);
+        theme.SetStylebox("disabled", "Button", disabled);
+        theme.SetStylebox("focus", "Button", focus);
+        theme.SetColor("font_color", "Button", primary ? Selected : new Color("f4f5fc"));
+        theme.SetColor("font_hover_color", "Button", primary ? Selected : new Color("ffffff"));
+        theme.SetColor("font_pressed_color", "Button", Selected);
+        theme.SetColor("font_disabled_color", "Button", Unavailable);
+        return theme;
+    }
 
     private static ImageTexture FrameTexture()
     {

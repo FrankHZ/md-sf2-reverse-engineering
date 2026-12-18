@@ -133,7 +133,7 @@ internal sealed partial class BattleMenuLayout : Control
         float controlsOffset = stackHeight + (stackHeight > 0 ? Gap : 0);
         // Give the reader a stable bottom anchor and leave room for every Main row.
         float footerHeight = _targeting ? 320 : _list.Visible ? 304 : _commandFrame.Visible ? 260 : 228;
-        float columnHeight = area.Size.Y - margin - topInset;
+        float columnHeight = area.Size.Y - UI.StoryTheme.AboveActionBar - topInset;
         float detailOffset = columnHeight - footerHeight;
         if (_commandFrame.Visible)
         {

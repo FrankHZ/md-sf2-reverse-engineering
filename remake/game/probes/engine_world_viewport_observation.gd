@@ -445,7 +445,7 @@ func roof_tile(use: Dictionary) -> Vector4i:
 const FallbackSettings := preload("res://probes/settings_navigation.gd")
 
 func apply_fallback_settings(change_locale: bool) -> bool:
-    var entry := host.get_node_or_null("HostUi/Content/SystemMenuEntry") as Button
+    var entry := host.find_child("SystemMenuEntry", true, false) as Button
     if not check(entry != null and entry.is_visible_in_tree() and not entry.disabled, "Visible host Menu entry"): return false
     for pressed in [true, false]:
         var event := InputEventMouseButton.new()

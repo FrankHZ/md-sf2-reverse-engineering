@@ -24,6 +24,7 @@ public sealed partial class GameRoot : Node
     private SessionAudio? _audio;
     private SessionEntryView? _entry;
     private Button? _menuButton;
+    private UI.ActionHintBar? _actionBar;
     private (Vector2I Client, Transform2D Viewport)? _menuPressSpace;
     private SystemMenuView? _systemMenu;
     private bool _releaseBarrier;
@@ -49,11 +50,7 @@ public sealed partial class GameRoot : Node
         ProcessEndingCompletion();
         ProcessBonusTerminal();
         RefreshPartyName();
-        if (_menuButton is not null)
-        {
-            _menuButton.Visible = _entry is null && _settings is null && _slots is null && _nameEntry is null && _systemMenu is null && _windowRecovery is null;
-            _menuButton.Disabled = _exploration?.PartyMenuOpen == true || _session?.Current.Story.Ending is not null;
-        }
+        RefreshActionBar();
     }
 
     public override void _Ready()
@@ -226,7 +223,8 @@ public sealed partial class GameRoot : Node
         if (battle is not null && GodotObject.IsInstanceValid(battle)) { battle.GetParent()?.RemoveChild(battle); battle.Free(); }
         _audio?.Dispose(); _audio = null;
         CloseSystemMenu();
-        if (_menuButton is not null) { _hostUi.RemoveChild(_menuButton); _menuButton.QueueFree(); _menuButton = null; }
+        if (_actionBar is not null) { _hostUi.RemoveChild(_actionBar); _actionBar.QueueFree(); _actionBar = null; }
+        _menuButton = null;
         _menuPressSpace = null;
         _worldViewport = new();
         DisarmInput();
@@ -361,11 +359,13 @@ public sealed partial class GameRoot : Node
                 preparedField.PublishAttachment();
             }
         }
-        _menuButton = new Button { Name = "SystemMenuEntry", Text = GameText.Get("system.entry"),
-            Theme = UI.StoryTheme.CreateEntry(verticalPadding: 8), FocusMode = Control.FocusModeEnum.None };
-        _menuButton.Pressed += ShowSystemMenu; _hostUi.AddChild(_menuButton);
+        _actionBar = new UI.ActionHintBar { Name = "ActionHintBar" };
+        _hostUi.AddChild(_actionBar);
+        _menuButton = _actionBar.MenuButton;
+        _exploration?.AttachActionBarEntry(ReadActionBarSecondaryEntry);
         ArrangeMenuEntry();
         RefreshSystemMenuLabels();
+        RefreshActionBar();
         ApplyHostPause(); DisarmInput();
 
         void CheckAudio() { if (_audio?.Error is { } failure) Fail(failure, "Required private audio could not be consumed."); }
@@ -390,6 +390,7 @@ public sealed partial class GameRoot : Node
             var exploration = CreateField(_worldViewport);
             _exploration = exploration; AddChild(exploration);
             BeginField(exploration, initial, retainBoard, _audio!);
+            exploration.AttachActionBarEntry(ReadActionBarSecondaryEntry);
         }
         void BeginField(ExplorationSessionView exploration, SessionResult initial, bool retainBoard, SessionAudio audio, bool preparing = false)
         {
@@ -407,19 +408,44 @@ public sealed partial class GameRoot : Node
         }
     }
 
+    private (bool Visible, Rect2 Rect) ReadActionBarSecondaryEntry() =>
+        _actionBar is { SecondaryButton: { } button }
+            ? (button.IsVisibleInTree(), button.GetGlobalRect())
+            : (false, default);
+
+    private void RefreshActionBar()
+    {
+        if (_actionBar is null) return;
+        var uiSize = UI.PresentationCanvas.UiRect(GetViewport()).Size;
+        bool hostModalOpen = _entry is not null || _settings is not null || _slots is not null ||
+            _nameEntry is not null || _systemMenu is not null || _windowRecovery is not null ||
+            _windowQuit is not null || _opening is not null;
+        if (hostModalOpen || _session is null)
+        {
+            _actionBar.Present(new(false, [], MenuAction: new("", "", false, false, null)), uiSize);
+            return;
+        }
+        bool menuEnabled = _exploration?.PartyMenuOpen != true && _session.Current.Story.Ending is null;
+        UI.ActionHintSpec spec;
+        if (_exploration is { } field && GodotObject.IsInstanceValid(field) && field.IsVisibleInTree())
+            spec = field.ReadActionHintSpec(ShowSystemMenu, menuEnabled);
+        else if (_battle is { } battle && GodotObject.IsInstanceValid(battle) && battle.IsVisibleInTree())
+            spec = battle.ReadActionHintSpec(ShowSystemMenu, menuEnabled);
+        else
+            spec = new(false, [], MenuAction: new("", "", false, false, null));
+        _actionBar.Present(spec, uiSize);
+    }
+
     private void ArrangeMenuEntry()
     {
-        if (_menuButton is not { } button) return;
+        if (_actionBar is not { } bar) return;
         CancelMenuPress();
-        var bounds = UI.PresentationCanvas.MenuButtonRect(
-            UI.PresentationCanvas.UiRect(GetViewport()), button.GetCombinedMinimumSize());
-        button.Position = bounds.Position;
-        button.Size = bounds.Size;
+        bar.Arrange(UI.PresentationCanvas.UiRect(GetViewport()).Size);
     }
 
     private void CheckMenuPressSpace(InputEvent input)
     {
-        if (_menuButton is null || input is not InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } button) return;
+        if (_actionBar is null || input is not InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } button) return;
         var space = (GetWindow().Size, GetWindow().GetFinalTransform());
         // A letterbox offset can change while the fitted viewport retains the same size and scale.
         if (_menuPressSpace is { } previous && previous != space) InvalidateMenuGestures();
@@ -437,13 +463,7 @@ public sealed partial class GameRoot : Node
         _settings?.SuspendPointer();
     }
 
-    private void CancelMenuPress()
-    {
-        // For a native, non-toggle button, disabling clears the active press attempt.
-        if (_menuButton is not { ButtonPressed: true, Disabled: false } button) return;
-        button.Disabled = true;
-        button.Disabled = false;
-    }
+    private void CancelMenuPress() => _actionBar?.CancelPresses();
 
     private void ShowSystemMenu()
     {
@@ -463,9 +483,9 @@ public sealed partial class GameRoot : Node
     }
     private void RefreshSystemMenuLabels()
     {
-        if (_menuButton is not null)
+        if (_actionBar is not null)
         {
-            _menuButton.Text = GameText.Get("system.entry");
+            RefreshActionBar();
             ArrangeMenuEntry();
             RefreshPersistentMenuHint();
         }

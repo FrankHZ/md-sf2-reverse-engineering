@@ -570,7 +570,7 @@ func footer_mouse(bounds: Dictionary, button: MouseButton, pressed: bool) -> voi
     await frames(3)
 
 func open_reading_system_menu() -> bool:
-    var entry := host.get_node_or_null("HostUi/Content/SystemMenuEntry") as Button
+    var entry := host.find_child("SystemMenuEntry", true, false) as Button
     if not check(entry != null and entry.is_visible_in_tree() and not entry.disabled,
             "Visible host Menu entry can cover the retained page"): return false
     var box := entry.get_global_rect()

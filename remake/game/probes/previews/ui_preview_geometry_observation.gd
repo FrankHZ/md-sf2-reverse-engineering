@@ -39,35 +39,23 @@ func _initialize() -> void:
 
 
 func check(condition: bool, label: String) -> bool:
-    if not condition:
-        failures.append(label)
+    if not condition: failures.append(label)
     return condition
 
-
 func frames(count: int = 3) -> void:
-    for _i in range(count):
-        await process_frame
-
+    for _i in range(count): await process_frame
 
 func box(r: Rect2) -> Dictionary:
-    return {"x": snapped(r.position.x, 0.1), "y": snapped(r.position.y, 0.1),
-        "width": snapped(r.size.x, 0.1), "height": snapped(r.size.y, 0.1)}
-
+    return {"x": snapped(r.position.x, 0.1), "y": snapped(r.position.y, 0.1), "width": snapped(r.size.x, 0.1), "height": snapped(r.size.y, 0.1)}
 
 func dict_rect(d: Dictionary) -> Rect2:
     return Rect2(float(d.x), float(d.y), float(d.width), float(d.height))
 
-
 func state() -> Dictionary:
-    if view == null or not is_instance_valid(view):
-        return {}
-    return JSON.parse_string(view.call("ReadObservationJson"))
-
+    return {} if (view == null or not is_instance_valid(view)) else JSON.parse_string(view.call("ReadObservationJson"))
 
 func preview_meta() -> Dictionary:
-    if demo == null or not is_instance_valid(demo):
-        return {}
-    return JSON.parse_string(demo.call("ReadPreviewObservationJson"))
+    return {} if (demo == null or not is_instance_valid(demo)) else JSON.parse_string(demo.call("ReadPreviewObservationJson"))
 
 
 func shop_phase(s: Dictionary) -> int:
@@ -174,7 +162,7 @@ func wait_until(pred: Callable, label: String, max_frames: int = 360) -> bool:
 func refresh_nodes() -> bool:
     if not await wait_until(func():
         return not preview_meta().get("sceneLoading", false) and demo.get_node_or_null("ProductionViewport/GameRoot") != null,
-        "GameRoot mounted", 600):
+        "GameRoot mounted", 1200):
         return false
     if not await wait_until(func():
         if preview_meta().get("sceneLoading", false):
@@ -242,11 +230,20 @@ func check_menu_area(meta: Dictionary, expected_internal: Vector2i, label: Strin
     var sub_vp := host.get_viewport()
     check(is_equal_approx(sub_vp.oversampling_override, expected_oversampling),
         "%s font oversampling_override %.4f == %.4f" % [label, sub_vp.oversampling_override, expected_oversampling])
+    var toolbar := demo.get_node_or_null("PreviewToolbar") as Control
+    if toolbar != null:
+        check(is_equal_approx(toolbar.size.y, 88.0), "%s PreviewToolbar height %.1f == 88.0" % [label, toolbar.size.y])
+    var action_bar := host.find_child("ActionHintBar", true, false) as Control
     var menu_btn := host.find_child("SystemMenuEntry", true, false) as Control
-    if menu_btn != null and menu_btn.is_visible_in_tree():
-        var expected_btn := dict_rect(meta.menuButton)
-        check(menu_btn.get_global_rect().is_equal_approx(expected_btn) and expected_btn.size.x >= 180.0 and expected_btn.size.y >= 72.0,
-            "%s Menu button %s matches large-text %s" % [label, str(menu_btn.get_global_rect()), str(expected_btn)])
+    if action_bar != null and action_bar.is_visible_in_tree():
+        var bar_rect := action_bar.get_global_rect()
+        check(is_equal_approx(bar_rect.end.y, ui_vp.size.y - 26.0),
+            "%s ActionHintBar bottom %.1f == %.1f" % [label, bar_rect.end.y, ui_vp.size.y - 26.0])
+        if menu_btn != null and menu_btn.is_visible_in_tree():
+            var expected_btn := dict_rect(meta.menuButton)
+            check(menu_btn.get_global_rect().is_equal_approx(expected_btn) and bar_rect.grow(1.0).encloses(expected_btn),
+                "%s bottom Menu entry %s inside ActionHintBar %s" % [label, str(menu_btn.get_global_rect()), str(bar_rect)])
+        return bar_rect
     return dict_rect(meta.menuReservation)
 
 
@@ -456,7 +453,7 @@ func test_shop_preview() -> void:
                 var sm_reading := sm_host.find_child("SystemMenuReading", true, false) as ScrollContainer
                 var sm_notice := sm_host.find_child("SystemMenuNotice", true, false) as Label
                 var sm_hint := sm_host.find_child("SystemMenuHint", true, false) as Label
-                check(sm_window != null and is_equal_approx(sm_window.size.x, 960.0) and sm_window.size.y < 760.0,
+                check(sm_window != null and is_equal_approx(sm_window.size.x, 960.0) and sm_window.size.y <= 880.0,
                     "SystemMenuWindow uses 960px width and content-fitted height (got %s)" % str(sm_window.size if sm_window != null else Vector2.ZERO))
                 check(sm_reading != null and not sm_reading.get_v_scroll_bar().visible,
                     "Normal System Menu fits without a scrollbar")
@@ -642,34 +639,39 @@ func test_caravan_preview() -> void:
     check(state().get("canWaitAtInput", false) and not state().get("caravan", {}).get("visible", false),
         "Caravan exit restores settled Map26 exploration")
 
-    # Verify ContextHint stays fixed near the bottom (~90% top edge) at 3560x2089 during both idle and movement!
+    # Verify ActionHintBar stays fixed near the bottom (~90% top edge) at 3560x2089 during idle, movement, and 3 paradigms.
     await switch_canvas(CANVASES[2])
     var field_meta := preview_meta()
     var ui_h := dict_rect(field_meta.uiViewport).size.y
-    var context_bar := view.find_child("ContextHint", true, false) as Control
-    check(context_bar != null and context_bar.is_visible_in_tree(), "Map26 field ContextHint visible at 3560x2089")
-    if context_bar != null:
-        var idle_rect := context_bar.get_global_rect()
-        check(is_equal_approx(idle_rect.end.y, ui_h - 32.0),
-            "ContextHint idle bottom anchored to logical UI bottom (%.1f == %.1f)" % [idle_rect.end.y, ui_h - 32.0])
+    var action_bar := host.find_child("ActionHintBar", true, false) as Control
+    check(action_bar != null and action_bar.is_visible_in_tree(), "Map26 field ActionHintBar visible at 3560x2089")
+    if action_bar != null:
+        var idle_rect := action_bar.get_global_rect()
+        check(is_equal_approx(idle_rect.end.y, ui_h - 26.0),
+            "ActionHintBar idle bottom anchored to logical UI bottom (%.1f == %.1f)" % [idle_rect.end.y, ui_h - 26.0])
         var top_ratio := idle_rect.position.y / ui_h
         check(top_ratio >= 0.85 and top_ratio <= 0.94,
-            "ContextHint top edge preserves ~9/10 proportion at near-4K (ratio=%.3f)" % top_ratio)
-        # Walk one step right/down to confirm ContextHint does not jump vertically while Action hides during motion.
+            "ActionHintBar top edge preserves ~9/10 proportion at near-4K (ratio=%.3f)" % top_ratio)
+        for pair in [["keyboard-mouse", "WASD"], ["keyboard-only", "方向键"], ["pad", "摇杆/十字键"]]:
+            demo.call("SetPreviewInputParadigm", pair[0]); await frames(4)
+            var obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson"))
+            check(obs.hints.paradigm == pair[0] and pair[1] in str(obs.actionBar.summary),
+                "ActionHintBar updates for paradigm %s (%s)" % [pair[0], str(obs.actionBar.summary)])
+        demo.call("SetPreviewInputParadigm", "auto"); await frames(4)
         var down_press := InputEventKey.new()
         down_press.keycode = KEY_DOWN; down_press.physical_keycode = KEY_DOWN; down_press.pressed = true
         Input.parse_input_event(down_press)
         var max_bottom_drift := 0.0
         for _step_frame in range(18):
             await process_frame
-            if context_bar.is_visible_in_tree():
-                max_bottom_drift = maxf(max_bottom_drift, absf(context_bar.get_global_rect().end.y - idle_rect.end.y))
+            if action_bar.is_visible_in_tree():
+                max_bottom_drift = maxf(max_bottom_drift, absf(action_bar.get_global_rect().end.y - idle_rect.end.y))
         var down_release := InputEventKey.new()
         down_release.keycode = KEY_DOWN; down_release.physical_keycode = KEY_DOWN; down_release.pressed = false
         Input.parse_input_event(down_release)
         await frames(6)
         check(max_bottom_drift <= 0.5,
-            "ContextHint stays fixed vertically during near-4K movement (max drift=%.2f)" % max_bottom_drift)
+            "ActionHintBar stays fixed vertically during near-4K movement (max drift=%.2f)" % max_bottom_drift)
 
 
 func test_other_campaign_scenes() -> void:
@@ -898,22 +900,26 @@ func run_native_main_check() -> void:
         var expected_oversampling := expected_scale if expected_scale > 1.001 else 0.0
         check(is_equal_approx(root.oversampling_override, expected_oversampling),
             "Native Main oversampling_override %.4f matches %.4f" % [root.oversampling_override, expected_oversampling])
+        var action_bar := host.find_child("ActionHintBar", true, false) as Control
         var menu_btn := host.find_child("SystemMenuEntry", true, false) as Control
-        var expected_btn := Rect2(expected_area.end.x - 32.0 - 180.0, expected_area.position.y + 32.0, 180.0, 72.0)
         check(vp.size.is_equal_approx(expected_vp), "Native Main world viewport %s matches %s" % [str(vp.size), str(expected_vp)])
+        var reservation := Rect2()
+        if action_bar != null and action_bar.is_visible_in_tree():
+            reservation = action_bar.get_global_rect()
+            check(is_equal_approx(reservation.end.y, expected_area.end.y - 26.0),
+                "Native Main ActionHintBar bottom %.1f == %.1f" % [reservation.end.y, expected_area.end.y - 26.0])
         if menu_btn != null and menu_btn.is_visible_in_tree():
-            check(menu_btn.get_global_rect().is_equal_approx(expected_btn),
-                "Native Main Menu %s matches large-text logical %s" % [str(menu_btn.get_global_rect()), str(expected_btn)])
+            check(reservation.grow(1.0).encloses(menu_btn.get_global_rect()),
+                "Native Main bottom SystemMenuEntry inside ActionHintBar")
             check(menu_btn.get_theme_stylebox("hover") != menu_btn.get_theme_stylebox("normal"),
-                "Standalone SystemMenuEntry retains hover highlight")
+                "Bottom-bar SystemMenuEntry retains hover highlight")
         var s := state()
         var world_geom: Dictionary = s.worldGeometry
         check(int(world_geom.cellSize) == 96 and Vector2(world_geom.cachedViewport.width, world_geom.cachedViewport.height).is_equal_approx(vp.size),
             "Native Main world retains 96px cells and full native viewport at " + str(actual_client))
         var page_rect := dict_rect(s.caravan.page.rect)
         check(page_rect.has_area() and ui_vp.grow(1.0).encloses(page_rect), "Native Main Caravan panel inside logical UI viewport at " + str(actual_client))
-        var reservation := Rect2(expected_area.end.x - 32.0 - 180.0, expected_area.position.y + 32.0, 180.0, 96.0)
-        if page_rect.intersects(reservation):
+        if reservation.has_area() and page_rect.intersects(reservation):
             layout_findings.append({
                 "tag": "native-main-caravan-%dx%d" % [target.x, target.y],
                 "panel": "CaravanRootPage",

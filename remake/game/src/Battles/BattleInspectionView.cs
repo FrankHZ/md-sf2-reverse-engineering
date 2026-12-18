@@ -260,7 +260,20 @@ internal sealed partial class BattleInspectionView : Control
     }
 
     private static string UnitName(BattleInspectionMarker unit) => DisplayNames.InspectionName(unit.Ally, unit.NameIndex, unit.Name, unit.CustomName);
-    internal void RefreshInputHints() => Project();
+    internal void RefreshLayout() => Project();
+    internal void RefreshInputHints()
+    {
+        if (_snapshot is null) return;
+        if (_page == "Members")
+        {
+            PresentMemberFooter();
+            return;
+        }
+        UpdateFooterHints(PresentationCanvas.UiRect(this).Size, layoutOnlyIfChanged: true);
+        if (_page == "Options")
+            _options.Present(_input, _optionIndex, _session!.Current.ForbidsBattleSuspend,
+                available: _optionsError is null ? null : [false, false, false, false]);
+    }
 
     private void Project()
     {
@@ -279,15 +292,44 @@ internal sealed partial class BattleInspectionView : Control
         _terrainPanel.Visible = _page == "Cursor";
         if (_terrainPanel.Visible) PresentHover();
         else _hover.Hide();
+        if (_unit is { } unit)
+        {
+            string name = DisplayNames.InspectionName(unit.Ally, unit.NameIndex, unit.Name, unit.CustomName);
+            _details.Size = new(Mathf.Min(1140, size.X - 64), Mathf.Min(820, size.Y - StoryTheme.AboveActionBar - 160));
+            _details.Position = new((size.X - _details.Size.X) / 2, Mathf.Max(StoryTheme.GameplayInset, (size.Y - StoryTheme.AboveActionBar - 116 - _details.Size.Y) / 2)); _details.PresentBattle(unit, name, _session);
+        }
+        else if (_page == "Members")
+        {
+            PresentMembers();
+            return;
+        }
+        else if (_page == "Map")
+        {
+            float inset = StoryTheme.GameplayInset;
+            var overview = new Rect2(ui.Position + new Vector2(inset, StoryTheme.BelowMenu),
+                new Vector2(size.X - inset * 2, size.Y - StoryTheme.AboveActionBar - 116 - StoryTheme.BelowMenu));
+            float top = PresentationCanvas.ClearMenuTop(overview, PresentationCanvas.MenuReservation(ui));
+            _overview.Position = new(overview.Position.X, top);
+            _overview.Size = new(overview.Size.X, overview.End.Y - top);
+            _overview.Present(_snapshot, _map.CameraCells, _knownIndex);
+        }
+        if (_page == "Options") _options.Present(_input, _optionIndex, _session!.Current.ForbidsBattleSuspend, available: _optionsError is null ? null : [false, false, false, false]);
+        UpdateFooterHints(size);
+    }
+
+    private void UpdateFooterHints(Vector2 size, bool layoutOnlyIfChanged = false)
+    {
+        string previousHint = _hint.Text;
+        string previousBack = _back.Text;
+        bool previousBackVisible = _back.Visible;
+        bool previousTitleVisible = _optionsTitle.Visible;
+        string previousTitle = _optionsTitle.Text;
         string a = _input.CompactHint(GameAction.Attack), c = _input.CompactHint(GameAction.Confirm), b = _input.CompactHint(GameAction.Cancel);
         string up = _input.CompactHint(GameAction.Up), down = _input.CompactHint(GameAction.Down);
         string message;
         _optionsTitle.Hide();
-        if (_unit is { } unit)
+        if (_unit is not null)
         {
-            string name = DisplayNames.InspectionName(unit.Ally, unit.NameIndex, unit.Name, unit.CustomName);
-            _details.Size = new(Mathf.Min(1140, size.X - 64), Mathf.Min(820, size.Y - 192));
-            _details.Position = (size - _details.Size) / 2 - new Vector2(0, 36); _details.PresentBattle(unit, name, _session);
             message = GameText.Get("battle.inspect.detail-help", _input.CompactHint(GameAction.Target), up, down);
         }
         else if (_page == "Options")
@@ -302,34 +344,31 @@ internal sealed partial class BattleInspectionView : Control
             }
             if (_optionsError is not null) message = _optionsError + "\n" + message;
         }
-        else if (_page == "Members")
-        {
-            PresentMembers();
-            return;
-        }
         else if (_page == "Map")
         {
-            float inset = StoryTheme.GameplayInset;
-            var overview = new Rect2(ui.Position + new Vector2(inset, StoryTheme.BelowMenu),
-                new Vector2(size.X - inset * 2, size.Y - 144 - StoryTheme.BelowMenu));
-            float top = PresentationCanvas.ClearMenuTop(overview, PresentationCanvas.MenuReservation(ui));
-            _overview.Position = new(overview.Position.X, top);
-            _overview.Size = new(overview.Size.X, overview.End.Y - top);
-            _overview.Present(_snapshot, _map.CameraCells, _knownIndex);
             message = GameText.Get("battle.inspect.map-help", up, down);
         }
         else
         {
             message = GameText.Get("battle.inspect.cursor-help", a, c);
         }
-        if (_page == "Options") _options.Present(_input, _optionIndex, _session!.Current.ForbidsBattleSuspend, available: _optionsError is null ? null : [false, false, false, false]);
         _hint.Text = message;
         _back.Text = (_page == "Full" ? $"{a}/{c}/{b}" : b)
             + " · " + GameText.Get(_page == "Cursor" ? "battle.inspect.return-movement" : "battle.back");
         _back.Visible = _page is "Full" or "Cursor";
         if (!_back.Visible) _hint.Text += "\n" + _back.Text;
-        _footer.Size = new(Mathf.Min(1040, size.X - 2 * StoryTheme.GameplayInset), _optionsTitle.Visible ? 150 : 100);
-        _footer.Position = new((size.X - _footer.Size.X) / 2, size.Y - StoryTheme.GameplayInset - _footer.Size.Y);
+        float footerWidth = Mathf.Min(1040, size.X - 2 * StoryTheme.GameplayInset);
+        float footerHeight = _optionsTitle.Visible ? 150 : 100;
+        if (!layoutOnlyIfChanged || _hint.Text != previousHint || _back.Text != previousBack ||
+            _back.Visible != previousBackVisible || _optionsTitle.Visible != previousTitleVisible ||
+            _optionsTitle.Text != previousTitle || _footer.Size.X < footerWidth - 1f)
+        {
+            float backWidth = _back.Visible ? _back.GetCombinedMinimumSize().X + 16f : 0f;
+            float hintWidth = Mathf.Max(1f, footerWidth - 48f - backWidth);
+            _hint.Size = new(hintWidth, 0);
+            _footer.Size = new(footerWidth, footerHeight);
+            _footer.Position = new((size.X - footerWidth) / 2, size.Y - StoryTheme.AboveActionBar - _footer.Size.Y);
+        }
     }
     private void PresentMembers()
     {
@@ -352,10 +391,15 @@ internal sealed partial class BattleInspectionView : Control
         string name = entries.Length == 0 ? GameText.Get("battle.member.empty") : entries[_memberPage.Index].Name;
         if (_members.Unit is { } unit) _memberPage.Details.PresentBattle(unit, name, session, entries[_memberPage.Index].Condition);
         else _memberPage.Details.Present(null, name, session);
+        PresentMemberFooter();
+    }
+
+    private void PresentMemberFooter()
+    {
         string hint = GameText.Get("battle.member.help", _input.CompactHint(GameAction.Up), _input.CompactHint(GameAction.Down),
             _memberPage.FocusLabel, _input.CompactHint(GameAction.Target), _input.CompactHint(GameAction.Cancel),
             _input.CompactHint(GameAction.Left), _input.CompactHint(GameAction.Right));
-        _memberPage.PresentFooter(hint, GameText.Get("battle.back"));
+        _memberPage.PresentFooter(hint, _input, GameText.Get("battle.back"));
     }
 
     private BattleMovementRange? CursorRange(ActorRef? actor)

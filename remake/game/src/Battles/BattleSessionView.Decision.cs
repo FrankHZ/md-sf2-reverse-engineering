@@ -184,6 +184,29 @@ public sealed partial class BattleSessionView
             else if (page != _inspection.Page) InspectionBarrier();
             return;
         }
+        if (_story.Visible)
+        {
+            if (input is InputEventMouseButton storyButton &&
+                storyButton.ButtonIndex is MouseButton.Left or MouseButton.Right)
+            {
+                string? id = storyButton.ButtonIndex == MouseButton.Left ? "confirm"
+                    : _story.CanRequestSkip ? "skip" : null;
+                if (_boardPointer.Read(storyButton, id, GetViewportRect(), ("story", _session?.Current.Story.Wait?.Token)) is { } storyAction)
+                    HandleAction(storyAction == "skip" ? GameAction.Cancel : GameAction.Confirm);
+            }
+            return;
+        }
+        if (_decision is { Visible: true, Moving: true } moving)
+        {
+            if (input is InputEventMouseButton moveButton &&
+                moveButton.ButtonIndex is MouseButton.Left or MouseButton.Right)
+            {
+                string id = moveButton.ButtonIndex == MouseButton.Right ? "inspect" : "confirm";
+                if (_boardPointer.Read(moveButton, id, GetViewportRect(), ("move", moving.PointerBoundary)) is { } moveAction)
+                    HandleAction(moveAction == "inspect" ? GameAction.Cancel : GameAction.Confirm);
+            }
+            return;
+        }
         if (_decision is not { Visible: true, Moving: false } decision) return;
         var rawViewport = GetViewportRect();
         var uiPoint = UI.PresentationCanvas.ToUiPoint(rawViewport, mouse.Position);

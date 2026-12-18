@@ -17,30 +17,46 @@ state the fixtures, samples and limits. Confirmed below identifies the accepted 
 code or bounded observation. The cited native runs cover the paths they exercised. Human review,
 physical input and desktop/DPI behavior beyond the named samples remain **Unknown**.
 
-## Persistent Menu entry
+<a id="persistent-menu-entry"></a>
 
-- **Callers / entry.** From ordinary field or battle play, use the top-right **Menu** button or
-  the installed Menu binding. Fresh preferences use Escape / Start. Gameplay children consume
-  contextual Back before a fresh base-level Menu press can enter. The pointer can cover eligible
+## Persistent Menu entry and bottom ActionHintBar
+
+- **Callers / entry.** From ordinary field or battle play, use the **Menu** button (`SystemMenuEntry`)
+  inside the host-owned bottom [`ActionHintBar`](../../game/src/UI/ActionHintBar.cs) or the installed
+  Menu binding (`#2787`). Fresh preferences use Escape / Start. Gameplay children consume contextual
+  Back before a fresh base-level Menu press can enter. The pointer button can cover eligible
   children directly. Party/preparation must close before host entry. Field motion uses the
   existing bounded menu-entry settlement.
-- **Regions & fields.** The minimum 180×72 button (growing horizontally when localized labels need
-  more width) uses 32-unit top and right insets inside the
-  [decoupled gameplay placement area](ui-design-language.md#relative-menu-placement-at-high-resolution-2457).
-  Its Control rect handles GUI input and excludes gameplay picking. The tooltip stays on the
-  button and shows the installed binding, with the reason and recovery directions when pad entry
-  is unavailable. The Menu uses 8-unit vertical content margins in each button state so the
-  36-unit caption sits cleanly inside the 72-unit hit height. Cover retires field cues.
+- **Regions & fields.** `ActionHintBar` retires the floating top-right 180×72 Menu button and
+  releases the top-right `BelowMenu = 128` avoidance tax (`BelowMenu = 32 = GameplayInset`),
+  anchoring a split bottom dock aligned horizontally to `StoryDialoguePanel`'s 1440-unit rail
+  (`ActionBarMaxWidth = 1440`, centered inside the
+  [decoupled gameplay placement area](ui-design-language.md#relative-menu-placement-at-high-resolution-2457))
+  with bottom edge at `ui_h - 26` (`ActionBarBottomInset = 26`, `ActionBarHeight = 82`,
+  `ActionBarGap = 12`, `AboveActionBar = 120`). Both capsules use the shared SF2 9-slice gold
+  frame (`StoryTheme.PanelFrame`): the bottom-left `HintCapsule` hugs its content width and
+  renders live paradigm keycap badges + verbs (`KeyboardMouse`, `KeyboardOnly`, `Gamepad`) plus
+  ephemeral status notices; the open center stays completely transparent and click-through to the
+  world/battlefield; the bottom-right `ActionCapsule` hugs the clickable `FieldMenuShortcut`
+  (during eligible field free-walk) and `SystemMenuEntry` buttons (`29px` gold badge + `36px`
+  title). `ActionHintBar.Covers(uiPos)` shields only the visible left and right capsules from
+  gameplay pointer routing so clicks on controls never leak while clicks in the open center reach
+  gameplay. The binding tooltip stays on `SystemMenuEntry` and shows the installed binding plus
+  the pad-unavailable reason when applicable. Host cover and native member pages hide
+  `ActionHintBar`.
 - **Actions.** A complete pointer activation or admitted mapped press opens [System](#system-menu).
   A viewport or client-transform change expires the old press. Back during pending field
   settlement cancels that request. A child back-out consumes that input.
 - **States.** Custom and legacy bindings retain their assigned rows. A child, settlement failure
   or missing pad alternative can limit entry. The [input owner](input-remapping.md#system-menu-defaults-and-input-precedence-2287)
   defines precedence and keyboard fallback.
-- **Status & evidence.** Implemented. **Confirmed** for bounded input and pointer paths.
-  See [Menu precedence](input-remapping.md#bounded-ordinary-input-observation) and
-  [desktop picking](../verification/host.md#native-system-menu-button-hit-area).
-  The intermittent upward hit-area offset remains **Unknown**.
+- **Status & evidence.** Implemented. **Confirmed** for bounded input, paradigm switching, bottom-bar
+  containment, and pointer isolation paths (`#2787`). See
+  [Menu precedence](input-remapping.md#bounded-ordinary-input-observation) and
+  [desktop picking](../verification/host.md#native-system-menu-button-hit-area). The separate
+  [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434) top-right button
+  picking report is superseded in geometry by retiring the floating top-right button; physical
+  desktop mouse picking on scaled near-4K clients remains **Unknown** until desktop-verified.
 
 <a id="access-through-the-finite-demo"></a>
 

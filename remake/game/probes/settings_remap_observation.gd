@@ -170,8 +170,12 @@ func run() -> void:
             and returned.thinkingSeed == paused_state.thinkingSeed, "resumed walking clock does not admit covered Wait, progress or RNG changes")
         await edge(KEY_Q,false); await edge(KEY_V,false)
     await hold(KEY_Q,1.5); await hold(KEY_SHIFT,1)
-    var hint := find("ContextHint").find_child("Help",true,false) as Label
-    check("Q" in hint.text and not "Shift" in hint.text and hint.get_theme_font_size("font_size") == 24, "field advertises installed 24px Q")
+    var bar := find("ActionHintBar") as Control
+    var items_row := bar.find_child("HintItems", true, false) as Control
+    var hint_labels := items_row.find_children("*", "Label", true, false).filter(func(n): return n is Label and n.is_visible_in_tree())
+    var hint_text: String = str(mounted().actionBar.summary)
+    check("Q" in hint_text and not "Shift" in hint_text and not hint_labels.is_empty()
+        and (hint_labels[0] as Label).get_theme_font_size("font_size") == Nav.HINT_SIZE, "field advertises installed hint-role Q")
     check(bytes(slot) == slot_bytes,"journey slot byte-for-byte unchanged")
-    samples.append({"case":case_name,"field":state().map,"hint":hint.text,"bindings":mounted().applied.Bindings})
+    samples.append({"case":case_name,"field":state().map,"hint":hint_text,"bindings":mounted().applied.Bindings})
     finish()

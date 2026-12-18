@@ -96,7 +96,8 @@ Earlier A/B measurements apply to their recorded builds before
 | --- | --- | --- |
 | Reading panel | Project-authored SF2-inspired 4-way symmetric 9-slice frame (`96×96`, `16px` corners/margins, `64×64` tiled interior on both axes): outer black ink → burnt amber shoulder → uninterrupted sun-gold rail → crisp pure-white highlight band → burnt-amber inner rim (`0..9px` straight edges), with continuous gold-wrapped corners cradling a hollow black-and-amber corner triangle accent and a reverse-45° white-and-amber chamfered inner corner (kept strictly inside `0..13px` corner zone, clear of `14×12` text insets), framing a calm, uniform matte royal-cobalt interior (`#09256d` / `#0b2564`, ~96%–97.5% alpha) with a crisp 2px recessed top/left cast shadow (`#2789`). `original` graphics mode renders bold 2× retro-crisp bands on clean cobalt; `hd` mode renders smooth 1px metallic bevels, a subtle 1px bottom/right recessed bevel, and an ultra-fine 1:1 tiled matte bookcloth micro-weave (`<= 1.5%` contrast, zero linear/radial gradient) with identical layout margins. | Rounded outer corners with chamfered inner corners and clear square text insets. The world may remain visible around it; terrain detail and micro-texture must not compete with `#f4f5fc` body text or Chinese glyph strokes. |
 | Recessed sub-card & slot | Recessed royal-navy secondary card (`#081b47d8`, 1px `#2d5291` edge) and interactive slot (`#102b66e6` idle / `#1a428ef2` + 2px `#e8be4e` gold selected) via `StoryTheme.SubCardStyle` / `SlotSurfaceStyle`. | Secondary visual tier inside reading panels so grouped attributes and slots organize information without competing with the outer gold-and-white frame. |
-| Standalone button | Regal royal sapphire `123274`, a single 1px antique-gold edge `b58d34` and square corners. | Standalone non-list triggers (for example the menu entry, inspection Back, opening skip, and name-entry buttons) lift to `1e4999` with a `e8be4e` gold edge on hover and deepen to `0d265e` on press. Selection illuminates to `1a428e` with a 2px `e8be4e` gold outline and the existing marker. Disabled recedes to deep royal-navy `091c4a` with a 1px `223c70` edge and cool steel-blue text. |
+| Bottom-bar tactile button & keycap pill | Elevated royal-sapphire chip (`#184296` secondary / `#1f51ad` primary, `1px` cool-blue `#618ee0` or warm-gold `#d4aa46` edge, `5px` radius, soft 2px drop shadow) paired with dark-navy keycap pills (`#07183e`, `1px` `#4f78c4` edge, `4px` radius, `29px` `#ffd86a` text) via `StoryTheme.CreateActionBarButton` / `KeycapPillStyle`. | Clickable shortcut and footer controls inside gold-framed bars (`ActionHintBar` right capsule and `MemberPageView` footer): clearly readable as pressable buttons while harmonizing with the surrounding gold frame and keycap-pill hint strip without competing double gold borders. |
+| Standalone button | Regal royal sapphire `123274`, a single 1px antique-gold edge `b58d34` and square corners. | Standalone non-list triggers (for example inspection Back, opening skip, and name-entry buttons) lift to `1e4999` with a `e8be4e` gold edge on hover and deepen to `0d265e` on press. Selection illuminates to `1a428e` with a 2px `e8be4e` gold outline and the existing marker. Disabled recedes to deep royal-navy `091c4a` with a 1px `223c70` edge and cool steel-blue text. |
 | Grouped actions | System Menu, numbered slots, settings choices, help pagination, window recovery and preview tabs use royal sapphire `123274` with a calm `2f579e` cobalt edge inside the enclosing panel, illuminating to `1a428e` + 2px `e8be4e` gold when selected. | List and menu rows have no separate hover-only highlight (`hover` matches `normal` and selected states); moving the pointer directly updates the single illuminated gold selected state (`#2786`). Custom battle and service lists share the same unified selection rule. |
 | Selected and available | `ffe68f`, plus `›`/`▸`, `e8be4e` outline or original selected raster | Exactly one current choice per input owner. Pointer hover is not command submission. |
 | Unavailable | `7b92b8`, explicit unavailable wording and actual reason | Focus may still mark an inspectable disabled option; never recolor it as available. Do not fade the whole panel and its explanation. |
@@ -251,25 +252,41 @@ High-resolution gameplay decouples **world framing** (canvas 0) from **UI logica
 - **Horizontal safe area (`MenuArea`):** `width = min(1920, uiSize.X)` centered horizontally while
   preserving the full logical UI height `uiSize.Y`. On 16:9 clients (`1600×900` fit, `1920×1080`,
   `2560×1440`, `3840×2160`), `uiSize` is `1920×1080` and edge anchors stay identical across
-  resolutions (for example, the bottom status bar top edge stays near 9/10 of screen height, and
-  the top-right Menu button stays at the 32-unit inset instead of floating inward). On slightly
-  taller windowed near-4K clients (`3560×2089`, `uiScale ≈ 1.854`, `uiSize ≈ 1920×1127`) the full
-  logical height keeps bottom/top anchors consistent; on ultrawide clients (`3440×1440`,
-  `uiScale ≈ 1.333`, `uiSize = 2580×1080`) the centered 1920-wide safe zone keeps corner HUDs
+  resolutions (the split bottom `ActionHintBar` aligns to `StoryDialoguePanel`'s centered 1440-unit
+  rail and stays locked at `ui_h - 26` with top edge at `972/1080`, while top gameplay anchors use
+  the clean 32-unit `GameplayInset` with zero top-right avoidance tax).
+  On slightly taller windowed near-4K clients (`3560×2089`, `uiScale ≈ 1.854`, `uiSize ≈ 1920×1127`)
+  the full logical height keeps bottom/top anchors consistent; on ultrawide clients (`3440×1440`,
+  `uiScale ≈ 1.333`, `uiSize = 2580×1080`) the centered 1920-wide safe zone keeps HUD bars and docks
   within comfortable reach while the world fills the full ultrawide viewport.
-- **Large-text Menu button & reservation:** `SystemMenuEntry` uses comfortable 36-unit vertical
-  padding (`MenuMinWidth = 180`, `MenuHeight = 72`, growing horizontally if `GetCombinedMinimumSize()`
-  exceeds `180`), with `MenuClearance = 24` (`BelowMenu = 128`) for docked right-hand service and
-  decision stacks.
-- **Stable footer & unified consumers:** `ContextHint` always honors `UseMenuArea` regardless of
-  whether the Adventure shortcut button is currently visible (eliminating vertical jumps between
-  idle and movement). `StoryDialoguePanel`, `FieldGuidanceView`, `FieldServiceMenu`,
-  `FieldChoicePanel`, `FieldPackPanel`, `ChurchServiceView`, `BattleMenuLayout`,
-  `BattleInspectionView`, `BattleInspectionOptions`, and `BattleSceneView` all read `UiRect` /
-  `MenuArea` in logical UI space, converting world-space subject rectangles via
-  `PresentationCanvas.WorldRectToUi` and routing custom pointer input through
-  `PresentationCanvas.WithUiInput` / `ToUiPoint` (while battle board tile picking remains in
-  native canvas-0 coordinates).
+- **Split gold-framed bottom `ActionHintBar` & released top-right inset (`#2787`):** `ActionHintBar`
+  on `PresentationCanvas.Host` retires the floating top-right `180×72` button and `BelowMenu = 128`
+  tax (`BelowMenu = 32`), anchoring a split bottom dock aligned to `StoryDialoguePanel`'s 1440-unit
+  horizontal rail (`ActionBarMaxWidth = 1440`, `ActionBarBottomInset = 26`, `ActionBarHeight = 82`,
+  `ActionBarGap = 12`, `AboveActionBar = 120`): a gold-framed content-hugging left `HintCapsule`
+  (`StoryTheme.PanelFrame(18, 12)`, dark-navy `KeycapPillStyle()` badges + `29px` verbs), an open
+  transparent click-through center, and a matching gold-framed right `ActionCapsule`
+  (`StoryTheme.PanelFrame(16, 12)`) hosting clickable `FieldMenuShortcut` and `SystemMenuEntry`
+  buttons built with the shared tactile bottom-bar template (`StoryTheme.CreateActionBarButton`,
+  embedding a matching `29px` keycap pill + `36px` title). `MemberPageView`'s `PartyFooter` uses the same
+  3-paradigm keycap-pill strip and tactile bottom-bar button template (primary Confirm action +
+  secondary Back/Close). Right-hand field/service/battle stacks anchor at `32` from top and clear
+  `AboveActionBar = 120` from bottom; `StoryDialoguePanel` automatically lifts `12px` above
+  `ActionHintBar` when using default placement (`LayoutRegion is null`). Both `ActionHintBar` and
+  `MemberPageView` render live paradigm keycap badges for `KeyboardMouse` (`WASD` / `L-Click` /
+  `R-Click` / `Esc`), `KeyboardOnly` (`Arrows` / `Z` / `X` / `Esc`), and `Gamepad` (active
+  controller layout). Migrating remaining modal/page internal footer hints into `ActionHintBar` is
+  tracked by [#2793](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2793).
+- **Unified consumers & preview toolbar:** `ActionHintBar` always anchors in `MenuArea` regardless
+  of whether the Adventure shortcut is visible (eliminating vertical jumps between idle and
+  movement). `StoryDialoguePanel`, `FieldGuidanceView`, `FieldServiceMenu`, `FieldChoicePanel`,
+  `FieldPackPanel`, `ChurchServiceView`, `BattleMenuLayout`, `BattleInspectionView`,
+  `BattleInspectionOptions`, and `BattleSceneView` all read `UiRect` / `MenuArea` in logical UI
+  space, converting world-space subject rectangles via `PresentationCanvas.WorldRectToUi` and
+  routing custom pointer input through `PresentationCanvas.WithUiInput` / `ToUiPoint` (while battle
+  board tile picking remains in native canvas-0 coordinates). `DesignPreview` uses an `88px` top
+  toolbar (`56px` controls with `16px` top/bottom margin) and includes an input paradigm preview
+  toggle (`KeyboardMouse` / `KeyboardOnly` / `Gamepad`).
 
 Recompute scale, oversampling, geometry and hits together on mount, resize and recovery, including
 while covered. Restore the same caller, selection, draft and readable scroll position. Expire
@@ -303,9 +320,9 @@ See [current geometry ownership](ui-architecture.md#geometry-and-resources),
 [relative placement methods](../verification/host.md#relative-menu-placement-2457) and
 [accepted native observations](../evidence/host-verification-records.md#relative-menu-placement-2457).
 The observations used injected Godot events. Desktop mouse delivery in this matrix,
-mixed-DPI picking and sustained reading comfort remain **Unknown**. The separate
-[#2434 pointer report](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)
-remains open.
+mixed-DPI picking and sustained reading comfort remain **Unknown**. The separate [#2434 pointer report](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)
+tracked the retired top-right floating button; bottom-bar picking on scaled near-4K desktop clients
+remains **Unknown** until verified with physical desktop mouse delivery.
 
 ## Motion, composition and modal ownership
 

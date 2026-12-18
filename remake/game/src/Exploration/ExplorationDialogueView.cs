@@ -15,14 +15,10 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 internal sealed partial class ExplorationDialogueView : Control
 {
     internal StoryDialoguePanel Panel { get; } = new() { Name = "DialoguePanel", JourneyChoices = true };
-    internal HBoxContainer MenuEntry { get; } = new() { Name = "FieldMenuShortcut", Alignment = BoxContainer.AlignmentMode.End,
-        CustomMinimumSize = new(320, 0), MouseFilter = MouseFilterEnum.Ignore };
-    internal Label MenuBinding { get; } = FieldServiceMenu.HintLabel("FieldMenuEntry");
-    internal Label MenuTitle { get; } = FieldServiceMenu.ReadingLabel("FieldMenuTitle");
     private readonly Label _operationHint = FieldServiceMenu.HintLabel("Help");
-    private ContextHint _context = null!;
-    internal void HideContextHint() => _context.Hide();
+    internal void HideContextHint() { }
     internal Label ActiveHint => Panel.Visible ? Panel.Hint : _operationHint;
+    internal string StatusNotice { get; private set; } = "";
     private Label _dialogue => Panel.Body;
     private TextWindow? _textWindow;
     private bool _fieldTextProjection;
@@ -35,12 +31,8 @@ internal sealed partial class ExplorationDialogueView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Ignore;
-        MenuEntry.AddThemeConstantOverride("separation", 12);
-        MenuBinding.AutowrapMode = MenuTitle.AutowrapMode = TextServer.AutowrapMode.Off;
-        MenuEntry.AddChild(MenuBinding); MenuEntry.AddChild(MenuTitle);
-        _context = new ContextHint { Name = "ContextHint", Action = MenuEntry, OperationHint = _operationHint, UseMenuArea = true };
-        _context.Text.Name = "ContextBody";
-        AddChild(Panel); AddChild(_context);
+        _operationHint.Hide();
+        AddChild(Panel); AddChild(_operationHint);
         _dialogue.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
     }
     internal void Present(GameSession session, GameInput input, WorldViewportLayout viewport, bool battleMounted, bool revealed, bool canAccelerate, bool automaticOpening, bool canSkipDialogue)
@@ -215,10 +207,8 @@ internal sealed partial class ExplorationDialogueView : Control
         if (!Panel.Visible && ReturnNotice.Length > 0) status = JoinNotices(ReturnNotice, status);
         if (input.Settings.ShowDebugDiagnostics && (Panel.Visible || current.Story.Wait is FieldSearchWait) && GameText.Language == "zh-CN" && FallbackReason is { } bodyReason)
             status = JoinNotices(status, GameText.Get("localization.fallback", bodyReason));
-        _context.Text.Text = status;
+        StatusNotice = status;
         _operationHint.Text = hint;
-        _context.Arrange(PresentationCanvas.UiRect(this).Size);
-        if (Panel.Visible || battleMounted && !BattleEntrySkip.Eligible(current)) _context.Hide();
         Panel.SetFooter(hint, status);
     }
 

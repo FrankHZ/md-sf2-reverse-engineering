@@ -807,7 +807,7 @@ msgid "party.prepare"
 msgstr "整备…"
 
 msgid "party.close"
-msgstr "关闭 ×"
+msgstr "关闭"
 
 msgid "party.kills"
 msgstr "击杀"
@@ -4598,3 +4598,87 @@ msgstr "本场战斗无法中断存档。"
 
 msgid "bonus.quit-refused"
 msgstr "退出（无法中断存档）"
+
+msgid "input.badge.arrows"
+msgstr "方向键"
+
+msgid "input.badge.pad-move"
+msgstr "摇杆/十字键"
+
+msgid "input.badge.left-click"
+msgstr "左键"
+
+msgid "input.badge.right-click"
+msgstr "右键"
+
+msgid "actionbar.move"
+msgstr "移动"
+
+msgid "actionbar.select"
+msgstr "选择"
+
+msgid "actionbar.confirm"
+msgstr "确认"
+
+msgid "actionbar.back"
+msgstr "返回"
+
+msgid "actionbar.talk"
+msgstr "交谈"
+
+msgid "actionbar.caravan"
+msgstr "旅车"
+
+msgid "actionbar.search"
+msgstr "搜索"
+
+msgid "actionbar.continue"
+msgstr "继续"
+
+msgid "actionbar.reveal"
+msgstr "显示全文"
+
+msgid "actionbar.more"
+msgstr "下页"
+
+msgid "actionbar.skip"
+msgstr "跳过"
+
+msgid "actionbar.no"
+msgstr "否"
+
+msgid "actionbar.accelerate"
+msgstr "按住加速"
+
+msgid "actionbar.battle-stop"
+msgstr "原地行动"
+
+msgid "actionbar.battle-inspect"
+msgstr "检视战场"
+
+msgid "actionbar.battle-return-move"
+msgstr "重选落点"
+
+msgid "actionbar.battle-target"
+msgstr "切换目标"
+
+msgid "actionbar.battle-execute"
+msgstr "执行"
+
+msgid "actionbar.battle-map"
+msgstr "浏览单位"
+
+msgid "actionbar.battle-details"
+msgstr "详情"
+
+msgid "actionbar.battle-return"
+msgstr "返回移动"
+
+msgid "actionbar.member-browse"
+msgstr "浏览 · {0}"
+
+msgid "actionbar.member-pane"
+msgstr "切换区域"
+
+msgid "actionbar.member-switch"
+msgstr "切换队员"

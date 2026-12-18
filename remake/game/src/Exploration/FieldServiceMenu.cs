@@ -74,7 +74,7 @@ internal sealed partial class FieldServiceMenu : Panel
             _reason.Size = _hint.Size = new(inner - 16, 0);
         }
         float height = Math.Min(_notes.GetCombinedMinimumSize().Y,
-            Math.Max(64, area.Size.Y - StoryTheme.BelowMenu - margin - top - 16));
+            Math.Max(64, area.Size.Y - StoryTheme.BelowMenu - StoryTheme.AboveActionBar - top - 16));
         _reading.Position = new(16, top); _reading.Size = new(inner, height);
         Size = new(width, top + height + 16);
 
@@ -160,7 +160,7 @@ internal sealed partial class FieldChoicePanel : Panel
         float footer = _hint.GetMinimumSize().Y + 24;
         float desired = _title.GetMinimumSize().Y + choices.Select((_, i) => _rows[i].Row.CustomMinimumSize.Y + 8).Sum() + 48 + footer + descriptionSpace;
         var area = PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
-        Size = new(width, Math.Min(Math.Max(320, desired), area.Size.Y - StoryTheme.BelowMenu - StoryTheme.GameplayInset));
+        Size = new(width, Math.Min(Math.Max(320, desired), area.Size.Y - StoryTheme.BelowMenu - StoryTheme.AboveActionBar));
         Position = DockPlacement.DockRight(area, width);
         _scroll.Position = new(16, 16); _scroll.Size = new(width - 32, Math.Max(80, Size.Y - footer - descriptionSpace - 32));
         _description.Position = new(16, Size.Y - footer - descriptionSpace);
@@ -246,7 +246,7 @@ internal sealed partial class FieldPackPanel : Panel
             y += height + 8;
         }
         var area = PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
-        Size = new(528, Math.Min(y + 32, area.Size.Y - StoryTheme.BelowMenu - StoryTheme.GameplayInset));
+        Size = new(528, Math.Min(y + 32, area.Size.Y - StoryTheme.BelowMenu - StoryTheme.AboveActionBar));
         Position = DockPlacement.BesideLeft(beside, Size.X);
     }
     internal void Wheel(int step) { _scroll.ScrollVertical += step; InvalidatePointer(); }

@@ -21,19 +21,28 @@ func run() -> void:
     await walk(Vector2i(5,13),"Ribble weapon counter")
     if not issue.is_empty(): check(false,issue); finish(); return
     await key(KEY_UP); await frames(16)
-    var frame := find("ContextHint") as Control
-    var caption := frame.find_child("Help", true, false) as Label
+    var bar := find("ActionHintBar") as Control
+    var capsule := bar.find_child("HintCapsule", true, false) as Control
+    var items_row := bar.find_child("HintItems", true, false) as Control
     var adventure := find("FieldMenuShortcut") as Control
-    var keyboard := caption.text
-    check("F5" in keyboard and "Q" in keyboard and caption.get_theme_font_size("font_size") == preload("res://probes/settings_navigation.gd").HINT_SIZE,"editor-installed Talk and Accelerate at counter")
+    var hint_labels := items_row.find_children("*", "Label", true, false).filter(func(n): return n is Label and n.is_visible_in_tree())
+    var keyboard: String = str(observation(host, "ReadSettingsHostObservationJson").actionBar.summary)
+    check("F5" in keyboard and "Q" in keyboard and not hint_labels.is_empty()
+        and (hint_labels[0] as Label).get_theme_font_size("font_size") == preload("res://probes/settings_navigation.gd").HINT_SIZE,
+        "editor-installed Talk and Accelerate at counter")
     var motion := InputEventJoypadMotion.new(); motion.device = 4; motion.axis = JOY_AXIS_RIGHT_Y; motion.axis_value = -1
     Input.parse_input_event(motion); await frames(4)
-    check(caption.text != keyboard and state().acceleration.rate == 1.5 and "↑" in caption.text,"signed controller alternative actually accelerates at counter")
-    check(frame.get_global_rect().encloses(caption.get_global_rect()) and not adventure.get_global_rect().intersects(caption.get_global_rect()),"mapped counter cues fit beside the field shortcut")
+    var pad_summary: String = str(observation(host, "ReadSettingsHostObservationJson").actionBar.summary)
+    check(pad_summary != keyboard and state().acceleration.rate == 1.5 and "↑" in pad_summary,
+        "signed controller alternative actually accelerates at counter")
+    check(bar.get_global_rect().encloses(capsule.get_global_rect()) and not adventure.get_global_rect().intersects(capsule.get_global_rect()),
+        "mapped counter cues fit beside the field shortcut")
     motion.axis_value = 0; Input.parse_input_event(motion); await frames(4)
     var mouse_motion := InputEventMouseMotion.new(); mouse_motion.position = Vector2(68,85); mouse_motion.relative = Vector2(13,2)
     Input.parse_input_event(mouse_motion); await frames(4)
-    check(caption.text == keyboard and state().acceleration.rate == 1,"mouse restores keyboard hints without interacting")
+    var pc_summary: String = str(observation(host, "ReadSettingsHostObservationJson").actionBar.summary)
+    check("Q" in pc_summary and not "↑" in pc_summary and state().acceleration.rate == 1,
+        "mouse restores PC hints without interacting")
     await key(KEY_ENTER)
     for frame_index in 300:
         if state().get("wait") == "ShopWait": break

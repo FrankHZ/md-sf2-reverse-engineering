@@ -115,13 +115,15 @@ observation contracts. [Theme](../../game/src/UI/StoryTheme.cs) ·
 toggling between `CanvasItems` and `Disabled`. `PresentationCanvas` scales its Battle, Field and
 Host `CanvasLayer` roots by `UiScale` (`min(W/1920, H/1080)` above 1080p, `1.0` otherwise), sizes
 each `Content` root to `UiRect`, sets `Viewport.OversamplingOverride` for crisp dynamic fonts, and
-computes the horizontally capped `MenuArea` (`min(1920, uiWidth)`) and large-text `MenuButtonRect`
-/ `MenuReservation` (`≥ 180×72`, `BelowMenu = 128`). `GameRoot` places the native Menu from its
-live minimum size, converts custom pointer events into logical UI space via `WithUiInput` /
-`ToUiPoint` (while battle board picking stays in native world pixels), and invalidates old
-gestures when the viewport or client transform changes. Field and service presenters convert
-world-space subject rectangles through `WorldRectToUi` and arrange inside `UiRect` / `MenuArea`;
-`ContextHint` keeps one fixed vertical placement across idle and movement.
+computes the horizontally capped `MenuArea` (`min(1920, uiWidth)`) and bottom `ActionBarRect`
+(`ActionBarMaxWidth = 1440`, `ActionBarBottomInset = 26`, `AboveActionBar = 120`, `BelowMenu = 32`,
+empty top-right `MenuReservation`). `GameRoot` hosts the split gold-framed `ActionHintBar`
+(containing `HintCapsule`, `FieldMenuShortcut`, and `SystemMenuEntry`), converts custom pointer
+events into logical UI space via `WithUiInput` / `ToUiPoint` (while battle board picking stays in
+native world pixels), and invalidates old gestures when the viewport or client transform changes.
+Field and service presenters convert world-space subject rectangles through `WorldRectToUi` and
+arrange inside `UiRect` / `MenuArea`; `ActionHintBar` keeps one fixed bottom rail across idle,
+movement, dialogue, and menus.
 [Shared geometry](../../game/src/UI/PresentationCanvas.cs) ·
 [Host mount/resize](../../game/src/GameRoot.cs) ·
 [Placement rule and scope](ui-design-language.md#relative-menu-placement-at-high-resolution-2457)

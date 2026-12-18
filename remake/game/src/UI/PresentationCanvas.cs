@@ -81,19 +81,21 @@ internal sealed partial class PresentationCanvas : CanvasLayer
         return new(uiRect.Position.X + (uiRect.Size.X - width) / 2f, uiRect.Position.Y, width, uiRect.Size.Y);
     }
 
-    internal static Rect2 MenuButtonRect(Rect2 uiRect, Vector2? minimum = null)
+    internal static Rect2 ActionBarRect(Rect2 uiRect, float height = StoryTheme.ActionBarHeight)
     {
         var area = MenuArea(uiRect);
-        float width = Mathf.Max(StoryTheme.MenuMinWidth, Mathf.Ceil(minimum?.X ?? 0));
-        float height = Mathf.Max(StoryTheme.MenuHeight, Mathf.Ceil(minimum?.Y ?? 0));
-        return new(area.End.X - StoryTheme.GameplayInset - width, area.Position.Y + StoryTheme.GameplayInset, width, height);
+        float width = Mathf.Min(StoryTheme.ActionBarMaxWidth, area.Size.X - 2 * StoryTheme.GameplayInset);
+        return new(area.GetCenter().X - width / 2f, area.End.Y - StoryTheme.ActionBarBottomInset - height, width, height);
     }
 
-    internal static Rect2 MenuReservation(Rect2 uiRect, Vector2? minimum = null) =>
-        MenuButtonRect(uiRect, minimum).GrowSide(Side.Bottom, StoryTheme.MenuClearance);
+    internal static Rect2 ActionBarReservation(Rect2 uiRect, float height = StoryTheme.ActionBarHeight) =>
+        ActionBarRect(uiRect, height).GrowSide(Side.Top, StoryTheme.ActionBarGap);
+
+    // Top-right persistent SystemMenuEntry has moved into the bottom ActionHintBar; no top-right tax remains.
+    internal static Rect2 MenuReservation(Rect2 uiRect, Vector2? minimum = null) => default;
 
     internal static float ClearMenuTop(Rect2 bounds, Rect2 reservation) =>
-        bounds.Intersects(reservation) ? reservation.End.Y : bounds.Position.Y;
+        reservation.HasArea() && bounds.Intersects(reservation) ? reservation.End.Y : bounds.Position.Y;
 
     internal static void SyncAll(Node root)
     {
