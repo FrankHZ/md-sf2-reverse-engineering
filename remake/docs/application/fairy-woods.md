@@ -40,8 +40,12 @@ with a controlled campaign start at Map23 (30,24), first twelve active, initiali
 Chinese instant text. Right opens the timed invitation. Accept to see the clock in the
 round panel. Movement and action selection advanced with stable revisions. System menu
 and inspection held the step count, then normal play resumed. In English, Debug Auto
-Victory showed the unranked result and the next invitation still had no best. Native
-timed victory and cold Continue with trial data remain **Unknown**.
+Victory showed the unranked result and the next invitation still had no best.
+
+**Confirmed in a separate [native timed victory and cold Continue](../evidence/mid-late-showcase-e2e.md#battle44-fairy-woods).**
+An ordinary leader kill set the first record. Witch Continue restored the v18 field
+save and the next invitation showed the same best. The retry started at zero without
+repeating rewards. Native v19 battle Continue remains **Unknown**.
 The earlier verification below covers the underlying challenge before timing.
 
 ## Flow and deliberate variation

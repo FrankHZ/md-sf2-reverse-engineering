@@ -10,6 +10,93 @@ The current request supersedes the long campaign plan. It requires neither
 cross-case continuity nor grinding. Keep the earlier pilot and failures below
 as separate evidence. No recording, UI changes, balance or original parity claims.
 
+## Battle44 Fairy Woods
+
+[Timed trial #3087](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3087)
+uses the [journey clock](../application/fairy-woods.md#timing-and-records) on
+`0f89ee37dbe66bfe46108c1a1db1ba1b93a158dd`. Godot 4.7.2 Mono, Debug,
+SDK 10.0.405 and loaded CoreCLR 10.0.16. All three launches used the
+[registered selection](../content/metadata/selection.json), original crossing,
+empty Mods, zh-CN instant text, Original graphics, battle animations on,
+1920×1080 on an unshown desktop and Dummy audio. Each v2 connection checked
+the launcher PID, reader-bound UUID (12 selected paths and two empty overrides)
+and deployed adapter MVID `5770ecfe-a33f-4689-b7f6-4ba73001b56b` before input.
+A local observer read visible labels from Main. The v2 state also reports
+`menu.layout.contextText`, `contextVisible`, `pacing.steps` and field `dialogue`. No image or audio capture.
+
+### Controlled start and replay
+
+Use the [early village flags](../application/battle19-village.md#return-after-creed)
+with only F32–34 active. In a local managed fixture read the reviewed empty
+`FrozenCampaignSelection` through `OpeningNewGameReader` with seeds
+305441741/305397760. Keep its roster, gear, MP, spells and custody. Before
+`GameSession.Start`, set Bowie, Sarah and Chester to level 20, HP and max HP 120,
+base ATT 110, DEF 90, AGI 80. Use 2,000 gold, targeting 0, Map3 refuge, step
+counter 0, Map23 (30,24) facing Up (1), speed 32 and no program override.
+Service ordinary field ticks and pending `EntitySpriteReady` acknowledgements.
+Earlier attempts to capture before settlement failed on pending actions and
+sprites. After two ticks, `QueryFieldSnapshot` and `CaptureFieldSnapshot`
+supplied a v8 record for `OpeningSaveJson.WriteRecord`. No save edits or live
+state overrides. The first Witch Continue loaded that fixture. Ordinary System →
+Save and Return then published the separate **pre-entry slot 1** for replay.
+
+For [#2810](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2810),
+use a copy of this numbered slot and its preferences on the same build. From
+the checkout root after [controlled setup](../development-and-verification.md#locked-net-workflow),
+set `$seed` to the retained directory and use a fresh run and unused port.
+For manual play the operator can add `--foreground`.
+
+```powershell
+& uv run --locked python remake/tools/debug_dev.py --entry --journey --port 43087 --run-dir (Join-Path $run 'take') --fixture-slot (Join-Path $seed 'slot1.json') --settings (Join-Path $seed 'settings.json')
+```
+
+1. Continue slot 1 at the Witch. Step Right once. Let 60000 show `最佳成绩　--:--`,
+   advance the dialogue and choose Yes (Left, Confirm). At the first movement
+   decision keep the full width for two seconds. The round label can switch
+   sides with the active unit. It advances while deciding and can disappear
+   during combat scenes.
+2. Move north using arrows, Confirm (`Enter`) and choose Stay (`Space`) at
+   the end of each move. Advance combat readings with Confirm. In the observed
+   fight Sarah went Left, Up ×3 to (10,26). One further Up exceeded her range.
+   Confirm and Stay worked there. Bowie took the centre and Sarah the west.
+   Chester's first five stops were (11,24), (14,20), (14,14), (15,8) and
+   (13,3). Adjust for the live turn order, occupancy and leader position.
+3. Keep the decision before the last attack, then the result after the fade.
+   On round 6 Chester moved Left ×4 to (9,3) with Bubbling Ooze at (8,3).
+   Confirm, Attack (`F`), select the Ooze and confirm. Advance the messages
+   and hold 60003 before returning to the village. These are
+   [default keys](../player-guide.md) for the semantic actions tested.
+
+### Timed victory and cold Continue
+
+**Confirmed in the remake.** PID 34264 entered with F444 set, F544 clear
+and `回合 1 · 00:00`. The visible clock crossed 00:59 → 01:00 and showed
+01:59 on the last approach. Chester dealt 77 damage against 32 HP and
+received 49 EXP. The submit and field attach reported the same Victory
+sequence 2675, revision 1598. Gold rose once from 2,000 to 2,330.
+With only F544 of the pair set, 60003 read `本次用时　02:02` and
+`刷新了最佳纪录！`. Confirm returned control at Map23 (30,24) Left,
+both flags clear. System → Save → new slot → Save and Quit wrote **slot 3,
+v18** with `registers.fairyWoodsBest = 122`.
+
+After exit, PID 38760 used [entry with the same journey](../verification/debug-port.md#development-default)
+(`--entry --continue-journey` with fresh sibling logs) and Witch Continue
+(225 → slot 3 → 226 → 224). A new session matched the
+[pre-save comparison](../../tools/mid_late_showcase_journey.py) on pose,
+map, flags, refuge, raft, travel mode, step counter, party, lists, custody
+and gold. Right produced 60000 with `最佳成绩　02:02`. Both invitations
+and the result used zh-CN without fallback. Yes opened round 1 at 0 steps
+(00:00), then 88 steps (00:01). Chester moved the preview to (12,30).
+F444 was set, F544 clear, gold still 2,330 and Chester still had 49 EXP.
+Both numbered files stayed byte-identical through the cold visit.
+
+PID 14880 separately loaded the retained slot 1 alone in a fresh journey,
+saw the blank record and reached 00:00 with Bowie first instead of Sarah.
+Compare each run's result to its own save and next invitation. No fixed
+duration, turn order, natural campaign history, battle v19 cold restore or
+original timing claim. All three native Jobs drained with root exit 0.
+Godot reported 2, 4 and 2 leaked ObjectDB instances respectively on exit.
+
 ## Battle36 Prism Flowers
 
 [Video case #3061](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3061)
