@@ -284,7 +284,7 @@ internal sealed partial class BattleSceneView : Control
                 if (state.Phase == BattleScenePhase.ActionAnimation)
                 {
                     var sequences = (actor.IsAlly ? _allyVisual! : _enemyVisual!).Sequences;
-                    string sequence = state.Spell is not null || state.IsMonsterBreath || (_preparedAttackSpell || PreparedDesoul(state) || PreparedSummon(state)) && state.AttackItem is null || (PreparedDebuff(state) || PreparedBuff(state)) && state.EquipmentItem is null ? "cast" : state.Item is not null || state.AttackItem is not null || state.EquipmentItem is not null ? "item" : "attack";
+                    string sequence = state.Spell is not null || state.IsMonsterBreath || (_preparedAttackSpell || PreparedDesoul(state) || PreparedSummon(state)) && state.AttackItem is null || (PreparedDebuff(state) || PreparedBuff(state)) && state.EquipmentItem is null ? "cast" : state.Item is not null || state.GrowthItem is not null || state.AttackItem is not null || state.EquipmentItem is not null ? "item" : "attack";
                     if (sequence == "attack" && state.SpecialPhysicalAnimation) sequence = "special";
                     // battlesceneScript_PerformAnimation selects the ordinary sequence for these
                     // casters. Earlier packages expose it as ally idle or enemy attack.
@@ -684,6 +684,15 @@ internal sealed partial class BattleSceneView : Control
                 return LocalizedMessage("battle.heal.action", ActorName(state.Actor), DisplayNames.Spell(state.Spell.Spell), state.Spell.Spell.Level);
             if (SemanticMessage(state) is { } cureMessage) return cureMessage;
         }
+        if (state.GrowthItem is { } growthItem)
+        {
+            if (state.Phase == BattleScenePhase.ActionMessage)
+                return LocalizedMessage("battle.scene.item", ActorName(state.Actor), DisplayNames.Item(growthItem.ItemId, growthItem.Name));
+            if (state.GrowthNotice is not null) return SemanticMessage(state)!;
+            if (state.Phase == BattleScenePhase.ResultMessage)
+                return state.ReactionKind == "Ineffective" ? LocalizedMessage("prepare.growth.no-effect") :
+                    LocalizedMessage("prepare.growth." + growthItem.Effect.ToString().ToLowerInvariant(), state.Amount);
+        }
         if (state.Item?.CuresPoison == true && SemanticMessage(state) is { } itemCure)
             return itemCure;
         if (state.EquipmentRecoveryText is { } recoveryText)
@@ -926,7 +935,7 @@ internal sealed partial class BattleSceneView : Control
         equipmentWear = _state?.Wear.ToString(),
         spell = _state?.RecoveryEffect?.Spell ?? _state?.AttackSpell?.Spell ?? _state?.SupportSpell?.Spell ?? _state?.SilencedSpell,
         burstRockOrigin = _state?.ExplosionOrigin,
-        spellAnimationSelector = _state?.IsBurstRock == true ? 30 : AbsorbEffectView.Selector(_state) ?? BuffEffectView.Selector(_state) ?? DebuffSelector(_state) ?? _state?.AttackAnimationSelector ?? (_state?.AttackItem is not null || _state?.EquipmentItem is not null ? 0 : _state?.AttackSpell is { } attack ? attack.SourceAnimationSelector : _state is { Spell.IsAura: true, Healing: null } ? (int?)null : _state?.Laser is not null ? 149 : DetoxSelector(_state) ?? (_state?.RecoveryEffect is { } recoveryEffect ? 4 + 32 * (recoveryEffect.Spell.Level - 1) : _state?.Item is not null ? 0 : (int?)null)),
+        spellAnimationSelector = _state?.IsBurstRock == true ? 30 : AbsorbEffectView.Selector(_state) ?? BuffEffectView.Selector(_state) ?? DebuffSelector(_state) ?? _state?.AttackAnimationSelector ?? (_state?.AttackItem is not null || _state?.EquipmentItem is not null ? 0 : _state?.AttackSpell is { } attack ? attack.SourceAnimationSelector : _state is { Spell.IsAura: true, Healing: null } ? (int?)null : _state?.Laser is not null ? 149 : DetoxSelector(_state) ?? (_state?.RecoveryEffect is { } recoveryEffect ? 4 + 32 * (recoveryEffect.Spell.Level - 1) : _state?.Item is not null || _state?.GrowthItem is not null ? 0 : (int?)null)),
         healing = _state?.Healing is { } healing ? new { healing.Caller, healing.Remaining, healing.AtTimedInput,
             healing.LogicalComplete, healing.Delivered, healing.CastRequested, healing.CastFrame, healing.Fairy } : null,
         fairySprites = _fairyBodies.Concat(_fairyWings).Concat(_fairyDust).Where(sprite => sprite.Visible)

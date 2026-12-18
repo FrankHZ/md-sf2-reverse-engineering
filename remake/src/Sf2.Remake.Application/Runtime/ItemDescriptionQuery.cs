@@ -12,7 +12,10 @@ public enum ItemStoryPurpose { RibbleTree, DesktopEdge }
 public sealed record ItemDescriptionFacts(BattleWeaponDefinition? Weapon, RingStat? RingStat, byte RingBonus,
     bool HasMovementSound, bool? EquipEligible, bool CanBreakOnUse,
     FieldRecoveryEffect? FieldUse, HealingItemDefinition? Recovery, AttackItemDefinition? Attack,
-    SupportItemDefinition? Support, bool Retreat, ItemPromotionPurpose? Promotion, ItemStoryPurpose? StoryPurpose);
+    SupportItemDefinition? Support, bool Retreat, ItemPromotionPurpose? Promotion, ItemStoryPurpose? StoryPurpose)
+{
+    public GrowthItemEffect? BattleGrowth { get; init; }
+}
 
 // Read only. Equipment eligibility belongs to the holder. Promotion describes the material.
 public static class ItemDescriptionQuery
@@ -47,6 +50,6 @@ public static class ItemDescriptionQuery
             fieldUse,
             encounter?.HealingItems.GetValueOrDefault(item), encounter?.AttackItems.GetValueOrDefault(item),
             encounter?.SupportItems.GetValueOrDefault(item), encounter?.RetreatItems.ContainsKey(item) == true,
-            promotion, storyPurpose);
+            promotion, storyPurpose) { BattleGrowth = encounter?.GrowthItems.GetValueOrDefault(item)?.Effect };
     }
 }

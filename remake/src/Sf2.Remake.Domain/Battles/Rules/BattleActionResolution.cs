@@ -3,7 +3,7 @@ using Sf2.Remake.Domain.Gameplay.Sf2;
 
 namespace Sf2.Remake.Domain.Battles;
 
-internal enum BattleReactionKind { Damage, Dodge, Ineffective, Recovery, Resource, Status, CurseRecoil, InstantDeath }
+internal enum BattleReactionKind { Damage, Dodge, Ineffective, Recovery, Resource, Status, CurseRecoil, InstantDeath, Growth }
 internal sealed record BattleReaction(ActorRef Actor, ActorRef Target, string Action,
     BattleReactionKind Kind, ushort HpBefore, ushort HpAfter, byte MpBefore, byte MpAfter,
     bool Critical = false, int Amount = 0, ushort? StatusWrite = null, ushort? InflictedSleep = null,
@@ -25,6 +25,8 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
     HealingItemDefinition? Item = null, HealingSpellDefinition? Spell = null, RetreatPayment? Retreat = null, PrismLaserShot? Laser = null, AttackSpellDefinition? AttackSpell = null, SupportSpellDefinition? SupportSpell = null, SilencedCast? Silenced = null, int? AttackItemSlot = null, ushort? CasterCostStatus = null,
     AttackItemDefinition? AttackItem = null, EquipmentItemUse? EquipmentUse = null)
 {
+    internal GrowthItemDefinition? GrowthItem { get; init; }
+    internal IReadOnlyList<int> AppleGains { get; init; } = [];
     internal IReadOnlyList<BurstRockPass> Explosions { get; init; } = [];
     internal PhysicalInaction? Inaction { get; init; }
     internal int? MuddleMessage { get; init; }
@@ -35,6 +37,7 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
         OffensiveTargetSide side = OffensiveTargetSide.Opponents)
     {
         Require(MuddleMessage is null && Side == side);
+        Require(GrowthItem == admission.GrowthItem && (GrowthItem is null || action.Kind == BattleActionKind.Item));
         Require(Inaction is null || action.Kind == BattleActionKind.Physical && Silenced is null);
         Require(CasterCostStatus == (action.Kind == BattleActionKind.SupportSpell && SupportSpell is not null
             ? before.GetActor(actor).Status : (ushort?)null));
@@ -128,6 +131,10 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
                 target == actor && admission.RetreatItem is { } wing:
                 ValidateRetreatItem(before, actor, destination, retreatSlot, wing);
                 break;
+            case BattleActionKind.Item when action.Spell is null && action.ItemSlot is { } growthSlot &&
+                target == actor && GrowthItem is { } growth:
+                ValidateGrowthItem(before, actor, destination, growthSlot, growth);
+                break;
             case BattleActionKind.Item when action.Spell is null && action.ItemSlot is { } slot &&
                 target is { } recipient && admission.Item is { } item:
                 ValidateItem(before, actor, destination, slot, item, recipient);
@@ -143,6 +150,23 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
 
     private static void Require(bool valid)
     { if (!valid) throw new InvalidOperationException("Invalid prepared action transition."); }
+
+    private void ValidateGrowthItem(EngineBattleState before, ActorRef actor, MapPosition destination,
+        int slot, GrowthItemDefinition item)
+    {
+        var holder = before.GetActor(actor);
+        Require(holder.SourceLoadout!.Items[slot] == item.ItemId && before.Definition.GrowthItems.GetValueOrDefault(item.ItemId) == item &&
+            Spell is null && Item is null && Retreat is null && CompletionEffects.Count == 0);
+        uint seed = before.MainSeed;
+        List<BattleEffect> expected = [];
+        var (paid, reaction, gains) = BattleGrowthItems.Resolve(holder, item, slot, ref seed, expected);
+        Require(Reactions.SequenceEqual([reaction]) && AppleGains.SequenceEqual(gains) &&
+            ConstructionEffects.Take(expected.Count).SequenceEqual(expected) &&
+            ConstructionEffects.Skip(expected.Count).Select(e => e.Kind).SequenceEqual(["rng-exp-plus", "rng-exp-minus"]) &&
+            Reward == new BattleActionReward(actor, 1));
+        ValidateRandom(before, _ => true);
+        ValidateState(before, actor, destination, growth: paid);
+    }
 
     private void ValidateRetreatItem(EngineBattleState before, ActorRef actorRef, MapPosition destination,
         int slot, RetreatItemDefinition item)
@@ -160,7 +184,8 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
     }
 
     private void ValidateState(EngineBattleState before, ActorRef actor, MapPosition destination,
-        BattleSourceLoadout? consumedLoadout = null, bool allowGold = false, EngineBattleState? inventory = null, IReadOnlyDictionary<ActorRef, ushort>? statusWrites = null)
+        BattleSourceLoadout? consumedLoadout = null, bool allowGold = false, EngineBattleState? inventory = null, IReadOnlyDictionary<ActorRef, ushort>? statusWrites = null,
+        BattleActorState? growth = null)
     {
         // A stationary laser has no movement-range/occupancy-grid operation. Its
         // own ray admission also permits departed/off-crop targets.
@@ -184,11 +209,17 @@ internal sealed record BattleActionResolution(EngineBattleState Prepared, ActorR
             if (statusWrites is not null && statusWrites.TryGetValue(old.Actor, out ushort word)) afterDrops = afterDrops.With(status: word);
             if (old.Actor == actor && consumedLoadout is not null)
                 afterDrops = afterDrops.With(sourceLoadout: consumedLoadout, refreshStats: true);
+            if (growth is not null && old.Actor == actor)
+            {
+                // LevelUp builds a fresh read-only book. Compare its entries before record equality.
+                Require(candidate.Spells.SequenceEqual(growth.Spells));
+                afterDrops = growth.With(progress: growth.Progress! with { Spells = candidate.Spells });
+            }
             var expectedLoadout = afterDrops.SourceLoadout;
             bool changedLoadout = !ReferenceEquals(expectedLoadout, old.SourceLoadout);
             Require(ReferenceEquals(candidate.Deployment, old.Deployment) && candidate.Hp == old.Hp &&
                 candidate.Initialized == old.Initialized && candidate.SuperBase == old.SuperBase &&
-                candidate.Mp == old.Mp && candidate.Exp == old.Exp && candidate.Kills == old.Kills && candidate.Defeats == old.Defeats &&
+                candidate.Mp == old.Mp && candidate.Exp == (old.Actor == actor && growth is not null ? growth.Exp : old.Exp) && candidate.Kills == old.Kills && candidate.Defeats == old.Defeats &&
                 candidate.LastTarget == old.LastTarget && candidate.Attack == afterDrops.Attack && candidate.Status == afterDrops.Status &&
                 candidate.UsesInitialStats == afterDrops.UsesInitialStats &&
                 candidate.LastRefreshBits == afterDrops.LastRefreshBits && candidate.Facing == old.Facing &&

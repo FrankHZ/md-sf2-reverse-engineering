@@ -176,6 +176,7 @@ public sealed class PrivateBattleScenarioReader(string placementPath, string sce
             supportItems: PrivateBattleActionBindings.SupportItems(definitions))
         {
             RequiresConversionVisuals = requiresConversionVisuals,
+            GrowthItems = PrivateBattleActionBindings.GrowthItems(definitions).ToDictionary(item => item.ItemId).AsReadOnly(),
         };
         var inputStart = new BattleStartInput(encounterId, actorInputs, start.MainSeed, start.ThinkingSeed, start.Gold, start.Policy,
             deathCredit: battle.Poison ? new BattleDeathCredit(null) : null);

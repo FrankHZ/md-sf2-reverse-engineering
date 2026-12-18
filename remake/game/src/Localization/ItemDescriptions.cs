@@ -2,6 +2,7 @@ using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Domain.Battles;
+using Sf2.Remake.Domain.Gameplay.Sf2;
 
 namespace Sf2.Remake.GodotAdapter.Localization;
 
@@ -47,6 +48,14 @@ internal static class ItemDescriptions
 
     private static string BattleEffect(ItemDescriptionFacts facts)
     {
+        if (facts.BattleGrowth is { } growth)
+            return growth switch
+            {
+                GrowthItemEffect.Level => GameText.Get("item-description.self-level"),
+                GrowthItemEffect.Mp => GameText.Get("item-description.self-mp"),
+                _ => GameText.Get("item-description.self",
+                    GameText.Get("item-description.growth." + growth.ToString().ToLowerInvariant())),
+            };
         if (facts.Recovery is { } recovery)
         {
             if (recovery.CuresPoison) return GameText.Get("item-description.poison");

@@ -77,7 +77,7 @@ internal static class BattleChoices
                 !ValidItemAdmission(battle, actor, action, admission) ||
                 action.Kind == BattleActionKind.Stay && (admission.MinimumRange is not null || admission.MaximumRange is not null) ||
                 action.Kind != BattleActionKind.Healing && admission.Spell is not null ||
-                action.Kind != BattleActionKind.Item && admission.Item is not null ||
+                action.Kind != BattleActionKind.Item && (admission.Item is not null || admission.GrowthItem is not null) ||
                 action.Kind != BattleActionKind.Item && (admission.RetreatItem is not null || admission.AttackItem is not null || admission.SupportItem is not null) ||
                 action.Kind == BattleActionKind.Retreat && (admission.Retreat is not { } retreat ||
                     !battle.Definition.RetreatSpells.TryGetValue(action.Spell!.Value, out var knownRetreat) || retreat != knownRetreat ||
@@ -91,6 +91,10 @@ internal static class BattleChoices
     private static bool ValidItemAdmission(EngineBattleState battle, ActorRef actor, BattleActionRef action, BattleActionAdmission admission)
     {
         byte id = (byte)(battle.GetActor(actor).SourceLoadout!.Items[action.ItemSlot!.Value] & 127);
+        if (admission.GrowthItem is { } growth)
+            return admission is { Item: null, RetreatItem: null, AttackItem: null, SupportItem: null,
+                MinimumRange: 0, MaximumRange: 0 } && growth.ItemId == id &&
+                battle.Definition.GrowthItems.GetValueOrDefault(id) == growth;
         if (admission.SupportItem is { } support)
             return admission.Item is null && admission.RetreatItem is null && admission.AttackItem is null &&
                 support.ItemId == id && battle.Definition.SupportItems.GetValueOrDefault(id) == support &&
@@ -149,6 +153,8 @@ internal static class BattleChoices
             }
             if (admission.Item is { } recovery && (recovery.Effect != HealingItemEffect.RestoreHp || recovery.EquipmentEffect is not null) && (content is not null || requireContent))
                 RequireRecoveryItemContent(battle, actor, destination, recovery, target, content);
+            if (admission.GrowthItem is not null && (content is not null || requireContent))
+                RequireFriendlyItemContent(battle, actor, [patient], content, "growth-item-scene-content");
             if (admission.SupportItem is { } support && (content is not null || requireContent))
             {
                 if (!support.Effect.TargetsTeammates) RequireAttackItemContent(battle, actor, target, content);
