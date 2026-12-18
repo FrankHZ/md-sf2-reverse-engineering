@@ -130,6 +130,10 @@ internal static partial class GameText
     static GameText()
     {
         RegisterGuidance();
+        Arguments.Add("trial.invitation", 1);
+        Arguments.Add("trial.result", 2);
+        Arguments.Add("trial.record", 1);
+        Arguments.Add("trial.unranked", 0);
         Arguments.Add("smith.title", 1);
         Arguments.Add("smith.empty", 0);
         Arguments.Add("slot.place.dwarven-village", 0);
@@ -292,6 +296,18 @@ internal static partial class GameText
         catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         { return new(null, "overlay-unavailable"); }
     }
+    internal static string TrialTime(int seconds) =>
+        FormattableString.Invariant($"{seconds / 60:00}:{seconds % 60:00}");
+
+    internal static string FairyWoods(int id, FairyWoodsTrial trial)
+    {
+        if (id == 60000)
+            return Get("trial.invitation", trial.BestSeconds is int best ? TrialTime(best) : "--:--");
+        if (trial.ResultSeconds is not int result) return Get("trial.unranked");
+        return trial.NewBest ? Get("trial.record", TrialTime(result)) :
+            Get("trial.result", TrialTime(result), TrialTime(trial.BestSeconds!.Value));
+    }
+
     internal static DisplayResult Field(FieldTextWait wait, ExplorationDefinition definition)
     {
         DisplayResult result;

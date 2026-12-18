@@ -13,7 +13,7 @@ public sealed record SavedBattleStory(IReadOnlyList<int> Flags, IReadOnlyDiction
     short StepCounter, string EgressMap, int TextCursor, ExplorationTextSettings TextSettings,
     ExplorationDisplay Display, LogicalTextWindow LogicalText, LogicalView LogicalView,
     EntityRef? Speaker, bool? EntityServices, bool WindowFixPending, FieldReturnAnchor? SaveAnchor,
-    SavedBattleMusic Music, SavedBattlePlayer Player, SavedRaft? Raft = null);
+    SavedBattleMusic Music, SavedBattlePlayer Player, SavedRaft? Raft = null, int? FairyWoodsBest = null, int? FairyWoodsSteps = null);
 public sealed record BattleSaveData(SaveCompatibility Compatibility, int BattleRecipeRevision,
     SavedBattleRoute Route, BattleContinuationData Battle, SavedBattleStory Story, IReadOnlyList<byte>? EnemyDefinitions = null)
 {

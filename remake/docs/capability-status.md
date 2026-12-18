@@ -19,7 +19,7 @@ their feature owners.
 
 - **Private campaign.** The [registered selection](content/metadata/selection.json) covers
   Battle01–43, the Granseal ending, Witch farewell and Battle00 terminal. Battle44 is an
-  optional, untimed trial. The default crossing follows the original scripts. Select the
+  optional time trial. The default crossing follows the original scripts. Select the
   continuous voyage [at launch](quickstart.md) and keep separate saves for each route.
 - **Continuity.** The [campaign agreement](application/remaining-campaign-risk-baseline.md#chapter-handoffs)
   accepts the chapters and defined handoffs. One [managed party](application/ending-granseal-return.md#one-party-from-the-tower-through-credits)
@@ -57,7 +57,11 @@ their feature owners.
 
 ### Save compatibility
 
-The table covers New Game and writes with no outstanding Mithril orders.
+[Fairy Woods](application/fairy-woods.md#timing-and-records) uses v18 for field or Church
+records with a best time and v19 for battle saves with a best time or running trial.
+These versions also carry outstanding Mithril orders when present.
+
+The table covers New Game and writes without trial data or outstanding Mithril orders.
 
 | Record | Four difficulties | Legacy writes | Additional formats read as legacy Normal |
 | --- | --- | --- | --- |
@@ -65,7 +69,7 @@ The table covers New Game and writes with no outstanding Mithril orders.
 | Settled field or Church Record | v14 | v8 Normal, v11 Focused | v6 |
 | Regular battle Movement | v15 when next is 2–5, including a legacy active battle | v9 for two legacy Normal values, v12 for a legacy pair including Focused | v2, v4, v5, v7 |
 
-**Paid Mithril orders** select field or Church v16 and battle v17 until the last weapon is
+Without trial data, **paid Mithril orders** select field or Church v16 and battle v17 until the last weapon is
 collected. These formats carry four slots and explicit targeting choices, including legacy
 zero. Compatible [earlier formats](verification/battle-save.md#paid-mithril-orders) restore
 with empty orders. [Managed cold reads on both crossings](evidence/dwarven-village-voyage.md#orders-on-disk)
@@ -145,7 +149,7 @@ For transitions see the [battle handoff](application/pre-voyage-campaign.md#scen
 | **Return to a refuge in the field** | [Field rules](application/field-angel-wing.md#remake-behavior) · [Vehicle cases](evidence/field-angel-wing.md#vehicle-and-refuge-contexts) | On bound overworld maps 66–78, plain Angel Wing costs one item and no MP. Field EGRESS costs MP. Walking and raft Wing returns reached Ketto, Caravan EGRESS reached Hassan. Invalid landings refused before payment. Indoor Wing and battle retreat have separate rules. |
 | **Elven Village → Harpy Pond → Fairy Cave → Devil's Tail** | [Battle19/Village](application/battle19-village.md) · [Harpy Pond](application/harpy-pond-approach.md) · [Battle20/Elric](application/battle20-elric.md) · [Fairy Cave](application/fairy-cave.md) · [Battle21](application/battle21-devils-tail.md) | Elven Village and Battle19 are independent branches. Bilingual histories cover Battle19–21, Elric rescue, Fairy Cave rock and chests, and the post-Creed village return. |
 | **Upgraded repeat battles** | [Battle17](application/hassan-taros-road.md#upgraded-interception-on-the-northern-return) · [Battle19](application/battle19-repeat.md) · [Selection](../src/Sf2.Remake.Domain/Gameplay/Sf2/RepeatEnemySelection.cs) | The first replacement bands cover effective levels 27–36 for Battle17 and 29–38 for Battle19. Ordinary entries at 27 and 29 include saved choices and Continue. Higher draws can require missing definitions. Upgraded Battle14 and Battle21 remain outside demonstrated coverage. |
-| **Untimed Fairy Woods / Battle44** | [Trial flow and private candidate](application/fairy-woods.md) | Map23 invitation → Map24. Controlled native play covers ordinary leader victory, Map23 return, field Continue and fresh retry. Battle cold load used an explicit file. Managed cases cover hidden resets, defeat and paid retreat. Timer and best records remain deferred. |
+| **Fairy Woods / Battle44** | [Trial flow and private candidate](application/fairy-woods.md) | Map23 invitation → Map24. Controlled native play covers ordinary leader victory, Map23 return, field Continue and fresh retry. Battle cold load used an explicit file. Managed cases cover hidden resets, defeat and paid retreat. Native Chinese timing and pause checks complement managed outcome and record readback. |
 | **Creed Mansion → Desktop → Floor World → Willard → Restoration & Recruitment** | [Creed entry](application/creed-mansion-entry.md) · [Desktop](application/desktop-arrival.md) · [Battle22](application/desktop-battle22.md) · [Cotton Balloon/Floor World](application/cotton-balloon-floor-world.md) · [Willard/Battle23](application/willard-burrow-battle23.md) · [Restoration](application/creed-restoration.md) · [Evil Spirit](application/evil-spirit-consultation.md) · [Creed recruitment](application/creed-recruitment.md) · [Unchosen exit](application/creed-no-recruit-exit.md) · [Save audit](evidence/creed-stage1-engine-save-audit.md) | Bilingual histories cover shrinking, secondary layers, Battles22–23, Caravan services, restoration, consultation and different recruited companions. The unchosen exit, Fairy and later F22 choices have separate conditions. |
 | **Dwarven Mine → New Granseal Return → North Cliff → Ketto → Battle26 → Pacalon** | [Dwarven Mine](application/dwarven-mine-cannon.md) · [New Granseal return/Janet](application/new-granseal-return.md) · [Battle24](application/battle24-north-parmecia.md) · [North Cliff/Rohde](application/north-cliff-rohde.md) · [North Cave/Battle25](application/battle25-north-cave.md) · [Ketto](application/ketto-town.md) · [Battle26/Higins](application/battle26-higins.md) · [Pacalon](application/pacalon-first-visit.md) | Bilingual routes cover Cannon, Dynamite, Janet, Battles24–26, Rohde and Higins deployment, Ketto services, first drought-state Pacalon town and castle and exit to Map71. |
 | **Battle27 and Map74 west bridge approach** | [Battle27 / selected pair](application/battle27-tristan-approach.md#formal-selected-pair) | Normal and accelerated entry, FLAME with Original fallback, victory by defeating the leader, Mithril Search and battle/field cold Continue on the chapter build. |
@@ -193,7 +197,7 @@ For transitions see the [battle handoff](application/pre-voyage-campaign.md#scen
 | [Map3 → Battle01 → usable 5B return](../../docs/design/synthesis/milestones/map3-battle01-readiness.md#accepted-current-milestone) | **Accepted private milestone** | Keyboard A, modern clock, 7C/8D/10A. [Historical A10 and matrix verdicts](evidence/retained-comparisons.md#accepted-composition-review) retain Unavailable and `milestonePass=false`. |
 | [Campaign through ending](application/remaining-campaign-risk-baseline.md#chapter-handoffs) | **Accepted chapter handoffs** | The [trace](#campaign-feature-trace) separates managed inheritance, native segments, debug victories, cold reads and bonus return. Natural complete play and all optional recruits together remain **Unknown**. |
 | [Save/Load and Continue](application/battle-save-and-continue.md) | **Implemented at eligible boundaries** | [Compatibility](#save-compatibility) applies to all slots. Historical v6 field and v2 battle observations describe their producing builds. Busy or unrepresentable visits cannot be suspended. |
-| [Search and special mechanics](application/campaign-field-search.md#map-and-setup-inventory) | **Implemented for bound callers** | [Optional areas and callbacks](application/campaign-optional-area-coverage.md#accepted-scope-and-remaining-work), [Battle35 hidden upgrade sampling](application/battle35-roft-return.md#completed-re-entry-and-hidden-upgrade-sampling), mode-1 hidden spawning and unobserved repeat variants remain open. [Battle44 timing and records](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2471) are deferred. |
+| [Search and special mechanics](application/campaign-field-search.md#map-and-setup-inventory) | **Implemented for bound callers** | [Optional areas and callbacks](application/campaign-optional-area-coverage.md#accepted-scope-and-remaining-work), [Battle35 hidden upgrade sampling](application/battle35-roft-return.md#completed-re-entry-and-hidden-upgrade-sampling), mode-1 hidden spawning and unobserved repeat variants remain open. |
 | [Presentation](application/camera-composition-review.md#closeout-decision) | **Reviewed groups only** | Opening framing, Nazca cabin, Peter staging and Granseal effect removal have bounded checks. [Voyage art](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406), [map feedback review](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2510) and [windowed close-up design](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3017) are separate. |
 | [Original parity](evidence/retained-comparisons.md) | **Unknown** | Hardware 8C frames, timing, palette and audio remain open. Preserve the [twelve unresolved comparisons](domain/special-mechanics-design.md) from #1047. |
 | Legacy `public-synthetic` and `private-local` profiles | **Retired at M5** | Removed with the reference runtime. |

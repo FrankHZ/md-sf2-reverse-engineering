@@ -141,8 +141,9 @@ public sealed class StoryState
         bool battleRequest = false, MapId? egressMap = null, FieldPlayerBinding? fieldPlayer = null, BattleEntrySkipState? entrySkip = null, FieldReturnAnchor? saveAnchor = null,
         IReadOnlyDictionary<string, string>? names = null, Battles.DefeatedProgramState? defeatedScene = null, RaftBerth? raft = null, StoryItemReceipt? itemReceipt = null, byte? dialogueItem = null,
         int? mapMusicReturnDepth = null, DialogueSegmentSkipState? segmentSkip = null, Battles.BattleEntryProgramState? entryScene = null,
-        int? removedPartyMember = null, EndingWitchState? ending = null, int? returnRevealDepth = null)
+        int? removedPartyMember = null, EndingWitchState? ending = null, int? returnRevealDepth = null, FairyWoodsTrial fairyWoods = default)
     {
+        FairyWoods = fairyWoods;
         Ending = ending;
         RemovedPartyMember = removedPartyMember;
         DialogueItem = dialogueItem;
@@ -230,6 +231,16 @@ public sealed class StoryState
     // Finite csc51 result, reset by every forced-participation instruction; not durable save state.
     public int? RemovedPartyMember { get; }
     public EndingWitchState? Ending { get; }
+    public FairyWoodsTrial FairyWoods { get; private set; }
+
+    // Pacing changes no command, wait or collection. Share the immutable story operands.
+    internal StoryState AdvanceTrial(int steps)
+    {
+        var copy = (StoryState)MemberwiseClone();
+        copy.FairyWoods = FairyWoods with { Steps = steps };
+        return copy;
+    }
+
     internal StoryState Copy(ProgramLocation? cursor, ProgramWait? wait = null,
         IEnumerable<int>? flags = null, IEnumerable<ProgramLocation>? callers = null, int? textCursor = null,
         ProgramContinuation? continuation = null, ExplorationBattleRoute? enteringBattle = null,
@@ -247,7 +258,7 @@ public sealed class StoryState
         DialogueSegmentSkipState? segmentSkip = null, bool clearSegmentSkip = false,
         Battles.BattleEntryProgramState? entryScene = null, bool clearEntryScene = false, bool clearLogicalView = false,
         int? removedPartyMember = null, bool clearRemovedPartyMember = false, EndingWitchState? ending = null, bool clearEnding = false, bool clearFieldPlayer = false,
-        int? returnRevealDepth = null, bool clearReturnReveal = false) =>
+        int? returnRevealDepth = null, bool clearReturnReveal = false, FairyWoodsTrial? fairyWoods = null) =>
         new(flags ?? Flags, cursor, callers ?? Callers, wait, textCursor ?? TextCursor,
             continuation ?? Continuation, clearEnteringBattle ? null : enteringBattle ?? EnteringBattle, returnAnchor ?? ReturnAnchor,
             textWindow ?? TextWindow, simulationTick ?? SimulationTick, partyLists ?? PartyLists, null,
@@ -262,7 +273,7 @@ public sealed class StoryState
             clearMapMusicPending ? null : mapMusicReturnDepth ?? MapMusicReturnDepth,
             clearSegmentSkip ? null : segmentSkip ?? SegmentSkip, clearEntryScene ? null : entryScene ?? EntryScene,
             clearRemovedPartyMember ? null : removedPartyMember ?? RemovedPartyMember, clearEnding ? null : ending ?? Ending,
-            clearReturnReveal || clearEnteringBattle ? null : returnRevealDepth ?? ReturnRevealDepth);
+            clearReturnReveal || clearEnteringBattle ? null : returnRevealDepth ?? ReturnRevealDepth, fairyWoods ?? FairyWoods);
 }
 
 public sealed record ExplorationEntity(EntityRef Entity, EntityMotionState Motion, bool Visible,

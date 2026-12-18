@@ -100,6 +100,13 @@ internal sealed partial class BattleCommandMenu : Control
         return activated is not null ? (activated, true) : null;
     }
 
+    internal void ShowRound(SessionSnapshot current)
+    {
+        string round = GameText.Get("battle.context", current.Battle.Round);
+        _layout.Context.Text = current.Story.FairyWoods.Seconds is int time
+            ? $"{round} · {GameText.TrialTime(time)}" : round;
+    }
+
     internal void Present(BattleDecision decision, SessionFailure? failure, GameInput input, BattleActingStatus? acting)
     {
         Visible = decision.Visible;
@@ -119,7 +126,7 @@ internal sealed partial class BattleCommandMenu : Control
         _layout.Actor.PresentActing(targetPage ? null : acting);
         var candidate = decision.Candidate is { } targetRef ? current.Battle.GetActor(targetRef) : null;
         _layout.Target.Present(candidate, candidate is null ? "" : BattleCharacterNames.Resolve(candidate, _content, current.Story));
-        _layout.Context.Text = GameText.Get("battle.context", current.Battle.Round);
+        ShowRound(current);
         _layout.Terrain.Visible = !targetPage && acting is not null;
         if (_layout.Terrain.Visible) _layout.Terrain.Present(acting!.Land);
         for (int i = 0; i < _layout.Commands.Length; i++)

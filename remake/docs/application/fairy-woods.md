@@ -1,17 +1,53 @@
-# Untimed Fairy Woods challenge
+# Fairy Woods time trial
 
-[Issue #2470](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2470) owns the
-Map23 → Map24 / Battle44 optional challenge under the existing **High**
-[campaign agreement](remaining-campaign-risk-baseline.md). The candidate reuses ordinary
-field programs, battle entry, hidden activation, leader cleanup, paid retreat and saves.
-The user explicitly deferred timers and records to
-[#2471](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2471).
-Independent integration owns media publication and selection.
+The optional Map23 → Map24 / Battle44 challenge uses the existing campaign flow from
+[#2470](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2470).
+[#2471](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2471) adds a timed
+result and a best time for each journey. The [campaign agreement](remaining-campaign-risk-baseline.md)
+applies. This bounded change uses Standard rigor because the same value crosses battle,
+dialogue and two save boundaries. The selected content, rewards and encounter rules stay fixed.
+
+## Timing and records
+
+* Fresh Battle44 entry starts at zero. Each actual step serviced by
+  `BattleSessionView.AdvancePacing` counts once, including tactical decisions, movement
+  and scenes. Every 60 steps advances one displayed second. Suspension, system menus,
+  inspection and reading waits add no steps. Speed-up counts each serviced step and
+  skipped work adds nothing. Presentation choices can therefore affect the time.
+* Application owns the counter in `StoryState.FairyWoods`. A clock step keeps the same
+  revision, decision and wait. The round panel shows minutes and seconds during decisions.
+  The Map24 dialogue view supplies English and Chinese text for the invitation (60000)
+  and result (60003) while retaining the selected package's waits, choice and return.
+* `BattleOutcome.Begin` freezes whole seconds once on ordinary victory. The first timed win
+  sets the best. Only a lower displayed time replaces it. Defeat, paid retreat, Debug victory
+  and attempts with no serviced steps leave the best alone. Each retry clears the result
+  and starts a fresh clock. The [source comparison](../domain/special-mechanics-design.md#fairy-woods-spawning-and-result-state-have-different-lifetimes)
+  explains the deliberate difference from the original callback.
+* Save to keep the record. A field or Church save with a best uses v18. A battle save
+  with a best or active clock uses v19, including any partial second as part of the step
+  count. Both retain existing targeting and any paid Mithril orders. Other writes keep
+  their previous format. Old in-progress Battle44 saves finish unranked. Older readers
+  reject v18/v19 as unsupported, so keep a separate earlier slot for rollback.
+
+**Confirmed in managed cases.** `FairyWoodsTimeTests` and the trial cases in
+`BattleSaveReturnTests` cover first, tied, slower and faster times, retry, ordinary victory,
+defeat, retreat, Debug exclusion, an untimed legacy save, and record carry into another battle.
+The return fixture uses the Battle44 identity on a small authored battle. It restores 119
+steps through v19, advances to two seconds, and reads back the surviving best through v18.
+
+**Confirmed in native Debug.** Use the [early village flags](battle19-village.md#return-after-creed)
+with a controlled campaign start at Map23 (30,24), first twelve active, initialized party,
+Chinese instant text. Right opens the timed invitation. Accept to see the clock in the
+round panel. Movement and action selection advanced with stable revisions. System menu
+and inspection held the step count, then normal play resumed. In English, Debug Auto
+Victory showed the unranked result and the next invitation still had no best. Native
+timed victory and cold Continue with trial data remain **Unknown**.
+The earlier verification below covers the underlying challenge before timing.
 
 ## Flow and deliberate variation
 
-The ordinary Map23 entrance at (31,24) loads Map24. An authored invitation says that the
-challenge is untimed. No and a fresh Cancel at the choice return to Map23 (30,24), Left.
+The ordinary Map23 entrance at (31,24) loads Map24. The invitation shows the best time
+or a blank record. No and a fresh Cancel at the choice return to Map23 (30,24), Left.
 Yes sets F444 and requests the source battle entry. Battle44 retains all fifteen enemy
 placements, fourteen regions (including the triangle), STARTING/HIDDEN/literal3 modes,
 and Bubbling Ooze's leader completion. It does not require all enemies to appear or die.
@@ -24,11 +60,6 @@ retreat use the current Egress register; the selected Map23 destination is (61,4
 Accepting the invitation does not choose a new Egress point. Ordinary resource payment,
 healing, rewards and roster carry remain with their existing owners. A fresh attempt uses
 new encounter/region/spawn state; a battle Continue restores the captured attempt.
-
-The four authored English and Chinese messages use IDs60000–60003 and the ordinary text
-window/choice consumer. No timer opcode, score display, best comparison or record write is
-installed. This is an intentional remake variation, not a claim about original scoring.
-Historical record preservation remains **Unknown** where no admitted historical record exists.
 
 ## Source and finite engine additions
 
@@ -163,7 +194,7 @@ The explicit pre-session party is a controlled acceptance fixture, not player hi
 three active allies use level20/HP120/baseATT110/DEF90/AGI80 and2000 starting gold, with the
 ordinary current roster, action rules and formation. The weak defeat fixture changes only
 pre-session HP/ATT/DEF. Neither fixture edits captured save history or invokes automatic victory.
-The original timing/record questions remain deferred.
+This fixture predates the remake timer.
 
 Rain and MUDDLE2 use unchanged host consumers: `BattleSceneState.IsAura` includes FullPartyHp
 and sequences recovery targets; ordinary item gestures/messages and recovery reactions remain

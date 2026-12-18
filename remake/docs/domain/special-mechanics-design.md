@@ -53,7 +53,7 @@ The rows distinguish managed behavior, native play and unobserved branches.
 | Taros | [Battle18](../application/taros-caravan.md#observed-in-the-running-remake) covers ineffective and equipped hits, loss, paid exit and re-entry, first kill, Caravan acquisition and bilingual cold walking. See [repeat eligibility and the drop limit](#taros-effectiveness-cleanup-loot-and-acquisition). |
 | Jaro | [Battle32](../application/battle32-jaro-moun-approach.md#preserved-results-and-native-closure) binds region conversion, visual alias, allied AI and cold battle play. One attempt ended in defeat on Map2. Retrying the same save won, played recruitment (join, clear AI, leave active) and returned to Map74 with F23/F82/F532. Cold field input and the reversible Moun approach worked. Keep the observer failures and exit warnings. [Restoration](../application/battle33-moun-restoration.md) is a separate chapter. |
 | Prism Flowers | [Battle36](../application/battle36-prism-galam.md) binds both entrances, the roster and the leader objective. [Native action](../evidence/mid-late-showcase-e2e.md#battle36-prism-flowers) covers both sides, two projection modes and the next input. Separate managed cases cover assisted first and repeat victory, Geshp, Map53 walking and paid EGRESS. Natural victory, defeat/retry and original laser media remain **Unknown**. |
-| Fairy Woods | [Untimed Battle44](../application/fairy-woods.md#verification-boundary) covers invitation, hidden resets and reappearance, leader victory, Map23 input, Continue and fresh retry. Managed defeat and paid retreat return separately. Clock, timed result and records belong to [#2471](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2471). |
+| Fairy Woods | [Battle44 time trial](../application/fairy-woods.md#timing-and-records) covers invitation, hidden resets and reappearance, leader victory, Map23 input, Continue and fresh retry. Managed defeat and paid retreat return separately. The best time follows the journey. |
 | Special exits / Battle00 | [Battle02](#special-exits-payment-battle-return-and-session-end) covers paid EGRESS and Wing return and re-entry. [Connected EndGame](../application/battle00-terminal-design.md#connected-verification) preserves the incoming party, story and RNG, refuses Suspend and completes victory, defeat and paid retreats. Native Return to title and same-process Continue use the existing save. No bonus save, cold finished-bonus or natural full-boss claim. |
 | Raft / Caravan | [Polca](../application/polca-first-raft.md) and [mode 2 travel](../application/south-parmecia-raft.md) feed [Kraken and Hassan](../application/kraken-hassan.md), including loss, retreat, re-entry, landing and cold walking. [Caravan travel](../application/caravan-travel.md) covers mode 1 crossing, landing, walking Save, cold reboarding and sailing from the retained raft berth. See [Event 5](#transport-possession-mode-position-and-service-access). |
 
@@ -261,10 +261,8 @@ seams is the recommended option; no general AoE platform is needed before the la
 The finite authored spawn/reset/round portion below is implemented under the
 [hidden-enemy agreement](../capability-status.md#hidden-enemy-lifecycle-agreement); the
 [rule owner](gameplay-rules.md#hidden-enemy-reset-and-source-regions) specifies actual integer geometry
-and reset semantics. The [untimed Fairy Woods flow](../application/fairy-woods.md) binds private
-Map24/Battle44 through existing programs and continuations. The user deferred trial clocks and
-best records to #2471; original timed result presentation remains unsupported. The lifetime table
-records the design boundary, not a new work queue.
+and reset semantics. The [Fairy Woods flow](../application/fairy-woods.md) binds private
+Map24/Battle44 through existing programs and continuations.
 
 **Confirmed static source:** [trial owner](../../../docs/research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md),
 especially [spawn rules](../../../docs/research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md#regions-checked-bits-hidden-appearance-and-reappearance),
@@ -278,7 +276,7 @@ hidden enemy appears; the invitation's wording is not an all-fifteen-kills predi
 | STARTING / HIDDEN / literal3 definition | Content admits only implemented modes, source starting position and region references. Preserve the implemented source triangle/quad form and integer region predicate, including the trial's type3 row. |
 | Dormant versus loaded definition | `BattleActorState` carries finite spawn initialization state; effective maxHP resolves to zero while uninitialized, otherwise existing definition/progress. The shared actor definition remains immutable. Fresh/controlled entry and saved continuation preserve this distinction. |
 | Reset attempt | Domain checks source bound and all coordinate occupancy, including dead/self occupants. Success restores source stats/loadout/placement/orders and retains the passed activation word. Refusal sets max/currentHP0 and absent placement while retaining activation/held regions; it is not an exception or successful appearance. |
-| Round prefix | Application runs activation → region program → ordered reset candidates → actual spawn presentation → generation. The complete reset list publishes before the first appearance; retain list/cursor/wait so resumption cannot reset twice or generate early. The finite spawn continuation and authored Jaro program stage are implemented; the untimed private trial now uses this same continuation. |
+| Round prefix | Application runs activation → region program → ordered reset candidates → actual spawn presentation → generation. The complete reset list publishes before the first appearance; retain list/cursor/wait so resumption cannot reset twice or generate early. The finite spawn continuation and authored Jaro program stage are implemented; the private trial now uses this same continuation. |
 | Fresh retry | Reinitialize encounter actors/regions separately from session best record. No immediate regeneration inside a death reaction and no persisted queue inferred from a new attempt. |
 
 HIDDEN requires dead plus held region and maxHP0. Successful appearance followed by ordinary death
@@ -297,23 +295,13 @@ snapshot, visible digits, RAM best and serialized save field are different value
 uses the last timer callback copy, potentially updated during close; a strict unsigned improvement
 updates RAM best, with no SaveGame in that result branch. Defeat/retreat do not record a completion.
 
-**Proposed recommendation, requiring product acceptance:** score modern deterministic simulation
-time from first usable trial control to accepted terminal resolution, freeze that result explicitly,
-and pause when the existing host suspension stops simulation. Store run counter/result in the
-trial session state and best in session-level story state; Godot renders their snapshots. This is
-logical work time, **not real player decision speed**. Define exactly which admitted battle/program
-ticks count before implementation; wall-clock waiting or hidden callbacks cannot supply missing
-ticks. Start a retry with fresh run state, preserving only RAM best. No durable-best claim until
-save/load has its own accepted writer/readback.
-
-The smaller compatibility alternative reuses current logical-service opportunities to model the
-source timer callback/snapshot lifecycle, including the close-wait and sentinel, without hardware
-timing. It costs more lifecycle debugging but preserves source score semantics. The recommended
-explicit terminal snapshot is easier to explain and test but changes scores; do not adopt it by
-calling it a bug fix. If a real-time speed challenge is desired, that is a new product/clock decision,
-not permission to bypass the accepted deterministic clock. Timer hidden while counter advances,
-equal/slower record, no callback copy, close-wait update and unsaved RAM record must remain distinct.
-Spawning can be implemented independently while this scoring choice stays Proposed.
+**Implemented remake rule.** The [trial clock](../application/fairy-woods.md#timing-and-records)
+counts serviced battle pacing steps. Field simulation ticks do not cover combat, and the
+battle simulation command alone misses movement and scene playback. The existing 60 Hz
+pacing loop covers these and player decisions without a second clock. At victory the session
+compares displayed whole seconds directly, eliminating dependence on a window refresh or
+close wait. The journey starts without a best. Battle saves preserve the running step count
+including the remainder. Only the best survives into a settled field save.
 
 ## Special exits: payment, battle return and session end
 
@@ -573,7 +561,6 @@ work for this first slice.
 
 | Decision | Recommendation / impact | What can proceed without it |
 | --- | --- | --- |
-| Fairy Woods score semantics | Prefer explicit deterministic result snapshot; acknowledge logical-work scoring rather than real-time speed and source callback score. Requires product acceptance of the deviation and exact tick/start/stop policy. | Spawn/reset/region design and ordinary in-session result storage boundaries. |
 | Jaro malformed retained alias / ordinary capacity | Reject unsupported invalid aliases with preserved prefix; retain the named source over-capacity operation rather than silently normalize it. Any broader safety/deviation policy must be explicit. | Two-actor conversion, live control and normal valid alias/queue cases. |
 
 None of these proposals reopen the accepted #514 source documentation, replace the modern clock,

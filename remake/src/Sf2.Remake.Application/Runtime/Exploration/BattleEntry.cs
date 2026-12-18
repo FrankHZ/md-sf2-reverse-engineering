@@ -153,7 +153,7 @@ internal static class BattleEntry
             input.NewBattle?.EnemyTargeting ?? EnemyTargeting.Normal);
         return ProgramRunner.Commit(current, new ActiveBattle(battle, null),
             story.Copy(selected.LoadProgram, flags: flags, partyLists: partyLists, continuation: ProgramContinuation.BattleLoadFinished,
-                fieldPlayer: player),
+                fieldPlayer: player, fairyWoods: selected.Encounter == FairyWoodsTrial.Encounter ? story.FairyWoods.Start() : null),
             observations, "battle-initialized");
     }
 

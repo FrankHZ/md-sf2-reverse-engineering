@@ -126,7 +126,7 @@ internal static class FieldSnapshotWire
                 _ when info.Type == typeof(Visit) => property.Name is not ("roof" or "berth"),
                 _ when info.Type == typeof(Actor) => property.Name is not ("follower" or "actionSource" or "sprite" or "sharedSpriteSlot"),
                 _ when info.Type == typeof(SettledFieldRegisters) => property.Name is not ("entityServices" or "itemReceipt" or
-                    "dialogueItem" or "speaker" or "partyLists" or "cameraTarget" or "cameraEntitySlot" or "colors"),
+                    "dialogueItem" or "speaker" or "partyLists" or "cameraTarget" or "cameraEntitySlot" or "colors" or "fairyWoodsBest"),
                 _ when info.Type == typeof(FieldMapBody) => property.Name != "setup",
                 _ when info.Type == typeof(FieldPartySnapshot) => property.Name is not ("missingCandidateAllyWord" or "retainedEnemy143" or "enemyTargeting" or "mithrilOrders"),
                 _ when info.Type == typeof(LogicalViewAxis) => property.Name != "destination",

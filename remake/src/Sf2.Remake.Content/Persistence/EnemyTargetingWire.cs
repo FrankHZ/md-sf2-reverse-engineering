@@ -11,10 +11,21 @@ internal static class EnemyTargetingWire
         var data = Member(root, "data");
         var party = Member(data, "party");
         var battle = Member(data, "battle");
-        var player = Member(Member(data, "story"), "player");
+        var story = Member(data, "story");
+        var player = Member(story, "player");
+        bool fieldTrial = version == FieldSnapshotRecord.FairyWoodsVersion;
+        bool battleTrial = version == BattleSaveRecord.FairyWoodsVersion;
+        int? best = Choice(Member(data, "registers"), "fairyWoodsBest");
+        int? retained = Choice(story, "fairyWoodsBest");
+        int? steps = Choice(story, "fairyWoodsSteps");
+        if (best.HasValue != fieldTrial || (retained.HasValue || steps.HasValue) != battleTrial ||
+            best < 0 || retained < 0 || steps < 0 ||
+            battleTrial && steps.HasValue != (Member(battle, "encounter") is { ValueKind: JsonValueKind.String } id && id.GetString() == "battle-44"))
+            throw new SaveFormatException("save-version");
+
         static bool HasOrders(JsonElement owner) => Member(owner, "mithrilOrders").ValueKind != JsonValueKind.Undefined;
-        if (HasOrders(party) != (version == FieldSnapshotRecord.MithrilVersion) ||
-            HasOrders(Member(battle, "custody")) != (version == BattleSaveRecord.MithrilVersion))
+        if (!fieldTrial && HasOrders(party) != (version == FieldSnapshotRecord.MithrilVersion) ||
+            !battleTrial && HasOrders(Member(battle, "custody")) != (version == BattleSaveRecord.MithrilVersion))
             throw new SaveFormatException("save-version");
 
         var next = party.ValueKind == JsonValueKind.Object ? Choice(party) : Choice(player, "nextEnemyTargeting");
@@ -26,13 +37,14 @@ internal static class EnemyTargetingWire
             6 or FieldSnapshotRecord.CurrentVersion => next is null,
             FieldSnapshotRecord.TargetingVersion => next == 1,
             FieldSnapshotRecord.DifficultyVersion => next is >= 2 and <= 5,
+            FieldSnapshotRecord.FairyWoodsVersion => HasOrders(party) ? next is >= 0 and <= 5 : next is null or >= 1 and <= 5,
             FieldSnapshotRecord.MithrilVersion => next is >= 0 and <= 5,
             _ => (Choice(Member(battle, "options")), next) switch
             {
                 (null, null) => version is 2 or 4 or 5 or 7 or BattleSaveRecord.CurrentVersion,
-                (1, 0 or 1) or (0, 1) => version is BattleSaveRecord.TargetingVersion or BattleSaveRecord.MithrilVersion,
-                (0, 0) => version == BattleSaveRecord.MithrilVersion,
-                (>= 0 and <= 5, >= 2 and <= 5) => version is BattleSaveRecord.DifficultyVersion or BattleSaveRecord.MithrilVersion,
+                (1, 0 or 1) or (0, 1) => version is BattleSaveRecord.TargetingVersion or BattleSaveRecord.MithrilVersion or BattleSaveRecord.FairyWoodsVersion,
+                (0, 0) => version is BattleSaveRecord.MithrilVersion or BattleSaveRecord.FairyWoodsVersion,
+                (>= 0 and <= 5, >= 2 and <= 5) => version is BattleSaveRecord.DifficultyVersion or BattleSaveRecord.MithrilVersion or BattleSaveRecord.FairyWoodsVersion,
                 _ => false,
             },
         };
