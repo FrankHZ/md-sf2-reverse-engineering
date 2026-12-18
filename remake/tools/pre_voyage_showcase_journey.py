@@ -590,7 +590,7 @@ def quit_game(client, *, field=False):
     if field:
         wait(client, "state", lambda s: s.get("settledFieldEntry"), "field ready for Quit")
     open_menu(client)
-    select(client, "host", "menuSelection", 4)
+    select(client, "host", "menuSelection", 5)
     client.request("menu confirm")
     wait(client, "slots", lambda s: s.get("state") == "confirm-quit", "Quit")
     select(client, "slots", "selected", 1)
