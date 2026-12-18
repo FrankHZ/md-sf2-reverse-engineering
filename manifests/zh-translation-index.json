@@ -40,10 +40,10 @@
       "source": "docs/design/synthesis/analyses/battle-design-index.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/battle-design-index.md",
-      "sourceSha256": "041a423e0674837206f651bddd83c5d42dbf5e85ad28006ebc1ccc66656fe8f6",
-      "mirrorSha256": "91d74fa88c85e9539ca1d02ac57f2f4bbd15ff87d32fb565bf59fe8cf44436e8",
+      "sourceSha256": "013e88601da7767f9923cac7d0912ec5bdd13cfc4e068039bcc2c992701a8eb4",
+      "mirrorSha256": "fec3d7ecc46d0a8ba91946e7b93e549bfa1029b63f96f22cffd7bbfb7e8aac59",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-15"
+      "translatedDate": "2026-12-18"
     },
     {
       "source": "docs/design/synthesis/analyses/battle-growth-baseline.md",
