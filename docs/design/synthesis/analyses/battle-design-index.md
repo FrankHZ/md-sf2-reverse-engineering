@@ -113,9 +113,16 @@ With Bowie alive, defeating Zeon can clear 43. In 00 every remaining enemy still
 
 ## What can you play in the remake?
 
-- In **Battle44** the original compares the last timer snapshot with the best record. The
-  [remake trial](../../../../remake/docs/application/fairy-woods.md) covers the invitation,
-  fight, return and save in controlled sessions. It is untimed and keeps no best record.
+- In **Battle44** the USA original compares the timer window's last reading in whole seconds
+  with the best time. The [remake trial](../../../../remake/docs/application/fairy-woods.md#timing-and-records)
+  counts time spent choosing actions and stops the clock on ordinary victory. The first timed
+  win sets the best for that journey. Only a faster time replaces it. In a
+  [controlled run](../../../../remake/docs/evidence/mid-late-showcase-e2e.md#timed-victory-and-cold-continue),
+  the player won in 02:02 and saved in the village. After restarting, the player loaded the
+  v18 field save through Witch Continue. The next invitation still showed 02:02 and the retry
+  started at 00:00.
+  Managed tests restored the running clock from a v19 battle save. Whether it resumes after a
+  native restart remains **Unknown**.
 - In **Battle00** the original blocks battle suspension and soft-resets on normal return.
   In the [connected private remake](../../../../remake/docs/application/battle00-terminal-design.md#connected-verification),
   controlled sessions carried the party from the Witch farewell into Map63 and exercised victory,

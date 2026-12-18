@@ -99,7 +99,9 @@
 
 ## 重制版能玩到哪里？
 
-- **Battle44** 的原版试炼用计时窗最后一次记录的秒数与最佳纪录比较。[重制版试炼（英文）](../../../../../remake/docs/application/fairy-woods.md)已在受控条件下验证接受邀请、战斗、返回和存档，尚不计时，也不保存最佳纪录。
+- 美版原作在 **Battle44** 结算时，用计时窗最后一次记录的秒数与最佳纪录比较。[重制版试炼（英文）](../../../../../remake/docs/application/fairy-woods.md#timing-and-records)把选择行动的时间也算在内，正常获胜时停止计时。首次计时获胜的成绩就是本次旅程的最佳纪录，以后只有用时更短才能刷新。
+  [一次受控实测（英文）](../../../../../remake/docs/evidence/mid-late-showcase-e2e.md#timed-victory-and-cold-continue)中，队伍以 02:02 获胜，回村后存档。重启游戏后，在女巫处选择继续，读入回村后保存的 v18 存档。再次受邀时最佳纪录仍为 02:02，重新挑战从 00:00 开始。
+  托管测试验证了从 v19 战中存档恢复计时。重启游戏后从这种存档继续，计时能否恢复仍属**未知**。
 - **Battle00** 在原版中不允许中断存档，战斗正常返回后软复位。[重制版私有战役（英文）](../../../../../remake/docs/application/battle00-terminal-design.md#connected-verification)已在受控条件下从女巫告别接入 Map63，沿用当时的队伍，分别验证了胜利、败北和撤退。实际运行重制版时，用 EGRESS 撤退回到标题画面，选择继续后读回了未被改写的主存档。
 
 各段从哪里开始验证，见[重制版战役记录（英文）](../../../../../remake/docs/capability-status.md#campaign-feature-trace)。从开篇自然游玩到隐藏战的全程表现仍是**未知**。
