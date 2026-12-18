@@ -10,6 +10,119 @@ The current request supersedes the long campaign plan. It requires neither
 cross-case continuity nor grinding. Keep the earlier pilot and failures below
 as separate evidence. No recording, UI changes, balance or original parity claims.
 
+## Current filming starts
+
+[Short replay check #3092](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3092)
+for [#2810](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2810).
+Use the [epilogue selection and matching reviewed pins](../application/campaign-ending-publication.md#resolved-content),
+default original crossing and no Mod. The village and Nazca starts are **separate**
+slot 1 records. Fairy Woods uses the existing #3087 pre-entry pair. Prism Flowers
+uses the #3061 Title mount without a save.
+
+### Manual entry
+
+From the checkout root, use [controlled setup](../development-and-verification.md#locked-net-workflow)
+with a fresh external `$run` per take. Set `$source` to the absolute root containing
+the matching imported Debug game and tools. Set `$seed` to the chosen private pair
+(`slot1.json`, `settings.json`) and choose an unused `$port`. The operator can run
+this [launcher](../../tools/debug_dev.py) to copy both files into a new profile.
+
+```powershell
+& uv run --locked python (Join-Path $source 'remake/tools/debug_dev.py') `
+    --entry --journey --foreground --port $port --run-dir (Join-Path $run 'take') `
+    --fixture-slot (Join-Path $seed 'slot1.json') --settings (Join-Path $seed 'settings.json')
+```
+
+At the Witch choose Continue → slot 1 and confirm through the greeting.
+Use the [default controls](../player-guide.md). Keep the original pair for retakes.
+
+| Start | Short take |
+| --- | --- |
+| Village · 帕尔梅西亚西南部 | Map68 (55,27) Left. Left twice, Down three times, then Left five times. Hold on the Caravan crossing at (51,30), two steps into that last stretch. Finish at Map23 (22,29). |
+| Nazca · 纳斯卡飞船 | Map37 (9,12) Right, already aboard after the crash. Left to (8,12), Right back, then Confirm facing Peter. Hold on 3363 “鲍伊，快来！” before advancing. |
+| Fairy Woods · 精灵村 | Map23 (30,24). Right once, advance 60000 showing “最佳成绩　--:--”, Left and Confirm for Yes. Hold the first movement decision while the clock advances. |
+| Prism Flowers · no slot | Use the [Title launch and manual cues](#replay-and-filming-cues) with animations on. Left four times, Confirm, Stay. Advance the first two attacks. Hold on “棱镜花发射棱镜光束。” then Confirm once for the beam. |
+
+For a fresh **Prism** take without a setup playthrough, create the two inputs
+for the [manual command](#replay-and-filming-cues) directly. Use a fresh
+`$work` under the source copy's `local/`, set `$manual = $run` and keep this
+`$work` when starting at the `$selected` line of that command.
+
+```powershell
+$work = Join-Path $source 'local/prism-take'
+@"
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from mid_late_showcase_journey import HOST, STARTS
+work = Path(sys.argv[2])
+work.mkdir(parents=True)
+(work / "journey.gd").write_text(HOST, encoding="utf-8")
+(work / "landing.json").write_text(json.dumps(STARTS["prism"]), encoding="utf-8")
+"@ | & uv run --locked python -X utf8 - (Join-Path $source 'remake/tools') $work
+```
+
+### Preparation and observed boundaries
+
+**Confirmed in the remake** on `75a06ddb508a4a29ec0a020ef189d2e5d9f64f89`
+with local pre-session helpers in an isolated source copy. One Debug build,
+Godot 4.7.2 Mono, SDK 10.0.405, loaded CoreCLR 10.0.16. Each v2 connection
+checked the owned PID, deployed adapter MVID `e7128a83-d654-44e3-a314-5f4891d049b5`
+and launch UUID bound to twelve selected paths and two empty overrides before
+input. Unshown desktop, 1920×1080, Dummy audio, zh-CN instant text, Original
+graphics, animations on. Manual foreground play and recording remain untested.
+
+Read-only inspection found #2859 village slots 1 and 2 and Nazca slot 1 at
+v6, profile `sf2-opening`, without composition. Leave those with the old build.
+For both new starts the local [Title probe](../../game/probes/PreVoyageLocalizationObservation.cs)
+used [NewGameSource](../../game/src/Entry/NewGameSetupHost.cs) with seeds
+305441741/305397760 and the frozen empty Mod selection for the field read.
+Use the probe's field construction with 60 gold, speed 32, step counter 0 and
+no program override. The [original route driver](../../tools/mid_late_showcase_journey.py)
+alone does not prepare these two current starts.
+
+- **Village, 34864 → 10384.** Use the [village input](../../tools/showcase_starts/mid-late-campaign.json)
+  unchanged, with Map3 refuge. One Left from (56,27) before saving.
+- **Nazca, 40524 → 42924.** Use [field](../../tools/mid_late_showcase_routes.py)
+  with Map37 (8,12) Down, joined and active 0, 6, 7, 15, 18–22 and 24,
+  extra flags 65, 67, 70, 76, 80, 399, 436, 440, 442, 443, 484, 533, 534,
+  830, 836 and 999. Set Map45 refuge and prepare Sky Orb 113 in Bowie's
+  empty third slot in both actor and progress loadouts before session start. Leave F256
+  clear for the [ship initializer](../application/battle34-nazca-voyage.md#post-crash-ship-and-nazca-overworld-return).
+  Advance Peter's dialogue from 3359 until F256 is set and control returns.
+  Right once, wait for camera scrolling to stop, then save.
+
+Each used System → Save → slot 1 → Save and Quit. Both published v8
+`sf2-opening-composed-v1` with base `campaign-ending-epilogue-original-v1`
+and empty Mods. A fresh native process loaded a copy of just that slot and
+its preferences via Witch Continue. New session IDs and equal [compared fields](../../tools/mid_late_showcase_journey.py)
+(map, pose, flags, refuge, travel mode, raft berth, party, lists, custody,
+gold and step counter) preceded the inputs above. Both routes reached the
+listed stops. Nazca retained [199, 0, 113, 127]. No migration, save edits,
+live overrides, Debug victory or claim of ordinary campaign history.
+
+**Preserved failures.** With the old Nazca roster, 15412 pre-set F256 and
+could not select Save. In 28704 Peter's scene ran. The first menu caught
+the camera scrolling. After settlement the offer reported
+`save-retained-enemy-missing`. [Field reconstruction](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldPartySnapshot.cs)
+requires retained enemy 143 with F23. The new controlled roster omits
+[Jaro](../application/battle32-jaro-moun-approach.md#retained143-implementation-authority)
+and F23/F55 since this start has no preceding battle carry. Neither failed
+attempt produced a slot. The first refusal's exact cause is **Unknown**.
+
+**Reused cases.** PID 37772 showed round 1 with Bowie at 00:00, 00:06 and
+00:07 (5, 365 and 462 steps). PID 37832 showed the first northbound
+`fire` beam from (15,20), with `beamVisible=true`, followed by 13 and 16
+damage and round 2 control. The [timed victory](#timed-victory-and-cold-continue)
+and [compact presentation](#native-evidence-and-limits) retain their earlier
+evidence. In 42924 and 37772 local client lookups for lowercase `visible`
+and battle `flags` failed respectively. Both observations continued in place
+using the saved `Visible` observation and the battle context label.
+All three copied slots remained byte-identical. All eight native roots
+exited 0 and Jobs drained.
+ObjectDB exit warnings reported two instances each for both village processes
+and the Nazca cold visit, eight for Prism. Cause **Unknown**.
+
 ## Battle44 Fairy Woods
 
 [Timed trial #3087](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3087)
