@@ -4,7 +4,7 @@
 > - **Related owners:** [Capability Status](../capability-status.md) · [Battle Save and Continue](battle-save-and-continue.md) · [Host UI](../godot/host-ui.md) · [Dialogue Segment Skip](dialogue-skip-design.md) · [Local Private Inputs](../../../docs/operations/local-private-inputs.md#player-profiles-fixtures-and-runs)
 > - **Historical single-slice observations, benchmarks, and legacy regional save logs:** [Opening Session Lifecycle Records](../evidence/opening-session-lifecycle-records.md)
 
-This document owns the **current** remake session lifecycle from ordinary startup through Title, Witch entry, New Game, Save, In-game Load, Continue, and Quit, together with the **unified v8/v11/v14 settled field snapshot** contract, local save storage policy, and opening-originated field Prepare, Search, and Church boundaries.
+This document owns the **current** remake session lifecycle from ordinary startup through Title, Witch entry, New Game, Save, In-game Load, Continue, and Quit, together with the **unified settled field snapshot** contract, local save storage policy, and opening-originated field Prepare, Search, and Church boundaries.
 
 > **Maintenance convention:** Update the current rule or boundary section here when lifecycle or persistence semantics change. Keep per-slice measurements, regional observation logs, and superseded wrapper recipes in [Opening Session Lifecycle Records](../evidence/opening-session-lifecycle-records.md) or the PR handoff.
 
@@ -21,7 +21,7 @@ Explicit **startup route selectors**—`--authored-package`, `--private-battle-s
 | **Pre-title 4-scene opening** ([OpeningSequenceHost.cs](../../game/src/Entry/OpeningSequenceHost.cs)) | Watch 4-act automatic sequence; hold Accelerate (`1.5×`–`3×`); Skip via mapped Equipment binding or pointer button | Disposable `OpeningOwner`; zero writes, zero RNG seeds/slots allocated, no campaign mutations; absent opening package falls straight to Title | Skip or natural finish clears owner/audio/palette, enforces held-input release, and hands off to Title; Quit exits cleanly |
 | **Title & Witch entry** ([SessionEntryView.cs](../../game/src/Entry/SessionEntryView.cs)) | Title Confirm/Equipment/pointer -> Witch greeting (`216`) -> Witch menu (`New Game`, `Continue`, `Settings`, `Quit`); Witch greeting Skip jumps to Witch menu; Back returns to Title | Background read prepares immutable content definitions off-thread without caching slots or sessions; no gameplay session mounted until explicit confirmation | Cancel/Back returns cleanly without rerunning pre-title opening; Settings edits preferences independently; Quit exits directly when no session is live |
 | **New Game setup** ([NewGameSetupHost.cs](../../game/src/Entry/NewGameSetupHost.cs)) | Choose numbered slot -> enter protagonist name (keyboard `LineEdit`, up to 7 ASCII chars) -> choose Difficulty -> confirm start / overwrite | Detached candidate admission & audio preparation precede atomic initial `new-game` write; mounts Map3 once only after confirmed readback | Back retains name and difficulty drafts; pre-publication Cancel or rejected operations leave existing slot files untouched and preserve any paused live session; midway publication cannot cancel, close-after-publication discards the unmounted candidate without rolling back the written slot, and `save-publication-uncertain` cannot promise unchanged bytes and blocks blind retry |
-| **Live gameplay & System Menu** ([GameRoot.cs](../../game/src/GameRoot.cs)) | Explore/battle/prepare/Search/services; System Menu -> `Save`, `Load`, `Settings`, [Difficulty](enemy-difficulty.md#one-picker-in-both-places), `New Game`, `Quit`; Church -> `Record` | Single live `GameSession`; Save/Record capture a revision-bound detached snapshot (**field v8/v11/v14** or a [battle snapshot](battle-save-and-continue.md#shared-snapshot-boundary)); in-game Load requires the same settled boundary | Admitted in-game scripted dialogue segments—including field story roots and field-presented battle outcome/return reading (where the return policy still publishes once and clears skip at handoff/stop boundaries)—support Cancel segment skip ([Dialogue Segment Skip](dialogue-skip-design.md#current-coverage)) without altering separate pre-title/Witch skip, explicit choices/services/receipts, or stop/release boundaries; dirty Load/Quit require explicit confirmation; rejected Save/Load/Attach preserves the live session and pre-publication slot bytes (while `save-publication-uncertain` cannot promise unchanged bytes and requires inspection) |
+| **Live gameplay & System Menu** ([GameRoot.cs](../../game/src/GameRoot.cs)) | Explore/battle/prepare/Search/services; System Menu -> `Save`, `Load`, `Settings`, [Difficulty](enemy-difficulty.md#one-picker-in-both-places), `New Game`, `Quit`; Church -> `Record` | Single live `GameSession`; Save/Record capture a revision-bound detached snapshot ([field snapshot](#reader-and-writer-cutover) or a [battle snapshot](battle-save-and-continue.md#shared-snapshot-boundary)); in-game Load requires the same settled boundary | Admitted in-game scripted dialogue segments—including field story roots and field-presented battle outcome/return reading (where the return policy still publishes once and clears skip at handoff/stop boundaries)—support Cancel segment skip ([Dialogue Segment Skip](dialogue-skip-design.md#current-coverage)) without altering separate pre-title/Witch skip, explicit choices/services/receipts, or stop/release boundaries; dirty Load/Quit require explicit confirmation; rejected Save/Load/Attach preserves the live session and pre-publication slot bytes (while `save-publication-uncertain` cannot promise unchanged bytes and requires inspection) |
 
 <a id="reachable-branch-disposition"></a>
 
@@ -105,14 +105,14 @@ Ordinary New Game follows **Witch New Game -> numbered slot -> protagonist name 
 | **Flags, membership & followers** | Persist `Story.Flags`, counted `Story.PartyLists`, validated `ActiveAllies`, and the settled visit's physical slots, aliases, follower links, and follow phase. |
 | **Gold, Deals & receipts** | Persist gold, inventory, and `ItemCustody` (once-flags, Deals, depot). Field Search commits its source flag atomically with the grant/chest block; the field snapshot retains settled `Story.ItemReceipt` and `DialogueItem` text registers. |
 | **Map, pose, layout & roof** | Content owns base maps/definitions. The snapshot binds the exact loaded map/setup body, physical player pose/layer, sparse actor slots/aliases/retired records, working-layout diffs, active roof ordinal + saved-under words, and raft berth vs. local raft record. |
-| **RNG, counters & Egress** | Persist both live RNG seeds, signed `StepCounter`, logical simulation tick, `Story.EgressMap`, `F399`, and battle-request flag (must be false). |
+| **RNG, counters & Egress** | Persist both live RNG seeds, signed `StepCounter`, logical simulation tick, `Story.EgressMap`, `F399`, and the journey's best trial time when present. A pending battle request blocks capture. |
 | **Story execution** | Cursor, callers, waits, event caller, warps, battle entry/outcome, and skip must be absent at save; no interpreter tokens or continuations are serialized. |
 | **Logical display & audio** | Closed windows, settled view/camera area, base/restored palette and color remap, text cursor/settings, and music cue/history with fresh generation on Continue (`restore-music-phase` rejects advanced pending finite phases because logical step does not define a native PCM offset). |
 | **Host & presentation** | Fresh session ID/revision/observation sequence, input release barrier, camera smoothing, Godot nodes/textures/PCM handles, and preferences are never persisted in saves. |
 
 ### Unified Settled Field Snapshots
 
-Ordinary field Save and Church Record use the **unified v8/v11/v14 settled field snapshot** (`#2045` / `#2049`), replacing regional whitelist recipes for all new field writes. [Battle Save and Continue](battle-save-and-continue.md#shared-snapshot-boundary) uses the same envelope, local store and recovery policy. Battle saves require settled player Movement at the acting unit’s starting tile.
+Ordinary field Save and Church Record use the **unified settled field snapshot** (`#2045` / `#2049`), replacing regional whitelist recipes for all new field writes. [Battle Save and Continue](battle-save-and-continue.md#shared-snapshot-boundary) uses the same envelope, local store and recovery policy. Battle saves require settled player Movement at the acting unit’s starting tile.
 
 <a id="implemented-physical-visit-boundary"></a><a id="confirmed-capture-restore-and-attachment-path"></a>
 
@@ -120,7 +120,7 @@ Ordinary field Save and Church Record use the **unified v8/v11/v14 settled field
 
 1. **Settle and query (`GameRoot.RequestFieldEntry` -> `GameSession.QueryFieldSnapshot`):** Allows up to 120 ordinary services for unfinished player movement/sprite readiness, freezes dispatch, observes current field music (`ObserveFieldMusic`), and validates a detached candidate against the current session ID and revision without advancing clocks or RNG.
 2. **Capture and publish (`SettledFieldSnapshot` -> `OpeningPersistenceHost.ConfirmSave` -> `LocalSaveStore`):** Rechecks session ID and revision. Ordinary Save calls `CaptureFieldSnapshot`; Church Record calls `RecordChurchSnapshot`, which publishes the admitted refuge `EgressMap` and `F399` to live state **only after** `LocalSaveStore` confirms slot write and readback.
-3. **Restore (`SaveRecordRestore` -> `SettledFieldSnapshot.Build`):** Binds v6, v8, v11 or v14 directly against admitted content definitions without re-running map init, population allocation, flag writes, chest/step copies, roof activation, or rewards, then compares reconstructed values against the saved snapshot.
+3. **Restore (`SaveRecordRestore` -> `SettledFieldSnapshot.Build`):** Binds each [supported field version](#reader-and-writer-cutover) directly against admitted content definitions without re-running map init, population allocation, flag writes, chest/step copies, roof activation, or rewards, then compares reconstructed values against the saved snapshot.
 4. **Detached mount (`GameRoot.MountSession`):** Prepares field audio and a disabled, hidden exploration view (resolving camera, initial map planes, and visible sprites) before adopting the new session and releasing the previous one; missing required resources reject before adoption and leave the previous session usable.
 
 **Physical visit and ambient action bindings ([FieldVisitSnapshot.cs](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldVisitSnapshot.cs), [SettledFieldSnapshot.cs](../../src/Sf2.Remake.Application/Runtime/Persistence/SettledFieldSnapshot.cs), [FieldVisitBindings.cs](../../src/Sf2.Remake.Application/Runtime/Exploration/FieldVisitBindings.cs)):**
@@ -146,11 +146,16 @@ Continuing that bootstrap runs ordinary Map3 on-load once for the new session.
 
 ### Reader and Writer Cutover
 
-| Producer | Current Continue input |
+| Producer | Ordinary write without smith orders or trial data |
 | --- | --- |
 | New Game | v1 (legacy Normal), v10 (Focused) or v13 (four presets) with recipe `new-game`, the pre-on-load bootstrap including names and an empty depot |
 | Field Save and Church Record | v8 (legacy Normal), v11 (Focused) or v14 (four presets) settled field visit with physical cast, layout, registers and ordered Depot stacks |
 | Battle Save | v9 (both legacy Normal), v12 (legacy pair including Focused) or v15 (next choice 2–5) with ordered Depot stacks, class binding, timed counters where applicable and live layout words when reconstruction would differ. |
+
+[Writers](../../src/Sf2.Remake.Content/Persistence/SaveRecord.cs) select versions by trial data first, then smith orders, then targeting.
+A [Fairy Woods](fairy-woods.md#timing-and-records) best selects field v18 or battle v19.
+An active trial clock also selects v19. Both versions can carry paid smith orders.
+Without trial data, outstanding [Mithril orders](dwarven-village-smithing.md) select field v16 or battle v17.
 
 [Enemy targeting](enemy-difficulty.md#continue-and-rollback) belongs to journey progress.
 Older records without the choice restore legacy Normal (0). Settled fields must also pass zero difficulty,
@@ -174,7 +179,7 @@ the normal menu and cold Continue the fresh record. See the
 
 ### Secondary-Layer Field Saves
 
-Current **v8/v11/v14** saves capture the physical player's layer (`0` primary, `2` secondary) and validate landing against the saved working layout. Historical `#1862` secondary-layer observations live in [Opening Session Lifecycle Records](../evidence/opening-session-lifecycle-records.md#secondary-layer-field-save-observations-1862).
+Current field saves capture the physical player's layer (`0` primary, `2` secondary) and validate landing against the saved working layout. Historical `#1862` secondary-layer observations live in [Opening Session Lifecycle Records](../evidence/opening-session-lifecycle-records.md#secondary-layer-field-save-observations-1862).
 
 ### In-Game Load (#2286)
 
@@ -191,6 +196,68 @@ System Menu -> **Load** (from settled field or settled battle Movement) uses the
 - **Local storage and profiles ([LocalSaveStore.cs](../../game/src/Persistence/LocalSaveStore.cs)):** Uses an explicitly configured absolute `SF2_SAVE_ROOT` outside Git checkouts with an explicit `SF2_SAVE_NAMESPACE` profile (never inferred from cwd or inside worktrees; see [Local Private Inputs](../../../docs/operations/local-private-inputs.md#player-profiles-fixtures-and-runs) and [select_save_profile.ps1](../../tools/select_save_profile.ps1)) and canonical 4-role media selection ([selection.json](../content/metadata/selection.json)). Modern manual save history uses paginated numbered slots (`slotN.json` / `slotN.bak`, no retail 2-slot limit; see [Manual save history and developer files](battle-save-and-continue.md#manual-save-history-and-developer-files)).
 - **Atomic publication and backup recovery:** Single-writer lock (`slotN.lock`), sibling temporary write -> flush -> close -> readback validation -> same-volume atomic rename/replace rotating the last valid primary to `slotN.bak` (never truncate primary first; never fall back to cross-volume copy). On Continue, incomplete temp files are ignored; a corrupt or missing primary with a compatible valid backup offers **explicit** backup recovery (`recover-backup`) with timestamp—never silent rollback, and never promoting a backup over an incompatible-version primary. `save-publication-uncertain` forces inspection before retry or Quit.
 - **Save and Quit presentation:** Field Save, Church Record, overwrite/result/error, backup recovery, and Quit share `SaveSlotView` (protagonist name, typed level, local timestamp, Cancel-first choices, readable error text with secondary diagnostic code, no autosave; see [Host UI](../godot/host-ui.md) and [Gameplay Save/Quit agreement](../godot/presentation.md#gameplay-save-and-quit-windows-1450)).
+
+### Snapshot cost and decision (#2284)
+
+**Keep the current format and restore checks.** The largest sample used under 5% of the
+1 MiB limit. Warm encoding medians ranged from 0.49 to 1.66 ms, a small part of a
+32–36 ms replacement. Revisit if slots approach the cap or profiling implicates the codec.
+
+**Confirmed at `b1f98753d0684426c2e3d12748a019dde8025610`.** Use a fresh Windows
+[controlled run](../development-and-verification.md#locked-net-workflow) per copied
+[showcase start](../evidence/mid-late-showcase-e2e.md#current-filming-starts), Release
+.NET 10.0.16, two logical processors reported, 2 GiB Job, reviewed epilogue and no Mods.
+Village and post-crash Nazca carry 30 initialized allies each (11 and 10 active).
+Physical actor counts differed (4 vs 32) while both ally arrays took 7,716 bytes.
+For Fairy Woods take Yes, reach first Movement, submit the Map24 area 0 battle cue
+with controlled empty history, advance the trial clock 60 steps and publish. Copy just
+that primary into a fresh run. Battle44 has 45 actors and 64 queue entries.
+
+| Slot | Payload / file bytes | Read first / warm | Decode | Restore | Capture | Encode | Read pair | Replace pair |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Map68 village approach v8 | 12,816 / 17,178 | 117.71 / 2.07 | 0.35 | 1.32 | 1.45 | 0.49 | 3.75 | 32.39 |
+| Map37 Nazca v8 | 27,830 / 37,198 | 119.62 / 2.42 | 0.64 | 1.32 | 1.47 | 0.85 | 4.35 | 34.80 |
+| Battle44 v19 | 37,024 / 49,458 | 135.83 / 2.50 | 1.27 | 0.75 | 1.03 | 1.66 | 4.49 | 35.76 |
+
+Measure each call in ms with `Stopwatch`. Take the first primary read once per process
+and report warm medians of 11 for other timings. Columns overlap.
+`LocalSaveStore.Read` includes file access, `OpeningSaveJson.ReadRecord`
+and validation by [full restore](../../game/src/Entry/OpeningPersistenceHost.cs)
+(`SaveRecordRestore.Restore`, `RuleCompositions.ForGame`). Capture includes reconstruction.
+`WriteRecord` includes self-decode. After one overwrite, read both files and time
+`Write` with the seen pair supplied, including locked revalidation, flush, rotation and readbacks.
+
+Separately, [entry preparation](../../game/src/Entry/EntryContentPreparation.cs) with
+`OpeningRestoreReader` took 3.73–4.57 s first and 86–87 ms on warm hits. Process peak
+working set reached 1,322–1,323 MiB during admission and stayed at that peak through
+slot work. Fresh codec-only processes peaked at 38–41 MiB including runtime and JIT
+(`ReadSeed` then `WriteRecord`, about 25 MiB before). Warm single reads allocated
+0.58–1.11 MiB on the calling thread. OS caches were uncontrolled. These managed
+samples exclude native UI/audio, full-layout battle exceptions and worst-case inventories.
+
+**Minimum state.** Preserve the visit above and [battle state](battle-save-and-continue.md#state-ownership-and-reconstruction-proof)
+including both seeds, queue, cursor, status timers, AI memory, physical aliases and reward flags.
+Rebind immutable definitions by compatible identity. Rebuild selection at the queued actor's
+origin and omit battle layout words only on exact reconstruction.
+For theoretical savings compare `90 + 4 × ceil(payload bytes / 3)` before and after each
+omission with a fixed header. These envelopes added 90 bytes around Base64.
+
+- [Active ally IDs](../../src/Sf2.Remake.Application/Runtime/Persistence/FieldPartySnapshot.cs)
+  can be rebuilt from flags and roster mapping. Omitting `activeAllies` saves 156 / 152 bytes
+  but removes a cross-check. Counted field `PartyLists` can lag flags and must survive.
+- [Battle progress](../../src/Sf2.Remake.Domain/Battles/State/BattleContinuationRestore.cs)
+  repeated 30 actor loadouts. Keeping only `present` in each matching `progress.value.sourceLoadout`
+  and rebuilding from actor `loadout` would save 2,340 bytes. Preserve absence and reject mismatches.
+
+Removing Base64 alone would save 4,272–12,344 bytes here. Any redesign needs version dispatch,
+compatible readers and rollback protection. Compression also needs bounded expansion.
+
+**Checks.** Recapture with the original header reproduced all bytes. After replacement,
+the backup retained the prior sequence. Original and restored sessions matched before
+and after walking West to (54,27) or (8,12) and waiting for camera scroll to settle.
+Battle Confirm reached ActionChoice for the same actor and Cancel restored equal captures.
+Future changes must also check cold Witch Continue and New Game, seeds, status and once-only effects,
+composition rejection, unsupported versions, atomic failure and explicit backup recovery.
 
 ### Numbered slot location and activity
 
