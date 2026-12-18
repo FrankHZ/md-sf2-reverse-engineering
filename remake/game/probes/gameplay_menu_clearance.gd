@@ -102,7 +102,14 @@ func field() -> bool:
     var footer := host.find_child("ActionHintBar",true,false)
     var adventure := footer.find_child("FieldMenuShortcut",true,false)
     var binding := footer.find_child("FieldMenuEntry",true,false)
-    measure("field", [footer,adventure], [binding])
+    var title := footer.find_child("FieldMenuTitle",true,false)
+    var items_row := footer.find_child("HintItems",true,false)
+    var field_labels: Array = [binding, title]
+    if items_row != null:
+        for child in items_row.find_children("*", "Label", true, false):
+            if child is Label and child.is_visible_in_tree():
+                field_labels.append(child)
+    measure("field", [footer,adventure], field_labels)
     for key in ["normal","hover","pressed","disabled"]:
         var style := menu_button.get_theme_stylebox(key) as StyleBoxFlat
         if not expect(style != null and style.border_width_left == 1,"Menu single outline in "+key): return false

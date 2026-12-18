@@ -157,6 +157,7 @@ internal sealed partial class GameInput
             menu = MenuBadge(),
         },
         compact = Enum.GetValues<GameAction>().ToDictionary(action => action.ToString(), CompactHint),
+        gameplayCancel = GameplayCancelHint(),
     };
 
     internal string Hint(GameAction action) => Hint(_bindings[action]);
@@ -167,7 +168,7 @@ internal sealed partial class GameInput
     internal static string ShortKeyBadge(string key) => key switch
     {
         "Escape" => "Esc",
-        "KpEnter" => "Enter",
+        "Kp Enter" or "KpEnter" => "Enter",
         _ => key,
     };
 
@@ -180,7 +181,9 @@ internal sealed partial class GameInput
         if (Paradigm == InputParadigm.Gamepad)
         {
             bool defaultPad = up.Buttons.Contains("DpadUp") && down.Buttons.Contains("DpadDown") &&
-                left.Buttons.Contains("DpadLeft") && right.Buttons.Contains("DpadRight");
+                left.Buttons.Contains("DpadLeft") && right.Buttons.Contains("DpadRight") &&
+                up.Axes.Contains("LeftY-") && down.Axes.Contains("LeftY+") &&
+                left.Axes.Contains("LeftX-") && right.Axes.Contains("LeftX+");
             return defaultPad ? GameText.Get("input.badge.pad-move")
                 : $"{CompactHint(GameAction.Up)}/{CompactHint(GameAction.Down)}/{CompactHint(GameAction.Left)}/{CompactHint(GameAction.Right)}";
         }
@@ -198,8 +201,13 @@ internal sealed partial class GameInput
         if (Paradigm == InputParadigm.Gamepad) return CompactHint(GameAction.Confirm);
         if (Paradigm == InputParadigm.KeyboardMouse && allowMouse) return GameText.Get("input.badge.left-click");
         var row = _bindings[GameAction.Confirm];
-        if (Paradigm == InputParadigm.KeyboardOnly && row.Keys.Contains("Z") && row.Keys.Contains("Enter"))
-            return ShortKeyBadge(DescribeBinding("Z", true));
+        if (Paradigm == InputParadigm.KeyboardOnly)
+        {
+            if (row.Keys.Contains("Z") && row.Keys.Contains("Enter"))
+                return ShortKeyBadge(DescribeBinding("Z", true));
+            if (row.Keys.Contains("X") && row.Keys.Contains("Escape"))
+                return ShortKeyBadge(DescribeBinding("X", true));
+        }
         return ShortKeyBadge(CompactHint(GameAction.Confirm));
     }
 
@@ -208,8 +216,13 @@ internal sealed partial class GameInput
         if (Paradigm == InputParadigm.Gamepad) return gameplayEntry ? GameplayCancelHint() : CompactHint(GameAction.Cancel);
         if (Paradigm == InputParadigm.KeyboardMouse && allowMouse) return GameText.Get("input.badge.right-click");
         var row = gameplayEntry ? GameplayCancelBindings(_bindings) : _bindings[GameAction.Cancel];
-        if (Paradigm == InputParadigm.KeyboardOnly && row.Keys.Contains("X") && row.Keys.Contains("Escape"))
-            return ShortKeyBadge(DescribeBinding("X", true));
+        if (Paradigm == InputParadigm.KeyboardOnly)
+        {
+            if (row.Keys.Contains("X") && row.Keys.Contains("Escape"))
+                return ShortKeyBadge(DescribeBinding("X", true));
+            if (row.Keys.Contains("Z") && row.Keys.Contains("Enter"))
+                return ShortKeyBadge(DescribeBinding("Z", true));
+        }
         return ShortKeyBadge(gameplayEntry ? GameplayCancelHint() : CompactHint(GameAction.Cancel));
     }
 

@@ -4666,7 +4666,7 @@ msgid "actionbar.battle-execute"
 msgstr "Execute"
 
 msgid "actionbar.battle-map"
-msgstr "Pan map"
+msgstr "Browse units"
 
 msgid "actionbar.battle-details"
 msgstr "Details"

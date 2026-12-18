@@ -19,20 +19,24 @@ func field_flow() -> void:
         var hint := footer.find_child("PartyHint", true, false) as Label
         var prepare := footer.find_child("Prepare", true, false) as Label
         var close := footer.find_child("Close", true, false) as Label
-        if hint == null or prepare == null or close == null:
-            check(false, "footer owns all three mounted controls")
+        var prepare_chip := footer.find_child("PrepareChip", true, false) as Control
+        var close_chip := footer.find_child("CloseChip", true, false) as Control
+        if hint == null or prepare == null or close == null or prepare_chip == null or close_chip == null:
+            check(false, "footer owns mounted hint and action chips")
             return
         var r := footer.get_global_rect()
-        var inner := r.grow_individual(-14, -12, -14, -12)
+        var style := footer.get_theme_stylebox("panel")
+        var inner := Rect2(r.position + style.get_offset(), r.size - style.get_minimum_size())
         check(footer.is_visible_in_tree() and root.get_visible_rect().grow(-31).encloses(r), "full footer in safe area")
         for child in [hint, prepare, close]:
-            check(inner.encloses(child.get_global_rect()) and child.is_visible_in_tree()
+            check(inner.grow(1).encloses(child.get_global_rect()) and child.is_visible_in_tree()
                 and child.get_visible_line_count() == child.get_line_count(), "fully readable inset " + str(child.name))
         var h := hint.get_global_rect()
-        var a := prepare.get_global_rect()
-        var b := close.get_global_rect()
-        check(h.end.x + 24 <= a.position.x and a.end.x + 24 <= b.position.x and b.end.x == inner.end.x
-            and a.size.y >= 64 and b.size.y >= 64, "separate right-side targets and final inset")
+        var a := prepare_chip.get_global_rect()
+        var b := close_chip.get_global_rect()
+        check(inner.grow(1).encloses(a) and inner.grow(1).encloses(b)
+            and h.end.x < a.position.x and a.end.x + 12 <= b.position.x and is_equal_approx(b.end.x, inner.end.x)
+            and a.size.y >= 58 and b.size.y >= 58, "separate right-side chips and final inset")
         var gold := view.find_child("GoldFrame", true, false) as PanelContainer
         var gold_text := gold.find_child("Gold", true, false) as Label
         check(gold.is_visible_in_tree() and gold.get_global_rect().grow(-4).encloses(gold_text.get_global_rect())
@@ -56,7 +60,7 @@ func field_flow() -> void:
             "prepareRect":str(a),"close":close.text,"closeRect":str(b),"gold":gold_text.text,
             "goldRect":p.goldRect,"recordRect":p.recordRect,"recordValues":p.recordValues,"name":name_label.text})
         # The gap, an orphan release, and a release on the other target cannot activate either action.
-        var gap := Vector2(a.end.x + 8, a.get_center().y)
+        var gap := Vector2((a.end.x + b.position.x) / 2.0, a.get_center().y)
         await mouse(gap,true); await mouse(gap,false)
         await mouse(b.get_center(),false)
         await mouse(a.get_center(),true); await mouse(b.get_center(),false)

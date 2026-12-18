@@ -103,8 +103,11 @@ public sealed partial class ExplorationSessionView
 
     internal UI.ActionHintSpec ReadActionHintSpec(Action showSystemMenu, bool menuEnabled)
     {
-        if (_session is null || _input is null || !IsVisibleInTree() || EndingOwnsView || PresentationFailure is not null)
+        if (_session is null || _input is null || !IsVisibleInTree() || EndingOwnsView)
             return new(false, [], MenuAction: new("", "", false, false, null));
+        if (PresentationFailure is not null)
+            return new(true, [], MenuAction: new(_input.MenuBadge(), Localization.GameText.Get("system.entry"),
+                Visible: true, Enabled: menuEnabled, OnPressed: showSystemMenu));
         if (NativeMembers is not null || _partyStatus.Open)
             return new(false, [], MenuAction: new(_input.MenuBadge(), Localization.GameText.Get("system.entry"), false, false, null));
 

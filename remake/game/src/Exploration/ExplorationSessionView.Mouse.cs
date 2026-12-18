@@ -63,6 +63,14 @@ public sealed partial class ExplorationSessionView
                     HandleAction(dlgAction == "skip" ? GameAction.Cancel : GameAction.Confirm);
                 return;
             }
+            if (BattleEntrySkip.Eligible(_session.Current) && _session.Current.Story.EntrySkip is null)
+            {
+                string? skipId = worldButton.ButtonIndex == MouseButton.Right ? "skip" : null;
+                object skipBoundary = (_session.Current.SessionId, "entry-skip");
+                if (_worldPointer.Read(worldButton, skipId, area, skipBoundary) is not null)
+                    HandleAction(GameAction.Cancel);
+                return;
+            }
             if (_session.Current.CanWaitAtInput && _session.Current.Story.Wait is null)
             {
                 string? fieldId = worldButton.ButtonIndex == MouseButton.Right && CanOpenFieldMenu
@@ -114,7 +122,25 @@ public sealed partial class ExplorationSessionView
             return;
         }
         if (input is not InputEventMouseButton button) return;
-        if (ready && button.ButtonIndex == MouseButton.Right) hit = ("No", UI.PresentationCanvas.UiRect(this));
+        if (!ready)
+        {
+            if (button.ButtonIndex is not (MouseButton.Left or MouseButton.Right)) return;
+            var uiArea = UI.PresentationCanvas.UiRect(this);
+            bool canReveal = button.ButtonIndex == MouseButton.Left && _dialogueView.Panel.IsVisibleInTree() &&
+                (!TextRevealed || _dialogueView.Panel.MoreBelow);
+            bool canSkip = button.ButtonIndex == MouseButton.Right &&
+                (CanRequestDialogueSkip || BattleEntrySkip.Eligible(_session.Current)) &&
+                _session.Current.Story.SegmentSkip is null && _session.Current.Story.EntrySkip is null;
+            string? pendingId = canReveal ? "reveal" : canSkip ? "skip" : null;
+            object pendingBoundary = (_session.Current.SessionId, choice.Token, "pending");
+            if (_choicePointer.Read(button, pendingId, uiArea, pendingBoundary) is { } pendingAction)
+            {
+                if (pendingAction == "skip") HandleAction(GameAction.Cancel);
+                else if (RevealText()) Present();
+            }
+            return;
+        }
+        if (button.ButtonIndex == MouseButton.Right) hit = ("No", UI.PresentationCanvas.UiRect(this));
         // Source polling changes revision every logical service. The live token/phase owns this gesture.
         object boundary = (_session.Current.SessionId, choice.Token, choice.Work?.Phase);
         if (_choicePointer.Read(button, hit.Item1, hit.Item2, boundary) is { } answer)

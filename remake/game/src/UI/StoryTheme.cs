@@ -124,6 +124,8 @@ internal static class StoryTheme
         theme.SetTypeVariation(HintRole, "Label");
         theme.SetFontSize("font_size", HintRole, HintSize);
         theme.SetColor("font_color", "Label", new Color("f4f5fc"));
+        theme.SetFontSize("font_size", "TooltipLabel", HintSize);
+        theme.SetColor("font_color", "TooltipLabel", new Color("f4f5fc"));
         var frame = PanelFrame();
         foreach (string type in new[] { "PanelContainer", "Panel", "PopupMenu", "PopupPanel", "TooltipPanel" })
             theme.SetStylebox("panel", type, frame);

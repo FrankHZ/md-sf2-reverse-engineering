@@ -49,10 +49,10 @@ internal sealed partial class ActionHintBar : Control
         Visible = false,
         MouseFilter = MouseFilterEnum.Ignore,
     };
-    private readonly HBoxContainer _itemsRow = new()
+    private readonly HFlowContainer _itemsRow = new()
     {
         Name = "HintItems",
-        SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
+        SizeFlagsHorizontal = SizeFlags.ExpandFill,
         SizeFlagsVertical = SizeFlags.ShrinkCenter,
         MouseFilter = MouseFilterEnum.Ignore,
     };
@@ -97,7 +97,8 @@ internal sealed partial class ActionHintBar : Control
         _capsule.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(horizontal: 18, vertical: 12));
         _actionCapsule.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(horizontal: 16, vertical: 12));
         _root.AddThemeConstantOverride("separation", 4);
-        _itemsRow.AddThemeConstantOverride("separation", 20);
+        _itemsRow.AddThemeConstantOverride("h_separation", 20);
+        _itemsRow.AddThemeConstantOverride("v_separation", 6);
         _actionsRow.AddThemeConstantOverride("separation", 10);
 
         _status.AddThemeColorOverride("font_color", StoryTheme.Selected);
@@ -336,22 +337,27 @@ internal sealed partial class ActionHintBar : Control
             var frameMin = _capsule.GetThemeStylebox("panel").GetMinimumSize();
             float maxCapsuleWidth = MathF.Max(160f, totalWidth - (anyAction ? actionWidth + 16f : 0f));
             float maxInnerWidth = MathF.Max(1f, maxCapsuleWidth - frameMin.X);
-            var itemsSize = _itemsRow.Visible ? _itemsRow.GetCombinedMinimumSize() : Vector2.Zero;
+            var (itemsWidth, itemsHeight) = MeasureItemsFlow(maxInnerWidth);
             float statusWidth = 0f, statusHeight = 0f;
             if (_status.Visible)
             {
                 _status.CustomMaximumSize = new(maxInnerWidth, -1);
                 var natural = _status.GetThemeFont("font").GetStringSize(_status.Text, HorizontalAlignment.Left, -1,
                     _status.GetThemeFontSize("font_size"));
-                float targetStatusWidth = MathF.Min(maxInnerWidth, MathF.Max(itemsSize.X, natural.X + 4f));
+                float targetStatusWidth = MathF.Min(maxInnerWidth, MathF.Max(itemsWidth, natural.X + 4f));
                 _status.Size = new(targetStatusWidth, 0);
                 var statusMin = _status.GetMinimumSize();
                 statusWidth = MathF.Min(maxInnerWidth, MathF.Max(targetStatusWidth, statusMin.X));
                 statusHeight = statusMin.Y + (_itemsRow.Visible ? 4f : 0f);
             }
-            float innerWidth = MathF.Min(maxInnerWidth, MathF.Max(itemsSize.X, statusWidth));
+            float innerWidth = MathF.Min(maxInnerWidth, MathF.Max(itemsWidth, statusWidth));
+            if (_itemsRow.Visible)
+            {
+                _itemsRow.CustomMinimumSize = new(0f, itemsHeight);
+                _itemsRow.Size = new(innerWidth, itemsHeight);
+            }
             capsuleWidth = frameMin.X + innerWidth;
-            capsuleHeight = MathF.Max(StoryTheme.ActionBarHeight, frameMin.Y + statusHeight + itemsSize.Y);
+            capsuleHeight = MathF.Max(StoryTheme.ActionBarHeight, frameMin.Y + statusHeight + itemsHeight);
         }
 
         float barHeight = MathF.Max(StoryTheme.ActionBarHeight, MathF.Max(capsuleHeight, actionHeight));
@@ -368,6 +374,38 @@ internal sealed partial class ActionHintBar : Control
             _actionCapsule.Size = new(actionWidth, actionHeight);
             _actionCapsule.Position = new(totalWidth - actionWidth, barHeight - actionHeight);
         }
+    }
+
+    private (float Width, float Height) MeasureItemsFlow(float maxWidth)
+    {
+        if (!_itemsRow.Visible) return (0f, 0f);
+        const float hSep = 20f, vSep = 6f;
+        float flowWidth = 0f, flowHeight = 0f, rowW = 0f, rowH = 0f;
+        int rowCount = 0;
+        foreach (var entry in _pool)
+        {
+            if (!entry.Group.Visible) continue;
+            var size = entry.Group.GetCombinedMinimumSize();
+            if (rowW > 0f && rowW + hSep + size.X > maxWidth)
+            {
+                flowWidth = MathF.Max(flowWidth, rowW);
+                flowHeight += (rowCount > 0 ? vSep : 0f) + rowH;
+                rowCount++;
+                rowW = size.X;
+                rowH = size.Y;
+            }
+            else
+            {
+                rowW = rowW > 0f ? rowW + hSep + size.X : size.X;
+                rowH = MathF.Max(rowH, size.Y);
+            }
+        }
+        if (rowW > 0f)
+        {
+            flowWidth = MathF.Max(flowWidth, rowW);
+            flowHeight += (rowCount > 0 ? vSep : 0f) + rowH;
+        }
+        return (flowWidth, flowHeight);
     }
 
     internal bool Covers(Vector2 uiPoint) => Visible && (
@@ -414,7 +452,7 @@ internal sealed partial class ActionHintBar : Control
         secondaryRect = Battles.BattleMapViewport.Rectangle(SecondaryButton.GetGlobalRect()),
         menuVisible = MenuButton.IsVisibleInTree(),
         menuDisabled = MenuButton.Disabled,
-        menuText = _menuBinding.Visible ? $"{_menuBinding.Text} {_menuTitle.Text}" : _menuTitle.Text,
+        menuText = _menuPill.Visible ? $"{_menuBinding.Text} {_menuTitle.Text}" : _menuTitle.Text,
         menuRect = Battles.BattleMapViewport.Rectangle(MenuButton.GetGlobalRect()),
     };
 }

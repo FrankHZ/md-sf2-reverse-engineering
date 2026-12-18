@@ -663,8 +663,11 @@ public sealed partial class BattleSessionView : Control
 
     internal UI.ActionHintSpec ReadActionHintSpec(Action showSystemMenu, bool menuEnabled)
     {
-        if (_session is null || _input is null || !IsVisibleInTree() || _startupFailure is not null)
+        if (_session is null || _input is null || !IsVisibleInTree())
             return new(false, [], MenuAction: new("", "", false, false, null));
+        if (_startupFailure is not null)
+            return new(true, [], MenuAction: new(_input.MenuBadge(), GameText.Get("system.entry"),
+                Visible: true, Enabled: menuEnabled, OnPressed: showSystemMenu));
         if (NativeMembers is not null)
             return new(false, [], MenuAction: new(_input.MenuBadge(), GameText.Get("system.entry"), false, false, null));
 
@@ -690,7 +693,7 @@ public sealed partial class BattleSessionView : Control
                     items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
                     break;
                 case "Map":
-                    items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.battle-map")));
+                    items.Add(new(_input.VerticalMoveBadge(), GameText.Get("actionbar.battle-map")));
                     items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
                     break;
             }

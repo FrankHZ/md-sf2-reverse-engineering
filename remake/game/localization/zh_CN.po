@@ -4666,7 +4666,7 @@ msgid "actionbar.battle-execute"
 msgstr "执行"
 
 msgid "actionbar.battle-map"
-msgstr "平移地图"
+msgstr "浏览单位"
 
 msgid "actionbar.battle-details"
 msgstr "详情"

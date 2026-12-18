@@ -83,9 +83,8 @@ func field_inputs() -> void:
     check(applied.hints.compact.Menu == OS.get_keycode_string(menu_key), "installed Menu hint follows selected mapping")
     check((find("SystemMenuEntry") as Button).tooltip_text.begins_with(applied.hints.compact.Menu), "Menu entry hint matches installed Menu")
     var entry_events := InputMap.action_get_events("sf2_cancel").filter(func(e: InputEvent): return e is InputEventKey and not InputMap.event_is_action(e, "sf2_menu", true))
+    check(applied.hints.gameplayCancel == OS.get_keycode_string(entry_events[0].keycode), "installed gameplay Cancel hint excludes shared Menu input")
     var expected_entry: String = applied.hints.badges.gameplayCancel
-    if applied.hints.paradigm == "keyboard-only":
-        check(expected_entry == OS.get_keycode_string(entry_events[0].keycode), "Keyboard-only Adventure badge excludes shared Menu input")
     check((find("FieldMenuEntry") as Label).text.begins_with(expected_entry), "Adventure hint follows active paradigm and excludes the shared Menu input")
     await key(cancel_key)
     check(field_open() and not menu_open(), "Cancel-only binding opens field action menu")

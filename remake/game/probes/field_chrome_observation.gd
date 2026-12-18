@@ -17,9 +17,17 @@ func field_chrome(label: String) -> void:
     var style := capsule.get_theme_stylebox("panel")
     var inner := Rect2(capsule.get_global_rect().position + style.get_offset(), capsule.get_global_rect().size - style.get_minimum_size())
     var glyphs := shaped_bounds(binding).merge(shaped_bounds(title))
+    var item_glyphs := Rect2()
+    if items_row != null:
+        for child in items_row.find_children("*", "Label", true, false):
+            if child is Label and child.is_visible_in_tree():
+                var bounds := shaped_bounds(child)
+                if bounds.has_area():
+                    item_glyphs = item_glyphs.merge(bounds) if item_glyphs.has_area() else bounds
     var bar_obs: Dictionary = observation(host, "ReadSettingsHostObservationJson").actionBar
-    check(items_row != null and items_row.is_visible_in_tree() and hints().compact.Accelerate in str(bar_obs.summary),
-        label + " mapped acceleration text fits beside the action")
+    check(items_row != null and items_row.is_visible_in_tree() and item_glyphs.has_area() and inner.grow(1).encloses(item_glyphs)
+        and hints().compact.Accelerate in str(bar_obs.summary),
+        label + " mapped acceleration text and shaped capsule glyphs fit beside the action")
     samples.append({"label":label, "entry":[binding.text,title.text], "frame":rect(outer), "inner":rect(inner),
         "entryRect":rect(entry.get_global_rect()), "glyphs":rect(glyphs), "summary":bar_obs.summary,
         "accelerate":hints().compact.Accelerate})
