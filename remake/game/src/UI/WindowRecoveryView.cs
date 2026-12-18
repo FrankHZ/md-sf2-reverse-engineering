@@ -16,7 +16,7 @@ internal sealed partial class WindowRecoveryView : Control
     private readonly object _boundary = new();
     private ModalWindowShell _shell;
     private ScrollContainer _scroll = null!;
-    private Label _message = null!, _hint = null!, _title = null!;
+    private Label _message = null!, _title = null!;
     private int _selected;
 
     public override void _Ready()
@@ -40,15 +40,24 @@ internal sealed partial class WindowRecoveryView : Control
                 minHeight: 64f, ignoreMouse: true);
             _buttons.Add(button); actions.AddChild(button);
         }
-        _hint = UiPrimitives.WrappingLabel("RecoveryHint", hint: true);
-        _shell.Body.AddChild(_hint);
         Theme.SetFontSize("font_size", "TooltipLabel", StoryTheme.BodySize);
-        RefreshInputHints(); Resized += Arrange; Arrange();
+        Resized += Arrange; Arrange();
     }
 
-    internal void RefreshInputHints() => _hint.Text = GameText.Get("host.window-hint", Input.CompactHint(GameAction.Up), Input.CompactHint(GameAction.Down),
-                Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel),
-                Input.CompactHint(GameAction.Left), Input.CompactHint(GameAction.Right));
+    internal ActionHintSpec ReadActionHintSpec()
+    {
+        if (!IsVisibleInTree() || Input is null) return new(false, []);
+        List<ActionHintItem> items =
+        [
+            new(Input.VerticalMoveBadge(), GameText.Get("actionbar.select")),
+            new(Input.ConfirmBadge(), GameText.Get("actionbar.confirm")),
+        ];
+        if (_scroll.GetVScrollBar().Visible)
+            items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.scroll")));
+        var quit = new ActionBarButtonSpec(Input.CancelBadge(allowMouse: false), GameText.Get("actionbar.quit"),
+            Visible: true, Enabled: true, OnPressed: Quit);
+        return new(true, items, SecondaryAction: quit);
+    }
 
     private void Arrange()
     {
@@ -119,7 +128,6 @@ internal sealed partial class WindowRecoveryView : Control
         panel = Battles.BattleMapViewport.Rectangle(_shell.Panel.GetGlobalRect()), scroll = _scroll.ScrollVertical,
         scrollMaximum = Math.Max(0, _scroll.GetVScrollBar().MaxValue - _scroll.GetVScrollBar().Page),
         reading = Battles.BattleMapViewport.Rectangle(_scroll.GetGlobalRect()),
-        hint = Battles.BattleMapViewport.Rectangle(_hint.GetGlobalRect()),
         buttons = _buttons.Select(button => new { text = button.Text, enabled = !button.Disabled,
             rect = Battles.BattleMapViewport.Rectangle(button.GetGlobalRect()) }) };
 }

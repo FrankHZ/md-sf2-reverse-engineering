@@ -52,13 +52,13 @@ internal sealed partial class BattleInspectionView
         var protection = cell.HasArea() ? cell.Grow(16) : default;
         // For an empty cell, try the last column first so the reading stays with the inspected area.
         var (position, onLeft) = DockPlacement.ResolveHoverColumn(ui, area, _hoverColumnWidth, occupied,
-            margin, top, _footer.Position.Y, protection, preferLeft: !_hover.Visible && _hoverOnLeft);
+            margin, top, area.End.Y - StoryTheme.AboveActionBar, protection, preferLeft: !_hover.Visible && _hoverOnLeft);
         _hoverOnLeft = onLeft;
         _hover.Position = position;
         _terrainPanel.Position = position + new Vector2(0, terrainOffset);
     }
     private static string LandValue(int? percent) => percent is { } value ? GameText.Get("battle.inspect.land-percent", value) : "—";
-    private bool CursorUiCovers(Vector2 position) => _footer.GetGlobalRect().HasPoint(position) ||
+    private bool CursorUiCovers(Vector2 position) =>
         _hover.IsVisibleInTree() && _hover.GetGlobalRect().HasPoint(position) ||
         _terrainPanel.IsVisibleInTree() && _terrainPanel.GetGlobalRect().HasPoint(position);
     private bool HostPointerCovered => GetViewport().GuiGetHoveredControl() is { } control &&

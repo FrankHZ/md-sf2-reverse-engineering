@@ -6,6 +6,9 @@ var hint_case := OS.get_environment("SF2_HINT_CASE")
 func hints() -> Dictionary:
     return JSON.parse_string(host.call("ReadSettingsHostObservationJson")).hints
 
+func action_bar() -> Dictionary:
+    return JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+
 func entry_state() -> Dictionary:
     return JSON.parse_string(host.find_child("SessionEntryView",true,false).call("ReadEntryObservationJson"))
 
@@ -105,7 +108,8 @@ func entry_case() -> bool:
     var slot_before: Dictionary = JSON.parse_string(slots.call("ReadSaveObservationJson"))
     await keyboard()
     if not expect(JSON.parse_string(slots.call("ReadSaveObservationJson")).selected == slot_before.selected, "Slots update without changing selected destination"): return false
-    samples.append({"label":"slots-keyboard","hint":slots.find_child("SlotHint",true,false).text,"hints":hints()})
+    if not expect(slots.find_child("SlotHint",true,false) == null and action_bar().visible, "Slots retired SlotHint and use ActionHintBar"): return false
+    samples.append({"label":"slots-keyboard","hint":action_bar().summary,"hints":hints()})
     route = "keyboard"; events.clear(); bind_events(); await act("confirm")
     var name := host.find_child("NameEntryView",true,false)
     if not expect(name != null, "Ordinary slot choice reaches physical-keyboard naming"): return false
@@ -126,11 +130,12 @@ func field_case() -> bool:
     await menu_axis(0); await menu_axis(0.7); await menu_axis(0)
     var menu := host.find_child("SystemMenuView",true,false)
     if not expect(menu != null, "Clear neutral rearms mapped Menu exactly once"): return false
+    if not expect(menu.find_child("SystemMenuHint",true,false) == null, "System menu retired SystemMenuHint"): return false
     await pad()
-    var pad_hint: String = menu.find_child("SystemMenuHint",true,false).text
+    var pad_hint: String = action_bar().summary + " | " + action_bar().secondaryText
     await keyboard()
-    var key_hint: String = menu.find_child("SystemMenuHint",true,false).text
-    if not expect(pad_hint != key_hint and hints().compact.Confirm in key_hint, "Mounted system footer immediately uses active installed binding"): return false
+    var key_hint: String = action_bar().summary + " | " + action_bar().secondaryText
+    if not expect(action_bar().visible and pad_hint != key_hint and not key_hint.is_empty(), "Mounted system ActionHintBar immediately uses active installed binding"): return false
     # Real Settings and Help, then real swap Apply. No binding capture or product API is added.
     await act("down"); await act("down"); await act("confirm")
     var settings := host.find_child("SettingsView",true,false)
@@ -141,9 +146,11 @@ func field_case() -> bool:
     if not expect(help != null, "Existing complete on-demand Help remains accessible"): return false
     await act("down")
     var help_before: Dictionary = JSON.parse_string(help.call("ReadControlsHelpObservationJson"))
+    var bar_before: String = action_bar().summary + " | " + action_bar().secondaryText
     await pad()
     var help_after: Dictionary = JSON.parse_string(help.call("ReadControlsHelpObservationJson"))
-    if not expect(help_after.page == help_before.page and help_after.scroll == help_before.scroll and help_after.hint != help_before.hint, "Help changes navigation cue without resetting reading page or scroll"): return false
+    var bar_after: String = action_bar().summary + " | " + action_bar().secondaryText
+    if not expect(help.find_child("HelpHint",true,false) == null and help_after.page == help_before.page and help_after.scroll == help_before.scroll and bar_after != bar_before, "Help changes ActionHintBar cue without resetting reading page or scroll"): return false
     if not expect(" / " in help_after.body, "Full Help retains alternative bindings for both devices"): return false
     samples.append({"label":"help-active-pad","help":help_after})
     await act("cancel")
@@ -158,7 +165,7 @@ func field_case() -> bool:
     if not expect(host.find_child("SettingsView",true,false) == null and menu.is_visible_in_tree(), "Apply's old confirmation cannot also activate the returned menu"): return false
     await pad(); await keyboard()
     if not expect(hints().compact.Confirm == OS.get_keycode_string(events.confirm.keycode), "Hint follows actual remapped/swapped InputMap after Apply"): return false
-    samples.append({"label":"system-applied","hint":menu.find_child("SystemMenuHint",true,false).text,"hints":hints()})
+    samples.append({"label":"system-applied","hint":action_bar().summary,"hints":hints()})
     await act("cancel")
     if not expect(state().map == initial.map and state().party == initial.party and state().gold == initial.gold and state().flags == initial.flags and state().entities[0].x == initial.entities[0].x and state().entities[0].y == initial.entities[0].y, "Modal/Help/remapping round trip leaves gameplay unchanged"): return false
     if hint_case == "menu": return true
@@ -181,7 +188,8 @@ func field_case() -> bool:
     if not expect(question.wait == "ChoiceWait" and question.canWaitForChoice, "Real source question reaches legal choice"): return false
     await pad(); await keyboard()
     if not expect(state().choice == question.choice and state().dialoguePanel.scroll == question.dialoguePanel.scroll, "Choice and reading position survive pure device switch"): return false
-    if not expect(hints().compact.Cancel in state().dialoguePanel.hint and ("No" in state().dialoguePanel.hint or "否" in state().dialoguePanel.hint), "Choice explicitly names effective Cancel=No"): return false
+    var choice_bar := action_bar()
+    if not expect(choice_bar.visible and ("No" in choice_bar.summary or "否" in choice_bar.summary), "Choice ActionHintBar explicitly names effective Cancel=No"): return false
     samples.append({"label":"choice","panel":state().dialoguePanel,"hints":hints()})
     await act("cancel")
     return expect(not state().flags.has(question.choice.ResultFlag), "Mapped Cancel still answers No without a second confirmation")
@@ -195,10 +203,12 @@ func reading_case() -> bool:
         var s := state()
         if s.dialoguePanel.visible and s.totalCharacters > 10 and s.visibleCharacters >= 0 and s.visibleCharacters < s.totalCharacters:
             samples.append({"label":"partial-reader","panel":s.dialoguePanel,"characters":s.visibleCharacters,"total":s.totalCharacters})
-            if not expect("Reveal" in s.dialoguePanel.hint or "显示全文" in s.dialoguePanel.hint, "Actual partial text advertises its Reveal step"): return false
+            var bar_before := action_bar()
+            if not expect(bar_before.visible and ("Reveal" in bar_before.summary or "显示全文" in bar_before.summary), "Actual partial text advertises its Reveal step in ActionHintBar"): return false
             var scroll: float = s.dialoguePanel.scroll
             await pad()
-            if not expect(state().dialoguePanel.scroll == scroll and hints().compact.Confirm in state().dialoguePanel.hint, "Partial reader gets active pad Reveal cue without resetting reading"): return false
+            var bar_pad := action_bar()
+            if not expect(state().dialoguePanel.scroll == scroll and hints().compact.Confirm in bar_pad.summary, "Partial reader gets active pad Reveal cue without resetting reading"): return false
             await act("confirm")
             var after := state()
             samples.append({"label":"real-reveal","before":s.dialoguePanel,"after":after.dialoguePanel,"hints":hints()})
@@ -215,20 +225,21 @@ func recovery_case() -> bool:
     root.size = Vector2i(1280,720); await frames(8)
     var recovery := host.find_child("WindowRecoveryView",true,false)
     if not expect(recovery != null, "Actual undersized client mounts existing recovery"): return false
+    if not expect(recovery.find_child("RecoveryHint",true,false) == null, "Recovery retired RecoveryHint"): return false
     await pad()
-    var pad_text: String = recovery.find_child("RecoveryHint",true,false).text
+    var pad_text: String = action_bar().summary + " | " + action_bar().secondaryText
     await keyboard()
-    if not expect(recovery.find_child("RecoveryHint",true,false).text != pad_text, "Mounted recovery footer refreshes without selecting recovery actions"): return false
+    if not expect(action_bar().visible and (action_bar().summary + " | " + action_bar().secondaryText) != pad_text, "Mounted recovery ActionHintBar refreshes without selecting recovery actions"): return false
     await act("cancel")
     var quit_panel := host.find_child("WindowQuitView",true,false)
     if not expect(quit_panel != null, "Recovery Quit opens its actual confirmation"): return false
     var original: Dictionary = JSON.parse_string(quit_panel.call("ReadSaveObservationJson"))
     await pad()
-    pad_text = quit_panel.find_child("SlotHint",true,false).text
+    pad_text = action_bar().summary + " | " + action_bar().secondaryText
     await keyboard()
     var current: Dictionary = JSON.parse_string(quit_panel.call("ReadSaveObservationJson"))
-    if not expect(current.selected == 0 and current.message == original.message and quit_panel.find_child("SlotHint",true,false).text != pad_text,
-            "Recovery Quit cache refreshes while retaining safe Cancel and unsaved warning"): return false
+    if not expect(quit_panel.find_child("SlotHint",true,false) == null and current.selected == 0 and current.message == original.message and (action_bar().summary + " | " + action_bar().secondaryText) != pad_text,
+            "Recovery Quit ActionHintBar refreshes while retaining safe Cancel and unsaved warning"): return false
     samples.append({"label":"recovery-quit","confirmation":current,"hints":hints()})
     await act("cancel")
     root.size = Vector2i(1920,1080); await frames(8)
@@ -244,7 +255,8 @@ func battle_case() -> bool:
     await pad()
     var menu: Dictionary = state().menu
     if not expect(menu.page == before.menu.page and menu.command == before.menu.command and resources(state()) == baseline, "Pad switch preserves live command, resources and turn"): return false
-    if not expect(hints().compact.Confirm in menu.layout.help and not "South" in menu.layout.help, "Production battle command cache uses active pad labels"): return false
+    var pad_bar := action_bar()
+    if not expect(pad_bar.visible and hints().compact.Confirm in pad_bar.summary and not "South" in pad_bar.summary, "Production battle ActionHintBar uses active pad labels"): return false
     for row in menu.layout.descriptionLabels:
         if not expect(inside(row.rect), "Actual pad main footer remains inside viewport"): return false
     route = "pad"; events.clear(); bind_events(); await act("attack")
@@ -255,7 +267,8 @@ func battle_case() -> bool:
     var point := cell_point(actor.x,actor.y)
     await motion(point,Vector2(8,0))
     if not expect(hints().device == "keyboard-mouse" and state().scene.phase == null and resources(state()) == baseline, "Obvious mouse aim changes prompt and only previews target"): return false
-    if not expect(hints().compact.Confirm in state().menu.layout.help, "Battle target footer refreshes with installed keyboard Confirm"): return false
+    var mouse_bar := action_bar()
+    if not expect(mouse_bar.visible and ("L-Click" in mouse_bar.summary or "左键" in mouse_bar.summary or hints().compact.Confirm in mouse_bar.summary), "Battle target ActionHintBar refreshes on mouse aim"): return false
     samples.append({"label":"target-mouse","menu":state().menu,"hints":hints()})
     for row in state().menu.layout.descriptionLabels:
         if not expect(inside(row.rect),"Active target description/hint fits viewport"): return false

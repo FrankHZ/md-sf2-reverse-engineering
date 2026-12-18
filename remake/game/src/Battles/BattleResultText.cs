@@ -37,7 +37,8 @@ internal abstract partial class BattleResultText : Control
 
     protected abstract string ResultText();
 
-    private string Hint => GameText.Get(Panel.MoreBelow ? "battle.result-more" : "battle.result-continue");
+    internal string? ConfirmVerb => !IsVisibleInTree() || _wait is null ? null
+        : !_wait.Value.Revealed ? "actionbar.reveal" : Panel.MoreBelow ? "actionbar.more" : "actionbar.continue";
 
     protected void PresentResult((WaitToken Token, bool Revealed)? wait)
     {
@@ -52,12 +53,12 @@ internal abstract partial class BattleResultText : Control
         {
             _characters = 0;
             _delivered = false;
-            Panel.Present(false, false, false, default, "", lifetimeOpen: false);
+            Panel.Present(false, false, false, default, lifetimeOpen: false);
             Panel.Body.Text = ResultText();
             Panel.Body.VisibleCharacters = _settings.TextMode == "instant" ? -1 : 0;
         }
         Show();
-        Panel.Present(true, false, false, default, Hint);
+        Panel.Present(true, false, false, default);
     }
 
     internal SessionCommand? Consume(double delta)
@@ -83,10 +84,7 @@ internal abstract partial class BattleResultText : Control
             return null;
         }
         if (Panel.ReadMore())
-        {
-            Panel.SetHint(Hint);
             return null;
-        }
         return new Acknowledge(wait.Token);
     }
 

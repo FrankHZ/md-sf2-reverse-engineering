@@ -120,16 +120,25 @@ func field() -> bool:
     await act("cancel")
     return expect(state().canWaitAtInput and not state().fieldMenu.visible,"Back restores exploration")
 
+func bar_hint_labels(bar: Node) -> Array:
+    var labels: Array = []
+    var items_row := bar.find_child("HintItems", true, false)
+    if items_row != null:
+        for child in items_row.find_children("*", "Label", true, false):
+            if child is Label and child.is_visible_in_tree():
+                labels.append(child)
+    return labels
+
 func inspect_map() -> bool:
     await act("cancel")
     if not await inspect_page("Cursor"): return false
     var inspection := view.find_child("Inspection",true,false)
+    if not expect(inspection.get_node_or_null("InspectionFooter") == null, "Inspection retired internal InspectionFooter"): return false
     var hover := inspection.get_node("HoverCard") as Control
-    var footer := inspection.get_node("InspectionFooter") as Control
-    var hint := footer.find_child("Instructions",true,false) as Label
-    var back := footer.find_child("Back",true,false) as Button
+    var footer := host.find_child("ActionHintBar",true,false) as Control
+    var back := footer.find_child("FieldMenuShortcut",true,false) as Button
     var terrain := inspection.get_node("TerrainPanel") as Control
-    measure("inspection-unit", [hover,terrain,footer,back], hover.find_children("*","Label",true,false) + [hint])
+    measure("inspection-unit", [hover,terrain,footer,back], hover.find_children("*","Label",true,false) + bar_hint_labels(footer))
     if not expect(state().inspection.hover.actor == state().actor,"Acting unit in hover card"): return false
     var cell: Dictionary = state().inspection.cursor
     var subject := world_rect_to_ui(Rect2(cell_point(cell.X,cell.Y)-Vector2(48,48),Vector2(96,96)))
@@ -142,7 +151,7 @@ func inspect_map() -> bool:
     if not await cover(true): return false
     await act("down")
     if not expect(state().inspection.hover.actor == null,"Reach adjacent empty ground"): return false
-    measure("inspection-ground",[terrain,footer,back],[hint])
+    measure("inspection-ground",[terrain,footer,back],bar_hint_labels(footer))
     await act("confirm")
     if not await inspect_page("Options"): return false
     var options: Dictionary = state().inspection.options
@@ -164,7 +173,7 @@ func inspect_map() -> bool:
                 "Map starts at the top gameplay inset without top-right Menu tax"): return false
         else:
             root.size = window; await frames(6)
-        measure("overview",[panel,footer],[panel.get_node("Legend"),hint])
+        measure("overview",[panel,footer],[panel.get_node("Legend")] + bar_hint_labels(footer))
         if not await cover(demo_case == "relative-inspection"): return false
     var s := state()
     var overview: Dictionary = s.inspection.overview
@@ -215,7 +224,7 @@ func battle() -> bool:
         root.size = window; await frames(6)
         if not await wait_for(func(_s):return board().settled,"decision camera after resize"): return false
         measure("decision",[layout.get_node("ActorCard"),layout.get_node("Commands"),footer,reading_area],
-            [body,reader.find_child("Help",true,false)])
+            [body])
         if not expect(reading_area.clip_contents and reading_area.get_global_rect().intersects(body.get_global_rect()),
                 "Selected refusal is mounted in the clipped reader"): return false
         var actor_cell := world_rect_to_ui(Rect2(cell_point(state().previewX,state().previewY) - Vector2(48,48),Vector2(96,96)))

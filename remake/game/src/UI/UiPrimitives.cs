@@ -9,10 +9,12 @@ internal readonly record struct ModalWindowShell(
     VBoxContainer Body)
 {
     internal Vector2 FitCentered(Vector2 hostSize, float maxWidth, float maxHeight,
-        float edgeMargin = 64f, bool fixedHeight = true)
+        float edgeMargin = 64f, bool fixedHeight = true, float bottomReserve = StoryTheme.AboveActionBar)
     {
+        Center.OffsetBottom = -bottomReserve;
+        float availableHeight = Math.Max(1f, hostSize.Y - bottomReserve - edgeMargin);
         float width = Math.Min(maxWidth, Math.Max(1f, hostSize.X - edgeMargin));
-        float height = Math.Min(maxHeight, Math.Max(1f, hostSize.Y - edgeMargin));
+        float height = Math.Min(maxHeight, availableHeight);
         Panel.CustomMinimumSize = new(width, fixedHeight ? height : 0f);
         Panel.CustomMaximumSize = new(width, height);
         return new(width, height);
@@ -67,6 +69,7 @@ internal static class UiPrimitives
         var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         host.AddChild(center);
         center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        center.OffsetBottom = -StoryTheme.AboveActionBar;
         var panel = new PanelContainer { Name = windowName, MouseFilter = panelFilter };
         center.AddChild(panel);
         var body = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };

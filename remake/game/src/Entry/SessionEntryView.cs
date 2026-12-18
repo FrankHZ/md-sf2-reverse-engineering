@@ -260,7 +260,7 @@ public sealed partial class SessionEntryView : Control
         _entryDisplay = null;
         _revealed = 0; _dialogue.ResetReading(); _dialogue.Body.Text = text;
         _dialogue.Body.VisibleCharacters = _input?.Settings.TextMode == "adjustable" ? 0 : -1;
-        _dialogue.Present(true, false, false, new(), ""); RefreshHint();
+        _dialogue.Present(true, false, false, new()); RefreshHint();
     }
     private void EntryMessage(int id, string? leader = null)
     {
@@ -291,13 +291,35 @@ public sealed partial class SessionEntryView : Control
         float hintHeight = _hint.Visible ? _hint.GetMinimumSize().Y : 0;
         _hint.Position = new(EntryLayout.Window.Position.X, EntryLayout.Window.End.Y - hintHeight);
         _actionScroll.Size = new(640, _hint.Position.Y - 24 - _actionScroll.Position.Y);
-        if (_input is null) return;
-        _dialogue.SetHint(CheckingSaves ? "" :
-            !Revealed ? GameText.Get("entry.reveal-hint", _input.CompactHint(GameAction.Confirm)) : _dialogue.MoreBelow
-            ? GameText.Get("entry.more-hint", _input.CompactHint(GameAction.Confirm)) : _continueText != 0
-            ? GameText.Get("story.continue", _input.CompactHint(GameAction.Confirm)) : _page >= 0
-            ? GameText.Get("entry.read-hint", _input.CompactHint(GameAction.Confirm), _input.CompactHint(GameAction.Equipment))
-            : GameText.Get("entry.choose-hint", _input.CompactHint(GameAction.Confirm), _input.CompactHint(GameAction.Cancel)));
+    }
+
+    internal ActionHintSpec ReadActionHintSpec()
+    {
+        if (!IsVisibleInTree() || _input is null || _setup || _page == -1 || CheckingSaves)
+            return new(false, []);
+        List<ActionHintItem> items = [];
+        if (!Revealed)
+            items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.reveal")));
+        else if (_dialogue.MoreBelow)
+            items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.more")));
+        else if (_continueText != 0)
+            items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.continue")));
+        else if (_page >= 0)
+        {
+            items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.continue")));
+            items.Add(new(_input.ActionBadge(GameAction.Equipment), GameText.Get("actionbar.read-menu")));
+        }
+        else
+        {
+            items.Add(new(_input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
+            items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
+        }
+        bool canBack = _continueText is 0 or 225 && (Replacement || (!_failed && _assetError is null));
+        ActionBarButtonSpec? back = canBack
+            ? new ActionBarButtonSpec(_input.CancelBadge(), GameText.Get("actionbar.back"),
+                Visible: true, Enabled: true, OnPressed: () => Handle(GameAction.Cancel))
+            : null;
+        return new(items.Count > 0 || back is not null, items, SecondaryAction: back);
     }
     private void Select(int index)
     {

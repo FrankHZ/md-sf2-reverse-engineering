@@ -178,12 +178,14 @@ public sealed partial class GameRoot
         _audio?.SetPaused(paused);
         if (_opening?.View is { } openingView) openingView.ProcessMode = gamePaused ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
         _opening?.Audio?.SetPaused(gamePaused);
+        RefreshActionBar();
     }
     private bool RouteWindowInput(InputEvent input)
     {
         var rawViewport = GetViewport().GetVisibleRect();
         if (_windowQuit is not null)
         {
+            if (ActionBarCoversMouse(input)) return true;
             // The existing SaveSlotView owns GUI clicks; no underlying modal receives keys.
             if (PresentationCanvas.WithUiInput(rawViewport, input, _windowQuit.HandlePointerCancel)) GetViewport().SetInputAsHandled();
             else if (input is not InputEventMouse)
@@ -194,6 +196,7 @@ public sealed partial class GameRoot
             return true;
         }
         if (_windowRecovery is not { } recovery) return false;
+        if (ActionBarCoversMouse(input)) return true;
         if (input is InputEventMouse) PresentationCanvas.WithUiInput(rawViewport, input, recovery.HandlePointer);
         else if (_input?.Resolve(input) is { } action) recovery.Handle(action);
         GetViewport().SetInputAsHandled(); return true;

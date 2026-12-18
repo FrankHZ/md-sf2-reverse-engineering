@@ -153,8 +153,8 @@ func _run() -> void:
     form_geometry("NameWindow"); capture("name")
     if OS.get_environment("SF2_ENTRY_UI_LABELS") == "1":
         var reading := host.find_child("NameReading",true,false) as ScrollContainer
-        var hint := host.find_child("NameHint",true,false) as Control
-        check(reading.get_v_scroll_bar().max_value > reading.size.y and contained(hint.get_global_rect(),Rect2(1216,64,640,952)),"long name prompt scrolls above fixed actions and hints")
+        var bar := host.find_child("ActionHintBar",true,false) as Control
+        check(host.find_child("NameHint",true,false) == null and reading.get_v_scroll_bar().max_value > reading.size.y and bar != null and bar.is_visible_in_tree(),"long name prompt scrolls above fixed actions and ActionHintBar")
     check(host.find_child("NameHelp", true, false) == null, "ordinary naming omits the permanent limits notice")
     await type_name("ABCDEFGH")
     var editor := host.find_child("NameEntryView",true,false)
@@ -258,7 +258,8 @@ func story_choice() -> void:
     check(question.wait == "ChoiceWait" and question.canWaitForChoice,"actual source question is selectable")
     if question.wait != "ChoiceWait": return
     var p: Dictionary = question.dialoguePanel
-    check(p.choice.height >= 64 and p.choice.y+p.choice.height <= p.hintRect.y,"attached choice and hint are disjoint")
+    var bar := host.find_child("ActionHintBar",true,false) as Control
+    check(p.choice.height >= 64 and p.choice.y+p.choice.height <= p.panel.y+p.panel.height and bar != null and bar.is_visible_in_tree(),"attached choice fits inside panel above ActionHintBar")
     check(p.body.y+p.body.height <= p.choice.y,"reading area leaves actual choice space")
     check(p.panel.x >= 0 and p.panel.y >= 0 and p.panel.x+p.panel.width <= root.size.x and p.panel.y+p.panel.height <= root.size.y,"source dialogue fits viewport")
     check(p.fontSize == SettingsNav.BODY_SIZE,"source dialogue retains body size")

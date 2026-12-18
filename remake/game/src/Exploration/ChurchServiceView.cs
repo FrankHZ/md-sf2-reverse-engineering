@@ -17,7 +17,6 @@ internal sealed partial class ChurchServiceView : Control
     private readonly VBoxContainer _rowList = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _title = FieldServiceMenu.ReadingLabel("Title");
     private readonly Label _note = FieldServiceMenu.ReadingLabel("ServiceNote");
-    private readonly Label _hint = FieldServiceMenu.HintLabel("Hint");
     private readonly DiamondCommandButton[] _commands = [new("Raise", "church.raise", "church-menu"),
         new("Cure", "church.cure", "church-menu"), new("Promote", "church.icon-promote", "church-menu"), new("Save", "church.icon-save", "church-menu")];
     private CompactCommandList _commandsList = null!;
@@ -50,7 +49,7 @@ internal sealed partial class ChurchServiceView : Control
         _column.AddChild(_commandsList);
         _column.AddChild(_rowList);
         _panel.ItemRectChanged += _interaction.Cancel;
-        _column.AddChild(_note); _column.AddChild(_hint);
+        _column.AddChild(_note);
         Hide();
     }
 
@@ -183,8 +182,6 @@ internal sealed partial class ChurchServiceView : Control
         _note.Text = string.Join("\n", new[] { _error, save ? GameText.Get("church.save-hint") : null,
             GameText.Language == "zh-CN" ? GameText.Fallback("church.") : null }.Where(text => !string.IsNullOrEmpty(text)));
         _note.Visible = _note.Text.Length > 0;
-        _hint.Text = GameText.Get("church.hint", input.CompactHint(GameAction.Up), input.CompactHint(GameAction.Down),
-            input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel));
         Arrange();
     }
 
@@ -204,7 +201,6 @@ internal sealed partial class ChurchServiceView : Control
         float width = Math.Min(560, area.Size.X - margin * 2), inner = Math.Max(1f, width - inset * 2);
         PrimeWrap(_title, inner);
         if (_note.Visible) PrimeWrap(_note, inner);
-        PrimeWrap(_hint, inner);
         if (IsMenu)
         {
             _commandsList.Arrange(inner);
@@ -293,13 +289,14 @@ internal sealed partial class ChurchServiceView : Control
     { ChurchEffect.Poison => "poison", ChurchEffect.Stun => "stun", ChurchEffect.Curse => "uncurse", _ => "raise" };
     private static string Treatment(ChurchEffect effect) => GameText.Get("church." + EffectKey(effect));
     internal object Observe() => new { visible = IsVisibleInTree(), wait = _wait, index = _index, revision = _revision,
-        // Existing observation readers use the whole footer for save/refusal and fallback copy.
-        title = _title.Text, hint = _note.Text.Length == 0 ? _hint.Text : _hint.Text + "\n" + _note.Text,
-        operationHint = _hint.Text, note = _note.Text, error = _error, page = IsMenu ? "services" : _wait?.Phase.ToString().ToLowerInvariant(),
+        title = _title.Text,
+        note = _note.Text, noteRect = _note.IsVisibleInTree() ? BattleMapViewport.Rectangle(_note.GetGlobalRect()) : (object?)null,
+        noteMinimumHeight = _note.IsVisibleInTree() ? _note.GetMinimumSize().Y : 0f,
+        error = _error, page = IsMenu ? "services" : _wait?.Phase.ToString().ToLowerInvariant(),
         commandList = _commandsList.Observe(),
         commands = _commands.Select(button => new { id = button.Identity, label = button.Caption, selected = button.Selected, enabled = button.Available,
             rect = BattleMapViewport.Rectangle(button.GetGlobalRect()), art = button.ObserveArt() }),
         panelRect = BattleMapViewport.Rectangle(_panel.GetGlobalRect()), titleRect = BattleMapViewport.Rectangle(_title.GetGlobalRect()), titleMinimumHeight = _title.GetMinimumSize().Y,
-        hintRect = BattleMapViewport.Rectangle(_hint.GetGlobalRect()), hintMinimumHeight = _hint.GetMinimumSize().Y, requiresRelease = _requiresRelease,
+        requiresRelease = _requiresRelease,
         rows = _rows.Where(row => row.Visible).Select(row => new { text = row.Text, rect = BattleMapViewport.Rectangle(row.GetGlobalRect()) }) };
 }

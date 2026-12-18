@@ -27,23 +27,27 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
   Back before a fresh base-level Menu press can enter. The pointer button can cover eligible
   children directly. Party/preparation must close before host entry. Field motion uses the
   existing bounded menu-entry settlement.
-- **Regions & fields.** `ActionHintBar` retires the floating top-right 180×72 Menu button and
-  releases the top-right `BelowMenu = 128` avoidance tax (`BelowMenu = 32 = GameplayInset`),
-  anchoring a split bottom dock aligned horizontally to `StoryDialoguePanel`'s 1440-unit rail
-  (`ActionBarMaxWidth = 1440`, centered inside the
-  [decoupled gameplay placement area](ui-design-language.md#relative-menu-placement-at-high-resolution-2457))
+- **Regions & fields.** `ActionHintBar` (`ZIndex = 200`, last child of `HostUi`) retires the
+  floating top-right 180×72 Menu button, releases the top-right `BelowMenu = 128` avoidance tax
+  (`BelowMenu = 32 = GameplayInset`), and consolidates operation hints across gameplay, dialogue,
+  services, battle and host modals (`#2787` / `#2793`), anchoring a split bottom dock aligned
+  horizontally to `StoryDialoguePanel`'s 1440-unit rail (`ActionBarMaxWidth = 1440`, centered
+  inside the [decoupled gameplay placement area](ui-design-language.md#relative-menu-placement-at-high-resolution-2457))
   with bottom edge at `ui_h - 26` (`ActionBarBottomInset = 26`, `ActionBarHeight = 82`,
   `ActionBarGap = 12`, `AboveActionBar = 120`). Both capsules use the shared SF2 9-slice gold
   frame (`StoryTheme.PanelFrame`): the bottom-left `HintCapsule` hugs its content width and
   renders live paradigm keycap badges + verbs (`KeyboardMouse`, `KeyboardOnly`, `Gamepad`) plus
   ephemeral status notices; the open center stays completely transparent and click-through to the
-  world/battlefield; the bottom-right `ActionCapsule` hugs the clickable `FieldMenuShortcut`
-  (during eligible field free-walk) and `SystemMenuEntry` buttons (`29px` gold badge + `36px`
-  title). `ActionHintBar.Covers(uiPos)` shields only the visible left and right capsules from
-  gameplay pointer routing so clicks on controls never leak while clicks in the open center reach
-  gameplay. The binding tooltip stays on `SystemMenuEntry` and shows the installed binding plus
-  the pad-unavailable reason when applicable. Host cover and native member pages hide
-  `ActionHintBar`.
+  world/battlefield; the bottom-right `ActionCapsule` hugs the active contextual action button
+  (`FieldMenuShortcut` — field Adventure, battle inspection Back, discard Cancel, or modal
+  Back/Close) and `SystemMenuEntry` (`29px` gold badge + `36px` title). `ActionHintBar.Covers(uiPos)`
+  shields only the visible left and right capsules from gameplay pointer routing so clicks on
+  controls never leak while clicks in the open center reach gameplay. The binding tooltip stays on
+  `SystemMenuEntry` and shows the installed binding plus the pad-unavailable reason when
+  applicable. `GameRoot.RefreshActionBar()` switches `ActionHintBar` to the top-most active modal
+  layer (`WindowQuit`, `WindowRecovery`, `Settings`, `NameEntry`, `SaveSlots`, `Entry`,
+  `SystemMenu`) rather than hiding it under host cover; only `Opening` and `MemberPageView`
+  (which mounts its own matching single-bar `PartyFooter`) hide `ActionHintBar`.
 - **Actions.** A complete pointer activation or admitted mapped press opens [System](#system-menu).
   A viewport or client-transform change expires the old press. Back during pending field
   settlement cancels that request. A child back-out consumes that input.
@@ -73,8 +77,9 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
   36-unit notice block (`SystemMenuNotice`) explains why below the actions (sharing one line for
   Save/Load and merging simultaneous Settings/New Game notices) and hides completely when all
   actions are available and a controller Menu binding is free. Only genuinely long overflow activates the bounded scroll region. The
-  36-unit title and single-line centered 29-unit mapped footer stay outside the scroll region,
-  appending the scroll reading cue only when the scrollbar is visible.
+  36-unit title stays outside the scroll region, while mapped navigation, scroll-reading (when the
+  scrollbar is visible), and Close cues live in the global bottom `ActionHintBar` (replacing the
+  retired internal `SystemMenuHint` footer).
 - **Actions.** Up/Down selects enabled rows. Left/Right and the wheel read long notices when the
   scroll region overflows. Confirm or a completed pointer click invokes the enabled row inside the
   reading viewport.
@@ -208,8 +213,10 @@ timing when close, resize and return overlap remains **Unknown** beyond the
   is a separate caller.
 - **Regions & fields.** Display & text, Gameplay aids, Controls, Debug & diagnostics and Audio
   each open a subpage. Values show the draft. The details pane holds descriptions, validation
-  or storage messages. The root footer holds Apply and Reset all settings. The mapped Cancel
-  hint remains usable for read-only Close.
+  or storage messages. The root footer holds Apply and Reset all settings; mapped navigation,
+  details-scroll, and Back/Close cues live in the global bottom `ActionHintBar` (replacing the
+  retired internal `SettingsHint` / `SettingsDetailsHint` footers) and remain usable for read-only
+  Close.
 - **Actions.** Use mapped Confirm or an eligible pointer release to activate a row. On category
   values, Left/Right edits and Confirm cycles or toggles. Elsewhere Left/Right can scroll the
   choices. Use the displayed Read details binding or wheel on that pane when it overflows.
@@ -344,8 +351,8 @@ for their input-version limits.
 
 - **Callers / entry.** Settled battle inspection → empty-ground Options → Speed.
 - **Regions & fields.** Two value rows show the text preset or existing custom rate and whether
-  ordinary hit/coin messages are shown. Reset this page and the mapped footer stay outside the
-  choices.
+  ordinary hit/coin messages are shown. Reset this page stays outside the choices, while mapped
+  edit/apply/cancel cues live in the global bottom `ActionHintBar`.
 - **Actions.** Left/Right changes the focused value. Mapped Attack or Confirm on a value applies.
   Confirm on the reset footer stages the two rows' defaults. Cancel discards edits. Apply or
   Cancel restores the originating Options row and inspection cursor.
@@ -359,9 +366,10 @@ for their input-version limits.
 
 - **Callers / entry.** Controls → Help from general Settings, including the read-only override.
 - **Regions & fields.** Topic and page count, explanatory text, installed action alternatives,
-  installed acceleration multiplier where relevant, Previous/Next and a mapped footer. The
-  Adventure row lists the Cancel alternatives that can actually open it. Gestures use the
-  hint role on their own lines under the corresponding descriptions.
+  installed acceleration multiplier where relevant, and Previous/Next navigation; mapped paging,
+  scroll and Back cues live in the global bottom `ActionHintBar` (replacing the retired internal
+  `HelpHint` footer). The Adventure row lists the Cancel alternatives that can actually open it.
+  Gestures use the hint role on their own lines under the corresponding descriptions.
 - **Actions.** Left or Previous moves back one topic. Right, Confirm or Next advances.
   Pages wrap. Up/Down and wheel read overflow. Cancel or completed right-click returns to the
   Help row in Controls with the Settings draft retained.
@@ -424,7 +432,10 @@ for their input-version limits.
 
 - **Callers / entry.** Add from the keyboard/pad alternatives or Replace from its operation page.
 - **Regions & fields.** The selected action, listening instruction for the device, Back and
-  refusal detail showing the offending input and reason when rejected.
+  refusal detail showing the offending input and reason when rejected. During raw capture, the
+  global `ActionHintBar` displays only the physical abort cue (`Esc` on keyboard or controller
+  `Back` on gamepad — never `Start`/Menu, which is captured as a binding) in the left capsule and
+  omits right-capsule buttons so pointer clicks cannot interfere with capture.
 - **Actions.** After the opener releases, the first eligible fresh key, pad button or signed
   stick deflection proposes a candidate and opens Review. Stick capture requires neutral first.
   Physical Escape, pad Back, the visible Back control or right-click aborts to the launching page.
@@ -462,7 +473,8 @@ for their input-version limits.
   A valid row displays slot number, full protagonist name, saved level, local date/time and a
   separate activity/place line. Distinct empty, damaged, incompatible, unsupported, unreadable
   and missing-primary labels identify other rows. Recoverable-backup and applicable backup
-  failure information stays visible. The mapped hint stays outside the scrolling region.
+  failure information stays visible. Mapped navigation, scroll and Back cues live in the global
+  bottom `ActionHintBar` (replacing the retired internal `SlotHint` footer).
 - **Actions.** Up/Down selects a row and Confirm or a completed click opens it. Left/Right
   and the wheel browse long labels. Previous/Next only appear when another page exists and
   reset the row selection when used. A page reads up to six numbered slots. Save lists the
@@ -620,7 +632,9 @@ and [battle Options Quit](../application/battle-save-and-continue.md#empty-groun
   Continue or recovery checks native admission again. The
   [window contract](presentation.md#window-support-and-recovery-1455) defines the client floor.
 - **Regions & fields.** Current and required client dimensions, placement explanation,
-  unavailable-action reasons, Restore window size, Use fullscreen, Quit and mapped hints.
+  unavailable-action reasons, Restore window size, Use fullscreen and Quit; mapped navigation and
+  Quit cues live in the global bottom `ActionHintBar` (replacing the retired internal
+  `RecoveryHint` footer).
 - **Actions.** Up/Down selects available actions. Left/Right and the wheel read the
   explanation. Confirm or a completed click invokes a choice. Restore is gated on decorated
   work-area fit. Fullscreen is gated on the current screen's fit. The accepted physical

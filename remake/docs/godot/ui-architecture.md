@@ -118,12 +118,21 @@ each `Content` root to `UiRect`, sets `Viewport.OversamplingOverride` for crisp 
 computes the horizontally capped `MenuArea` (`min(1920, uiWidth)`) and bottom `ActionBarRect`
 (`ActionBarMaxWidth = 1440`, `ActionBarBottomInset = 26`, `AboveActionBar = 120`, `BelowMenu = 32`,
 empty top-right `MenuReservation`). `GameRoot` hosts the split gold-framed `ActionHintBar`
-(containing `HintCapsule`, `FieldMenuShortcut`, and `SystemMenuEntry`), converts custom pointer
-events into logical UI space via `WithUiInput` / `ToUiPoint` (while battle board picking stays in
-native world pixels), and invalidates old gestures when the viewport or client transform changes.
-Field and service presenters convert world-space subject rectangles through `WorldRectToUi` and
-arrange inside `UiRect` / `MenuArea`; `ActionHintBar` keeps one fixed bottom rail across idle,
-movement, dialogue, and menus.
+(`ZIndex = 200`, last child of `HostUi`, containing `HintCapsule`, contextual `FieldMenuShortcut`,
+and `SystemMenuEntry`), projects the active hint spec top-down via `ActiveInputLayer()` across
+host modals (`WindowQuit`, `WindowRecovery`, `Settings`, `NameEntry`, `SaveSlots`, `Entry`,
+`SystemMenu`) and gameplay (`ExplorationSessionView` / `BattleSessionView`) while hiding only for
+`Opening` and `MemberPageView` (which mounts its own matching single-bar `PartyFooter`), converts
+custom pointer events into logical UI space via `WithUiInput` / `ToUiPoint` (while battle board
+picking stays in native world pixels), and invalidates old gestures when the viewport or client
+transform changes. `ModalWindowShell` reserves `AboveActionBar` below centered modals,
+`StoryDialoguePanel` applies `36×32px` padding (`28×24px` in compact `LayoutRegion`) with portrait
+nod headroom, and panel-internal hint footers (`DialogueHint`, `SystemMenuHint`, `SettingsHint`,
+`HelpHint`, `SlotHint`, `RecoveryHint`, `NameHint`, `InspectionFooter`, `ItemDescriptionView`
+`ReadHint`, `BattleMenuLayout` `Help`, and `ChurchServiceView` hint) are retired completely rather
+than left hidden. Field and service presenters convert world-space subject rectangles through
+`WorldRectToUi` and arrange inside `UiRect` / `MenuArea`; `ActionHintBar` keeps one fixed bottom
+rail across idle, movement, dialogue, menus, inspection and host modals.
 [Shared geometry](../../game/src/UI/PresentationCanvas.cs) ·
 [Host mount/resize](../../game/src/GameRoot.cs) ·
 [Placement rule and scope](ui-design-language.md#relative-menu-placement-at-high-resolution-2457)
@@ -288,7 +297,8 @@ BoardPointer](../../game/src/Battles/BattleInspectionPointer.cs) ·
 ### Decision reading and inspection return
 
 **Confirmed — bounded production routes.** The earlier battle footer only accepted wheel input.
-`ItemDescriptionView` now owns the clipped read region and its overflow hint. Main, Magic,
+`ItemDescriptionView` now owns the clipped read region and exposes `CanScroll` so callers project
+overflow scroll cues into the global `ActionHintBar`. Main, Magic,
 Item and the field Prepare consumer route mapped reading to the active description. Selection
 and transaction state stay with the caller. Host cover retains the reader state. Changing the
 subject or text resets its scroll. The inspection renderer routes visible and mapped Back to

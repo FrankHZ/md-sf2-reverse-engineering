@@ -34,6 +34,9 @@ func sample(label: String) -> Dictionary:
     samples.append({"label":label,"state":compact})
     return s
 
+func action_bar() -> Dictionary:
+    return JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+
 func rect(d: Dictionary) -> Rect2:
     return Rect2(d.x,d.y,d.width,d.height)
 
@@ -41,13 +44,15 @@ func layout(s: Dictionary) -> bool:
     var p: Dictionary = s.dialoguePanel if s.has("dialoguePanel") else s.story.panel
     if not check(p.fontSize == SettingsNav.BODY_SIZE and p.visible, "Visible dialogue at the installed reading size"): return false
     if not check(Rect2(32,32,1856,1016).encloses(rect(p.panel)), "Panel inside safe area"): return false
-    if not check(rect(p.panel).encloses(rect(p.body)) and rect(p.panel).encloses(rect(p.hintRect)), "Body and hint inside panel"): return false
-    if not check(not rect(p.body).intersects(rect(p.hintRect)), "Body clear of hint"): return false
+    if not check(rect(p.panel).encloses(rect(p.body)), "Body inside panel"): return false
+    var bar := action_bar()
+    if bar.visible:
+        if not check(not rect(p.panel).intersects(rect(bar.rect)), "Dialogue panel clears ActionHintBar"): return false
     if p.choicesVisible:
-        if not check(rect(p.panel).encloses(rect(p.choice)) and not rect(p.choice).intersects(rect(p.body)) and not rect(p.choice).intersects(rect(p.hintRect)), "Attached choices clear of text/hints"): return false
+        if not check(rect(p.panel).encloses(rect(p.choice)) and not rect(p.choice).intersects(rect(p.body)), "Attached choices clear of text"): return false
     if p.portraitVisible:
         if not check(p.portraitAboveFrame and p.portraitTexture != null and rect(p.panel).encloses(rect(p.portrait)), "Actual portrait child above frame and inside panel"): return false
-        if not check(not rect(p.portrait).intersects(rect(p.body)) and not rect(p.portrait).intersects(rect(p.hintRect)), "Portrait clear of body/hint"): return false
+        if not check(not rect(p.portrait).intersects(rect(p.body)), "Portrait clear of body"): return false
     if s.has("worldGeometry"):
         if not check(s.viewport.width == 1920 and s.viewport.height == 1080 and s.worldGeometry.cellSize == 96 and s.mapViewport == s.viewport, "World stays at accepted geometry"): return false
     return true
@@ -247,26 +252,27 @@ func choice_layout(phase: String) -> bool:
     var row := panel.get_node_or_null("Choice") as Control
     var yes := panel.get_node_or_null("Choice/Yes") as Label
     var no := panel.get_node_or_null("Choice/No") as Label
-    var hint := panel.get_node_or_null("DialogueHint") as Label
-    if not check(reader != null and question != null and row != null and yes != null and no != null and hint != null,
-            phase + ": reader, Yes/No and hint nodes"): return false
+    var bar_ctrl := host.find_child("ActionHintBar", true, false) as Control
+    if not check(panel.get_node_or_null("DialogueHint") == null and reader != null and question != null and row != null and yes != null and no != null and bar_ctrl != null and bar_ctrl.is_visible_in_tree(),
+            phase + ": reader, Yes/No and ActionHintBar nodes"): return false
     var pane := panel.get_global_rect()
     var reading := reader.get_global_rect()
     var choices := row.get_global_rect()
-    var help := hint.get_global_rect()
-    var metrics := {"label":phase,"pane":pane,"reader":reading,"choices":choices,
+    var bar_rect := bar_ctrl.get_global_rect()
+    var bar_obs := action_bar()
+    var metrics := {"label":phase,"pane":pane,"reader":reading,"choices":choices,"actionBar":bar_rect,
         "question":reading_glyphs(question,36,reading),"yes":reading_glyphs(yes,36,choices),
-        "no":reading_glyphs(no,36,choices),"hint":reading_glyphs(hint,29,pane)}
+        "no":reading_glyphs(no,36,choices),"hintFontSize":int(bar_obs.hintFontSize)}
     samples.append(metrics)
     if not check(root.get_visible_rect().encloses(pane) and pane.encloses(reading) and pane.encloses(choices)
-            and pane.encloses(help) and not reading.intersects(choices) and not reading.intersects(help)
-            and not choices.intersects(help), phase + ": pane, reader, choices and hint are contained and disjoint"): return false
+            and root.get_visible_rect().encloses(bar_rect) and not reading.intersects(choices)
+            and not pane.intersects(bar_rect), phase + ": pane, reader, choices and ActionHintBar are contained and disjoint"): return false
     var status := panel.get_node("DialogueStatus") as Label
     if not check(not status.is_visible_in_tree(), phase + ": choice shows no progress status"): return false
-    for name_ in ["question","yes","no","hint"]:
+    for name_ in ["question","yes","no"]:
         if not check(metrics[name_].fits, phase + ": " + name_ + " resolved size and full glyph fit"): return false
-    return check(not yes.get_global_rect().intersects(no.get_global_rect()) and "Choose" in hint.text and "No" in hint.text,
-        phase + ": separate Yes/No rows and active binding directions")
+    return check(not yes.get_global_rect().intersects(no.get_global_rect()) and int(bar_obs.hintFontSize) == 29 and ("No" in bar_obs.summary or "否" in bar_obs.summary),
+        phase + ": separate Yes/No rows and ActionHintBar binding directions")
 
 func remaining_reader() -> void:
     var client := native_reading_sample(self, "reader-native")
@@ -452,7 +458,8 @@ func reader_quit() -> void:
 func authored() -> void:
     if not await wait_for(func(s): return s.get("canWaitAtInput", false), "authored control"): return
     var initial := sample("field-context")
-    if not check(not initial.dialoguePanel.visible and initial.help.contains(": Talk") and initial.help.contains(": Wait"), "Field hides dialogue and shows actual Talk/Wait"): return
+    var initial_bar := action_bar()
+    if not check(not initial.dialoguePanel.visible and initial_bar.visible and initial_bar.summary.contains("Talk"), "Field hides dialogue and shows actual Talk in ActionHintBar"): return
     if not await tap(KEY_ENTER): return
     await frames(3)
     var started := sample("talk-reveal")
@@ -539,7 +546,8 @@ func authored() -> void:
     await tap(KEY_ENTER)
     await frames(3)
     var automatic := sample("accepted-automatic")
-    if not check(automatic.flags.any(func(f): return int(f) == 10) and not automatic.help.contains("Continue") and not automatic.help.contains("▾"), "Yes retains automatic scene without false Continue"): return
+    var auto_bar := action_bar()
+    if not check(automatic.flags.any(func(f): return int(f) == 10) and not auto_bar.summary.contains("Continue") and not auto_bar.summary.contains("▾"), "Yes retains automatic scene without false Continue"): return
     if not await wait_for(func(s): return s.canWaitAtInput and s.map == "yard-map", "automatic transfer return"): return
     var returned := sample("returned-control")
     if not check(not returned.dialoguePanel.visible and returned.sessionId == initial.sessionId, "Same-session automatic close/control"): return
@@ -653,9 +661,9 @@ func skip_entry() -> void:
     await tap(KEY_ENTER)
     await tap(KEY_ENTER)
     if not await wait_for(func(s): return s.wait == "ChoiceWait", "choice before eligible intro"): return
-    if not check(not state().help.contains("Skip battle intro"), "Choice never offers skip"): return
+    if not check(not action_bar().summary.contains("Skip"), "Choice never offers skip"): return
     await tap(KEY_ENTER)
-    if not await wait_for(func(s): return str(s.get("help", "")).contains("Skip battle intro"), "actual eligible entry hint"): return
+    if not await wait_for(func(_s): return action_bar().summary.contains("Skip"), "actual eligible entry hint"): return
     sample("eligible-entry-hint")
     key_event(KEY_ESCAPE,true)
     if not await wait_for(func(s): return s.get("battleHandoffPending",false), "held skip handoff"): return

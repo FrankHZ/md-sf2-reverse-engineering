@@ -140,7 +140,7 @@ internal sealed partial class BattleSceneView : Control
         if (_state?.Token != state?.Token) _feedback.Clear();
         if (state is null)
         {
-            _messagePanel.Present(false, false, false, default, "", false);
+            _messagePanel.Present(false, false, false, default, false);
             Hide(); _burstRock.Hide(); _laser.Hide(); _aura.Hide(); ResetRasterEffects();
             if (_detox.Active) _detox.Reset();
             if (_debuff.Active) _debuff.Reset();
@@ -377,7 +377,7 @@ internal sealed partial class BattleSceneView : Control
     {
         if (_state is not { RequiresAcknowledgement: true } state || Error is not null || _completed ||
             !IsVisibleInTree() || !CanProcess() || AutomaticMessage(state)) return null;
-        RefreshMessageHint(state);
+        RefreshMessageStatus(state);
         if (!Compact)
         {
             if (_detox.Active) _detox.Advance(delta);
@@ -408,7 +408,7 @@ internal sealed partial class BattleSceneView : Control
             _completed = true;
             return new CompletePresentation(state.Token, state.CompletionKind);
         }
-        RefreshMessageHint(state);
+        RefreshMessageStatus(state);
         // Preserve progress if a pan or resize temporarily moves the locked cell out of view.
         if (_feedback.Cell is null || _feedback.Visible || Map.CameraSettled) _elapsed += delta;
         if (Compact) return ConsumeCompact(state);
@@ -881,27 +881,22 @@ internal sealed partial class BattleSceneView : Control
         bool hide = Compact && !state.RequiresAcknowledgement && !IsTimedActionNotice(state)
             || AutomaticResult(state) && !state.IsHealingMessage;
         _message.Text = hide ? "" : Message(state);
-        _messagePanel.Present(!state.IsFieldDeath && _message.Text.Length > 0, false, false, default, "");
-        RefreshMessageHint(state);
+        _messagePanel.Present(!state.IsFieldDeath && _message.Text.Length > 0, false, false, default);
+        RefreshMessageStatus(state);
     }
-    private void RefreshMessageHint(BattleSceneState state)
+    internal (bool Active, string? ConfirmVerb, bool WaitEligible) ReadActionHint()
     {
+        if (!Visible || _state is not { } state || _message.Text.Length == 0) return (false, null, false);
         bool revealing = _message.VisibleCharacters >= 0 && _message.VisibleCharacters < _message.GetTotalCharacterCount();
-        string key = !state.RequiresAcknowledgement || AutomaticMessage(state) ? "battle.scene.in-progress" : revealing
-            ? "field.reveal" : _messagePanel.MoreBelow ? "field.more"
-            : state.Healing is { LogicalComplete: false, AtTimedInput: false }
-            ? "battle.scene.in-progress" : "story.continue";
-        string hint = key == "battle.scene.in-progress" ? GameText.Get(key) : GameText.Get(key, _input.CompactHint(GameAction.Confirm));
-        var fallbacks = new List<string> { _messageFallback, GameText.Fallback(key, true, exact: true) };
-        if (state.Healing is { AtTimedInput: true } && !AutomaticMessage(state))
-        {
-            hint += "    " + GameText.Get("battle.scene.wait", _input.CompactHint(GameAction.Wait));
-            fallbacks.Add(GameText.Fallback("battle.scene.wait", true, exact: true));
-        }
-        // Only the current visible body/hint contributes a fallback notice.
-        if (_message.Text.Length > 0)
-            foreach (string fallback in fallbacks.Where(value => value.Length > 0).Distinct()) hint += "\n" + fallback;
-        _messagePanel.SetHint(hint);
+        string? verb = !state.RequiresAcknowledgement || AutomaticMessage(state) ? null : revealing ? "actionbar.reveal"
+            : _messagePanel.MoreBelow ? "actionbar.more"
+            : state.Healing is { LogicalComplete: false, AtTimedInput: false } ? null : "actionbar.continue";
+        bool wait = state.Healing is { AtTimedInput: true } && !AutomaticMessage(state);
+        return (true, verb, wait);
+    }
+    private void RefreshMessageStatus(BattleSceneState state)
+    {
+        _messagePanel.SetStatus(_message.Text.Length > 0 ? _messageFallback : "");
         PresentStatus(state);
     }
     internal object Observe() => new

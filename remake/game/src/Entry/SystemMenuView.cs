@@ -10,7 +10,7 @@ namespace Sf2.Remake.GodotAdapter.Entry;
 internal sealed partial class SystemMenuView : Control
 {
     private const float MaxPanelWidth = 960f;
-    private const float MaxPanelHeight = 920f;
+    private const float MaxPanelHeight = 860f;
     private const int ColumnSeparation = 12;
     private const int RowSeparation = 8;
     private const int ContentMarginX = 12;
@@ -21,14 +21,14 @@ internal sealed partial class SystemMenuView : Control
     private readonly List<Button> _buttons = [];
     private readonly MenuInteraction _interaction = new();
     private Action[] _actions = [];
-    private Label _title = null!, _notice = null!, _hint = null!;
+    private Label _title = null!, _notice = null!;
     private Control _noticeDivider = null!;
     private ModalWindowShell _shell;
     private ScrollContainer _scroll = null!;
     private VBoxContainer _rows = null!;
     private bool _saveAllowed = true, _settingsAllowed = true, _newGameAllowed = true;
     private string _saveReason = "";
-    private bool _arranging, _showingScrollHint;
+    private bool _arranging;
     private int _selected = 2;
 
     public override void _Ready()
@@ -40,7 +40,6 @@ internal sealed partial class SystemMenuView : Control
         _shell.Body.AddChild(_title);
         _scroll = UiPrimitives.ReadingScroll("SystemMenuReading");
         _shell.Body.AddChild(_scroll);
-        _scroll.GetVScrollBar().VisibilityChanged += SyncScrollHint;
         _rows = new VBoxContainer { Theme = StoryTheme.CreateEntry(journey: true, groupedRows: true), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _rows.AddThemeConstantOverride("separation", RowSeparation); _scroll.AddChild(_rows);
         string[] names = ["Save", "Load", "Settings", "EnemyTargeting", "NewGame", "Quit"];
@@ -57,15 +56,13 @@ internal sealed partial class SystemMenuView : Control
         _notice.Visible = false;
         _notice.AddThemeColorOverride("font_color", StoryTheme.Unavailable);
         _rows.AddChild(_notice);
-        _hint = UiPrimitives.WrappingLabel("SystemMenuHint", hint: true, alignment: HorizontalAlignment.Center);
-        _shell.Body.AddChild(_hint);
         RefreshInputHints();
         Resized += OnResized;
         GetWindow().SizeChanged += SuspendPointer;
     }
     public override void _ExitTree() => GetWindow().SizeChanged -= SuspendPointer;
     private void OnResized() => Arrange();
-    private void Arrange(bool forceScrollHint = false, bool suspendPointer = true)
+    private void Arrange(bool suspendPointer = true)
     {
         if (_arranging) return;
         _arranging = true;
@@ -82,18 +79,9 @@ internal sealed partial class SystemMenuView : Control
             _notice.CustomMaximumSize = new(innerWidth, -1); _notice.Size = new(innerWidth, 0);
             float rowsHeight = MeasureRows(innerWidth);
 
-            SetHintText(includeScrollHint: forceScrollHint);
-            _hint.CustomMaximumSize = new(innerWidth, -1); _hint.Size = new(innerWidth, 0);
-            float chrome = frame.Y + _title.GetMinimumSize().Y + _hint.GetMinimumSize().Y + ColumnSeparation * 2;
+            float chrome = frame.Y + _title.GetMinimumSize().Y + ColumnSeparation;
             float maxScroll = Math.Max(64f, maxHeight - chrome);
-            bool overflow = forceScrollHint || rowsHeight > maxScroll + 1f;
-            if (overflow && !forceScrollHint)
-            {
-                SetHintText(includeScrollHint: true);
-                _hint.Size = new(innerWidth, 0);
-                chrome = frame.Y + _title.GetMinimumSize().Y + _hint.GetMinimumSize().Y + ColumnSeparation * 2;
-                maxScroll = Math.Max(64f, maxHeight - chrome);
-            }
+            bool overflow = rowsHeight > maxScroll + 1f;
             float scrollHeight = overflow ? MathF.Floor(maxScroll) : MathF.Ceiling(rowsHeight);
             _scroll.CustomMinimumSize = new(0, Math.Min(scrollHeight, MathF.Floor(maxScroll)));
             if (!suspendPointer && previousBounds.HasArea() && !_shell.Panel.GetGlobalRect().IsEqualApprox(previousBounds))
@@ -146,11 +134,9 @@ internal sealed partial class SystemMenuView : Control
     {
         string previousNotice = _notice.Text;
         bool previousNoticeVisible = _notice.Visible;
-        string previousHint = _hint.Text;
         UpdateNotice();
-        SetHintText(includeScrollHint: _showingScrollHint);
         if (_notice.Text != previousNotice || _notice.Visible != previousNoticeVisible ||
-            _hint.Text != previousHint || _shell.Panel.Size == Vector2.Zero)
+            _shell.Panel.Size == Vector2.Zero)
             Arrange(suspendPointer: false);
     }
     private void UpdateNotice()
@@ -172,20 +158,6 @@ internal sealed partial class SystemMenuView : Control
         _noticeDivider.Visible = hasNotice;
         _notice.Visible = hasNotice;
     }
-    private void SetHintText(bool includeScrollHint)
-    {
-        _showingScrollHint = includeScrollHint;
-        _hint.Text = GameText.Get("system.hint", Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
-        if (includeScrollHint)
-            _hint.Text += "\n" + GameText.Get("host.menu-reading", Input.CompactHint(GameAction.Left), Input.CompactHint(GameAction.Right));
-    }
-    private void SyncScrollHint()
-    {
-        if (_arranging) return;
-        bool barVisible = _scroll.GetVScrollBar().Visible;
-        if (barVisible == _showingScrollHint) return;
-        Arrange(forceScrollHint: barVisible);
-    }
     private void Select(int index)
     {
         _selected = index;
@@ -197,6 +169,21 @@ internal sealed partial class SystemMenuView : Control
         if (_buttons[index].Disabled) return;
         Select(index); _interaction.Suspend(); _actions[index]();
     }
+    internal ActionHintSpec ReadActionHintSpec()
+    {
+        if (!IsVisibleInTree()) return new(false, []);
+        List<ActionHintItem> items =
+        [
+            new(Input.VerticalMoveBadge(), GameText.Get("actionbar.select")),
+            new(Input.ConfirmBadge(), GameText.Get("actionbar.confirm")),
+        ];
+        if (_scroll.GetVScrollBar().Visible)
+            items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.scroll")));
+        var back = new ActionBarButtonSpec(Input.CancelBadge(), GameText.Get("actionbar.resume"),
+            Visible: true, Enabled: true, OnPressed: Resume);
+        return new(true, items, SecondaryAction: back);
+    }
+
     internal int SelectedIndex => _selected;
     internal bool Handle(GameAction action)
     {

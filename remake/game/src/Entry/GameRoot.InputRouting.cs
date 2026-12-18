@@ -104,6 +104,10 @@ public sealed partial class GameRoot
         GetViewport().SetInputAsHandled();
     }
 
+    private bool ActionBarCoversMouse(InputEvent input) =>
+        input is InputEventMouse mouse && _actionBar is { Visible: true } bar &&
+        bar.Covers(UI.PresentationCanvas.ToUiPoint(GetViewport().GetVisibleRect(), mouse.Position));
+
     private void RouteSettingsInput(InputEvent input)
     {
         var settings = _settings!;
@@ -114,6 +118,7 @@ public sealed partial class GameRoot
         }
         if (input is InputEventMouse)
         {
+            if (ActionBarCoversMouse(input)) return;
             if (WithUiInput(input, settings.RoutePointer)) GetViewport().SetInputAsHandled();
             return;
         }
@@ -135,6 +140,7 @@ public sealed partial class GameRoot
         var slots = _slots!;
         if (input is InputEventMouse)
         {
+            if (ActionBarCoversMouse(input)) return;
             if (WithUiInput(input, slots.HandlePointerCancel)) GetViewport().SetInputAsHandled();
             return;
         }
@@ -150,6 +156,7 @@ public sealed partial class GameRoot
         var entry = _entry!;
         if (input is InputEventMouse)
         {
+            if (ActionBarCoversMouse(input)) return;
             if (WithUiInput(input, entry.HandlePointerCancel)) GetViewport().SetInputAsHandled();
             return;
         }
@@ -166,6 +173,7 @@ public sealed partial class GameRoot
         if (input is InputEventMouse)
         {
             if (!systemMenu.Visible) return;
+            if (ActionBarCoversMouse(input)) return;
             WithUiInput(input, systemMenu.HandlePointer);
             GetViewport().SetInputAsHandled();
             return;
@@ -195,11 +203,10 @@ public sealed partial class GameRoot
 
     private void RouteGameplayInput(InputEvent input)
     {
-        if (input is InputEventMouse mouseInput)
+        if (input is InputEventMouse)
         {
+            if (ActionBarCoversMouse(input)) return;
             var rawViewport = GetViewport().GetVisibleRect();
-            var uiPos = UI.PresentationCanvas.ToUiPoint(rawViewport, mouseInput.Position);
-            if (_actionBar is { Visible: true } bar && bar.Covers(uiPos)) return;
             if (_exploration is { } field && GodotObject.IsInstanceValid(field) && field.IsVisibleInTree())
                 UI.PresentationCanvas.WithUiInput(rawViewport, input, field.HandlePointer);
             else if (_battle?.IsVisibleInTree() == true) _battle.HandlePointer(input);

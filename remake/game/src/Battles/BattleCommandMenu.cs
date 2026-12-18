@@ -17,6 +17,7 @@ internal sealed partial class BattleCommandMenu : Control
     private BattleSceneDefinition? _content;
     private ScenarioDefinition? _definition;
     internal bool Covers(Vector2 point) => _layout.Covers(point);
+    internal bool DescriptionCanScroll => _layout.DescriptionCanScroll;
     internal void AvoidSubject(Rect2 rectangle) => _layout.AvoidSubject(rectangle);
     internal void ReadDescription(GameAction direction) => _layout.ReadDescription(direction == GameAction.Left ? -80 : 80);
 
@@ -149,28 +150,8 @@ internal sealed partial class BattleCommandMenu : Control
             Page.Commit => GameText.Get(search ? "battle.search-confirm" : "battle.stay-here"),
             _ => _layout.Commands[(int)command].Caption,
         };
-        string confirm = input.CompactHint(GameAction.Confirm), cancel = input.CompactHint(GameAction.Cancel);
-        string back = GameText.Get("battle.back-help", cancel);
         bool canCycle = decision.Targets.Length > 0;
         bool canConfirm = decision.Confirmation is not null;
-        if (moving) _layout.Help.Text = GameText.Get("battle.move-help", confirm);
-        else if (targetPage)
-        {
-            string next = input.CompactHint(GameAction.Target);
-            _layout.Help.Text = canConfirm ? GameText.Get("battle.target-help", next, confirm, cancel) :
-                canCycle ? GameText.Get("battle.target-pick-help", next, cancel) : back;
-            if (canCycle && input.KeyboardMouseHints) _layout.Help.Text += "\n" + GameText.Get("battle.pointer-target-help");
-        }
-        else
-        {
-            string directions = $"{input.CompactHint(GameAction.Up)}/{input.CompactHint(GameAction.Down)}";
-            string focus = list ? GameText.Get("battle.choice-help", directions) :
-                mainPage ? GameText.Get("battle.command-help", directions) : "";
-            _layout.Help.Text = focus + (decision.CanActivateFocus ? GameText.Get("battle.confirm-help", confirm, cancel) : back);
-            if (mainPage)
-                _layout.Help.Text += GameText.Get("battle.extra-help", input.CompactHint(GameAction.Equipment),
-                    input.CompactHint(GameAction.Give), input.CompactHint(GameAction.Discard));
-        }
 
         string description;
         if (moving) description = GameText.Get("battle.move-detail");
@@ -183,7 +164,7 @@ internal sealed partial class BattleCommandMenu : Control
             else if (!canConfirm) description += "\n" + GameText.Get("battle.target-invalid");
         }
         else if (commit) description = GameText.Get(search ? "battle.search-detail" : "battle.stay-detail");
-        else if (command == BattleCommandRow.Stay && decision.Search) description = GameText.Get("battle.search-detail");
+        else if (command == BattleCommandRow.Stay) description = GameText.Get(decision.Search ? "battle.search-detail" : "battle.stay-detail");
         else if (list && offers.Length > 0) description = page == Page.Items
             ? DescribeItem(offers[row], current.Selection!.Actor, current)
             : SpellDescriptions.Read(offers[row].SpellDescription!);
@@ -193,12 +174,18 @@ internal sealed partial class BattleCommandMenu : Control
             BattleCommandRow.Item => "battle.no-items",
             _ => "battle.no-target",
         });
-        else description = !offers.Any(offer => offer.Enabled) && offers[0].Reason is { } reason ? Unavailable(reason) : "";
+        else description = !offers.Any(offer => offer.Enabled) && offers[0].Reason is { } reason ? Unavailable(reason)
+            : mainPage ? GameText.Get(command switch
+            {
+                BattleCommandRow.Magic => "battle.magic-detail",
+                BattleCommandRow.Item => "battle.item-detail",
+                _ => "battle.attack-detail",
+            }) : "";
         if (!moving && decision.Choices.Failure is { } queryFailure) description = Unavailable(queryFailure);
         if (failure is not null && failure != decision.Choices.Failure) description += "\n" + Unavailable(failure);
         string fallback = GameText.Fallback("battle.", includeKey: true);
         _layout.PresentDetail(description + (targetPage || fallback.Length == 0 ? "" : "\n" + fallback),
-            (current.SessionId, current.Selection?.Actor, moving, page, command, row), mainPage || list ? input : null);
+            (current.SessionId, current.Selection?.Actor, moving, page, command, row));
         _layout.ShowNavigation(!moving, canCycle, targetPage || commit, canConfirm);
         _layout.ShowDecision(targetPage, mainPage, moving || mainPage || list || targetPage);
     }

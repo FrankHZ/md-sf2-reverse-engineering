@@ -58,6 +58,9 @@ public sealed partial class GameRoot : Node
         PackagedStartup.Configure();
         _startup = new();
         _hostUi = UI.PresentationCanvas.Mount(this, "HostUi", UI.PresentationCanvas.Host);
+        _actionBar = new UI.ActionHintBar { Name = "ActionHintBar" };
+        _hostUi.AddChild(_actionBar);
+        _menuButton = _actionBar.MenuButton;
         GetWindow().FocusExited += HostFocusLost;
         GetWindow().DpiChanged += InvalidateMenuGestures;
         GetWindow().FocusExited += CancelMenuPress;
@@ -223,10 +226,10 @@ public sealed partial class GameRoot : Node
         if (battle is not null && GodotObject.IsInstanceValid(battle)) { battle.GetParent()?.RemoveChild(battle); battle.Free(); }
         _audio?.Dispose(); _audio = null;
         CloseSystemMenu();
-        if (_actionBar is not null) { _hostUi.RemoveChild(_actionBar); _actionBar.QueueFree(); _actionBar = null; }
-        _menuButton = null;
+        CancelMenuPress();
         _menuPressSpace = null;
         _worldViewport = new();
+        RefreshActionBar();
         DisarmInput();
     }
 
@@ -359,9 +362,6 @@ public sealed partial class GameRoot : Node
                 preparedField.PublishAttachment();
             }
         }
-        _actionBar = new UI.ActionHintBar { Name = "ActionHintBar" };
-        _hostUi.AddChild(_actionBar);
-        _menuButton = _actionBar.MenuButton;
         _exploration?.AttachActionBarEntry(ReadActionBarSecondaryEntry);
         ArrangeMenuEntry();
         RefreshSystemMenuLabels();
@@ -417,23 +417,35 @@ public sealed partial class GameRoot : Node
     {
         if (_actionBar is null) return;
         var uiSize = UI.PresentationCanvas.UiRect(GetViewport()).Size;
-        bool hostModalOpen = _entry is not null || _settings is not null || _slots is not null ||
-            _nameEntry is not null || _systemMenu is not null || _windowRecovery is not null ||
-            _windowQuit is not null || _opening is not null;
-        if (hostModalOpen || _session is null)
+        if (_input is null) { _actionBar.Present(new(false, []), uiSize); return; }
+        UI.ActionHintSpec spec = ActiveInputLayer() switch
         {
-            _actionBar.Present(new(false, [], MenuAction: new("", "", false, false, null)), uiSize);
-            return;
-        }
-        bool menuEnabled = _exploration?.PartyMenuOpen != true && _session.Current.Story.Ending is null;
-        UI.ActionHintSpec spec;
-        if (_exploration is { } field && GodotObject.IsInstanceValid(field) && field.IsVisibleInTree())
-            spec = field.ReadActionHintSpec(ShowSystemMenu, menuEnabled);
-        else if (_battle is { } battle && GodotObject.IsInstanceValid(battle) && battle.IsVisibleInTree())
-            spec = battle.ReadActionHintSpec(ShowSystemMenu, menuEnabled);
-        else
-            spec = new(false, [], MenuAction: new("", "", false, false, null));
+            InputLayer.WindowQuit => _windowQuit!.ReadActionHintSpec(),
+            InputLayer.WindowRecovery => _windowRecovery!.ReadActionHintSpec(),
+            InputLayer.Opening => new(false, []),
+            InputLayer.Settings => _settings!.ReadActionHintSpec(),
+            InputLayer.NameEntry => _nameEntry!.ReadActionHintSpec(),
+            InputLayer.SaveSlots => _slots!.ReadActionHintSpec(),
+            InputLayer.Entry => _entry!.ReadActionHintSpec(),
+            InputLayer.SystemMenu => _systemMenu!.ReadActionHintSpec(),
+            InputLayer.Members => new(false, []),
+            InputLayer.Gameplay => ReadGameplayActionHintSpec(),
+            _ => new(false, []),
+        };
+        if (spec.Visible && _actionBar.GetParent() == _hostUi && _actionBar.GetIndex() != _hostUi.GetChildCount() - 1)
+            _hostUi.MoveChild(_actionBar, -1);
         _actionBar.Present(spec, uiSize);
+    }
+
+    private UI.ActionHintSpec ReadGameplayActionHintSpec()
+    {
+        if (_session is null) return new(false, [], MenuAction: new("", "", false, false, null));
+        bool menuEnabled = _exploration?.PartyMenuOpen != true && _session.Current.Story.Ending is null;
+        if (_exploration is { } field && GodotObject.IsInstanceValid(field) && field.IsVisibleInTree())
+            return field.ReadActionHintSpec(ShowSystemMenu, menuEnabled);
+        if (_battle is { } battle && GodotObject.IsInstanceValid(battle) && battle.IsVisibleInTree())
+            return battle.ReadActionHintSpec(ShowSystemMenu, menuEnabled);
+        return new(false, [], MenuAction: new("", "", false, false, null));
     }
 
     private void ArrangeMenuEntry()
@@ -512,7 +524,7 @@ public sealed partial class GameRoot : Node
     private void ReturnToSystemMenu()
     {
         if (_systemMenu is null || _entry is not null || _slots is not null || _settings is not null || _windowRecovery is not null) return;
-        RefreshSystemMenuLabels(); _systemMenu.Show();
+        _systemMenu.Show(); RefreshSystemMenuLabels();
     }
     private void CloseSystemMenu()
     {

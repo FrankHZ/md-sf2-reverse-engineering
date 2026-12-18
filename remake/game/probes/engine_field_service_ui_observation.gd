@@ -57,11 +57,17 @@ func inside(rect: Dictionary, label: String) -> void:
     check(rect.x >= 31 and rect.y >= 31 and rect.x + rect.width <= ui_size.x - 31
         and rect.y + rect.height <= ui_size.y - 31, label + " safe bounds")
 
+func action_bar_obs() -> Dictionary:
+    return JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+
 func choices(page: Dictionary, label: String) -> void:
     inside(page.rect, label)
-    inside(page.hintRect, label + " input hint")
-    check(page.readingRect.y + page.readingRect.height <= page.hintRect.y + 1 and not page.has("backRect"),
-        label + " hint clears the choices without a navigation row")
+    var bar := action_bar_obs()
+    check(bar.visible and not bar.summary.is_empty() and not page.has("backRect") and not page.has("hintRect"),
+        label + " uses ActionHintBar without internal footer or navigation row")
+    var page_rect := Rect2(page.rect.x, page.rect.y, page.rect.width, page.rect.height)
+    var bar_rect := Rect2(bar.rect.x, bar.rect.y, bar.rect.width, bar.rect.height)
+    check(not page_rect.intersects(bar_rect), label + " clears ActionHintBar")
     for row in page.rows:
         check(row.minimumHeight <= row.rect.height + 1, label + " full row reading")
         check(row.textRect.x - row.rect.x == 88, label + " fixed marker/icon columns")
@@ -220,16 +226,15 @@ func shop_focus(index: int) -> void:
 
 func shop_hint(label: String) -> void:
     var shop := host.find_child("ShopService", true, false)
-    var visible := shop.find_children("Hint", "Label", true, false).filter(func(c): return c.is_visible_in_tree())
-    check(visible.size() == 1, label + " has one visible input hint")
-    if visible.size() != 1: return
-    var hint := visible[0] as Label
-    check(hint.get_theme_font_size("font_size") == SETTINGS.HINT_SIZE and hint.text == state().shop.hint,
+    check(shop.find_children("Hint", "Label", true, false).is_empty(), label + " retired internal Hint label")
+    var bar := action_bar_obs()
+    check(bar.visible and not bar.summary.is_empty(), label + " projects visible ActionHintBar cues")
+    check(int(bar.hintFontSize) == SETTINGS.HINT_SIZE,
         label + " active mapped keys use the operation hint size")
-    check((not "未翻译" in hint.text) and (not "untranslated" in hint.text.to_lower()),
+    check((not "未翻译" in bar.summary) and (not "untranslated" in bar.summary.to_lower()),
         label + " controls contain no translation notice")
-    samples.append({"label":label + "-hint", "text":hint.text, "size":hint.get_theme_font_size("font_size"),
-        "lines":hint.get_line_count(), "rect":str(hint.get_global_rect())})
+    samples.append({"label":label + "-hint", "text":bar.summary, "size":int(bar.hintFontSize),
+        "rect":str(bar.rect)})
 
 func phase(value: int, label: String) -> void:
     shop_hint(label)
@@ -259,14 +264,14 @@ func shop_flow() -> void:
     await press(confirm_key); phase(4,"Buy quote")
     check("→" in state().shop.title, "quote shows before/after gold")
     var quoted := state()
-    var keyboard_hint: String = quoted.shop.hint
+    var keyboard_hint: String = action_bar_obs().summary
     await pad(JOY_BUTTON_GUIDE)
     var current := state()
-    check(current.shop.hint != keyboard_hint and current.shop.wait == quoted.shop.wait and
+    check(action_bar_obs().summary != keyboard_hint and current.shop.wait == quoted.shop.wait and
         current.shop.index == quoted.shop.index and signature(current) == signature(quoted), "inert pad changes only offer hints")
     var motion := InputEventMouseMotion.new(); motion.position = Vector2(80,80); motion.relative = Vector2(16,0)
     Input.parse_input_event(motion); await frames(4)
-    check(state().shop.hint == keyboard_hint and state().shop.wait == quoted.shop.wait, "mouse restores quote cues without submitting")
+    check(action_bar_obs().summary == keyboard_hint and state().shop.wait == quoted.shop.wait, "mouse restores quote cues without submitting")
     await press(back_key); phase(2,"quote Back")
     check(state().shop.index == 1 and signature(state()) == signature(quoted), "recipient Back preserves selection and resources")
     await press(confirm_key)

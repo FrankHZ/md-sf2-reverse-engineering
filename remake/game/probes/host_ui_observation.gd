@@ -97,7 +97,7 @@ func sample(label: String) -> void:
     for k in ["sessionId", "revision", "map", "stage", "actor", "wait", "failure", "scene", "canWaitAtInput", "canWaitForText", "textId", "mainSeed", "thinkingSeed"]:
         if s.has(k): row[k] = s[k]
     row.controls = []
-    for name_ in ["SystemMenuWindow", "SystemMenuReading", "SystemMenuHint", "SettingsWindow", "SettingsReading", "SettingsDetails", "SettingsActions", "SettingsHint", "HelpWindow", "HelpScroll", "HelpHint", "SlotWindow", "SlotReading", "SlotHint"]:
+    for name_ in ["SystemMenuWindow", "SystemMenuReading", "SettingsWindow", "SettingsReading", "SettingsDetails", "SettingsActions", "HelpWindow", "HelpScroll", "SlotWindow", "SlotReading", "ActionHintBar"]:
         var c := find(name_) as Control
         if c != null and c.is_visible_in_tree(): row.controls.append({"name": name_, "rect": rect(c.get_global_rect())})
     samples.append(row)
@@ -119,10 +119,13 @@ func geometry(panel_name: String) -> void:
     if panel == null: return
     var bounds := Rect2(Vector2.ZERO, root.get_visible_rect().size)
     check(bounds.grow(1).encloses(panel.get_global_rect()), panel_name + " within client")
-    for pair in [["SettingsReading", "SettingsDetails"], ["SettingsDetails", "SettingsActions"], ["SettingsActions", "SettingsHint"], ["HelpScroll", "HelpHint"], ["SlotReading", "SlotHint"], ["SystemMenuReading", "SystemMenuHint"]]:
+    for pair in [["SettingsReading", "SettingsDetails"], ["SettingsDetails", "SettingsActions"]]:
         var a := find(pair[0]) as Control; var b := find(pair[1]) as Control
         if a != null and b != null and a.is_visible_in_tree() and b.is_visible_in_tree():
             check(not a.get_global_rect().intersects(b.get_global_rect()), str(pair) + " disjoint")
+    var action_bar := find("ActionHintBar") as Control
+    if action_bar != null and action_bar.is_visible_in_tree():
+        check(not panel.get_global_rect().intersects(action_bar.get_global_rect()), panel_name + " clears ActionHintBar")
 
 func wait_slots(expected: String) -> bool:
     for i in range(1600):
@@ -754,22 +757,24 @@ func reading_run() -> void:
 
 func system_preview_geometry(phase: String) -> bool:
     var title := find("SystemMenuTitle") as Label
-    var hint := find("SystemMenuHint") as Label
+    var action_bar := find("ActionHintBar") as Control
     var panel := find("SystemMenuWindow") as PanelContainer
     var reading := find("SystemMenuReading") as ScrollContainer
     var client := DisplayServer.window_get_size(root.get_window_id())
     var viewport := panel.get_viewport_rect()
     var bar := reading.get_v_scroll_bar()
+    var bar_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
     var fits := viewport.encloses(panel.get_global_rect()) and is_equal_approx(panel.size.x, 960.0) and panel.size.y <= 920
-    fits = fits and panel.get_global_rect().encloses(title.get_global_rect()) \
-        and panel.get_global_rect().encloses(hint.get_global_rect()) \
-        and title.is_visible_in_tree() and hint.is_visible_in_tree() \
-        and not reading.get_global_rect().intersects(hint.get_global_rect()) \
+    fits = fits and find("SystemMenuHint") == null \
+        and panel.get_global_rect().encloses(title.get_global_rect()) \
+        and title.is_visible_in_tree() and action_bar != null and action_bar.is_visible_in_tree() \
+        and viewport.encloses(action_bar.get_global_rect()) \
+        and not panel.get_global_rect().intersects(action_bar.get_global_rect()) \
         and title.get_theme_font_size("font_size") == READING_NAV.BODY_SIZE \
-        and hint.get_theme_font_size("font_size") == READING_NAV.HINT_SIZE
+        and int(bar_obs.hintFontSize) == READING_NAV.HINT_SIZE
     samples.append({"label":phase,"client":[client.x,client.y],"dpi":DisplayServer.screen_get_dpi(root.current_screen),
         "viewport":rect(viewport),"panel":rect(panel.get_global_rect()),"title":rect(title.get_global_rect()),
-        "hint":rect(hint.get_global_rect()),"reading":rect(reading.get_global_rect()),
+        "actionBar":rect(action_bar.get_global_rect()) if action_bar != null else [],"reading":rect(reading.get_global_rect()),
         "readingMinimum":reading.get_combined_minimum_size().y,"scrollMode":reading.vertical_scroll_mode,
         "scrollRange":bar.max_value-bar.page,"scrollVisible":bar.visible,"fits":fits})
     return fits and reading.clip_contents and reading.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO \
@@ -884,8 +889,9 @@ func reading_system_preview() -> void:
     var first := {"phase":"open-zh-first-draw","client":Vector2i(1600,900),"checked":false}
     var draw := func() -> void:
         if first.checked or host == null or DisplayServer.window_get_size(root.get_window_id()) != first.client: return
-        var hint := find("SystemMenuHint") as Label
-        if hint == null or not hint.is_visible_in_tree(): return
+        var panel := find("SystemMenuWindow") as Control
+        var bar := find("ActionHintBar") as Control
+        if panel == null or not panel.is_visible_in_tree() or bar == null or not bar.is_visible_in_tree(): return
         first.checked = true
         check(system_preview_geometry(first.phase), first.phase + " panel, title, footer and reading fit")
     root.size = first.client

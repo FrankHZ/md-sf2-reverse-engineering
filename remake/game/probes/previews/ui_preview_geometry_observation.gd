@@ -452,13 +452,15 @@ func test_shop_preview() -> void:
                 var sm_window := sm_host.find_child("SystemMenuWindow", true, false) as Control
                 var sm_reading := sm_host.find_child("SystemMenuReading", true, false) as ScrollContainer
                 var sm_notice := sm_host.find_child("SystemMenuNotice", true, false) as Label
-                var sm_hint := sm_host.find_child("SystemMenuHint", true, false) as Label
+                var sm_bar := sm_host.find_child("ActionHintBar", true, false) as Control
+                check(sm_host.find_child("SystemMenuHint", true, false) == null,
+                    "System Menu retired internal SystemMenuHint")
                 check(sm_window != null and is_equal_approx(sm_window.size.x, 960.0) and sm_window.size.y <= 880.0,
                     "SystemMenuWindow uses 960px width and content-fitted height (got %s)" % str(sm_window.size if sm_window != null else Vector2.ZERO))
                 check(sm_reading != null and not sm_reading.get_v_scroll_bar().visible,
                     "Normal System Menu fits without a scrollbar")
-                check(sm_hint != null and not ("\n" in sm_hint.text),
-                    "Normal System Menu footer stays a single line (%s)" % str(sm_hint.text if sm_hint != null else ""))
+                check(sm_bar != null and sm_bar.is_visible_in_tree() and sm_window != null and not sm_window.get_global_rect().intersects(sm_bar.get_global_rect()),
+                    "System Menu takes over ActionHintBar without overlapping modal window")
                 check(sm_notice != null and sm_notice.is_visible_in_tree() and sm_notice.get_line_count() <= 2,
                     "Deduplicated preview Save/Load notice stays concise (%s)" % str(sm_notice.text if sm_notice != null else ""))
                 capture_still("system-menu-zh-1920x1080")
@@ -634,8 +636,10 @@ func test_caravan_preview() -> void:
             break
         if s.get("canWaitForText", false) or s.get("wait") == "FieldTextWait":
             await press_key(KEY_ENTER, 4)
-        else:
+        elif s.get("caravan", {}).get("visible", false):
             await press_key(KEY_ESCAPE, 4)
+        else:
+            await frames(2)
     check(state().get("canWaitAtInput", false) and not state().get("caravan", {}).get("visible", false),
         "Caravan exit restores settled Map26 exploration")
 
@@ -815,6 +819,7 @@ func test_other_campaign_scenes() -> void:
             var sm := g.find_child("SystemMenuView", true, false)
             return sv2 == null and sm != null and is_instance_valid(sm) and sm.is_visible_in_tree(),
             "Settings -> System Menu closes SettingsView and restores visible SystemMenuView", 240):
+            await frames(2)
             var g_sys := demo.get_node("ProductionViewport/GameRoot")
             var sm := g_sys.find_child("SystemMenuView", true, false) as Control
             var sys_settings := sm.find_child("SystemSettings", true, false) as Button

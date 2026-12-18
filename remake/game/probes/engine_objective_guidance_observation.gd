@@ -411,42 +411,45 @@ func search_layout(phase: String, current: Dictionary, field: Control, footer: C
     sample.pane = search_node(panel)
     var reader := panel.find_child("ReadingArea",true,false) as Control
     var body := panel.find_child("Dialogue",true,false) as Label
-    var hint := panel.find_child("DialogueHint",true,false) as Label
     var status := panel.find_child("DialogueStatus",true,false) as Label
-    sample.nodesPresent = reader != null and body != null and hint != null and status != null
+    var bar_ctrl := find("ActionHintBar") as Control
+    var bar_labels := bar_ctrl.find_child("HintItems", true, false).find_children("*", "Label", true, false).filter(
+        func(c): return c is Label and c.is_visible_in_tree() and not c.text.strip_edges().is_empty()) if bar_ctrl != null and bar_ctrl.find_child("HintItems", true, false) != null else []
+    var bar_hint: Label = bar_labels[0] as Label if not bar_labels.is_empty() else null
+    sample.nodesPresent = panel.find_child("DialogueHint",true,false) == null and reader != null and body != null and status != null and bar_ctrl != null and bar_ctrl.is_visible_in_tree() and bar_hint != null
     if sample.nodesPresent:
         var pane := panel.get_global_rect()
         var reader_rect := reader.get_global_rect()
-        var hint_rect := hint.get_global_rect()
+        var bar_rect := bar_ctrl.get_global_rect()
         sample.reader = search_node(reader)
         sample.body = search_label(body,36,reader_rect)
-        sample.hint = search_label(hint,29,pane)
+        sample.hint = search_label(bar_hint,29,bar_rect)
         sample.status = search_node(status)
         if status.is_visible_in_tree():
             sample.status = search_label(status,36,pane)
             var status_rect := status.get_global_rect()
-            sample.statusDisjoint = not status_rect.intersects(reader_rect) and not status_rect.intersects(hint_rect)
+            sample.statusDisjoint = not status_rect.intersects(reader_rect)
         sample.fieldOwnsPane = field.is_ancestor_of(panel)
         sample.fieldOwnsContext = field.is_ancestor_of(footer)
         sample.paneInViewport = root.get_visible_rect().encloses(pane)
         sample.readerInPane = pane.encloses(reader_rect)
-        sample.hintInPane = pane.encloses(hint_rect)
-        sample.readerHintDisjoint = not reader_rect.intersects(hint_rect)
+        sample.hintInPane = root.get_visible_rect().encloses(bar_rect)
+        sample.readerHintDisjoint = not pane.intersects(bar_rect)
     samples.append(sample)
     return sample
 
 func check_search_layout(layout: Dictionary) -> bool:
     var phase: String = layout.phase
-    check(layout.nodesPresent, phase + ": Search presenter nodes are mounted")
+    check(layout.nodesPresent, phase + ": Search presenter and ActionHintBar nodes are mounted")
     if not layout.nodesPresent: return false
     check(layout.fieldOwnsPane and layout.fieldOwnsContext, phase + ": Search and context belong to the active field")
     if not failures.is_empty(): return false
     check(layout.paneInViewport and layout.readerInPane and layout.hintInPane
-        and layout.readerHintDisjoint and not layout.contextVisible, phase + ": Search layout and context visibility")
+        and layout.readerHintDisjoint and not layout.contextVisible, phase + ": Search layout clears ActionHintBar")
     if not failures.is_empty(): return false
     check(layout.body.fits, phase + ": 36-unit Search body and glyph fit")
     if not failures.is_empty(): return false
-    check(layout.hint.fits, phase + ": 29-unit dismissal hint and glyph fit")
+    check(layout.hint.fits, phase + ": 29-unit ActionHintBar dismissal hint and glyph fit")
     if not failures.is_empty(): return false
     if layout.status.visible:
         check(layout.status.fits and layout.statusDisjoint, phase + ": visible status is contained and disjoint")
@@ -502,19 +505,17 @@ func field_reading() -> void:
                 "Ordinary school approach"): return
     var near := state()
     var traveler := player(near)
+    var field := find("ExplorationSessionView") as Control
     var footer := find("ActionHintBar") as Control
-    var items_row := footer.find_child("HintItems",true,false) as Control
-    var help: Label = null
-    if items_row != null:
-        for lbl in items_row.find_children("*", "Label", true, false):
-            if (lbl as Label).is_visible_in_tree() and "搜索" in (lbl as Label).text:
-                help = lbl as Label
-                break
+    var help_matches := footer.find_child("HintItems", true, false).find_children("*", "Label", true, false).filter(
+        func(lbl): return (lbl as Label).is_visible_in_tree() and "搜索" in (lbl as Label).text) if footer != null and footer.find_child("HintItems", true, false) != null else []
+    var help: Label = help_matches[0] as Label if not help_matches.is_empty() else null
     var near_pot: bool = near.get("failure") == null and int(traveler.x) == 59 * 384 and int(traveler.y) == 16 * 384 \
         and int(traveler.facing) == 3 and near.fieldMenu.entryVisible
     check(near_pot, "The ordinary approach faces the unclaimed pot from the legal school tile")
     if not near_pot: return
-    if not check(help != null, "ActionHintBar mounts visible Search label"): return
+    check(help != null, "ActionHintBar mounts visible Search label")
+    if help == null: return
     var gesture := search_label(help,29,footer.get_global_rect())
     gesture.label = "search-gesture"
     samples.append(gesture)

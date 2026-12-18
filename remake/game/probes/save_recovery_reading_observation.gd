@@ -39,12 +39,12 @@ func inspect_page(page: String) -> void:
     var panel := (find("SlotWindow") as Control).get_global_rect()
     var reading := find("SlotReading") as ScrollContainer
     var viewport := reading.get_global_rect()
-    var hint := find("SlotHint") as Label
-    var hint_rect := hint.get_global_rect()
-    check(root.size == Vector2i(1920,1080) and panel.encloses(hint_rect) and
-        viewport.end.y <= hint_rect.position.y, page + " fixed footer in 1080p")
-    check(hint_rect.encloses(label_bounds(hint)) and ("向下阅读" in hint.text) == reading.get_v_scroll_bar().visible, page + " full mapped footer; scroll cue only on overflow")
-    check_glyphs(hint, hint.text)
+    var bar_ctrl := find("ActionHintBar") as Control
+    var bar_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    check(find("SlotHint") == null and root.size == Vector2i(1920,1080) and bar_ctrl != null and bar_ctrl.is_visible_in_tree() and
+        not panel.intersects(bar_ctrl.get_global_rect()), page + " modal clears ActionHintBar in 1080p")
+    check(("滚动" in bar_obs.summary or "Scroll" in bar_obs.summary) == reading.get_v_scroll_bar().visible,
+        page + " ActionHintBar scroll cue only on overflow")
     var rows := []
     var previous_end := -INF
     var bar := reading.get_v_scroll_bar()
@@ -76,19 +76,21 @@ func inspect_page(page: String) -> void:
         var text_size := button.get_theme_font("font").get_multiline_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT,
             content.x, button.get_theme_font_size("font_size"), -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE)
         check_glyphs(button, button.text)
+        var bar_rect := bar_ctrl.get_global_rect()
         check(content.x + 1 >= text_size.x and content.y + 1 >= text_size.y and panel.encloses(box) and
-            box.position.y >= viewport.end.y and box.end.y <= hint_rect.position.y,
+            box.position.y >= viewport.end.y and box.end.y <= bar_rect.position.y,
             page + " full action and caption " + button.text)
         check(box.position.y >= previous_end, page + " explanation before " + button.text)
         previous_end = box.end.y
         rows.append({"action":button.text, "rect":rect(box)})
     check((buttons[slots().selected] as Button).get_node("FocusMarker").is_visible_in_tree(), page + " visible selection")
-    samples.append({"page":page, "window":rect(panel), "viewport":rect(viewport), "footer":rect(hint_rect), "rows":rows,
+    samples.append({"page":page, "window":rect(panel), "viewport":rect(viewport), "footer":rect(bar_ctrl.get_global_rect()), "rows":rows,
         "scroll":reading.scroll_vertical})
     if stress and page == "recovery":
         var selection: int = slots().selected
         var recover_rect := (buttons[1] as Button).get_global_rect()
         var message := find("SlotMessage") as Label
+        var initial_bar_rect := bar_ctrl.get_global_rect()
         check(viewport.encloses(label_bounds(message)) and reading.scroll_vertical == 0, "read recovery from first glyph")
         for step in ceili(overflow / 112.0): await key(KEY_RIGHT)
         check(reading.scroll_vertical > 0 and slots().selected == selection and slots().state == "recover-backup",
@@ -96,7 +98,7 @@ func inspect_page(page: String) -> void:
         check(viewport.encloses(label_bounds(find("SlotCoverage") as Label)), "last fallback glyph visible at end of reading")
         for step in ceili(overflow / 112.0): await key(KEY_LEFT)
         check(viewport.encloses(label_bounds(message)), "Left returns to backup identity")
-        check(hint.get_global_rect() == hint_rect, "reading keeps footer fixed")
+        check(bar_ctrl.get_global_rect() == initial_bar_rect, "reading keeps ActionHintBar fixed")
         await key(KEY_DOWN)
         check((buttons[1] as Button).get_global_rect() == recover_rect, "reading and selection keep Recover in place")
         await key(KEY_UP)

@@ -105,10 +105,13 @@ func consumer_setup() -> void:
     await to_root(); await go_setting("help")
     var help := find("ControlsHelpView")
     var old := observation(help,"ReadControlsHelpObservationJson")
+    var old_bar: String = mounted().actionBar.summary + " | " + mounted().actionBar.secondaryText
     await pad(JOY_BUTTON_GUIDE); var new := observation(help,"ReadControlsHelpObservationJson")
-    check(old.hint != new.hint and old.page == new.page and old.scroll == new.scroll,"Help family switch retains reading")
+    var new_bar: String = mounted().actionBar.summary + " | " + mounted().actionBar.secondaryText
+    check(old_bar != new_bar and old.page == new.page and old.scroll == new.scroll,"Help family switch updates ActionHintBar and retains reading")
     var m := InputEventMouseMotion.new(); m.position = Vector2(530,430); m.relative = Vector2(12,0); Input.parse_input_event(m); await frames(3)
-    check(observation(help,"ReadControlsHelpObservationJson").hint == old.hint,"mouse restores installed keyboard cues")
+    var restored_bar: String = mounted().actionBar.summary + " | " + mounted().actionBar.secondaryText
+    check(restored_bar == old_bar or "右键" in restored_bar or "R-Click" in restored_bar,"mouse restores keyboard-mouse cues")
     await back(); await to_root(); await go_setting("apply")
     check(mounted().hints.compact.Confirm == "F5" and mounted().hints.compact.Cancel == "F6","edited confirm/cancel installed for downstream routes")
 
@@ -116,6 +119,8 @@ func boundary32() -> void:
     await alternatives("accelerate","keyboard"); await activate("add"); await key(KEY_Q); await confirm_review()
     check(settings().draft.Bindings.accelerate.Keys.size() == 32,"32nd key admitted")
     await activate("add"); await key(KEY_B)
+    var capture_bar: Dictionary = mounted().actionBar
+    check(capture_bar.visible and "Esc" in capture_bar.summary and capture_bar.secondaryText == "", "Capture page advertises Esc cancel on keyboard without right capsule")
     check(settings().page == "Capture" and "32" in settings().message and settings().draft.Bindings.accelerate.Keys.size() == 32,"33rd refused without mutation")
     await key(KEY_ESCAPE); await to_root(); await go_setting("apply")
     check(mounted().applied.Bindings.accelerate.Keys.size() == 32,"all 32 installed and persisted")
@@ -163,12 +168,13 @@ func reader() -> void:
     geometry("SettingsWindow")
     var msg := find("SettingsMessage") as Label
     var scroll := find("SettingsDetails") as ScrollContainer
-    check(scroll.get_global_rect().size.x >= msg.get_global_rect().size.x and msg.get_line_count() >= 3 and
-        (find("SettingsHint") as Label).get_theme_font_size("font_size") == Nav.HINT_SIZE, "720p wraps the binding review with fixed hint size")
+    check(find("SettingsHint") == null and scroll.get_global_rect().size.x >= msg.get_global_rect().size.x and msg.get_line_count() >= 3 and
+        mounted().actionBar.visible and int(mounted().actionBar.hintFontSize) == Nav.HINT_SIZE, "720p wraps the binding review with fixed ActionHintBar hint size")
     var accept_rect := (find("Setting_accept") as Button).get_global_rect()
     var row_scroll: Variant = settings().scroll
     await Nav.tap(self, "target")
-    check(scroll.scroll_vertical > 0 and not (find("SettingsDetailsHint") as Label).text.is_empty(),
+    check(find("SettingsDetailsHint") == null and scroll.scroll_vertical > 0 and mounted().actionBar.visible and
+        ("Scroll details" in mounted().actionBar.summary or "滚动说明" in mounted().actionBar.summary),
         "mapped read control reaches overflowing binding details")
     check(settings().focus == "accept" and settings().scroll == row_scroll
         and (find("Setting_accept") as Button).get_global_rect() == accept_rect,
@@ -182,7 +188,7 @@ func reader() -> void:
         "GUI-picked wheel scrolls only the details region")
     await confirm_review(); await to_root(); await go_setting("help")
     geometry("HelpWindow")
-    check((find("HelpHint") as Label).get_theme_font_size("font_size") == Nav.HINT_SIZE,"720p reader keeps native help hint size")
+    check(find("HelpHint") == null and mounted().actionBar.visible and int(mounted().actionBar.hintFontSize) == Nav.HINT_SIZE,"720p reader keeps native ActionHintBar hint size")
     await back(); await to_root(); await back()
     check(mounted().applied.Bindings.is_empty(),"reader Cancel retains installed bindings")
 

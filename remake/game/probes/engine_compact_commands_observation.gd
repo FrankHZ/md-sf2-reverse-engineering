@@ -96,7 +96,8 @@ func church_case() -> bool:
         root.size = window; await frames(6)
         var s := record("church-resize-"+str(window))
         if not list_geometry(s.church.commandList,compact_case != "authored-church"): return false
-        if not expect(inside(s.church.panelRect) and inside(s.church.hintRect),"Service reason and mapped hints fit window"): return false
+        var church_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+        if not expect(inside(s.church.panelRect) and church_bar.visible and s.church.panelRect.y + s.church.panelRect.height <= church_bar.rect.y + 1,"Service panel clears ActionHintBar and fits window"): return false
     # Press in one row and release in another cannot select either service.
     var rows: Array = state().church.commandList.rows
     await mouse(Vector2(rows[0].rect.x+200,rows[0].rect.y+40),true)
@@ -156,10 +157,11 @@ func command_reading() -> bool:
     var layout := view.get_node_or_null("BattleUi/Content/CommandMenu/Layout")
     if not check(layout != null and layout.is_visible_in_tree(), "Active battle canvas owns CommandMenu/Layout"): return false
     var panel := layout.get_node("DescriptionPanel") as Control
-    if not reading_label(panel,"Help",ReadingNav.HINT_SIZE,panel.get_global_rect(),true): return false
+    if not check(panel.find_child("Help",true,false) == null and panel.find_child("ReadHint",true,false) == null, "DescriptionPanel retired internal Help and ReadHint"): return false
+    var cmd_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    if not check(cmd_bar.visible and int(cmd_bar.hintFontSize) == ReadingNav.HINT_SIZE, "ActionHintBar uses hint size"): return false
     if not projection.commandList.visible and not reading_label(panel,"Heading",ReadingNav.BODY_SIZE,panel.get_global_rect(),true): return false
     if not projection.detail.strip_edges().is_empty() and not reading_label(panel,"Body",ReadingNav.BODY_SIZE,panel.get_global_rect(),true): return false
-    if projection.reader.hint != null and not reading_label(panel,"ReadHint",ReadingNav.HINT_SIZE,panel.get_global_rect()): return false
     if projection.contextVisible:
         var context := layout.get_node("ContextPanel") as Control
         if not reading_label(context,"Context",ReadingNav.BODY_SIZE,context.get_global_rect()): return false
@@ -260,8 +262,11 @@ func battle_case() -> bool:
     if not command_reading(): return false
     await act("confirm"); await frames(4)
     var opened := record("battle-actions")
-    if route == "remapped" and not expect("U/" in opened.menu.layout.help and "/J" in opened.menu.layout.help and "Q" in opened.menu.layout.help,
-            "Battle hints use installed custom bindings"): return false
+    var host_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson"))
+    var opened_bar: String = host_obs.actionBar.summary
+    if route == "remapped" and not expect("U/" in opened_bar and "/J" in opened_bar and host_obs.hints.compact.Cancel == "Q" and
+            ("Q" in opened_bar or "R-Click" in opened_bar or "右键" in opened_bar),
+            "Battle ActionHintBar uses installed custom bindings"): return false
     if not expect(opened.stage == "ActionChoice","Real action boundary"): return false
     for window in [Vector2i(1600,900),Vector2i(1920,1080)]:
         root.size = window; await frames(6)
@@ -327,13 +332,15 @@ func battle_case() -> bool:
     for pressed in [true,false]:
         guide.pressed = pressed; Input.parse_input_event(guide); await frames(3)
     var pad_state := state()
-    if not expect((pad_state.menu.layout.help != opened.menu.layout.help or route == "pad") and
+    var pad_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
+    if not expect((pad_bar != opened_bar or route == "pad") and
             pad_state.menu.command == opened.menu.command and resources(pad_state) == baseline and
-            pad_state.actor == opened.actor,"Inert controller preserves selection and gameplay"): return false
+            pad_state.actor == opened.actor,"Inert controller updates ActionHintBar while preserving selection and gameplay"): return false
     var motion := InputEventMouseMotion.new(); motion.position = Vector2(80,80); motion.relative = Vector2(15,0)
     Input.parse_input_event(motion); await frames(3)
-    if not expect((state().menu.layout.help == opened.menu.layout.help or route == "pad") and resources(state()) == baseline,
-            "Mouse restores keyboard/mouse cues without changing gameplay"): return false
+    var mouse_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
+    if not expect((mouse_bar != pad_bar or route == "pad") and resources(state()) == baseline,
+            "Mouse restores keyboard/mouse ActionHintBar cues without changing gameplay"): return false
     var first: Dictionary = state().menu.layout.commands[0].rect
     var second: Dictionary = state().menu.layout.commands[1].rect
     var frame: Dictionary = state().menu.layout.commandList.rect

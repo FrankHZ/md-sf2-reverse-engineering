@@ -31,7 +31,7 @@ func target_choice() -> bool:
 
 func settings_layout(ids: Array) -> Array:
     var measured: Array = [settings().scroll]
-    for name_ in ["SettingsReading", "SettingsDetails", "SettingsActions", "SettingsHint"]:
+    for name_ in ["SettingsReading", "SettingsDetails", "SettingsActions"]:
         var control := find(name_) as Control
         measured.append(control.get_global_rect() if control != null else Rect2())
     for id in ids: measured.append((find("Setting_" + id) as Button).get_global_rect())
@@ -171,7 +171,8 @@ func transaction() -> void:
     await back()
     check(find("SystemMenuView") == null and state().candidate == candidate, "Resume preserves the non-default target")
     var target: Dictionary = state().menu.layout
-    check(target.heading == "选择目标" and "F5" in target.help, "resumed target shows Chinese and installed Confirm")
+    var bar: Dictionary = mounted().actionBar
+    check(target.heading == "选择目标" and bar.visible and "F5" in bar.summary, "resumed target shows Chinese and installed Confirm in ActionHintBar")
     await frames(15); await edge(KEY_RIGHT, false); await key(KEY_ENTER)
     check(battle_state() == original, "held direction and retired Confirm cannot move or commit the target")
     await Nav.tap(self, "confirm")
@@ -279,9 +280,9 @@ func fixed_reading(restart: bool) -> void:
     if not await open_general(): return
     await activate("display")
     var language := find("Setting_language") as Button
-    var hint := find("SettingsHint") as Label
-    check(not "large-text" in settings().rows and language.get_theme_font_size("font_size") == Nav.BODY_SIZE
-        and hint.get_theme_font_size("font_size") == Nav.HINT_SIZE, "Display uses fixed body and hint roles")
+    var bar: Dictionary = mounted().actionBar
+    check(find("SettingsHint") == null and not "large-text" in settings().rows and language.get_theme_font_size("font_size") == Nav.BODY_SIZE
+        and bar.visible and int(bar.hintFontSize) == Nav.HINT_SIZE, "Display uses fixed body role and ActionHintBar hint role")
     if not restart:
         var focus: Variant = settings().focus
         var screen := root.current_screen
@@ -299,7 +300,7 @@ func fixed_reading(restart: bool) -> void:
             samples.append({"client": [actual.x, actual.y], "dpi": dpi,
                 "logical": rect(root.get_visible_rect()), "panel": rect(panel.get_global_rect()),
                 "firstFrameFocus": first_frame_focus, "body": language.get_theme_font_size("font_size"),
-                "hint": hint.get_theme_font_size("font_size")})
+                "hint": int(mounted().actionBar.hintFontSize)})
             check(actual == client and dpi > 0 and first_frame_focus == focus and settings().focus == focus
                 and root.get_visible_rect().grow(1).encloses(panel.get_global_rect()),
                 "Open Display preserves client geometry and focus at " + str(client))

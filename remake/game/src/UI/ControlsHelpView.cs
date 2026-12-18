@@ -43,7 +43,7 @@ internal sealed partial class ControlsHelpView : Control
     private int _page;
     private ModalWindowShell _shell;
     private ScrollContainer _scroll = null!;
-    private Label _title = null!, _body = null!, _hint = null!;
+    private Label _title = null!, _body = null!;
     private readonly List<SettingsChoice> _buttons = [];
     private readonly List<(Label Meaning, Label Binding)> _rows = [];
     private string _bodyText = "";
@@ -67,8 +67,6 @@ internal sealed partial class ControlsHelpView : Control
             row.AddChild(meaning); row.AddChild(binding); reading.AddChild(row);
             _rows.Add((meaning, binding));
         }
-        _hint = UiPrimitives.WrappingLabel("HelpHint", hint: true);
-        column.AddChild(_hint);
         var actions = new HBoxContainer(); column.AddChild(actions);
         foreach (string text in new[] { "Previous", "Next" })
         {
@@ -83,7 +81,20 @@ internal sealed partial class ControlsHelpView : Control
     private void Arrange()
     {
         Gesture.Suspend();
-        _shell.FitCentered(Size, maxWidth: 1040f, maxHeight: 900f);
+        _shell.FitCentered(Size, maxWidth: 1040f, maxHeight: 860f);
+    }
+
+    internal ActionHintSpec ReadActionHintSpec()
+    {
+        if (!IsVisibleInTree()) return new(false, []);
+        List<ActionHintItem> items =
+        [
+            new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.page")),
+            new(Input.VerticalMoveBadge(), GameText.Get("actionbar.scroll")),
+        ];
+        var back = new ActionBarButtonSpec(Input.CancelBadge(), GameText.Get("actionbar.back"),
+            Visible: true, Enabled: true, OnPressed: Back);
+        return new(true, items, SecondaryAction: back);
     }
     internal void RefreshInputHints()
     {
@@ -108,8 +119,6 @@ internal sealed partial class ControlsHelpView : Control
             meaning.Text = Text(page.Rows[i].Meaning);
             binding.Text = Binding(page.Rows[i]);
         }
-        _hint.Text = GameText.Get("host.help-hint", Input.CompactHint(GameAction.Left), Input.CompactHint(GameAction.Right),
-            Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Up), Input.CompactHint(GameAction.Down), Input.CompactHint(GameAction.Cancel));
         string[] keys = ["host.help-previous", "host.help-next"];
         for (int i = 0; i < _buttons.Count; i++) _buttons[i].Text = GameText.Get(keys[i]);
         _scroll.ScrollVertical = 0;
@@ -137,6 +146,6 @@ internal sealed partial class ControlsHelpView : Control
 
     public string ReadControlsHelpObservationJson() => System.Text.Json.JsonSerializer.Serialize(new
     { page = _page, count = Pages.Length, group = Pages[_page].Group, title = _title.Text, body = _bodyText,
-        hint = _hint.Text, scroll = _scroll.ScrollVertical,
+        scroll = _scroll.ScrollVertical,
         rows = Pages[_page].Rows.Select(row => new { action = row.Action.ToString(), binding = Binding(row) }) });
 }

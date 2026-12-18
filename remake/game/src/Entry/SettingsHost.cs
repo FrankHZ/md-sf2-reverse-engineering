@@ -113,7 +113,7 @@ public sealed partial class GameRoot
         RefreshOpeningHints();
         _entry?.RefreshInputHints(); _slots?.RefreshInputHints();
         _systemMenu?.RefreshInputHints(); _settings?.RefreshInputHints();
-        _windowRecovery?.RefreshInputHints(); _windowQuit?.RefreshInputHints();
+        _windowQuit?.RefreshInputHints();
         RefreshPersistentMenuHint();
         RefreshActionBar();
         _exploration?.RefreshInputHints();

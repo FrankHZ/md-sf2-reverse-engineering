@@ -8,7 +8,6 @@ namespace Sf2.Remake.GodotAdapter.Entry;
 internal sealed partial class SaveSlotView : Control
 {
     internal GameInput? Input { get; init; }
-    private Label _hint = null!;
     private Label _message = null!;
     private Label _title = null!;
     private Label _detail = null!;
@@ -52,7 +51,6 @@ internal sealed partial class SaveSlotView : Control
         _column.AddThemeConstantOverride("separation", gap);
         _reading = UiPrimitives.ReadingScroll("SlotReading");
         layout.AddChild(_reading); _reading.AddChild(_column);
-        _reading.GetVScrollBar().VisibilityChanged += RefreshInputHints;
         _confirmationActions = new VBoxContainer { Visible = false };
         _confirmationActions.AddThemeConstantOverride("separation", gap);
         layout.AddChild(_confirmationActions);
@@ -60,8 +58,6 @@ internal sealed partial class SaveSlotView : Control
         _column.AddChild(_title);
         _message = UiPrimitives.WrappingLabel("SlotMessage", alignment: HorizontalAlignment.Center);
         _column.AddChild(_message);
-        _hint = UiPrimitives.WrappingLabel("SlotHint", hint: true, alignment: HorizontalAlignment.Center);
-        layout.AddChild(_hint);
         _detail = UiPrimitives.WrappingLabel("SlotDetail", alignment: HorizontalAlignment.Center);
         _detail.Visible = false;
         _detail.AddThemeColorOverride("font_color", new Color("a7b9cf")); _column.AddChild(_detail);
@@ -79,7 +75,7 @@ internal sealed partial class SaveSlotView : Control
         if (_shell is { } shell)
         {
             _interaction.Suspend();
-            shell.FitCentered(Size, maxWidth: 1040f, maxHeight: 920f);
+            shell.FitCentered(Size, maxWidth: 1040f, maxHeight: 860f);
         }
     }
 
@@ -87,8 +83,6 @@ internal sealed partial class SaveSlotView : Control
     {
         foreach (var button in _buttons)
             button.TooltipText = Input is null ? "" : GameText.Get("slot.tooltip", Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
-        _hint.Text = Input is null ? "" : GameText.Get("entry.choose-hint", Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
-        if (Input is not null && _reading?.GetVScrollBar().Visible == true) _hint.Text += "\n" + GameText.Get("host.menu-reading", Input.CompactHint(GameAction.Left), Input.CompactHint(GameAction.Right));
     }
 
     internal void ShowDetail(string detail, bool campaignMismatch = false)
@@ -100,9 +94,30 @@ internal sealed partial class SaveSlotView : Control
     internal void ShowLoading(string message, Action? back)
     {
         ShowChoices("entry-loading", message, back is null ? [] : [(GameText.Get("entry.cancel"), back)]);
-        _loading = true; _loadingBack = back; _hint.Hide();
+        _loading = true; _loadingBack = back;
     }
-    internal void FinishLoading() { _loading = false; _loadingBack = null; _hint.Show(); }
+    internal void FinishLoading() { _loading = false; _loadingBack = null; }
+
+    internal ActionHintSpec ReadActionHintSpec()
+    {
+        if (!IsVisibleInTree() || Input is null) return new(false, []);
+        if (_loading)
+        {
+            if (_loadingBack is null) return new(false, []);
+            var cancelLoad = new ActionBarButtonSpec(Input.CancelBadge(), GameText.Get("entry.cancel"),
+                Visible: true, Enabled: true, OnPressed: _loadingBack);
+            return new(true, [], SecondaryAction: cancelLoad);
+        }
+        List<ActionHintItem> items = [];
+        if (_buttons.Count > 1) items.Add(new(Input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
+        if (_buttons.Count > 0) items.Add(new(Input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
+        if (_reading?.GetVScrollBar().Visible == true)
+            items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.scroll")));
+        ActionBarButtonSpec? back = Cancel is null ? null
+            : new ActionBarButtonSpec(Input.CancelBadge(), GameText.Get("actionbar.back"),
+                Visible: true, Enabled: true, OnPressed: Cancel);
+        return new(items.Count > 0 || back is not null, items, SecondaryAction: back);
+    }
 
     internal void ShowChoices(string state, string message, params (string Label, Action Action)[] choices)
     {

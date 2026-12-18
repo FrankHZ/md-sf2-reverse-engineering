@@ -21,6 +21,7 @@ internal sealed partial class PartyStatusView : Control
     private PartyDetails? _shown;
     internal MemberPageView? NativeMembers => Open && !_actions.Open && _page.IsVisibleInTree() ? _page : null;
     internal bool Open => Visible;
+    internal bool DescriptionCanScroll => Open && _actions.DescriptionCanScroll;
 
     public override void _Ready()
     {

@@ -12,10 +12,12 @@ geometry and errors, followed by independent main-gate review.
 - **Callers / entry.** An active exploration scene at ordinary player input. Dialogue, services
   and battle handoffs own their inputs when active. See [continuous exploration](../verification/field-programs.md#continuous-exploration-control-and-contextual-talk)
   and the [System Menu entry conditions](host-ui.md#system-menu).
-- **Regions & fields.** The world remains visible. The field footer presents the current
-  interaction and acceleration cues, with Adventure's mapped binding and title in one shortcut.
-  A pad without an assigned acceleration control shows the keyboard fallback. The shortcut
-  appears when Adventure can be opened and the command art has no presentation error.
+- **Regions & fields.** The world remains visible. The global bottom `ActionHintBar` presents
+  the current interaction and acceleration cues in the left capsule, with Adventure's mapped
+  binding and title in the right capsule's tactile shortcut button (`FieldMenuShortcut`) alongside
+  System Menu (`SystemMenuEntry`). A pad without an assigned acceleration control shows the
+  keyboard fallback. The Adventure shortcut appears when Adventure can be opened and the command
+  art has no presentation error.
   [Shared reading and input rules](ui-design-language.md#focus-action-and-return).
 
 **Actions**
@@ -41,8 +43,9 @@ geometry and errors, followed by independent main-gate review.
   or battle handoff.
 - **Regions & fields.** A compact list beside the dimmed world shows Member, Magic, Item,
   Search and Depot in that order. Each row has its caption, focus and availability, with command art
-  when supplied. The selected row has help or an unavailable reason, with input and overflow
-  cues in the footer. [Shared panels and states](ui-design-language.md#panels-and-states).
+  when supplied. The selected row shows its help or unavailable reason in the side reader, while
+  input, scroll-overflow and Back cues live in the global bottom `ActionHintBar` (replacing retired
+  panel-internal hint footers). [Shared panels and states](ui-design-language.md#panels-and-states).
 
 **Actions**
 
@@ -106,9 +109,10 @@ It uses the enclosing list's focus, scroll, Confirm/click and Cancel/right-click
 - **Callers / entry.** Choose the admitted Search row in Adventure, or use Confirm on an admitted
   faced Search with no interaction taking precedence.
   [Search admission and grants](../application/opening-session-lifecycle.md#implemented-opening-search).
-- **Regions & fields.** The active exploration reader presents the actual faced response with
-  its line breaks, including an item receipt, full-pack feedback or descriptive text as supplied
-  by the Search result. The context footer yields to the reader.
+- **Regions & fields.** The active exploration reader (`StoryDialoguePanel`, `36×32px` padding
+  lifted `12px` above `ActionHintBar`) presents the actual faced response with its line breaks,
+  including an item receipt, full-pack feedback or descriptive text as supplied by the Search
+  result, while `ActionHintBar` switches to the reader's reveal/page/dismissal cues.
   [Shared reading and pagination](presentation.md#reading-and-pagination).
 
 **Actions**
@@ -303,7 +307,8 @@ It uses the enclosing list's focus, scroll, Confirm/click and Cancel/right-click
   supplies the Church wait and continues when it closes. The practice sample supplies its own wait.
 - **Regions & fields.** A compact list beside the dimmed room shows current gold and the localized
   Raise, Cure, Promote and Record rows, with command art where mounted. The reason or Record
-  explanation has its own reading label above the current binding hint.
+  explanation has its own body-role note label, while mapped select/confirm/cancel cues live in
+  the global bottom `ActionHintBar` (the panel-internal hint label is retired).
 
 **Actions**
 

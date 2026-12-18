@@ -147,6 +147,10 @@ func player() -> Dictionary:
         if entity.id == ("entity-0" if random_zone else "traveler"): return entity
     return {}
 
+func action_bar_summary() -> String:
+    var obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    return str(obs.summary) if obs.visible else ""
+
 func face_npc() -> bool:
     if not await settle(): return false
     for attempt in range(8):
@@ -158,7 +162,7 @@ func face_npc() -> bool:
         if not await settle(): return false
     if not await tap(KEY_D): return false
     if not await settle(): return false
-    return require(state().help.contains(": Talk"), "facing the real event shows mapped Talk")
+    return require(action_bar_summary().contains("Talk"), "facing the real event shows mapped Talk in ActionHintBar")
 
 func lifecycle(kind: String) -> bool:
     if not await key(KEY_J, true): return false
@@ -230,9 +234,9 @@ func _run() -> void:
     # The field hint now shows Talk/Party, not movement controls. Read installed remaps
     # from their actual input authority, then exercise both removed and replacement keys.
     var down_keys = InputMap.action_get_events("sf2_down").filter(func(event): return event is InputEventKey).map(func(event): return event.keycode)
-    samples.append({"label":"installed-down-mapping","keys":down_keys,"hint":state().help})
+    samples.append({"label":"installed-down-mapping","keys":down_keys,"hint":action_bar_summary()})
     if not require(KEY_J in down_keys and not KEY_S in down_keys, "installed Down mapping uses J instead of S"): return
-    if not require(state().help.contains(": Talk"), "available Talk prompt"): return
+    if not require(action_bar_summary().contains("Talk"), "available Talk prompt in ActionHintBar"): return
     if not await tap(KEY_S): return
     if not require(requests == 0, "old down binding removed"): return
     if control_case == "takeover":
@@ -244,7 +248,7 @@ func _run() -> void:
     if not await key(KEY_J, true): return
     if not await rest(0.55): return
     if not require(requests >= 3, "single mapped press walks multiple steps through ordinary motion waits"): return
-    if not require(not state().help.contains(": Talk"), "hint disappears after leaving target"): return
+    if not require(not action_bar_summary().contains("Talk"), "hint disappears after leaving target"): return
     if not await wait_until(func(): return player().y == 5 * 384 and state().canWaitAtInput, "actual map obstruction"): return
     var blocked := requests
     if not await rest(0.4): return
@@ -286,10 +290,10 @@ func _run() -> void:
     # Leave facing west, then return facing the NPC.
     if not await tap(KEY_A): return
     if not await settle(): return
-    if not require(not state().help.contains(": Talk"), "turning away removes hint"): return
+    if not require(not action_bar_summary().contains("Talk"), "turning away removes hint"): return
     if not await tap(KEY_D): return
     if not await settle(): return
-    if not require(state().help.contains(": Talk"), "turning back restores hint"): return
+    if not require(action_bar_summary().contains("Talk"), "turning back restores hint"): return
     if not await lifecycle("hidden"): return
     if not await face_npc(): return
     if not await lifecycle("paused"): return
@@ -297,7 +301,7 @@ func _run() -> void:
     if not await native_focus(): return
     if not await face_npc(): return
     if not await tap(KEY_ENTER): return
-    if not require(state().wait == "DialogueWait" and not state().help.contains(": Talk"), "Confirm enters existing target dialogue and removes hint"): return
+    if not require(state().wait == "DialogueWait" and not action_bar_summary().contains("Talk"), "Confirm enters existing target dialogue and removes hint"): return
     if not await key(KEY_J, true): return
     if not await tap(KEY_ENTER): return
     if not require(state().wait == "ChoiceWait", "one fresh Confirm advances revealing ordinary text into Yes/No"): return

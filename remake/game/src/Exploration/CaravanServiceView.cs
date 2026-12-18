@@ -26,9 +26,10 @@ internal sealed partial class CaravanServiceView : Control
     private int _index;
     private ushort? _focusedDepotWord;
     private bool _release = true;
-    private string _title = "", _hint = "";
+    private string _title = "";
     private string? _language, _error;
     private object? _assetSource;
+    internal bool DescriptionCanScroll => Visible && _page.Visible && _page.DescriptionCanScroll;
 
     public override void _Ready()
     {
@@ -95,8 +96,7 @@ internal sealed partial class CaravanServiceView : Control
             _release = false;
         }
         _index = Math.Clamp(_index, 0, Math.Max(0, _options.Count - 1));
-        _hint = GameText.Get("shop.hint", input.CompactHint(GameAction.Up), input.CompactHint(GameAction.Down), input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel));
-        _page.Present(_title + (_error is null ? "" : "\n" + _error), _hint,
+        _page.Present(_title + (_error is null ? "" : "\n" + _error),
             _options.Select(row => (row.Text, row.Command switch
             {
                 SelectDepotItem item => IdentityIcons.Item(item.Expected.Word),
@@ -263,7 +263,6 @@ internal sealed partial class CaravanServiceView : Control
         index = _index,
         revision = _revision,
         title = _title,
-        hint = _hint,
         error = _error,
         page = _page.Observe(),
         pack = _pack.Observe(),

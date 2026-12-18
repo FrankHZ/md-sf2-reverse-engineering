@@ -364,8 +364,9 @@ func battle08() -> void:
             reached = true
             deadline = Time.get_ticks_msec() + 60000
             sample("victory reading", state)
-            _check(state.continuation == "VictoryProgramFinished" and state.hint.contains("Skip dialogue"),
-                "the victory reading advertises the effective skip")
+            var victory_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+            _check(state.continuation == "VictoryProgramFinished" and victory_bar.visible and victory_bar.summary.contains("Skip"),
+                "the victory reading advertises the effective skip in ActionHintBar")
             if fast: cancel_event(true); held = true
         if reached and state.map == "map-73" and reading(state) and samples.size() == 1:
             sample("destination reading", state)
@@ -415,8 +416,12 @@ func region_story() -> void:
             _check(false, str(state.failure))
             return
         if not requested and state.story.active and state.story.visible and state.story.presented:
-            _check(state.story.panel.hint.contains("Q") and state.story.panel.hint.contains("Skip dialogue"),
-                "region reading projects the mapped Cancel")
+            var host_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson"))
+            var region_bar: Dictionary = host_obs.actionBar
+            _check(region_bar.visible and host_obs.hints.compact.Cancel == "Q" and
+                ("Q" in region_bar.summary or "R-Click" in region_bar.summary or "右键" in region_bar.summary) and
+                region_bar.summary.contains("Skip"),
+                "region reading projects the mapped Cancel in ActionHintBar")
             samples.append({"label":"pledge", "story":state.story, "flags":state.storyFlags})
             requested = true
             cancel_event(true)
@@ -464,8 +469,8 @@ func _run() -> void:
         _finish()
         return
     await _press(KEY_ESCAPE if variant == "swap" else KEY_ENTER)
-    var hint_text := "跳过本段对白" if variant == "zh" else "Skip dialogue"
-    if not await wait_until(func(s): return s.wait == "DialogueWait" and s.hint.contains(hint_text),
+    var hint_text := "跳过" if variant == "zh" else "Skip"
+    if not await wait_until(func(s): return s.wait == "DialogueWait" and str(JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary).contains(hint_text),
             "field reading and mapped hint", 8): _finish(); return
     sample("reading", facts())
     if variant == "focus":
