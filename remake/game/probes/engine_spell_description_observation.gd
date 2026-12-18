@@ -20,16 +20,18 @@ func spell_battle() -> bool:
             "Rank one describes the effect and payable suppression without repeating the row"): return false
     await act("right")
     var keyboard: Dictionary = state().menu.layout.reader
+    var keyboard_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
     var key: InputEvent = events.left
     events.left = InputMap.action_get_events("sf2_left").filter(func(e): return e is InputEventJoypadButton)[0]
     await act("left")
     events.left = key
     var pad: Dictionary = state().menu.layout.reader
+    var pad_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
     await read_wheel(reader)
     var wheel: Dictionary = state().menu.layout.reader
     if not expect(keyboard.scroll > 0 and pad.scroll < keyboard.scroll and wheel.scroll > pad.scroll and
-            pad.hint != keyboard.hint and signature(state()) == signature(first) and state().menu.row == 0,
-            "Keyboard, mapped pad and wheel only move the reading position"): return false
+            pad_bar != keyboard_bar and signature(state()) == signature(first) and state().menu.row == 0,
+            "Keyboard, mapped pad and wheel only move the reading position and update ActionHintBar"): return false
     await act("down")
     var second := state()
     var area: Dictionary = second.menu.layout.reader
@@ -46,8 +48,9 @@ func spell_battle() -> bool:
     else:
         await act("confirm")
         var target := state()
+        var target_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
         if not expect(target.menu.page == "Target" and target.menu.layout.reader.text == "BLAZE 2" and
-                target.menu.layout.reader.hint == null and resources(target) == resources(second),
+                not ("滚动详情" in target_bar or "Scroll details" in target_bar) and resources(target) == resources(second),
                 "Target yields the reader to the exact level before payment"): return false
         await act("cancel")
         var returned := state()

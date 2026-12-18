@@ -40,7 +40,7 @@ func state(label: String = "") -> Dictionary:
             row[key] = s.get(key)
         row["menu"] = {"page": s.menu.page, "command": s.menu.command, "row": s.menu.row,
             "candidate": s.menu.candidate, "visible": s.menu.visible,
-            "detail": s.menu.layout.detail, "help": s.menu.layout.help, "navigation": s.menu.layout.navigation,
+            "detail": s.menu.layout.detail, "actionBar": JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary, "navigation": s.menu.layout.navigation,
             "targetCardVisible": s.menu.layout.targetCard.visible}
         samples.append(row)
     return s
@@ -412,10 +412,11 @@ func target_pointer_admission() -> void:
     await pointer(illegal, false)
     var declined := state("illegal-candidate")
     var confirmation: Dictionary = declined.menu.layout.navigation[2]
+    var declined_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
     check(declined.menu.page == "Target" and declined.menu.candidate == null and declined.target == ready.target
         and declined.revision == ready.revision and declined.submissions == ready.submissions
         and not declined.menu.layout.targetCard.visible and confirmation.visible and not confirmation.enabled
-        and "Choose a legal target." in declined.menu.layout.detail and not "commit" in declined.menu.layout.help,
+        and "Choose a legal target." in declined.menu.layout.detail and not ("Confirm" in declined_bar or "确定" in declined_bar),
         "Invalid board cell clears the visible candidate and confirmation while retaining the session selection")
     await tap("confirm")
     await pointer(confirmation.rect, true)
@@ -423,9 +424,10 @@ func target_pointer_admission() -> void:
     same_target(declined, "Mapped and pointer Confirm both refuse the invalid candidate")
     await tap("right")
     var restored := state("legal-target-restored")
+    var restored_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
     check(restored.revision == declined.revision + 1 and restored.submissions == declined.submissions + 1
         and restored.menu.candidate == restored.target and restored.menu.layout.targetCard.visible
-        and restored.menu.layout.navigation[2].enabled and "commit" in restored.menu.layout.help,
+        and restored.menu.layout.navigation[2].enabled and ("Confirm" in restored_bar or "确定" in restored_bar),
         "Fresh direction restores a legal visible and confirmable target in one submission")
 
 
@@ -744,8 +746,9 @@ func traversal_range_checks() -> void:
     await send("cancel", true)
     var back := state("main-back-at-preview")
     var restored := range_projection("range-after-back")
+    var back_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
     check(same_position(beyond, back) and back.stage == "Movement" and back.movement == null
-        and back.menu.layout.help == initial.menu.layout.help and back.submissions == before_back + 1
+        and ("Move" in back_bar or "移动" in back_bar) and back.submissions == before_back + 1
         and restored.movementRange.visible and restored.movementRange.origin == {"X": 3.0, "Y": 3.0}
         and restored.movementRange.drawnReachableCells == expected and not restored.actionRange.visible,
         "Main Back restores Movement and the origin-anchored drawing immediately at the preview")

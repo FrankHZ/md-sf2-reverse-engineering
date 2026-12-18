@@ -61,10 +61,9 @@ func prepare_package() -> void:
 func geometry(panel: Dictionary, bounds: Vector2, font_size: int) -> bool:
     var p: Dictionary = panel.panel
     var b: Dictionary = panel.body
-    var h: Dictionary = panel.hintRect
     return require(p.x >= 0 and p.y >= 0 and p.x+p.width <= bounds.x+1 and p.y+p.height <= bounds.y+1 and
-        b.x >= p.x and b.x+b.width <= p.x+p.width+1 and b.y+b.height <= h.y+1 and panel.fontSize == font_size,
-        "panel, body and footer fit without shrinking text")
+        b.x >= p.x and b.x+b.width <= p.x+p.width+1 and b.y >= p.y and b.y+b.height <= p.y+p.height+1 and panel.fontSize == font_size,
+        "panel and body fit without shrinking text")
 
 func entry_state() -> Dictionary:
     return JSON.parse_string(entry.call("ReadEntryObservationJson"))

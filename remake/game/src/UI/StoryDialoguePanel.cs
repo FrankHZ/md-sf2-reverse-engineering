@@ -14,8 +14,6 @@ internal sealed partial class StoryDialoguePanel : Control
     internal Label Body { get; } = new() { Name = "Dialogue", AutowrapMode = TextServer.AutowrapMode.WordSmart,
         SizeFlagsHorizontal = SizeFlags.ExpandFill, VisibleCharactersBehavior = TextServer.VisibleCharactersBehavior.CharsAfterShaping,
         MouseFilter = MouseFilterEnum.Ignore };
-    internal Label Hint { get; } = new() { Name = "DialogueHint", AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _status = new() { Name = "DialogueStatus", Visible = false,
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
         MouseFilter = MouseFilterEnum.Ignore };
@@ -35,23 +33,21 @@ internal sealed partial class StoryDialoguePanel : Control
     private bool _placed, _top, _portrait, _right;
     private float _portraitY, _readThrough;
     private Rect2 _subject;
-    private string _hint = "";
     internal bool MoreBelow => _placed && _readThrough + 1 < Body.Size.Y;
 
     public override void _Ready()
     {
         Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_frame); AddChild(_scroll); _scroll.AddChild(Body);
-        AddChild(Portrait); AddChild(Choices); AddChild(Hint); AddChild(_status); AddChild(_speaker);
+        AddChild(Portrait); AddChild(Choices); AddChild(_status); AddChild(_speaker);
         Choices.JourneyStyle = JourneyChoices;
-        Hint.ThemeTypeVariation = StoryTheme.HintRole;
         Hide();
         if (LayoutRegion is null)
             Body.AddThemeConstantOverride("line_spacing", Body.GetThemeConstant("line_spacing") + 4);
     }
-    internal void Present(bool visible, bool portrait, bool right, Rect2 subject, string hint, bool lifetimeOpen = true)
+    internal void Present(bool visible, bool portrait, bool right, Rect2 subject, bool lifetimeOpen = true)
     {
-        Visible = visible; _portrait = portrait; _right = right; _hint = hint;
+        Visible = visible; _portrait = portrait; _right = right;
         if (!lifetimeOpen) { _placed = false; ResetReading(); Portrait.Texture = null; SetSpeaker(null, false); }
         if (!visible) return;
         if (!_placed) _subject = subject;
@@ -63,23 +59,28 @@ internal sealed partial class StoryDialoguePanel : Control
         if (!IsVisibleInTree()) return;
         var region = LayoutRegion ?? PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
         Vector2 viewport = region.Size;
-        float inset = LayoutRegion is null ? StoryTheme.GameplayInset : 0;
-        float bottomInset = LayoutRegion is null ? StoryTheme.AboveActionBar : 0;
+        bool compactRegion = LayoutRegion is not null;
+        float padX = compactRegion ? 28f : 36f;
+        float padY = compactRegion ? 24f : 32f;
+        float inset = compactRegion ? 0 : StoryTheme.GameplayInset;
+        float bottomInset = compactRegion ? 0 : StoryTheme.AboveActionBar;
         float width = Mathf.Min(1440, viewport.X - inset * 2);
-        float bodyWidth = width - 48 - (_portrait ? 216 : 0);
+        const float portraitWidth = 192f, portraitHeight = 256f, portraitGap = 24f;
+        float portraitColumn = portraitWidth + portraitGap;
+        float bodyWidth = Mathf.Max(1f, width - padX * 2f - (_portrait ? portraitColumn : 0f));
         Body.CustomMinimumSize = new(bodyWidth, 0); Body.CustomMaximumSize = new(bodyWidth, -1);
         Body.Size = new(bodyWidth, 0);
         float bodyHeight = Body.GetMinimumSize().Y;
-        Hint.Text = _hint;
-        Hint.CustomMaximumSize = new(bodyWidth, -1); Hint.Size = new(bodyWidth, 0);
-        float hintHeight = Mathf.Max(34, Hint.GetMinimumSize().Y);
         _status.CustomMaximumSize = new(bodyWidth, -1); _status.Size = new(bodyWidth, 0);
-        float statusHeight = _status.Visible ? _status.GetMinimumSize().Y : 0;
-        if (_status.Visible && _hint.Length == 0) hintHeight = 0;
-        float choiceHeight = Mathf.Max(JourneyChoices ? 64 : 48, Choices.GetCombinedMinimumSize().Y);
-        float nameHeight = _speaker.Visible ? _speaker.GetMinimumSize().Y + 12 : 0;
-        float footer = hintHeight + statusHeight + 16 + (Choices.Visible ? choiceHeight + 12 : 0);
-        float height = Mathf.Clamp(Mathf.Max(_portrait ? 304 : 280, bodyHeight + 48 + footer + nameHeight), 280, viewport.Y - inset - bottomInset);
+        float statusHeight = _status.Visible ? _status.GetMinimumSize().Y : 0f;
+        float choiceHeight = Choices.Visible ? Mathf.Max(JourneyChoices ? 64 : 48, Choices.GetCombinedMinimumSize().Y) : 0f;
+        float nameHeight = _speaker.Visible ? _speaker.GetMinimumSize().Y + 12f : 0f;
+        float footer = 0f;
+        if (statusHeight > 0f) footer += statusHeight + 12f;
+        if (Choices.Visible) footer += choiceHeight + 16f;
+        float minHeight = _portrait ? portraitHeight + padY * 2f : (compactRegion ? 200f : 224f);
+        float maxHeight = Mathf.Max(minHeight, viewport.Y - inset - bottomInset);
+        float height = Mathf.Clamp(Mathf.Max(minHeight, bodyHeight + padY * 2f + footer + nameHeight), minHeight, maxHeight);
         Size = new(width, height);
         if (!_placed)
         {
@@ -90,31 +91,41 @@ internal sealed partial class StoryDialoguePanel : Control
         }
         Position = region.Position + new Vector2((viewport.X - width) / 2, _top ? inset : viewport.Y - bottomInset - height);
         _frame.Size = Size;
-        _scroll.Position = new(_portrait && !_right ? 240 : 24, 24 + nameHeight);
-        _speaker.Position = new(_scroll.Position.X, 24);
+        float bodyX = _portrait && !_right ? padX + portraitColumn : padX;
+        _speaker.Position = new(bodyX, padY);
         _speaker.Size = new(bodyWidth, nameHeight);
-        _scroll.Size = new(bodyWidth, height - 48 - footer - nameHeight);
-        Hint.Position = new(_scroll.Position.X, height - 24 - hintHeight); Hint.Size = new(bodyWidth, hintHeight);
-        _status.Position = new(_scroll.Position.X, Hint.Position.Y - statusHeight); _status.Size = new(bodyWidth, statusHeight);
-        Choices.Position = new(_scroll.Position.X, _status.Position.Y - choiceHeight - 12); Choices.Size = new(bodyWidth, choiceHeight);
+        _scroll.Position = new(bodyX, padY + nameHeight);
+        _scroll.Size = new(bodyWidth, Mathf.Max(1f, height - padY * 2f - footer - nameHeight));
+        float bottomY = height - padY;
+        if (_status.Visible)
+        {
+            _status.Position = new(bodyX, bottomY - statusHeight);
+            _status.Size = new(bodyWidth, statusHeight);
+            bottomY = _status.Position.Y - 10f;
+        }
+        else
+        {
+            _status.Position = new(bodyX, bottomY);
+            _status.Size = new(bodyWidth, 0f);
+        }
+        Choices.Position = new(bodyX, bottomY - choiceHeight);
+        Choices.Size = new(bodyWidth, choiceHeight);
         if (IsVisibleInTree()) _readThrough = Mathf.Max(_readThrough, _scroll.ScrollVertical + _scroll.Size.Y);
-        Hint.Text = _hint;
         Portrait.Visible = _portrait && Portrait.Texture is not null;
-        // The source's -10..0 movement remains visible inside its reserved panel column.
-        Portrait.Position = new(_right ? width - 216 : 24, 24 + Mathf.Clamp(_portraitY, -10, 0) * 2);
-        Portrait.Size = new(192, 256);
+        // PadY (32px) reserves a dedicated nod safe zone so -20px peak nod stays strictly clear of the 10px top frame.
+        Portrait.Position = new(_right ? width - padX - portraitWidth : padX, padY + Mathf.Clamp(_portraitY, -10, 0) * 2);
+        Portrait.Size = new(portraitWidth, portraitHeight);
     }
     internal Rect2 MountPortrait(Texture2D texture, float sourceY)
     {
         Portrait.Texture = texture; _portraitY = sourceY; if (IsVisibleInTree()) Arrange();
         return Portrait.GetGlobalRect();
     }
-    internal void SetHint(string hint) => SetFooter(hint, "");
-    internal void SetFooter(string hint, string status)
+    internal void SetStatus(string status)
     {
-        _hint = hint;
+        bool changed = _status.Text != status || _status.Visible != (status.Length > 0);
         _status.Text = status; _status.Visible = status.Length > 0;
-        if (IsVisibleInTree()) Arrange();
+        if (changed && IsVisibleInTree()) Arrange();
     }
     internal void ResetReading() { _scroll.ScrollVertical = 0; _readThrough = 0; }
     internal bool ReadMore()
@@ -132,7 +143,8 @@ internal sealed partial class StoryDialoguePanel : Control
         portrait = BattleMapViewport.Rectangle(Portrait.GetGlobalRect()), portraitVisible = Portrait.IsVisibleInTree(),
         portraitAboveFrame = Portrait.GetIndex() > _frame.GetIndex(), portraitTexture = Portrait.Texture?.GetInstanceId().ToString(),
         choice = BattleMapViewport.Rectangle(Choices.GetGlobalRect()), choicesVisible = Choices.IsVisibleInTree(),
-        hint = Hint.Text, hintRect = BattleMapViewport.Rectangle(Hint.GetGlobalRect()),
+        status = _status.IsVisibleInTree() ? _status.Text : "",
+        statusRect = _status.IsVisibleInTree() ? BattleMapViewport.Rectangle(_status.GetGlobalRect()) : (object?)null,
         speakerName = _speaker.Visible ? _speaker.Text : null,
         speakerDefeated = _speaker.Visible && _speaker.Modulate != Colors.White,
         speakerRect = BattleMapViewport.Rectangle(_speaker.GetGlobalRect()),

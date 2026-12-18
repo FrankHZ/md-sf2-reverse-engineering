@@ -56,7 +56,8 @@ func run() -> void:
                         await frames(2)
                         s = record("message-" + str(scene.phase))
                         if not check(s.scene.messagePanel.visible and s.scene.messagePanel.fontSize == SettingsNav.BODY_SIZE, "Shared readable message panel"): return
-                if "Continue" in str(scene.messagePanel.hint) or "Reveal" in str(scene.messagePanel.hint): await tap(KEY_ENTER)
+                var scene_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
+                if "Continue" in scene_bar or "Reveal" in scene_bar or "继续" in scene_bar or "显示全文" in scene_bar: await tap(KEY_ENTER)
                 else: await process_frame
             elif s.stage == "Movement" and s.stopReason == "PlayerInput":
                 await tap(KEY_ENTER)
@@ -89,7 +90,8 @@ func illegal_move() -> void:
         if s.get("failure") == null: continue
         record("illegal-move")
         if not check(s.failureKind == "IllegalCommand" and s.menu.visible, "Recoverable illegal move retains menu"): return
-        if not check("Unavailable:" in s.menu.layout.detail and s.menu.layout.helpVisible, "Menu preserves readable reason and controls"): return
+        var bar_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+        if not check("Unavailable:" in s.menu.layout.detail and bar_obs.visible and not bar_obs.summary.is_empty(), "Menu preserves readable reason and ActionHintBar controls"): return
         if not check(not s.feedbackVisible, "Global feedback does not cover menu error or controls"): return
         await tap(KEY_ESCAPE)
         await frames(30)

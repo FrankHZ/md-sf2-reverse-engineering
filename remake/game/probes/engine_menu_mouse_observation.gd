@@ -81,7 +81,8 @@ func run() -> void:
             var field := state()
             if not check(field.get("failure") == null, "Existing private entry remains healthy"): return
             if not check(Time.get_ticks_msec() < deadline, "Existing private entry reaches battle through bounded skip"): return
-            if field.get("helpVisible",false) and "Skip battle intro" in str(field.get("help","")):
+            var skip_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+            if skip_bar.visible and ("Skip" in skip_bar.summary or "跳过" in skip_bar.summary):
                 await tap(KEY_ESCAPE)
             else: await process_frame
     if not await wait_for(func(s): return s.get("stage") == "Movement", "initial battle movement"): return

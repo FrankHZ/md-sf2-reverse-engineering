@@ -145,10 +145,7 @@ internal sealed partial class SmithServiceView : Control
     private void Render()
     {
         var offer = _wait!.Offer;
-        string hint = GameText.Get("shop.hint", _input.CompactHint(GameAction.Up), _input.CompactHint(GameAction.Down),
-            _input.CompactHint(GameAction.Confirm), _input.CompactHint(GameAction.Cancel));
-        hint += "\n" + _input.CompactHint(GameAction.Left) + "/" + _input.CompactHint(GameAction.Right) + " · ↕";
-        _page.Present(_failed ? _title + "\n" + GameText.Get("shop.failed") : _title, hint, _rows, _icons, _index);
+        _page.Present(_failed ? _title + "\n" + GameText.Get("shop.failed") : _title, _rows, _icons, _index);
         if (_reveal)
         {
             // Restoring a long roster after a short message needs the new scroll range.

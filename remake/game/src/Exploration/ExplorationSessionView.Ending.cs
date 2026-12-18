@@ -65,10 +65,7 @@ public sealed partial class ExplorationSessionView
         _fieldMenu.HideMenu(); _guidance.Hide(); _partyStatus.Hide();
         _dialogueView.Visible = current.Story.TextWindow is OpenTextWindow && PresentationFailure is null;
         if (current.Story.Wait is not BonusBattleRequested)
-        {
-            _dialogueView.Present(_session, _input, WorldViewport, false, TextRevealed, false, false, false);
-            _dialogueView.HideContextHint();
-        }
+            _dialogueView.Present(_session, _input, WorldViewport, TextRevealed);
         _failurePanel.Visible = PresentationFailure is not null;
         if (_failurePanel.Visible)
         {

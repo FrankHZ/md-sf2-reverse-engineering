@@ -230,18 +230,19 @@ func slot_sample(label: String, view: String = "SaveSlotView") -> void:
     var owner := find(view)
     var panel := owner.find_child("SlotWindow", true, false) as Control
     var reading := owner.find_child("SlotReading", true, false) as Control
-    var hint := owner.find_child("SlotHint", true, false) as Control
+    var bar := find("ActionHintBar") as Control
     var detail := owner.find_child("SlotDetail", true, false) as Label
     var row := {"label": label, "window": window(), "page": observation(owner, "ReadSaveObservationJson"),
         "detail": detail.text, "panel": rect(panel.get_global_rect()), "reading": rect(reading.get_global_rect()),
-        "hint": rect(hint.get_global_rect()), "actions": []}
-    check(owner.is_visible_in_tree() and Rect2(Vector2.ZERO, root.get_visible_rect().size).grow(1)
-        .encloses(panel.get_global_rect()), label + " panel visible inside client")
+        "actionBar": rect(bar.get_global_rect()) if bar != null else [], "actions": []}
+    check(owner.find_child("SlotHint", true, false) == null and owner.is_visible_in_tree() and Rect2(Vector2.ZERO, root.get_visible_rect().size).grow(1)
+        .encloses(panel.get_global_rect()) and bar != null and bar.is_visible_in_tree() and not panel.get_global_rect().intersects(bar.get_global_rect()),
+        label + " panel visible inside client above ActionHintBar")
     for button in owner.find_children("*", "Button", true, false):
         if reading.is_ancestor_of(button): continue
         var bounds: Rect2 = button.get_global_rect()
-        check(panel.get_global_rect().encloses(bounds) and not bounds.intersects(reading.get_global_rect())
-            and not bounds.intersects(hint.get_global_rect()), label + " fixed action visible: " + button.text)
+        check(panel.get_global_rect().encloses(bounds) and not bounds.intersects(reading.get_global_rect()),
+            label + " fixed action visible: " + button.text)
         row.actions.append({"text": button.text, "rect": rect(bounds)})
     samples.append(row)
 

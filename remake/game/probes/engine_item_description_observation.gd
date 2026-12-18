@@ -79,8 +79,11 @@ func battle_resources(state: Dictionary) -> Array:
     return [state.inventories, state.gold, state.storyFlags, state.statuses, state.mainSeed, state.thinkingSeed]
 
 func choice_geometry(page: Dictionary) -> Array:
-    return [page.rect, page.readingRect, page.hintRect, page.backRect,
+    return [page.rect, page.readingRect,
         page.rows.map(func(row: Dictionary): return row.rect), page.scroll, page.description.rect]
+
+func action_bar_obs() -> Dictionary:
+    return JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
 
 func party_flow(is_zh: bool) -> void:
     var baseline := field_resources(read())
@@ -122,24 +125,26 @@ func party_flow(is_zh: bool) -> void:
         return
     var page: Dictionary = party.preparation.page
     description("field Equip weapon", page.description, page.rect,
-        [page.readingRect, page.hintRect, page.backRect], "装备后" if is_zh else "When equipped")
+        [page.readingRect], "装备后" if is_zh else "When equipped")
     if long_field:
         var before: Dictionary = read().partyStatus.preparation
         var read_before := read()
         await press(KEY_RIGHT)
         var after: Dictionary = read().partyStatus.preparation
         samples["field mapped read"] = after.page.description
-        check(after.page.description.scroll > 0 and after.page.description.hint != null and
+        var scroll_bar := action_bar_obs()
+        check(after.page.description.scroll > 0 and scroll_bar.visible and ("滚动详情" in scroll_bar.summary or "Scroll details" in scroll_bar.summary) and
             after.index == before.index and after.pack.scroll == before.pack.scroll and
             choice_geometry(after.page) == choice_geometry(before.page) and
             read().revision == read_before.revision and field_resources(read()) == field_resources(read_before),
-            "Field mapped reading moves only the description")
+            "Field mapped reading moves only the description and shows scroll hint in ActionHintBar")
     await press(KEY_DOWN)
     var next: Dictionary = read().partyStatus.preparation.page
     description("field Equip consumable", next.description, next.rect,
-        [next.readingRect, next.hintRect, next.backRect], "10 点 HP" if is_zh else "10 HP")
-    check(choice_geometry(next) == choice_geometry(page) and next.description.hint == null,
-        "Short field description removes the scroll hint and keeps the choices in place")
+        [next.readingRect], "10 点 HP" if is_zh else "10 HP")
+    var short_bar := action_bar_obs()
+    check(choice_geometry(next) == choice_geometry(page) and not ("滚动详情" in short_bar.summary or "Scroll details" in short_bar.summary),
+        "Short field description omits the scroll hint in ActionHintBar and keeps the choices in place")
     await press(KEY_ESCAPE)
     await press(KEY_ESCAPE)
     await press(KEY_ESCAPE)
@@ -181,11 +186,11 @@ func shop_flow(is_zh: bool) -> void:
     if not shop_phase(1):
         return
     var page: Dictionary = read().shop.page
-    description("buy Herb", page.description, page.rect, [page.readingRect, page.hintRect, page.backRect],
+    description("buy Herb", page.description, page.rect, [page.readingRect],
         "10 点 HP" if is_zh else "10 HP")
     await press(KEY_DOWN)
     var next: Dictionary = read().shop.page
-    description("buy Seed", next.description, next.rect, [next.readingRect, next.hintRect, next.backRect],
+    description("buy Seed", next.description, next.rect, [next.readingRect],
         "20 点 HP" if is_zh else "20 HP")
     check(choice_geometry(next) == choice_geometry(page), "stock selection only changes marker and prose")
     await press(KEY_ENTER)
@@ -220,16 +225,16 @@ func shop_flow(is_zh: bool) -> void:
         await focus_shop(0)
         var held: Dictionary = read().shop.page
         var kind := "sell" if service == 1 else "repair"
-        description(kind + " equipped", held.description, held.rect, [held.readingRect, held.hintRect, held.backRect],
+        description(kind + " equipped", held.description, held.rect, [held.readingRect],
             "装备后" if is_zh else "When equipped")
         await press(KEY_DOWN)
         next = read().shop.page
-        description(kind + " consumable", next.description, next.rect, [next.readingRect, next.hintRect, next.backRect],
+        description(kind + " consumable", next.description, next.rect, [next.readingRect],
             "10 点 HP" if is_zh else "10 HP")
         check(choice_geometry(next) == choice_geometry(held), kind + " row selection preserves layout and scroll")
         await press(KEY_DOWN)
         next = read().shop.page
-        description(kind + " empty", next.description, next.rect, [next.readingRect, next.hintRect, next.backRect], "")
+        description(kind + " empty", next.description, next.rect, [next.readingRect], "")
         await press(KEY_ESCAPE)
         await press(KEY_ESCAPE)
         if not shop_phase(0):

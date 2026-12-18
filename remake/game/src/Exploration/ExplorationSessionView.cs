@@ -68,7 +68,6 @@ public sealed partial class ExplorationSessionView : Control
     internal Action? RequestServiceSave { get; set; }
     private readonly FieldReturnFeedback _returnFeedback = new();
     private Label _dialogue => _dialogueView.Panel.Body;
-    private Label _help => _dialogueView.ActiveHint;
     private UI.StoryChoiceRow _choice => _dialogueView.Panel.Choices;
     private Label _choiceYes => _choice.Yes;
     private Label _choiceNo => _choice.No;
@@ -289,7 +288,7 @@ public sealed partial class ExplorationSessionView : Control
             _dialogue.VisibleCharacters = (int)_revealed;
             SpeakRevealedCharacters(before, _dialogue.VisibleCharacters);
         }
-        _dialogueView.RefreshHint(_session, _input, _battleMounted, TextRevealed, CanAccelerate, AutomaticOpeningPlayback, CanRequestDialogueSkip);
+        _dialogueView.RefreshStatus(_session, _input);
         if (_session.Current.Exploration is { Definition.Caravan: not null } authored &&
             _session.Definition.Exploration!.Visuals is null)
             foreach (var entity in authored.AllEntities.Where(actor => actor.WaitingForSprite && actor.SpriteReady != actor.SpriteRequest))
@@ -633,7 +632,7 @@ public sealed partial class ExplorationSessionView : Control
         if (PresentationFailure is not null) _partyStatus.Hide();
         _partyStatus.Present(_session, _input);
         PresentFieldMenu();
-        _dialogueView.Present(_session, _input, WorldViewport, _battleMounted, TextRevealed, CanAccelerate, AutomaticOpeningPlayback, CanRequestDialogueSkip);
+        _dialogueView.Present(_session, _input, WorldViewport, TextRevealed);
         _failurePanel.Visible = PresentationFailure is not null;
         _failureLabel.Text = PresentationFailure is { } failure
             ? $"The scene has stopped.\n{failure.Message} ({failure.Code})" : "";

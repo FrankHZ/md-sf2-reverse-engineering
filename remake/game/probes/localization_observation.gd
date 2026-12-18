@@ -239,15 +239,18 @@ func church_phase(phase: int, label: String) -> Dictionary:
     var s := sample(label)
     check(s.wait == "ChurchWait" and s.church.wait.Phase == phase, label + " typed phase")
     check(s.failure == null, label + " has no session failure")
-    for key in ["title", "hint"]:
-        var rect: Dictionary = s.church[key + "Rect"]
-        check(rect.x >= 0 and rect.y >= 0 and rect.x + rect.width <= 1920 and rect.y + rect.height <= 1080, key + " stays within 1080p")
-        check(s.church[key + "MinimumHeight"] <= rect.height, key + " fits allocated text height")
-        var panel: Dictionary = s.church.panelRect
-        check(rect.y + rect.height <= panel.y + panel.height - 20, key + " remains inside panel bottom")
-    check(s.church.panelRect.y + s.church.panelRect.height <= 1080, "Church panel stays within 1080p")
-    for row in s.church.rows:
-        check(row.rect.y + row.rect.height <= s.church.hintRect.y, "hint does not overlap Church choices")
+    var title_rect: Dictionary = s.church.titleRect
+    check(title_rect.x >= 0 and title_rect.y >= 0 and title_rect.x + title_rect.width <= 1920 and title_rect.y + title_rect.height <= 1080, "title stays within 1080p")
+    check(s.church.titleMinimumHeight <= title_rect.height, "title fits allocated text height")
+    var panel: Dictionary = s.church.panelRect
+    check(title_rect.y + title_rect.height <= panel.y + panel.height - 20, "title remains inside panel bottom")
+    if s.church.noteRect != null:
+        var note_rect: Dictionary = s.church.noteRect
+        check(s.church.noteMinimumHeight <= note_rect.height and note_rect.y + note_rect.height <= panel.y + panel.height - 12, "note fits inside Church panel")
+        for row in s.church.rows:
+            check(row.rect.y + row.rect.height <= note_rect.y, "note does not overlap Church choices")
+    var bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    check(bar.visible and panel.y + panel.height <= bar.rect.y + 1, "Church panel clears ActionHintBar")
     return s
 
 func services() -> void:
@@ -256,7 +259,8 @@ func services() -> void:
     await press(KEY_ENTER)
     var menu := church_phase(0, "church-menu")
     check(("教堂" if zh else "Church") in menu.church.title, "selected locale Church menu")
-    check(("鼠标" if zh else "Mouse") in menu.church.hint, "translated control hint")
+    var bar_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    check(("确定" if zh else "Confirm") in bar_obs.summary, "translated control hint in ActionHintBar")
     # The unavailable row remains selectable for its explanation, without a command.
     await click_row(2)
     var promote := church_phase(0, "promote-unavailable")
@@ -282,7 +286,7 @@ func services() -> void:
     var paid := church_phase(2, "raise-paid")
     check(paid.gold == initial.gold - 10 and paid.party[0].Hp == 100, "Raise pays once before result and applies cap")
     check(("复活" if zh and case_name != "service-fallback" else "Raise") in paid.church.title, "localized Raise result or whole English fallback")
-    if case_name in ["service-fallback", "search-invalid"]: check("invalid" not in paid.church.title and "missing-translation" in paid.church.hint, "missing template is explicit English fallback")
+    if case_name in ["service-fallback", "search-invalid"]: check("invalid" not in paid.church.title and "missing-translation" in paid.church.note, "missing template is explicit English fallback")
     var stable := state()
     for frame in range(8): await process_frame
     check(state().revision == stable.revision and state().gold == stable.gold, "redraw does not repay")
@@ -327,7 +331,7 @@ func searches() -> void:
     if case_name in ["search-full", "search-invalid"]:
         check(kind == 4 and not found.flags.any(func(f): return int(f) == 150) and found.searchBlock == 0xD800, "full pack leaves flag/chest untouched")
         check(found.party == initial.party and found.gold == initial.gold, "full pack leaves all resources untouched")
-        if case_name == "search-invalid": check("hands are full" in found.dialogue and found.displayFallback == "invalid-translation" and "英文回退" not in found.hint, "invalid result row falls back wholly to English")
+        if case_name == "search-invalid": check("hands are full" in found.dialogue and found.displayFallback == "invalid-translation" and "英文回退" not in found.dialoguePanel.status, "invalid result row falls back wholly to English")
         else: check("背包已满" in found.dialogue, "Chinese full-pack template")
     elif case_name == "search-gold":
         check(kind == 3 and found.gold == initial.gold + 25 and found.flags.any(func(f): return int(f) == 150), "gold commits with receipt")
@@ -337,19 +341,17 @@ func searches() -> void:
         check(kind == 2 and found.flags.any(func(f): return int(f) == 150) and found.searchBlock == 0xD801, "item flag/chest commit together")
         check(found.revision == initial.revision + 1 and found.party[0].SourceLoadout.Items[0] == (113 if case_name == "search-field-only" else 0), "single authoritative item revision")
         check(("获得了" if zh else "received") in found.dialogue and ("Practice Token" if case_name == "search-field-only" else "Practice Leaf") in found.dialogue, "localized semantic item template retains untranslated name")
-        if case_name == "search-fallback": check(found.displayFallback == "missing-translation" and "英文回退" not in found.hint, "missing source row retains fallback metadata outside the ordinary hint")
+        if case_name == "search-fallback": check(found.displayFallback == "missing-translation" and "英文回退" not in found.dialoguePanel.status, "missing source row retains fallback metadata outside the ordinary status")
     var body := view.find_child("Dialogue", true, false) as Label
     var font := body.get_theme_font("font")
     check(font.get("allow_system_fallback") == false, "Search uses bundled font")
     for character in body.text.length():
         var code := body.text.unicode_at(character)
         if code > 32: check(font.has_char(code), "Search glyph " + str(code))
-    var hint_node := view.find_child("DialogueHint", true, false) as Label
-    var hint_rect := hint_node.get_global_rect()
+    var bar_ctrl := host.find_child("ActionHintBar", true, false) as Control
     var panel: Dictionary = found.dialoguePanel.panel
-    samples.append({"label":"search-hint-layout", "minimumHeight":hint_node.get_minimum_size().y, "height":hint_rect.size.y, "bottom":hint_rect.end.y, "panelBottom":panel.y + panel.height})
-    check(hint_node.is_visible_in_tree() and hint_node.get_minimum_size().y <= hint_rect.size.y and hint_rect.end.y <= panel.y + panel.height - 20, "Search measured hint fits panel")
-    check(found.dialoguePanel.body.y + found.dialoguePanel.body.height <= hint_rect.position.y, "Search body and hint do not overlap")
+    samples.append({"label":"search-hint-layout", "panelBottom":panel.y + panel.height, "barTop":bar_ctrl.get_global_rect().position.y if bar_ctrl != null else -1.0})
+    check(view.find_child("DialogueHint", true, false) == null and bar_ctrl != null and bar_ctrl.is_visible_in_tree() and panel.y + panel.height <= bar_ctrl.get_global_rect().position.y + 1, "Search panel clears ActionHintBar without internal DialogueHint")
     var stable := state()
     for frame in range(8): await process_frame
     check(state().revision == stable.revision and state().party == stable.party, "Search redraw cannot grant")

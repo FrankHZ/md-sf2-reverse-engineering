@@ -84,14 +84,18 @@ func reading_card(card: Control) -> bool:
             if not reading_label(gauge,name_,ReadingNav.BODY_SIZE,box): return false
     return true
 
+func action_bar_obs() -> Dictionary:
+    return JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+
 func inspection_reading(label: String) -> bool:
     if battle_reading.is_empty(): return true
     var current: Dictionary = state().inspection
     var inspection := view.get_node_or_null("BattleUi/Content/Inspection")
     if not check(inspection != null and inspection.is_visible_in_tree(), "Active battle canvas owns Inspection"): return false
-    var footer := inspection.get_node("InspectionFooter") as Control
-    if not reading_label(footer,"Instructions",ReadingNav.HINT_SIZE,footer.get_global_rect()): return false
-    if current.footer.backVisible and not reading_label(footer,"Back",ReadingNav.HINT_SIZE,footer.get_global_rect()): return false
+    if not check(inspection.get_node_or_null("InspectionFooter") == null, "Inspection retired internal InspectionFooter"): return false
+    var bar_obs := action_bar_obs()
+    if not check(bar_obs.visible and int(bar_obs.hintFontSize) == ReadingNav.HINT_SIZE and bar_obs.secondaryVisible,
+            "ActionHintBar projects inspection cues and Return/Back at hint size"): return false
     match label:
         "cursor":
             var hover := inspection.get_node("HoverCard") as Control
@@ -102,7 +106,6 @@ func inspection_reading(label: String) -> bool:
             for field in ["MemberName", "Class", "MagicTitle", "ItemsTitle", "ATTACK", "ATTACKValue"]:
                 if not reading_label(full,field,ReadingNav.BODY_SIZE,full.get_global_rect()): return false
         "options":
-            if not reading_label(footer,"OptionsTitle",ReadingNav.BODY_SIZE,footer.get_global_rect()): return false
             var options := inspection.get_node("Options/Commands")
             for i in range(4):
                 var row := options.get_node("Command" + str(i)) as Control
@@ -401,7 +404,7 @@ func ui_projection() -> bool:
     var initial := signature(state())
     await act("cancel")
     if not await inspect_page("Cursor"): return false
-    if not check("查看" in state().inspection.hint and "Movement" not in state().inspection.hint,"Chinese cursor copy is player-facing"): return false
+    if not check("详情" in action_bar_obs().summary and "Movement" not in action_bar_obs().summary,"Chinese cursor copy is player-facing in ActionHintBar"): return false
     await act("attack")
     if not await inspect_page("Full"): return false
     var full: Dictionary = state().inspection.full
@@ -409,8 +412,9 @@ func ui_projection() -> bool:
             "Shared full-detail labels/status use Chinese locale"): return false
     var up := OS.get_keycode_string(events.up.keycode)
     var down := OS.get_keycode_string(events.down.keycode)
-    if not check(up in state().inspection.hint and down in state().inspection.hint and "Up/Down" not in state().inspection.hint,
-            "Detail scrolling hints use installed remapped directions"): return false
+    var full_bar: String = str(action_bar_obs().summary)
+    if not check(up in full_bar and down in full_bar and "Up/Down" not in full_bar,
+            "Detail scrolling hints in ActionHintBar use installed remapped directions"): return false
     sample("zh-remapped-full-details")
     await act("cancel")
     await act("cancel")
@@ -420,8 +424,9 @@ func ui_projection() -> bool:
     await act("confirm")
     if not await inspect_page("Short"): return false
     var short: Dictionary = state().inspection
-    if not check("地形效果" in short.hint and str(int(short.land.Percent))+"%" in short.hint
-            and "Regular" not in short.hint and "Centaur" not in short.hint and "Movement" not in short.hint,
+    var terrain_text: String = str(short.terrainPanel.text) if short.terrainPanel != null else ""
+    if not check("地形效果" in terrain_text and str(int(short.land.Percent))+"%" in terrain_text
+            and "Regular" not in terrain_text and "Centaur" not in terrain_text and "Movement" not in terrain_text,
             "Localized land effect names inspected actor and location without raw mover enums"): return false
     if not check("无异常状态" in short.shortStatus.role,"Shared short card status uses Chinese locale"): return false
     sample("zh-remapped-short-status")
@@ -432,14 +437,15 @@ func ui_projection() -> bool:
     if not await cursor_to(empty.x,empty.y): return false
     if not await wait_for(func(_s): return board().settled,"UI Map camera baseline"): return false
     await act("confirm")
-    if not check("战场选项" in state().inspection.hint,"Options localized"): return false
+    if not check("选择" in action_bar_obs().summary and "确定" in action_bar_obs().summary,"Options ActionHintBar localized"): return false
     await act("left"); await act("confirm")
     if not await inspect_page("Map"): return false
     if not await terrain_projection(): return false
     var map: Dictionary = state().inspection
     if not check("地图" in map.overview.legend and "已知单位" in map.overview.knownText and "地形" in map.overview.terrainTitle,
             "Map legend, terrain and known-unit labels localized"): return false
-    if not check(up in map.hint and down in map.hint,"Map list hints use mapped directions"): return false
+    var map_bar: String = str(action_bar_obs().summary)
+    if not check(up in map_bar and down in map_bar,"Map list ActionHintBar hints use mapped directions"): return false
     var camera := [board().cameraX,board().cameraY]
     await act("down")
     if not check(camera==[board().cameraX,board().cameraY],"Localized terrain Map reads camera without moving it"): return false
@@ -584,35 +590,29 @@ func open_reading_system_menu() -> bool:
 
 func visible_return(page: String, parent: String, resize := false) -> bool:
     var inspection: Dictionary = state().inspection
-    var footer: Dictionary = inspection.footer
-    var frame := Rect2(footer.rect.x,footer.rect.y,footer.rect.width,footer.rect.height)
-    var button := Rect2(footer.backRect.x,footer.backRect.y,footer.backRect.width,footer.backRect.height)
-    var has_button := page in ["Cursor", "Full"]
-    if not check(inspection.page == page and footer.visible and root.get_visible_rect().encloses(frame) and
-        footer.backVisible == has_button and (not has_button or frame.encloses(button) and button.has_area()),
-        page+": return affordance matches the inspection page"): return false
-    await footer_mouse(footer.hintRect,MOUSE_BUTTON_LEFT,true)
-    await footer_mouse(footer.hintRect,MOUSE_BUTTON_LEFT,false)
+    var bar := action_bar_obs()
+    var frame := Rect2(bar.rect.x,bar.rect.y,bar.rect.width,bar.rect.height)
+    var button := Rect2(bar.secondaryRect.x,bar.secondaryRect.y,bar.secondaryRect.width,bar.secondaryRect.height)
+    if not check(inspection.page == page and inspection.footer == null and bar.visible and root.get_visible_rect().encloses(frame) and
+        bar.secondaryVisible and frame.grow(1).encloses(button) and button.has_area(),
+        page+": ActionHintBar mounts the return affordance"): return false
+    await footer_mouse(bar.capsuleRect,MOUSE_BUTTON_LEFT,true)
+    await footer_mouse(bar.capsuleRect,MOUSE_BUTTON_LEFT,false)
     if not await inspect_page(page): return false
-    var back := String(footer.back).split(" · ")[0]
-    if not check((back in inspection.hint) != has_button,
-        page+": Back mapping appears once"): return false
     if resize:
-        await footer_mouse(footer.backRect,MOUSE_BUTTON_LEFT,true)
+        await footer_mouse(bar.secondaryRect,MOUSE_BUTTON_LEFT,true)
         root.size = Vector2i(2560,1440)
         await frames(8)
-        footer = state().inspection.footer
-        await footer_mouse(footer.backRect,MOUSE_BUTTON_LEFT,false)
+        bar = action_bar_obs()
+        await footer_mouse(bar.secondaryRect,MOUSE_BUTTON_LEFT,false)
         if not await inspect_page(page): return false
         root.size = Vector2i(1600,900)
         await frames(8)
-        footer = state().inspection.footer
-    var return_rect: Dictionary = footer.backRect if has_button else footer.hintRect
-    var return_input := MOUSE_BUTTON_LEFT if has_button else MOUSE_BUTTON_RIGHT
-    await footer_mouse(return_rect,return_input,true)
-    await footer_mouse(return_rect,return_input,false)
+        bar = action_bar_obs()
+    await footer_mouse(bar.secondaryRect,MOUSE_BUTTON_LEFT,true)
+    await footer_mouse(bar.secondaryRect,MOUSE_BUTTON_LEFT,false)
     if parent == "Movement":
-        return check(not state().inspection.active and state().stage == "Movement", "Visible Cursor Back restores Movement")
+        return check(not state().inspection.active and state().stage == "Movement", "Visible ActionHintBar Back restores Movement")
     return await inspect_page(parent)
 
 func inspected_movement_range() -> bool:

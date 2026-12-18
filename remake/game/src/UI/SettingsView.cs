@@ -26,7 +26,7 @@ internal sealed partial class SettingsView : Control
     private VBoxContainer _column = null!;
     private HBoxContainer _footer = null!;
     private ScrollContainer _scroll = null!, _details = null!;
-    private Label _title = null!, _message = null!, _hint = null!, _diagnostics = null!, _detailsHint = null!;
+    private Label _title = null!, _message = null!, _diagnostics = null!;
     private readonly List<SettingsChoice> _buttons = [];
     private const int DetailsPageOverlap = 30;
     private readonly MenuInteraction _interaction = new();
@@ -55,14 +55,8 @@ internal sealed partial class SettingsView : Control
         _details.AddChild(detailsText);
         _message = UiPrimitives.WrappingLabel("SettingsMessage"); detailsText.AddChild(_message);
         _diagnostics = UiPrimitives.WrappingLabel("SettingsDiagnostics"); detailsText.AddChild(_diagnostics);
-        _detailsHint = UiPrimitives.WrappingLabel("SettingsDetailsHint", hint: true);
-        _detailsHint.CustomMinimumSize = new(0, 36);
-        detailsPane.AddChild(_detailsHint);
-        _details.GetVScrollBar().VisibilityChanged += RefreshDetailsHint;
         _footer = new HBoxContainer { Name = "SettingsActions" }; layout.AddChild(_footer);
         _footer.AddThemeConstantOverride("separation", 12);
-        _hint = UiPrimitives.WrappingLabel("SettingsHint", hint: true);
-        layout.AddChild(_hint);
         _interaction.Suspend();
         SeedCaptureControls(); Resized += Arrange; Arrange(); ShowPage();
     }
@@ -82,7 +76,7 @@ internal sealed partial class SettingsView : Control
     private void Arrange()
     {
         SuspendPointer();
-        _shell.FitCentered(Size, maxWidth: 960f, maxHeight: 920f);
+        _shell.FitCentered(Size, maxWidth: 960f, maxHeight: 860f);
     }
 
     internal void SuspendPointer() => _interaction.Suspend();
@@ -197,14 +191,39 @@ internal sealed partial class SettingsView : Control
         _message.Text = message;
         _message.Visible = message.Length != 0;
         _diagnostics.Visible = diagnostics; _diagnostics.Text = GameText.Coverage;
-        RefreshDetailsHint();
-        _hint.Text = BattleOnly && id != "reset-page" ? T("battle.speed.hint", Input.CompactHint(GameAction.Left), Input.CompactHint(GameAction.Right),
-                Input.CompactHint(GameAction.Attack), Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel)) :
-            T("ui.settings.hint", Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
     }
 
-    private void RefreshDetailsHint() => _detailsHint.Text = _details.GetVScrollBar().Visible
-        ? T("ui.settings.read-details", Input.CompactHint(GameAction.Target)) : "";
+    internal ActionHintSpec ReadActionHintSpec()
+    {
+        if (!IsVisibleInTree()) return new(false, []);
+        if (_help is not null) return _help.ReadActionHintSpec();
+        if (_page == Page.Capture)
+        {
+            string cancelCapture = Input.Paradigm == InputParadigm.Gamepad
+                ? Input.DescribeBinding("Back", false)
+                : "Esc";
+            return new(true, [new(cancelCapture, GameText.Get("actionbar.cancel-capture"))]);
+        }
+        var id = Focused?.Id;
+        List<ActionHintItem> items = [];
+        if (BattleOnly && id != "reset-page")
+        {
+            items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.adjust")));
+            items.Add(new(Input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
+        }
+        else
+        {
+            items.Add(new(Input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
+            if (_page is Page.Audio or Page.Display or Page.Assist && id is not ("apply" or "reset-page"))
+                items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.adjust")));
+            items.Add(new(Input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
+        }
+        if (_details.GetVScrollBar().Visible)
+            items.Add(new(Input.ActionBadge(GameAction.Target), GameText.Get("actionbar.scroll-details")));
+        var back = new ActionBarButtonSpec(Input.CancelBadge(), GameText.Get("actionbar.back"),
+            Visible: true, Enabled: true, OnPressed: Back);
+        return new(true, items, SecondaryAction: back);
+    }
 
     internal void RefreshInputHints()
     {
@@ -344,7 +363,7 @@ internal sealed partial class SettingsView : Control
     public string ReadSettingsObservationJson() => System.Text.Json.JsonSerializer.Serialize(new
     { draft = _draft, applied = Input.Settings, selected = _buttons.FindIndex(b => b.Id == FocusId), focus = FocusId, page = _page.ToString(), rows = _buttons.Select(b => b.Id),
         readOnly = ReadOnly, battleOnly = BattleOnly, reset = _reset, message = _message.Text,
-        footer = _buttons.Where(b => b.GetParent() == _footer).Select(b => b.Id), hint = _hint.Text,
+        footer = _buttons.Where(b => b.GetParent() == _footer).Select(b => b.Id),
         locale = GameText.Language, coverage = GameText.Coverage, diagnostics = GameText.Diagnostics,
         debugVisible = _diagnostics.IsVisibleInTree(), debugText = _diagnostics.Text,
         labels = _buttons.Select(button => button.Text), help = _help is not null, scroll = _scroll.ScrollVertical, bindings = Enum.GetValues<GameAction>().ToDictionary(action => action.ToString(), Input.Hint) });

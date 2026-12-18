@@ -4682,3 +4682,57 @@ msgstr "Switch Pane"
 
 msgid "actionbar.member-switch"
 msgstr "Switch Member"
+
+msgid "actionbar.scroll"
+msgstr "Scroll"
+
+msgid "actionbar.page"
+msgstr "Page"
+
+msgid "actionbar.adjust"
+msgstr "Adjust"
+
+msgid "actionbar.scroll-details"
+msgstr "Scroll details"
+
+msgid "actionbar.resume"
+msgstr "Resume"
+
+msgid "actionbar.quit"
+msgstr "Quit"
+
+msgid "actionbar.cancel-capture"
+msgstr "Cancel capture"
+
+msgid "actionbar.equip"
+msgstr "Equip"
+
+msgid "actionbar.give"
+msgstr "Give"
+
+msgid "actionbar.discard"
+msgstr "Discard"
+
+msgid "actionbar.wait"
+msgstr "Pause"
+
+msgid "actionbar.read-menu"
+msgstr "Skip to menu"
+
+msgid "actionbar.type-name"
+msgstr "Type name"
+
+msgid "actionbar.playing"
+msgstr "Playing…"
+
+msgid "battle.attack-detail"
+msgstr "Attack an enemy within weapon range."
+
+msgid "battle.magic-detail"
+msgstr "Choose a learned spell to cast."
+
+msgid "battle.item-detail"
+msgstr "Use an item from this unit's inventory."
+
+msgid "actionbar.discard-confirm"
+msgstr "Confirm discard"

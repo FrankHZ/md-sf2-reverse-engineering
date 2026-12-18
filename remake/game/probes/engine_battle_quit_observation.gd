@@ -50,7 +50,7 @@ func enter_options() -> bool:
     check(inspection().page == "Options", "Empty-ground C opens Options")
     await key(KEY_DOWN)
     caller = inspection().duplicate(true)
-    check(caller.optionIndex == 3 and "Quit" in caller.hint, "Quit is actual selected option")
+    check(caller.optionIndex == 3 and caller.options.commands[3].id == "Quit" and caller.options.commands[3].selected, "Quit is actual selected option")
     sample("options-quit")
     return failures.is_empty()
 

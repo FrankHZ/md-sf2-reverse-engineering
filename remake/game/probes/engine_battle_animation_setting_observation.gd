@@ -263,8 +263,9 @@ func _read_action(next_actor: String) -> Array:
                 _check(not state.pacing.reading, "numeric result never requests Confirm")
                 if scene.healing != null and scene.healing.AtTimedInput:
                     seen[scene.waitToken] = true
+                    var bar_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
                     samples.append({"label": "auto-recovery", "token": scene.waitToken,
-                        "text": scene.message, "hint": scene.messagePanel.hint})
+                        "text": scene.message, "hint": bar_obs.summary + " | " + bar_obs.status})
             elif scene.requiresAcknowledgement and state.pacing.reading and scene.messagePanel.visible:
                 # Confirm reveals unfinished glyphs or pages before it can acknowledge a message.
                 if scene.visibleCharacters >= 0 and scene.visibleCharacters < scene.message.length():

@@ -27,7 +27,6 @@ public sealed partial class ExplorationSessionView
     internal void SuspendPacing()
     {
         _guidance?.Hide();
-        _dialogueView?.HideContextHint();
         _input?.AllowAcceleration(false);
         _tickTime = 0; _resumeAutomatic = true;
     }

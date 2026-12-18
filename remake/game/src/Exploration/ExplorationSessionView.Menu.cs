@@ -108,7 +108,7 @@ public sealed partial class ExplorationSessionView
         if (PresentationFailure is not null)
             return new(true, [], MenuAction: new(_input.MenuBadge(), Localization.GameText.Get("system.entry"),
                 Visible: true, Enabled: menuEnabled, OnPressed: showSystemMenu));
-        if (NativeMembers is not null || _partyStatus.Open)
+        if (NativeMembers is not null)
             return new(false, [], MenuAction: new(_input.MenuBadge(), Localization.GameText.Get("system.entry"), false, false, null));
 
         var current = _session.Current;
@@ -118,11 +118,24 @@ public sealed partial class ExplorationSessionView
         string? notice = null;
         UI.ActionBarButtonSpec? secondary = null;
 
-        if (ServiceActive || _fieldMenu.Open)
+        if (ServiceActive || _fieldMenu.Open || _partyStatus.Open)
         {
-            items.Add(new(_input.MoveBadge(), Localization.GameText.Get("actionbar.select")));
+            items.Add(new(_input.VerticalMoveBadge(), Localization.GameText.Get("actionbar.select")));
             items.Add(new(_input.ConfirmBadge(), Localization.GameText.Get("actionbar.confirm")));
-            items.Add(new(_input.CancelBadge(), Localization.GameText.Get("actionbar.back")));
+            if (_partyStatus.Open)
+            {
+                secondary = new UI.ActionBarButtonSpec(_input.CancelBadge(), Localization.GameText.Get("actionbar.back"),
+                    Visible: true, Enabled: true, OnPressed: () => HandleAction(GameAction.Cancel));
+                menu = new(_input.MenuBadge(), Localization.GameText.Get("system.entry"), Visible: false, Enabled: false, OnPressed: null);
+            }
+            else
+            {
+                items.Add(new(_input.CancelBadge(), Localization.GameText.Get("actionbar.back")));
+            }
+            if (_fieldMenu.ReadingOverflow)
+                items.Add(new(_input.HorizontalMoveBadge(), Localization.GameText.Get("actionbar.scroll")));
+            else if (ActiveServiceHasScrollableDescription())
+                items.Add(new(_input.HorizontalMoveBadge(), Localization.GameText.Get("actionbar.scroll-details")));
         }
         else if (_dialogueView.Panel.IsVisibleInTree())
         {
@@ -134,16 +147,24 @@ public sealed partial class ExplorationSessionView
             else if (current.Story.Wait is ChoiceWait choice && revealed && !_dialogueView.Panel.MoreBelow &&
                 (choice.Work is null || current.CanWaitForChoice))
             {
-                items.Add(new(_input.MoveBadge(), Localization.GameText.Get("actionbar.select")));
+                items.Add(new(_input.HorizontalMoveBadge(), Localization.GameText.Get("actionbar.select")));
                 items.Add(new(_input.ConfirmBadge(), Localization.GameText.Get("actionbar.confirm")));
                 items.Add(new(_input.CancelBadge(), Localization.GameText.Get("actionbar.no")));
             }
             else
             {
-                string verb = !revealed ? "actionbar.reveal" : _dialogueView.Panel.MoreBelow ? "actionbar.more" : "actionbar.continue";
-                items.Add(new(_input.ConfirmBadge(), Localization.GameText.Get(verb)));
-                if (current.Story.Wait is FieldSearchWait && revealed)
-                    items.Add(new(_input.CancelBadge(), Localization.GameText.Get("actionbar.back")));
+                bool atInput = current.Story.Wait is DialogueWait or FieldSearchWait or FieldTextWait or W1TextWait || current.CanWaitForText;
+                if (!revealed || _dialogueView.Panel.MoreBelow || atInput)
+                {
+                    string verb = !revealed ? "actionbar.reveal" : _dialogueView.Panel.MoreBelow ? "actionbar.more" : "actionbar.continue";
+                    items.Add(new(_input.ConfirmBadge(), Localization.GameText.Get(verb)));
+                    if (current.Story.Wait is FieldSearchWait && revealed)
+                        items.Add(new(_input.CancelBadge(), Localization.GameText.Get("actionbar.back")));
+                }
+                else
+                {
+                    notice = Localization.GameText.Get("story.in-progress");
+                }
             }
             if ((CanRequestDialogueSkip || BattleEntrySkip.Eligible(current)) && current.Story.SegmentSkip is null && current.Story.EntrySkip is null)
                 items.Add(new(_input.CancelBadge(gameplayEntry: true), Localization.GameText.Get("actionbar.skip")));
@@ -174,5 +195,14 @@ public sealed partial class ExplorationSessionView
         }
 
         return new(true, items, notice, secondary, menu);
+    }
+
+    private bool ActiveServiceHasScrollableDescription()
+    {
+        if (FindChild("FieldUi", false, false) is not { } ui) return false;
+        foreach (var node in ui.FindChildren("*", "VBoxContainer", true, false))
+            if (node is UI.ItemDescriptionView desc && desc.CanScroll)
+                return true;
+        return false;
     }
 }

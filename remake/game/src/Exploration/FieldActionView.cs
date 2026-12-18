@@ -300,10 +300,9 @@ internal sealed partial class FieldActionView : Control
         _operations.Visible = commands == _operations;
         _prepare.Visible = commands == _prepare;
         _page.Visible = commands is null;
-        string hint = GameText.Get("prepare.hint", _input.CompactHint(GameAction.Up), _input.CompactHint(GameAction.Down), _input.CompactHint(GameAction.Confirm), _input.CompactHint(GameAction.Cancel));
-        string fallback = GameText.Fallback("prepare.", true); if (fallback.Length > 0) hint += "\n" + fallback;
+        string fallback = GameText.Fallback("prepare.", true);
         var party = _session.QueryPartyDetails();
-        if (commands is not null) commands.Present(_input, _index, _titleText(), "", hint);
+        if (commands is not null) commands.Present(_input, _index, _titleText(), fallback);
         else
         {
             string? Icon(int i) => _stage switch
@@ -316,6 +315,7 @@ internal sealed partial class FieldActionView : Control
                 _ => null,
             };
             string title = _titleText() + (_givingItem is not null && _stage is "give-target" or "exchange" or "confirm" ? "\n" + _givingItem : "");
+            if (fallback.Length > 0) title += "\n" + fallback;
             ActorRef owner = _stage == "exchange" && _packActor is { } receiver ? receiver : _member;
             ushort? word = _stage switch
             {
@@ -328,9 +328,9 @@ internal sealed partial class FieldActionView : Control
                 party?.Members.FirstOrDefault(row => row.Carried.Actor == owner), broken: (word.GetValueOrDefault() & 256) != 0) : null;
             if (_stage == "magic" && _choices.Spells.ElementAtOrDefault(_index)?.Description is { } spell)
                 description = SpellDescriptions.Read(spell);
-            _page.Present(title, hint,
+            _page.Present(title,
                 _options.Select((option, i) => (option.Label(), Icon(i), option.Available)).ToArray(), _iconOwner, _index,
-                description: description, descriptionSubject: (_generation, _index, owner), input: _input);
+                description: description, descriptionSubject: (_generation, _index, owner));
         }
         ActorRef actor = _stage.EndsWith("-target", StringComparison.Ordinal) && _index < _targets.Length ? _targets[_index] :
             _stage is "exchange" or "confirm" && _packActor is { } recipient ? recipient : _member;

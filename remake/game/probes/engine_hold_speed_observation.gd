@@ -206,8 +206,9 @@ func battle() -> void:
     if not await open_assist() or not await select_speed(): return
     check(settings().labels[settings().selected] == "按住加速：3×", "Chinese label shows persisted multiplier")
     var row := host.find_child("Setting_acceleration", true, false) as Button
-    var hint := host.find_child("SettingsHint", true, false) as Label
-    check(row.get_theme_font_size("font_size") == 36 and hint.get_theme_font_size("font_size") == 29, "production Body/Hint sizes")
+    var bar_obs: Dictionary = read(host, "ReadSettingsHostObservationJson").actionBar
+    check(host.find_child("SettingsHint", true, false) == null and row.get_theme_font_size("font_size") == 36
+        and bar_obs.visible and int(bar_obs.hintFontSize) == 29, "production Body/Hint sizes via ActionHintBar")
     await tap(KEY_ESCAPE)
     await tap(KEY_DOWN)
     await tap(KEY_ENTER)

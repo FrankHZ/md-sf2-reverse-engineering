@@ -29,6 +29,7 @@ internal sealed partial class FieldMenuView : Control
     private long _generation;
     internal void ProtectSubject(Rect2? subject) { _menu.ProtectedSubject = subject; }
     internal bool Open => _menu.Visible;
+    internal bool ReadingOverflow => _menu.Visible && _menu.ReadingOverflow;
     internal Rect2? OccupiedRect => Open ? _menu.GetGlobalRect() : null;
     internal string? AssetError { get; private set; }
     public override void _Ready()
@@ -71,9 +72,7 @@ internal sealed partial class FieldMenuView : Control
             2 => "field-menu.item-help",
             _ => "field-menu.search-help",
         });
-        string hint = GameText.Get("prepare.hint", input.CompactHint(GameAction.Up), input.CompactHint(GameAction.Down), input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel));
-        if (_menu.ReadingOverflow) hint += "\n" + GameText.Get("host.menu-reading", input.CompactHint(GameAction.Left), input.CompactHint(GameAction.Right));
-        _menu.Present(input, _index, GameText.Get("field-menu.title"), reason, hint, _available);
+        _menu.Present(input, _index, GameText.Get("field-menu.title"), reason, _available);
     }
     internal void Suspend() { _requiresRelease = true; _interaction.Suspend(); _menu.Suspend(); }
     internal void Handle(GameAction action)

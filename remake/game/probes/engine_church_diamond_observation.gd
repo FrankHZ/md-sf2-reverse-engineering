@@ -67,12 +67,16 @@ func geometry(label: String) -> Dictionary:
     var church: Dictionary = s.church
     check(s.failure == null and church.visible, label + " visible without failure")
     var size := root.size
-    for name in ["panelRect", "titleRect", "hintRect"]:
+    for name in ["panelRect", "titleRect"]:
         var r: Dictionary = church[name]
         check(r.x >= 0 and r.y >= 0 and r.x + r.width <= size.x + 1 and r.y + r.height <= size.y + 1,
             label + " " + name + " inside viewport")
-    for name in ["title", "hint"]:
-        check(church[name + "MinimumHeight"] <= church[name + "Rect"].height + 1, label + " " + name + " wraps")
+    check(church.titleMinimumHeight <= church.titleRect.height + 1, label + " title wraps")
+    if church.noteRect != null:
+        check(church.noteMinimumHeight <= church.noteRect.height + 1, label + " note wraps")
+    var bar_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    check(bar_obs.visible and church.panelRect.y + church.panelRect.height <= bar_obs.rect.y + 1,
+        label + " panel clears ActionHintBar")
     if church.page == "services":
         var commands: Array = church.commands
         check(commands.size() == 4 and church.rows.size() == 1, "four icons plus independent Leave")
@@ -88,7 +92,7 @@ func geometry(label: String) -> Dictionary:
     else:
         for row in church.rows:
             check(row.rect.y >= church.titleRect.y + church.titleRect.height and
-                row.rect.y + row.rect.height <= church.hintRect.y, label + " choices do not overlap text")
+                (church.noteRect == null or row.rect.y + row.rect.height <= church.noteRect.y), label + " choices do not overlap text")
     return s
 
 func phase(wanted: int, label: String) -> Dictionary:

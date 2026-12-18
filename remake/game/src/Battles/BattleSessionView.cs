@@ -51,7 +51,6 @@ public sealed partial class BattleSessionView : Control
     private string _status = "";
     private string _roster = "";
     private string _spells = "";
-    private string _help = "";
     private UI.ContextHint _feedback = null!;
     private GameInput _input = null!;
     private string _items = "";
@@ -112,16 +111,7 @@ public sealed partial class BattleSessionView : Control
         Arrange();
     }
 
-    internal void ConfigureInput(GameInput input)
-    {
-        _input = input;
-        _help = "";
-    }
-
-    private string AuxiliaryHint(bool give, bool auxiliary) => !auxiliary ? "" :
-        GameText.Get("battle.aux-help", _input.CompactHint(GameAction.Up), _input.CompactHint(GameAction.Down),
-            _input.CompactHint(GameAction.Confirm), _input.CompactHint(GameAction.Cancel)) +
-        (give ? "\n" + GameText.Get("battle.give-recipient-help", _input.CompactHint(GameAction.Target)) : "");
+    internal void ConfigureInput(GameInput input) => _input = input;
 
     internal void RefreshInputHints()
     {
@@ -129,13 +119,6 @@ public sealed partial class BattleSessionView : Control
         if (_menu.Visible && _decision is { } decision)
             RefreshDecisionMenu(decision, _session.QueryBattleActingStatus());
         if (_inspection.Active) _inspection.RefreshInputHints();
-        if (_hud.Visible)
-        {
-            var stage = _session.Current.Selection?.Stage;
-            bool auxiliary = BattleGiveView.Selecting(stage) || BattleDiscardView.Selecting(stage) || stage == BattleSelectionStage.EquipmentChoice;
-            _help = AuxiliaryHint(BattleGiveView.Selecting(stage), auxiliary);
-            _hud.SetHint(_hud.MoreBelow ? GameText.Get("battle.read-more", _input.CompactHint(GameAction.Confirm)) : _help);
-        }
     }
 
     internal void PrepareGraphics(InputSettings candidate)
@@ -338,7 +321,7 @@ public sealed partial class BattleSessionView : Control
         { if (_scene.Acknowledge(action) is { } ack) Send(ack); return true; }
         if (_session?.Current.HasBattleControl != true) return false;
         if (action == GameAction.Confirm && _hud.IsVisibleInTree() && _hud.ReadMore())
-        { _hud.SetHint(_hud.MoreBelow ? GameText.Get("battle.read-more", _input.CompactHint(GameAction.Confirm)) : _help); return true; }
+            return true;
         if (BattleDiscardView.Selecting(_session.Current.Selection?.Stage))
         { if (BattleDiscardView.Select(_session, action) is { } discardCommand) Send(discardCommand); return true; }
         if (BattleGiveView.Selecting(_session.Current.Selection?.Stage))
@@ -498,7 +481,6 @@ public sealed partial class BattleSessionView : Control
             string fallback = GameText.Fallback("battle.", includeKey: true);
             if (fallback.Length > 0) _equipment += "\n" + fallback;
         }
-        _help = AuxiliaryHint(give, auxiliary);
         // One readable current choice; directions still visit every typed offer. Reuse story reading
         // before Confirm rather than requiring a mouse wheel to reach long choice text.
         string body = give ? _giveMenu : discard ? _discardMenu : _equipment;
@@ -507,7 +489,7 @@ public sealed partial class BattleSessionView : Control
         if (auxiliary && result.Failure is not null) body += "\n" + _status;
         if (_hud.Body.Text != body) { _hud.Body.Text = body; _hud.ResetReading(); }
         bool hudVisible = !_hostCovered && acting is not null && auxiliary;
-        _hud.Present(hudVisible, hudVisible, false, _hudSubject, _help,
+        _hud.Present(hudVisible, hudVisible, false, _hudSubject,
             lifetimeOpen: auxiliary && _hostCovered || hudVisible);
         _feedback.Text.Text = _status;
         _feedback.Visible = !_hostCovered && !_inspection.Active && !_menu.Visible && !hudVisible &&
@@ -525,7 +507,6 @@ public sealed partial class BattleSessionView : Control
             selection?.Stage != BattleSelectionStage.GiveExchangeChoice);
         _returnIcon.Present(_menu.Icons, returnedWord is { } returned ? UI.IdentityIcons.Item(returned) : null, true);
         _transactionIcon.Position = new(24, 24); _returnIcon.Position = new(120, 24);
-        _hud.SetHint(_hud.MoreBelow ? GameText.Get("battle.read-more", _input.CompactHint(GameAction.Confirm)) : _help);
         if (!_inspection.Active)
         {
             if (_scene.CompactFocus(current.BattleScene) is { } cell) projection = projection with { Focus = [cell] };
@@ -652,7 +633,7 @@ public sealed partial class BattleSessionView : Control
             previewX = current?.Selection?.Preview.Destination.X, previewY = current?.Selection?.Preview.Destination.Y,
             actors = current is null || _startupFailure is not null ? null : _map.ObserveActors(current.Battle.Actors),
             observations = _result?.Observations,
-            title = _title, status = _status, roster = _roster, help = _help,
+            title = _title, status = _status, roster = _roster,
             feedbackVisible = _feedback.IsVisibleInTree(), feedback = _feedback.Text.Text,
             boardChildren = _map.BoardChildren, previewNodes = _map.PreviewCount,
             viewport = BattleMapViewport.Rectangle(GetViewportRect()), mapViewport = BattleMapViewport.Rectangle(_map.GetGlobalRect()),
@@ -674,35 +655,87 @@ public sealed partial class BattleSessionView : Control
         var menu = new UI.ActionBarButtonSpec(_input.MenuBadge(), GameText.Get("system.entry"),
             Visible: true, Enabled: menuEnabled, OnPressed: showSystemMenu);
         List<UI.ActionHintItem> items = [];
+        string? notice = null;
+        UI.ActionBarButtonSpec? secondary = null;
 
         if (_inspection.Active)
         {
+            secondary = new UI.ActionBarButtonSpec(_input.CancelBadge(),
+                GameText.Get(_inspection.Page == "Cursor" ? "actionbar.battle-return" : "actionbar.back"),
+                Visible: true, Enabled: true, OnPressed: () => InspectionInput(GameAction.Cancel));
             switch (_inspection.Page)
             {
                 case "Cursor":
                     items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.move")));
                     items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.battle-details")));
-                    items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.battle-return")));
                     break;
                 case "Full":
-                    items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
+                    items.Add(new(_input.ActionBadge(GameAction.Target), GameText.Get("actionbar.member-pane")));
+                    items.Add(new(_input.VerticalMoveBadge(), GameText.Get("actionbar.scroll")));
                     break;
                 case "Options":
-                    items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.select")));
+                    items.Add(new(_input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
                     items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
-                    items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
+                    notice = _inspection.OptionsError;
                     break;
                 case "Map":
                     items.Add(new(_input.VerticalMoveBadge(), GameText.Get("actionbar.battle-map")));
-                    items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
                     break;
             }
         }
         else if (_story.Visible)
         {
-            items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.continue")));
-            if (_story.CanRequestSkip)
-                items.Add(new(_input.CancelBadge(gameplayEntry: true), GameText.Get("actionbar.skip")));
+            if (_story.Skipping) notice = GameText.Get("story.skipping-segment");
+            else if (_story.AwaitingInput)
+            {
+                string verb = !_story.TextRevealed ? "actionbar.reveal" : _story.MoreBelow ? "actionbar.more" : "actionbar.continue";
+                items.Add(new(_input.ConfirmBadge(), GameText.Get(verb)));
+                if (_story.CanRequestSkip)
+                    items.Add(new(_input.CancelBadge(gameplayEntry: true), GameText.Get("actionbar.skip")));
+            }
+            else notice = GameText.Get("story.in-progress");
+        }
+        else if (_scene.ReadActionHint() is { Active: true } sceneHint)
+        {
+            if (sceneHint.ConfirmVerb is { } verb)
+                items.Add(new(_input.ConfirmBadge(), GameText.Get(verb)));
+            if (sceneHint.WaitEligible)
+                items.Add(new(_input.ActionBadge(GameAction.Wait), GameText.Get("actionbar.wait")));
+            if (items.Count == 0) notice = GameText.Get("actionbar.playing");
+        }
+        else if ((_give.ConfirmVerb ?? _discard.ConfirmVerb ?? _search.ConfirmVerb ?? _retreat.ConfirmVerb) is { } resultVerb)
+        {
+            items.Add(new(_input.ConfirmBadge(allowMouse: false), GameText.Get(resultVerb)));
+        }
+        else if (_hud.Visible)
+        {
+            var stage = _session.Current.Selection?.Stage;
+            if (_hud.MoreBelow)
+            {
+                items.Add(new(_input.ConfirmBadge(allowMouse: false), GameText.Get("actionbar.more")));
+            }
+            else if (stage == BattleSelectionStage.DiscardCommitReady)
+            {
+                items.Add(new(_input.ConfirmBadge(allowMouse: false), GameText.Get("actionbar.discard-confirm")));
+            }
+            else if (stage == BattleSelectionStage.GiveCommitReady)
+            {
+                items.Add(new(_input.ConfirmBadge(allowMouse: false), GameText.Get("actionbar.confirm")));
+            }
+            else if (stage == BattleSelectionStage.GiveTargetChoice)
+            {
+                items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.battle-target")));
+                items.Add(new(_input.ActionBadge(GameAction.Target), GameText.Get("actionbar.battle-target")));
+                items.Add(new(_input.ConfirmBadge(allowMouse: false), GameText.Get("actionbar.confirm")));
+            }
+            else
+            {
+                items.Add(new(_input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
+                items.Add(new(_input.ConfirmBadge(allowMouse: false), GameText.Get("actionbar.confirm")));
+            }
+            secondary = new UI.ActionBarButtonSpec(_input.CancelBadge(),
+                GameText.Get(stage == BattleSelectionStage.DiscardCommitReady ? "entry.cancel" : "actionbar.back"),
+                Visible: true, Enabled: true, OnPressed: () => HandleAction(GameAction.Cancel));
         }
         else if (_decision is { Visible: true } decision)
         {
@@ -714,20 +747,28 @@ public sealed partial class BattleSessionView : Control
             }
             else if (decision.Page == BattleDecisionPage.Main)
             {
-                items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.select")));
+                items.Add(new(_input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
                 items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
                 items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.battle-return-move")));
+                if (_input.KeyboardMouseHints)
+                {
+                    items.Add(new(_input.ActionBadge(GameAction.Equipment), GameText.Get("actionbar.equip")));
+                    items.Add(new(_input.ActionBadge(GameAction.Give), GameText.Get("actionbar.give")));
+                    items.Add(new(_input.ActionBadge(GameAction.Discard), GameText.Get("actionbar.discard")));
+                }
             }
             else if (decision.IsList)
             {
-                items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.select")));
+                items.Add(new(_input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
                 items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
                 items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
             }
             else if (decision.Targeting)
             {
-                items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.battle-target")));
-                items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.battle-execute")));
+                if (decision.Targets.Length > 0)
+                    items.Add(new(_input.ActionBadge(GameAction.Target), GameText.Get("actionbar.battle-target")));
+                if (decision.Confirmation is not null)
+                    items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.battle-execute")));
                 items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
             }
             else if (decision.Page == BattleDecisionPage.Commit)
@@ -735,12 +776,14 @@ public sealed partial class BattleSessionView : Control
                 items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
                 items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
             }
+            if (_menu.DescriptionCanScroll)
+                items.Add(new(_input.HorizontalMoveBadge(), GameText.Get("actionbar.scroll-details")));
         }
         else if (CanAccelerate)
         {
             items.Add(new(_input.ActionBadge(GameAction.Accelerate), GameText.Get("actionbar.accelerate")));
         }
 
-        return new(true, items, MenuAction: menu);
+        return new(true, items, notice, secondary, menu);
     }
 }

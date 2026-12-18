@@ -310,8 +310,14 @@ presentation remain **Unknown**.
   to Main.
 - **Regions & fields.** A framed vertical list shows Attack, Magic, Item and Stay/Search in
   order, with mounted command art where available and a localized caption on each row. The
-  acting card and Land reading remain. The footer shows the focused command, consequence or
-  refusal when present, active input hints, auxiliary shortcuts and Back.
+  acting card and Land reading remain. `DescriptionPanel` shows the focused command's detail,
+  consequence or refusal in its body reader, while active input hints, scroll-overflow cues,
+  auxiliary shortcuts and Back live in the global bottom `ActionHintBar` (the internal
+  `BattleMenuLayout` `Help` and `ItemDescriptionView` `ReadHint` footers are retired). Auxiliary
+  battle prompts (`EquipmentChoice`, `GiveItemChoice`, `GiveTargetChoice`, `GiveExchangeChoice`,
+  `GiveCommitReady`, `DiscardItemChoice`, `DiscardCommitReady`) project context-specific
+  `ActionHintBar` cues (including distinct `Confirm discard` + right-capsule `Cancel` on
+  `DiscardCommitReady`) rather than a generic Continue cue.
 
 **Actions**
 
@@ -559,8 +565,11 @@ elapsed delivery. [Close-up resize finding](display-composition-contract.md#find
   the inspected unit's actual cell. Allies and enemies show different faction colors.
   Reachable friendly occupied cells are traversable only. Empty or undisclosed cells clear
   the unit card and range. Full, Options, Map, Member and host cover hide board marks while
-  retaining an eligible cursor. Clicks on visible cards or the footer stay with the UI.
-  Edge pan ends on keyboard/pad navigation, press, window exit, focus loss or cover.
+  retaining an eligible cursor. Inspection operation hints and the clickable Return/Back button
+  live in the global bottom `ActionHintBar` (`FieldMenuShortcut`), retiring the standalone
+  `InspectionFooter` panel and its center-bottom pointer hit-test so clicks in the open center
+  reach the battlefield directly while clicks on visible cards or `ActionHintBar` capsules stay
+  with the UI. Edge pan ends on keyboard/pad navigation, press, window exit, focus loss or cover.
 - **Status & evidence.** Implemented. **Confirmed** at the query and bounded Cursor routes.
   [Inspection and range query](../../src/Sf2.Remake.Application/Runtime/Battles/BattleInspectionQuery.cs) ·
   [Cursor pointer owner](../../game/src/Battles/BattleInspectionPointer.cs) ·
@@ -597,8 +606,9 @@ elapsed delivery. [Close-up resize finding](display-composition-contract.md#find
 
 - **Callers / entry.** Open the inspected cell when it has no disclosed unit.
 - **Regions & fields.** The compact list shows Member, Map, Speed and Quit with localized
-  captions and any mounted command art. Its footer shows the Options title, mapped controls
-  and return instructions. A mounting error appears here and disables the options.
+  captions and any mounted command art. Options title and any mounting error appear in the panel,
+  while mapped controls and return cues live in the global bottom `ActionHintBar`. A mounting error
+  disables the options.
 
 **Actions**
 
@@ -622,7 +632,8 @@ elapsed delivery. [Close-up resize finding](display-composition-contract.md#find
 - **Regions & fields.** The schematic shows admitted terrain classes and encounter outline,
   known ally/enemy markers, the active-unit ring and the clipped camera rectangle. The
   sidebar shows legend, known-unit count and a scrollable list with faction, names and cells.
-  The footer shows the mapped browse and return instructions.
+  Mapped browse and return cues live in the global bottom `ActionHintBar` (including the clickable
+  Back button in the right capsule).
 
 **Actions**
 

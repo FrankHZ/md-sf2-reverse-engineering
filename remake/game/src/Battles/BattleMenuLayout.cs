@@ -13,7 +13,6 @@ internal sealed partial class BattleMenuLayout : Control
     internal readonly BattleTerrainPanel Terrain = new() { Name = "TerrainPanel" };
     internal readonly Label Context = Text("Context");
     internal readonly Label Heading = Text("Heading");
-    internal readonly Label Help = UI.UiPrimitives.WrappingLabel("Help", hint: true, expandHorizontal: true);
     private readonly HBoxContainer _navigation = new() { Name = "Navigation", MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _previous = Text("PreviousTarget"), _next = Text("NextTarget");
     private readonly Label _confirm = Text("Confirm");
@@ -84,7 +83,7 @@ internal sealed partial class BattleMenuLayout : Control
         var column = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         column.AddThemeConstantOverride("separation", Gap);
         _detail.AddChild(column); column.AddChild(_reading); column.AddChild(_navigation);
-        _reading.AddContext(Heading, Help);
+        _reading.AddContext(Heading);
         _scroll.GetVScrollBar().ValueChanged += _ => InvalidatePointer();
         foreach (var control in new[] { _previous, _next, _confirm })
         {
@@ -132,7 +131,7 @@ internal sealed partial class BattleMenuLayout : Control
         float stackHeight = Terrain.Visible ? terrainOffset + terrainSize.Y : cardSize.Y;
         float controlsOffset = stackHeight + (stackHeight > 0 ? Gap : 0);
         // Give the reader a stable bottom anchor and leave room for every Main row.
-        float footerHeight = _targeting ? 320 : _list.Visible ? 304 : _commandFrame.Visible ? 260 : 228;
+        float footerHeight = _targeting ? 304 : _list.Visible ? 288 : _commandFrame.Visible ? 244 : 172;
         float columnHeight = area.Size.Y - UI.StoryTheme.AboveActionBar - topInset;
         float detailOffset = columnHeight - footerHeight;
         if (_commandFrame.Visible)
@@ -189,11 +188,11 @@ internal sealed partial class BattleMenuLayout : Control
         if (main) _commandList.Present(Commands.Select(command => command.Caption).ToArray());
         else ClearCommandPointer();
         Heading.Visible = !main;
-        Help.Visible = true;
         Arrange(Size);
     }
 
-    internal void PresentDetail(string text, object subject, Input.GameInput? input) => _reading.Present(text, subject, input);
+    internal bool DescriptionCanScroll => _reading.CanScroll;
+    internal void PresentDetail(string text, object subject) => _reading.Present(text, subject);
     internal void ReadDescription(int step) => _reading.Read(step);
 
     internal void ShowNavigation(bool visible, bool canCycle, bool showConfirm, bool canConfirm)
@@ -294,8 +293,8 @@ internal sealed partial class BattleMenuLayout : Control
         reader = _reading.Observe(),
         actor = BattleMapViewport.Rectangle(Actor.GetGlobalRect()), context = BattleMapViewport.Rectangle(_context.GetGlobalRect()),
         contextText = Context.Text, contextVisible = _context.IsVisibleInTree(), terrainPanel = Terrain.Observe(), actorCard = Actor.Observe(), targetCard = Target.Observe(),
-        heading = Heading.Text, detail = _reading.Body.Text, help = Help.Text, helpVisible = Help.IsVisibleInTree(),
-        descriptionLabels = new[] { Heading, _reading.Body, Help }.Where(label => label.IsVisibleInTree()).Select(label => new { text = label.Text,
+        heading = Heading.Text, detail = _reading.Body.Text,
+        descriptionLabels = new[] { Heading, _reading.Body }.Where(label => label.IsVisibleInTree()).Select(label => new { text = label.Text,
             rect = BattleMapViewport.Rectangle(label.GetGlobalRect()) }).ToArray(),
         listVisible = _list.IsVisibleInTree(), list = BattleMapViewport.Rectangle(_list.GetGlobalRect()),
         rows = _rowLabels.Select(label => label.Text).ToArray(), selectedRow = _selected,

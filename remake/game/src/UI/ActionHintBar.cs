@@ -56,12 +56,6 @@ internal sealed partial class ActionHintBar : Control
         SizeFlagsVertical = SizeFlags.ShrinkCenter,
         MouseFilter = MouseFilterEnum.Ignore,
     };
-    private readonly Label _summary = new()
-    {
-        Name = "Help",
-        Visible = false,
-        MouseFilter = MouseFilterEnum.Ignore,
-    };
     private readonly HBoxContainer _actionsRow = new()
     {
         Name = "ActionBarButtons",
@@ -86,13 +80,14 @@ internal sealed partial class ActionHintBar : Control
     private Action? _menuCallback;
     private string _renderedKey = "";
     private Vector2 _arrangedUi;
-
-    internal string SummaryText => _summary.Text;
+    private bool _arranging;
+    private bool _arrangeQueued;
 
     public override void _Ready()
     {
         Theme = StoryTheme.Create();
         MouseFilter = MouseFilterEnum.Ignore;
+        ZIndex = 200;
 
         _capsule.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(horizontal: 18, vertical: 12));
         _actionCapsule.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(horizontal: 16, vertical: 12));
@@ -104,7 +99,6 @@ internal sealed partial class ActionHintBar : Control
         _status.AddThemeColorOverride("font_color", StoryTheme.Selected);
         _root.AddChild(_status);
         _root.AddChild(_itemsRow);
-        _root.AddChild(_summary);
         _capsule.AddChild(_root);
         AddChild(_capsule);
 
@@ -134,7 +128,22 @@ internal sealed partial class ActionHintBar : Control
 
         _actionCapsule.AddChild(_actionsRow);
         AddChild(_actionCapsule);
+        _itemsRow.MinimumSizeChanged += QueueArrange;
+        _capsule.MinimumSizeChanged += QueueArrange;
+        _actionsRow.MinimumSizeChanged += QueueArrange;
         Hide();
+    }
+
+    private void QueueArrange()
+    {
+        if (_arranging || _arrangeQueued || !IsInsideTree() || !Visible || _arrangedUi.X <= 0) return;
+        _arrangeQueued = true;
+        Callable.From(() =>
+        {
+            _arrangeQueued = false;
+            if (IsInsideTree() && Visible && _arrangedUi.X > 0)
+                Arrange(_arrangedUi);
+        }).CallDeferred();
     }
 
     private static (HBoxContainer Row, PanelContainer Pill, Label Binding, Label Title) BuildChipContent(
@@ -199,7 +208,10 @@ internal sealed partial class ActionHintBar : Control
         }
         if (!Visible) Show();
         if (changed || !_arrangedUi.IsEqualApprox(uiSize))
+        {
             Arrange(uiSize);
+            if (changed) QueueArrange();
+        }
     }
 
     private void ApplySpec(ActionHintSpec spec)
@@ -210,7 +222,6 @@ internal sealed partial class ActionHintBar : Control
 
         int count = spec.Items.Count;
         while (_pool.Count < count) _pool.Add(CreateItem());
-        var summaryParts = new List<string>(count);
         for (int i = 0; i < _pool.Count; i++)
         {
             var entry = _pool[i];
@@ -221,7 +232,6 @@ internal sealed partial class ActionHintBar : Control
                 entry.Pill.Visible = !string.IsNullOrWhiteSpace(item.Badge);
                 entry.Verb.Text = item.Label;
                 entry.Group.Visible = true;
-                summaryParts.Add(string.IsNullOrWhiteSpace(item.Badge) ? item.Label : $"{item.Badge} {item.Label}");
             }
             else
             {
@@ -230,7 +240,6 @@ internal sealed partial class ActionHintBar : Control
         }
         _itemsRow.Visible = count > 0;
         _capsule.Visible = count > 0 || _status.Visible;
-        _summary.Text = string.Join(" · ", summaryParts);
 
         if (spec.SecondaryAction is { Visible: true } secondary)
         {
@@ -312,67 +321,78 @@ internal sealed partial class ActionHintBar : Control
     internal void Arrange(Vector2 uiSize)
     {
         _arrangedUi = uiSize;
-        if (uiSize.X <= 0 || uiSize.Y <= 0) return;
-        var ui = new Rect2(Vector2.Zero, uiSize);
-        var area = PresentationCanvas.MenuArea(ui);
-        float totalWidth = Mathf.Min(StoryTheme.ActionBarMaxWidth, area.Size.X - 2 * StoryTheme.GameplayInset);
-
-        if (SecondaryButton.Visible) SizeChip(SecondaryButton, _secondaryRow);
-        if (MenuButton.Visible) SizeChip(MenuButton, _menuRow);
-        bool anyAction = SecondaryButton.Visible || MenuButton.Visible;
-        _actionCapsule.Visible = anyAction;
-
-        float actionWidth = 0f, actionHeight = 0f;
-        if (anyAction)
+        if (_arranging || uiSize.X <= 0 || uiSize.Y <= 0) return;
+        _arranging = true;
+        try
         {
-            var actionFrameMin = _actionCapsule.GetThemeStylebox("panel").GetMinimumSize();
-            var actionsSize = _actionsRow.GetCombinedMinimumSize();
-            actionWidth = actionFrameMin.X + actionsSize.X;
-            actionHeight = MathF.Max(StoryTheme.ActionBarHeight, actionFrameMin.Y + actionsSize.Y);
-        }
+            var ui = new Rect2(Vector2.Zero, uiSize);
+            var area = PresentationCanvas.MenuArea(ui);
+            float totalWidth = Mathf.Min(StoryTheme.ActionBarMaxWidth, area.Size.X - 2 * StoryTheme.GameplayInset);
 
-        float capsuleWidth = 0f, capsuleHeight = 0f;
-        if (_capsule.Visible)
-        {
-            var frameMin = _capsule.GetThemeStylebox("panel").GetMinimumSize();
-            float maxCapsuleWidth = MathF.Max(160f, totalWidth - (anyAction ? actionWidth + 16f : 0f));
-            float maxInnerWidth = MathF.Max(1f, maxCapsuleWidth - frameMin.X);
-            var (itemsWidth, itemsHeight) = MeasureItemsFlow(maxInnerWidth);
-            float statusWidth = 0f, statusHeight = 0f;
-            if (_status.Visible)
+            if (SecondaryButton.Visible) SizeChip(SecondaryButton, _secondaryRow);
+            if (MenuButton.Visible) SizeChip(MenuButton, _menuRow);
+            bool anyAction = SecondaryButton.Visible || MenuButton.Visible;
+            _actionCapsule.Visible = anyAction;
+
+            float actionWidth = 0f, actionHeight = 0f;
+            if (anyAction)
             {
-                _status.CustomMaximumSize = new(maxInnerWidth, -1);
-                var natural = _status.GetThemeFont("font").GetStringSize(_status.Text, HorizontalAlignment.Left, -1,
-                    _status.GetThemeFontSize("font_size"));
-                float targetStatusWidth = MathF.Min(maxInnerWidth, MathF.Max(itemsWidth, natural.X + 4f));
-                _status.Size = new(targetStatusWidth, 0);
-                var statusMin = _status.GetMinimumSize();
-                statusWidth = MathF.Min(maxInnerWidth, MathF.Max(targetStatusWidth, statusMin.X));
-                statusHeight = statusMin.Y + (_itemsRow.Visible ? 4f : 0f);
+                var actionFrameMin = _actionCapsule.GetThemeStylebox("panel").GetMinimumSize();
+                var actionsSize = _actionsRow.GetCombinedMinimumSize();
+                actionWidth = MathF.Ceiling(actionFrameMin.X + actionsSize.X);
+                actionHeight = MathF.Max(StoryTheme.ActionBarHeight, MathF.Ceiling(actionFrameMin.Y + actionsSize.Y));
             }
-            float innerWidth = MathF.Min(maxInnerWidth, MathF.Max(itemsWidth, statusWidth));
-            if (_itemsRow.Visible)
+
+            float capsuleWidth = 0f, capsuleHeight = 0f;
+            if (_capsule.Visible)
             {
-                _itemsRow.CustomMinimumSize = new(0f, itemsHeight);
-                _itemsRow.Size = new(innerWidth, itemsHeight);
+                var frameMin = _capsule.GetThemeStylebox("panel").GetMinimumSize();
+                float maxCapsuleWidth = MathF.Max(160f, totalWidth - (anyAction ? actionWidth + 16f : 0f));
+                float maxInnerWidth = MathF.Max(1f, maxCapsuleWidth - frameMin.X);
+                var (itemsWidth, itemsHeight) = MeasureItemsFlow(maxInnerWidth);
+                float statusWidth = 0f, statusHeight = 0f;
+                if (_status.Visible)
+                {
+                    _status.CustomMaximumSize = new(maxInnerWidth, -1);
+                    var natural = _status.GetThemeFont("font").GetStringSize(_status.Text, HorizontalAlignment.Left, -1,
+                        _status.GetThemeFontSize("font_size"));
+                    float targetStatusWidth = MathF.Min(maxInnerWidth, MathF.Max(itemsWidth, natural.X + 4f));
+                    _status.Size = new(targetStatusWidth, 0);
+                    var statusMin = _status.GetMinimumSize();
+                    statusWidth = MathF.Min(maxInnerWidth, MathF.Max(targetStatusWidth, statusMin.X));
+                    statusHeight = statusMin.Y + (_itemsRow.Visible ? 4f : 0f);
+                }
+                float paddedItemsWidth = itemsWidth > 0f ? MathF.Min(maxInnerWidth, MathF.Ceiling(itemsWidth) + 4f) : 0f;
+                float innerWidth = MathF.Min(maxInnerWidth, MathF.Max(paddedItemsWidth, MathF.Ceiling(statusWidth)));
+                if (_itemsRow.Visible)
+                {
+                    _itemsRow.CustomMinimumSize = new(0f, MathF.Ceiling(itemsHeight));
+                    _itemsRow.Size = new(innerWidth, MathF.Ceiling(itemsHeight));
+                }
+                capsuleWidth = MathF.Ceiling(frameMin.X + innerWidth);
+                capsuleHeight = MathF.Max(StoryTheme.ActionBarHeight, MathF.Ceiling(frameMin.Y + statusHeight + itemsHeight));
             }
-            capsuleWidth = frameMin.X + innerWidth;
-            capsuleHeight = MathF.Max(StoryTheme.ActionBarHeight, frameMin.Y + statusHeight + itemsHeight);
-        }
 
-        float barHeight = MathF.Max(StoryTheme.ActionBarHeight, MathF.Max(capsuleHeight, actionHeight));
-        Size = new(totalWidth, barHeight);
-        Position = new(area.GetCenter().X - totalWidth / 2f, area.End.Y - StoryTheme.ActionBarBottomInset - barHeight);
+            float barHeight = MathF.Max(StoryTheme.ActionBarHeight, MathF.Max(capsuleHeight, actionHeight));
+            Size = new(totalWidth, barHeight);
+            Position = new(area.GetCenter().X - totalWidth / 2f, area.End.Y - StoryTheme.ActionBarBottomInset - barHeight);
 
-        if (_capsule.Visible)
-        {
-            _capsule.Size = new(capsuleWidth, capsuleHeight);
-            _capsule.Position = new(0f, barHeight - capsuleHeight);
+            if (_capsule.Visible)
+            {
+                _capsule.CustomMinimumSize = new(capsuleWidth, capsuleHeight);
+                _capsule.Size = new(capsuleWidth, capsuleHeight);
+                _capsule.Position = new(0f, barHeight - capsuleHeight);
+            }
+            if (anyAction)
+            {
+                _actionCapsule.CustomMinimumSize = new(actionWidth, actionHeight);
+                _actionCapsule.Size = new(actionWidth, actionHeight);
+                _actionCapsule.Position = new(totalWidth - actionWidth, barHeight - actionHeight);
+            }
         }
-        if (anyAction)
+        finally
         {
-            _actionCapsule.Size = new(actionWidth, actionHeight);
-            _actionCapsule.Position = new(totalWidth - actionWidth, barHeight - actionHeight);
+            _arranging = false;
         }
     }
 
@@ -438,21 +458,44 @@ internal sealed partial class ActionHintBar : Control
         return sb.ToString();
     }
 
-    internal object Observe() => new
+    internal object Observe()
     {
-        visible = IsVisibleInTree(),
-        rect = Battles.BattleMapViewport.Rectangle(GetGlobalRect()),
-        capsuleVisible = _capsule.IsVisibleInTree(),
-        capsuleRect = Battles.BattleMapViewport.Rectangle(_capsule.GetGlobalRect()),
-        actionCapsuleVisible = _actionCapsule.IsVisibleInTree(),
-        actionCapsuleRect = Battles.BattleMapViewport.Rectangle(_actionCapsule.GetGlobalRect()),
-        status = _status.Visible ? _status.Text : "",
-        summary = _summary.Text,
-        secondaryVisible = SecondaryButton.IsVisibleInTree(),
-        secondaryRect = Battles.BattleMapViewport.Rectangle(SecondaryButton.GetGlobalRect()),
-        menuVisible = MenuButton.IsVisibleInTree(),
-        menuDisabled = MenuButton.Disabled,
-        menuText = _menuPill.Visible ? $"{_menuBinding.Text} {_menuTitle.Text}" : _menuTitle.Text,
-        menuRect = Battles.BattleMapViewport.Rectangle(MenuButton.GetGlobalRect()),
-    };
+        var liveItems = _pool.Where(entry => entry.Group.IsVisibleInTree()).Select(entry => new
+        {
+            badge = entry.Pill.IsVisibleInTree() ? entry.Badge.Text : "",
+            label = entry.Verb.Text,
+            fontSize = entry.Verb.GetThemeFontSize("font_size"),
+        }).ToArray();
+        string summary = string.Join(" · ", liveItems.Select(item =>
+            string.IsNullOrWhiteSpace(item.badge) ? item.label : $"{item.badge} {item.label}"));
+        int hintFontSize = liveItems.Length > 0 ? liveItems[0].fontSize
+            : _status.IsVisibleInTree() ? _status.GetThemeFontSize("font_size")
+            : SecondaryTitle.IsVisibleInTree() ? SecondaryTitle.GetThemeFontSize("font_size")
+            : _menuTitle.IsVisibleInTree() ? _menuTitle.GetThemeFontSize("font_size")
+            : StoryTheme.HintSize;
+        return new
+        {
+            visible = IsVisibleInTree(),
+            rect = Battles.BattleMapViewport.Rectangle(GetGlobalRect()),
+            capsuleVisible = _capsule.IsVisibleInTree(),
+            capsuleRect = Battles.BattleMapViewport.Rectangle(_capsule.GetGlobalRect()),
+            actionCapsuleVisible = _actionCapsule.IsVisibleInTree(),
+            actionCapsuleRect = Battles.BattleMapViewport.Rectangle(_actionCapsule.GetGlobalRect()),
+            status = _status.IsVisibleInTree() ? _status.Text : "",
+            summary,
+            items = liveItems,
+            hintFontSize,
+            secondaryVisible = SecondaryButton.IsVisibleInTree(),
+            secondaryText = SecondaryButton.IsVisibleInTree()
+                ? (_secondaryPill.Visible ? $"{SecondaryBinding.Text} {SecondaryTitle.Text}" : SecondaryTitle.Text)
+                : "",
+            secondaryRect = Battles.BattleMapViewport.Rectangle(SecondaryButton.GetGlobalRect()),
+            menuVisible = MenuButton.IsVisibleInTree(),
+            menuDisabled = MenuButton.Disabled,
+            menuText = MenuButton.IsVisibleInTree()
+                ? (_menuPill.Visible ? $"{_menuBinding.Text} {_menuTitle.Text}" : _menuTitle.Text)
+                : "",
+            menuRect = Battles.BattleMapViewport.Rectangle(MenuButton.GetGlobalRect()),
+        };
+    }
 }

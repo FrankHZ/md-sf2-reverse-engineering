@@ -22,7 +22,7 @@ internal sealed partial class ShopServiceView : Control
     private string? _assetError;
     private readonly List<string?> _identities = [];
     private bool IsMenu => _wait?.Phase == ShopPhase.Menu;
-    private string _title = "", _hint = "";
+    private string _title = "";
     private readonly Dictionary<ShopPhase, int> _focuses = [];
     private readonly List<(string Text, ShopCommand? Command)> _options = [];
     private readonly MenuInteraction _interaction = new();
@@ -71,14 +71,12 @@ internal sealed partial class ShopServiceView : Control
         _page.Visible = !IsMenu; _services.Visible = IsMenu;
         string reason = _assetError is not null ? GameText.Get("shop.closed") :
             _error ?? "";
-        _hint = GameText.Get("shop.hint", input.CompactHint(GameAction.Up), input.CompactHint(GameAction.Down), input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel));
-        _hint += "\n" + input.CompactHint(GameAction.Left) + "/" + input.CompactHint(GameAction.Right) + " · ↕";
         var members = session.QueryPartyDetails()!.Members;
         ActorRef? actor = wait.Offer?.Member ?? wait.Member;
         var focused = _options.ElementAtOrDefault(_index).Command;
         if (focused is SelectShopMember memberChoice) actor = memberChoice.Member;
         var member = members.FirstOrDefault(row => row.Carried.Actor == actor);
-        if (IsMenu) _services.Present(input, _index, _title, reason, _hint,
+        if (IsMenu) _services.Present(input, _index, _title, reason,
             _options.Select(option => _assetError is null && option.Command is not null).ToArray());
         else
         {
@@ -88,7 +86,7 @@ internal sealed partial class ShopServiceView : Control
             bool broken = focused is SelectShopSlot slot && (slot.Word & 256) != 0;
             bool inspectItem = wait.Phase is ShopPhase.Stock or ShopPhase.Slot ||
                 wait.Phase == ShopPhase.Member && wait.Item.HasValue;
-            _page.Present(reason.Length == 0 ? _title : _title + "\n" + reason, _hint,
+            _page.Present(reason.Length == 0 ? _title : _title + "\n" + reason,
                 _options.Select((option, i) => (option.Text, _identities[i], option.Command is not null)).ToArray(), _icons, _index,
                 description: inspectItem ? ItemDescriptions.Read(session, item, member, broken) : null);
         }
@@ -215,5 +213,5 @@ internal sealed partial class ShopServiceView : Control
             });
     }
     internal object Observe() => new { visible = IsVisibleInTree(), wait = _wait, index = _index, revision = _revision,
-        title = _title, hint = _hint, error = _assetError ?? _error, services = _services.Observe(), page = _page.Observe(), pack = _pack.Observe(), requiresRelease = _release };
+        title = _title, error = _assetError ?? _error, services = _services.Observe(), page = _page.Observe(), pack = _pack.Observe(), requiresRelease = _release };
 }

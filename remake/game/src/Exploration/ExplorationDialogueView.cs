@@ -15,9 +15,6 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 internal sealed partial class ExplorationDialogueView : Control
 {
     internal StoryDialoguePanel Panel { get; } = new() { Name = "DialoguePanel", JourneyChoices = true };
-    private readonly Label _operationHint = FieldServiceMenu.HintLabel("Help");
-    internal void HideContextHint() { }
-    internal Label ActiveHint => Panel.Visible ? Panel.Hint : _operationHint;
     internal string StatusNotice { get; private set; } = "";
     private Label _dialogue => Panel.Body;
     private TextWindow? _textWindow;
@@ -31,11 +28,10 @@ internal sealed partial class ExplorationDialogueView : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Ignore;
-        _operationHint.Hide();
-        AddChild(Panel); AddChild(_operationHint);
+        AddChild(Panel);
         _dialogue.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
     }
-    internal void Present(GameSession session, GameInput input, WorldViewportLayout viewport, bool battleMounted, bool revealed, bool canAccelerate, bool automaticOpening, bool canSkipDialogue)
+    internal void Present(GameSession session, GameInput input, WorldViewportLayout viewport, bool revealed)
     {
         var current = session.Current;
         var namedWindow = current.Story.TextWindow as OpenTextWindow;
@@ -161,55 +157,26 @@ internal sealed partial class ExplorationDialogueView : Control
                 Vector2.One * WorldViewportLayout.CellSize));
         bool openWindow = current.Story.TextWindow is OpenTextWindow || current.Story.PortraitWindow is OpenPortraitWindow ||
             current.Story.Wait is DialogueWait or ChoiceWait or FieldSearchWait;
-        Panel.Present(openWindow && current.Story.LogicalView?.HideWindows != true, portrait, (flags & 0x80) != 0, subject, "", openWindow);
-        RefreshHint(session, input, battleMounted, revealed, canAccelerate, automaticOpening, canSkipDialogue);
+        Panel.Present(openWindow && current.Story.LogicalView?.HideWindows != true, portrait, (flags & 0x80) != 0, subject, openWindow);
+        RefreshStatus(session, input);
     }
-    internal void RefreshHint(GameSession session, GameInput input, bool battleMounted, bool revealed, bool canAccelerate, bool automaticOpening, bool canSkipDialogue)
+    internal void RefreshStatus(GameSession session, GameInput input)
     {
-        // Present may have just installed a new span after its caller sampled the old reader.
-        revealed = _dialogue.VisibleCharacters < 0 || _dialogue.VisibleCharacters >= _dialogue.GetTotalCharacterCount();
         var current = session.Current;
-        bool atInput = current.Story.Wait is DialogueWait or FieldSearchWait or W1TextWait { AtInput: true, Revealed: true } || current.CanWaitForText;
-        string status = "";
-        string hint = current.Story.Wait switch
-        {
-            _ when automaticOpening && Panel.Visible => GameText.Get("field.accelerate", input.CompactHint(GameAction.Accelerate)),
-            FieldSearchWait when revealed => GameText.Get("search.continue", input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel)),
-            ChoiceWait choice when revealed && (choice.Work is null || current.CanWaitForChoice) => GameText.Get("story.choice-help", input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel)),
-            DialogueWait or FieldTextWait or W1TextWait when revealed && !Panel.MoreBelow => GameText.Get("story.continue", input.CompactHint(GameAction.Confirm)),
-            _ when Panel.Visible && !revealed => GameText.Get(
-                (current.Story.Wait is DialogueWait or FieldTextWait or W1TextWait) && !Panel.MoreBelow
-                    ? "field.reveal-continue" : "field.reveal", input.CompactHint(GameAction.Confirm)),
-            _ when Panel.Visible && atInput => GameText.Get("story.continue", input.CompactHint(GameAction.Confirm)),
-            _ when current.CanWaitAtInput => session.QueryExplorationInteraction(out bool isCaravan) is not null
-                ? GameText.Get(isCaravan ? "field.caravan" : "field.talk", input.CompactHint(GameAction.Confirm))
-                : session.CanSearch ? GameText.Get("field.search", input.CompactHint(GameAction.Confirm)) : "",
-            _ => "",
-        };
-        if (hint.Length == 0 && !current.CanWaitAtInput) status = GameText.Get("story.in-progress");
-        if (Panel.Visible && Panel.MoreBelow && revealed)
-        { hint = GameText.Get("field.more", input.CompactHint(GameAction.Confirm)); status = ""; }
-        if (current.Story.Wait is ChoiceWait { Work: null } && !revealed)
-        { hint = GameText.Get("field.reveal", input.CompactHint(GameAction.Confirm)); status = ""; }
-        if (BattleEntrySkip.Eligible(current))
-        {
-            if (current.Story.EntrySkip is null) hint += "    " + GameText.Get("story.skip", input.CompactHint(GameAction.Cancel));
-            else status = status.Length == 0 ? GameText.Get("story.skipping") : status + "    " + GameText.Get("story.skipping");
-        }
-        if (canSkipDialogue && Panel.Visible)
-            hint += "    " + GameText.Get("story.skip-segment", input.CompactHint(GameAction.Cancel));
-        if (current.Story.SegmentSkip is not null) { status = GameText.Get("story.skipping-segment"); hint = ""; }
-        if (!Panel.Visible && current.CanWaitAtInput && canAccelerate)
-        {
-            string speed = GameText.Get("field.accelerate", input.CompactHint(GameAction.Accelerate));
-            hint = hint.Length == 0 ? speed : hint.TrimEnd() + "    " + speed;
-        }
+        string status = !current.CanWaitAtInput && !Panel.Visible ? GameText.Get("story.in-progress") : "";
+        if (BattleEntrySkip.Eligible(current) && current.Story.EntrySkip is not null)
+            status = status.Length == 0 ? GameText.Get("story.skipping") : status + "    " + GameText.Get("story.skipping");
+        if (current.Story.SegmentSkip is not null) status = GameText.Get("story.skipping-segment");
         if (!Panel.Visible && ReturnNotice.Length > 0) status = JoinNotices(ReturnNotice, status);
+        string panelStatus = "";
         if (input.Settings.ShowDebugDiagnostics && (Panel.Visible || current.Story.Wait is FieldSearchWait) && GameText.Language == "zh-CN" && FallbackReason is { } bodyReason)
-            status = JoinNotices(status, GameText.Get("localization.fallback", bodyReason));
+        {
+            string fallback = GameText.Get("localization.fallback", bodyReason);
+            status = JoinNotices(status, fallback);
+            panelStatus = fallback;
+        }
         StatusNotice = status;
-        _operationHint.Text = hint;
-        Panel.SetFooter(hint, status);
+        Panel.SetStatus(panelStatus);
     }
 
     private static string JoinNotices(string first, string second) =>

@@ -68,7 +68,8 @@ func entry_copy() -> void:
     observe("greeting footer",hint.text)
     if mode == "entry-debug":
         check(greeting.displayFallback != null and hint.is_visible_in_tree() and str(greeting.displayFallback) in hint.text,"Diagnostics retain actual fallback reason"); return
-    check(not hint.is_visible_in_tree() and not greeting.dialogue.hint.is_empty(),"Only the reading controls accompany the greeting")
+    var bar_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    check(not hint.is_visible_in_tree() and bar_obs.visible and not bar_obs.summary.is_empty(),"Only ActionHintBar reading controls accompany the greeting")
     if mode == "entry-fallback":
         check(greeting.displayLocale == "en" and greeting.displayFallback != null,"English story remains readable with recorded reason"); return
     await press(KEY_E); await frames()
@@ -83,18 +84,19 @@ func entry_copy() -> void:
             and hint.is_visible_in_tree(), "Continue retains only the current campaign")
     await press(KEY_UP); await press(KEY_ENTER)
     if not await wait_slots("new-game-slots"): return
-    var slot_hint := control("SlotHint") as Label
+    check(control("SlotHint") == null,"SlotHint retired in favor of ActionHintBar")
+    var slot_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
     observe("new slots",slot_state().message)
     check(("确认前" if chinese else "until you confirm") in slot_state().message,"Slot choice preserves no-write boundary")
     if mode == "entry-long":
         var reading := control("SlotReading") as ScrollContainer
-        check(reading.get_v_scroll_bar().visible and "Left" in slot_hint.text,"Overflow advertises mapped reading")
+        check(reading.get_v_scroll_bar().visible and ("滚动" in slot_bar.summary or "Scroll" in slot_bar.summary),"Overflow advertises mapped reading in ActionHintBar")
         await press(KEY_RIGHT)
         check(reading.scroll_vertical > 0,"Advertised reading actually scrolls")
         await press(KEY_ESCAPE)
         check(control("NewGame").is_visible_in_tree(),"Long slot page cancels to Witch")
         return
-    check(not control("SlotReading").get_v_scroll_bar().visible and not ("Left" in slot_hint.text),"Short slot page has no scroll instruction")
+    check(not control("SlotReading").get_v_scroll_bar().visible and not ("滚动" in slot_bar.summary or "Scroll" in slot_bar.summary),"Short slot page has no scroll instruction")
     await press(KEY_ENTER); await frames()
     var edit := control("NameInput") as LineEdit
     check(edit.placeholder_text.is_empty() and not control("NameError").text.is_empty(),"Empty draft shows the actual default name once")
@@ -135,10 +137,11 @@ func field_copy() -> void:
     for i in 4:
         var s := state()
         var menu: Dictionary = s.fieldMenu.menu
-        observe("field "+str(i),[menu.reason,menu.hint])
+        var field_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+        observe("field "+str(i),[menu.reason,field_bar.summary])
         var expected := ["队员","施法","道具","面前"] if chinese else ["stats","cast","item","in front"]
-        check(s.fieldMenu.index == i and expected[i] in menu.reason and not "\n" in menu.hint,
-            "Focused row has a short purpose/refusal and one mapped control line")
+        check(s.fieldMenu.index == i and expected[i] in menu.reason and field_bar.visible and not field_bar.summary.is_empty(),
+            "Focused row has a short purpose/refusal and mapped ActionHintBar controls")
         if i == 0:
             await press(KEY_ENTER)
             check(state().partyStatus.visible,"Party opens actual member page")
@@ -148,13 +151,13 @@ func field_copy() -> void:
     check(state().wait == "FieldSearchWait" and not state().dialogue.is_empty(),"Search reaches its actual result")
     if mode in ["field-fallback","field-debug"]:
         var result := state()
-        observe("search fallback",[result.displayFallback,result.hint])
-        check(result.displayFallback != null and (str(result.displayFallback) in result.hint) == (mode=="field-debug"),"Search preserves English body and separates the diagnostic from reading")
+        observe("search fallback",[result.displayFallback,result.dialoguePanel.status])
+        check(result.displayFallback != null and (str(result.displayFallback) in result.dialoguePanel.status) == (mode=="field-debug"),"Search preserves English body and separates the diagnostic from reading")
     await press(KEY_ESCAPE)
     if not await ready_field(): return
     await press(KEY_F10); await frames()
-    var menu_hint := control("SystemMenuHint") as Label
-    check(menu_hint != null and not ("Left" in menu_hint.text),"Short system menu has no scroll instruction")
+    var menu_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    check(control("SystemMenuHint") == null and menu_bar.visible and not ("滚动" in menu_bar.summary or "Scroll" in menu_bar.summary),"Short system menu has no scroll instruction")
     await press(KEY_ESCAPE); await frames()
     check(control("SystemMenuView") == null and state().canWaitAtInput,"Menu Back returns control")
 
@@ -171,7 +174,7 @@ func service_copy() -> void:
     await press(KEY_DOWN); await press(KEY_DOWN)
     s = state()[mode]
     var row: Dictionary = s.commandList.rows[2] if mode=="church" else s.services.list.rows[2]
-    var focus: String = s.hint if mode=="church" else s.services.reason
+    var focus: String = s.note if mode=="church" else s.services.reason
     observe("focused service",[row.label,focus])
     check(not row.enabled and ("不可用" in row.label or "未开放" in row.label if chinese else "unavailable" in row.label.to_lower()),"Focused service already states its limit")
     await press(KEY_ENTER); s=state()
@@ -180,7 +183,7 @@ func service_copy() -> void:
     check(why != null and not str(why) in focus and [s.revision,s.gold,s.party] == before,"Confirm explains refusal without payment or progression")
     if mode=="church":
         await press(KEY_DOWN)
-        var cue: String = state().church.hint
+        var cue: String = state().church.note
         observe("Record",cue)
         check(("回到地图" if chinese else "returns you to the field") in cue,"Record names its return")
         await press(KEY_ENTER)
@@ -220,6 +223,10 @@ func transaction_copy() -> void:
         ("仍可行动" if chinese else "still move or choose another action") in body,"Confirmation keeps the actual turn consequence")
     if mode=="exchange": check(("交换" if chinese else "Trade") in body,"Quote identifies an exchange")
     if mode=="discard":
+        var discard_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+        check(discard_bar.visible and (("确认丢弃" if chinese else "Confirm discard") in discard_bar.summary)
+            and not (("继续" if chinese else "Continue") in discard_bar.summary),
+            "Discard confirmation advertises explicit discard confirm instead of Continue")
         await press(KEY_ENTER)
         var after := state()
         check(after.discard.active and not after.discard.text.is_empty() and after.inventories != original.inventories,"Discard produces the real item result")
@@ -240,8 +247,8 @@ func battle_story_copy() -> void:
         if s.story.kind == "DialogueWait" and s.story.presented:
             if s.story.token not in tokens:
                 tokens.append(s.story.token)
-                observe("battle story",s.story.panel.hint)
-                check(not s.story.text.is_empty() and ("unmigrated-consumer" in s.story.panel.hint) == (mode=="story-debug"),"English story keeps its reading cue; debug alone shows reason")
+                observe("battle story",s.story.panel.status)
+                check(not s.story.text.is_empty() and ("unmigrated-consumer" in s.story.panel.status) == (mode=="story-debug"),"English story keeps its reading cue; debug alone shows reason")
             await press(KEY_ENTER)
         elif tokens.size() == 2 and s.stage == "Movement": return
         else: await frames(1)

@@ -84,9 +84,9 @@ func header_geometry(label: String) -> bool:
     for row in layout.navigation:
         if row.visible and not expect(within(row.rect,layout.description),label+": target controls contained"): return false
     if not expect(inside(layout.description),label+": actual footer fits viewport"): return false
-    var hint := view.find_child("DescriptionPanel",true,false).find_child("Help",true,false) as Label
-    if not expect(hint.is_visible_in_tree() and hint.get_theme_font_size("font_size") == SettingsNav.HINT_SIZE,
-            label+": operating help uses the hint size"): return false
+    var bar_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    if not expect(view.find_child("DescriptionPanel",true,false).find_child("Help",true,false) == null and bar_obs.visible and int(bar_obs.hintFontSize) == SettingsNav.HINT_SIZE,
+            label+": operating help uses ActionHintBar at the hint size"): return false
     var entry := host.find_child("SystemMenuEntry",true,false) as Control
     return expect(disjoint(card.rect,control_rect(entry)) and disjoint(layout.description,control_rect(entry)),label+": host entry remains separate")
 
@@ -96,9 +96,9 @@ func inspection_vitals() -> bool:
     if not await inspect_page("Cursor"): return false
     var inspection: Dictionary = state().inspection
     if not card_geometry(inspection.hover,"inspected ally"): return false
-    var hint := view.find_child("InspectionFooter",true,false).find_child("Instructions",true,false) as Label
-    if not expect(hint.is_visible_in_tree() and hint.get_theme_font_size("font_size") == 24,
-            "Inspection instructions use the hint size"): return false
+    var insp_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    if not expect(view.find_child("InspectionFooter",true,false) == null and insp_bar.visible and int(insp_bar.hintFontSize) == SettingsNav.HINT_SIZE,
+            "Inspection instructions use ActionHintBar at the hint size"): return false
     samples.append({"label":"inspected-ally","inspection":inspection})
     await act("confirm")
     if not await inspect_page("Full"): return false

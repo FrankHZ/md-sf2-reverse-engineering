@@ -193,7 +193,10 @@ func run() -> void:
     await mouse(system_entry, true); await mouse(system_entry, false)
     check(selected_menu() == "Resume", "system menu opened at Resume")
     geometry("SystemMenuWindow")
-    check(not (find("ActionHintBar") as Control).is_visible_in_tree(), "host cover retires field cues")
+    var bar_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    check(bar_obs.visible and not bar_obs.menuVisible and bar_obs.secondaryVisible
+        and not ("Adventure" in bar_obs.secondaryText) and not ("冒险" in bar_obs.secondaryText),
+        "host cover takes over ActionHintBar and replaces field cues")
     await switch_language(cancel.keycode)
     check(find("SystemMenuView") == null and state().get("failure") == null, "system Back restores healthy field")
     await hover_system_entry()

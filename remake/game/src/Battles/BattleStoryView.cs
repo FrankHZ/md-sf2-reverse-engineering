@@ -46,22 +46,21 @@ internal sealed partial class BattleStoryView : Control
             _revealed = Math.Min(_text.GetTotalCharacterCount(), _revealed + delta * _input.Settings.CharactersPerSecond);
             _text.VisibleCharacters = (int)_revealed;
         }
-        Hint();
+        UpdateStatus();
     }
     internal bool CanRequestSkip => _wait is DialogueWait && _text.IsVisibleInTree() &&
         CanProcess() && GetWindow().HasFocus() && DialogueSegmentSkip.Eligible(_session.Current);
+    internal bool AwaitingInput => _wait is DialogueWait || _wait is FieldTextWait && _session.Current.CanWaitForText;
+    internal bool TextRevealed => Revealed;
+    internal bool MoreBelow => _panel.MoreBelow;
+    internal bool Skipping => _session.Current.Story.SegmentSkip is not null;
 
-    private void Hint()
+    private void UpdateStatus()
     {
-        string hint = _wait is DialogueWait || _wait is FieldTextWait && _session.Current.CanWaitForText
-            ? GameText.Get(Revealed ? _panel.MoreBelow ? "field.more" : "story.continue" : "field.reveal",
-                _input.CompactHint(GameAction.Confirm)) : GameText.Get("story.in-progress");
-        if (_session.Current.Story.SegmentSkip is not null) hint = GameText.Get("story.skipping-segment");
-        else if (CanRequestSkip) hint += "    " + GameText.Get("story.skip-segment", _input.CompactHint(GameAction.Cancel));
-        if (_input.Settings.ShowDebugDiagnostics && _wait is DialogueWait && _text.IsVisibleInTree() &&
-            GameText.Language == "zh-CN" && _fallbackReason is { } reason)
-            hint += "\n" + GameText.Get("localization.fallback", reason);
-        _panel.SetHint(hint);
+        string status = _input.Settings.ShowDebugDiagnostics && _wait is DialogueWait && _text.IsVisibleInTree() &&
+            GameText.Language == "zh-CN" && _fallbackReason is { } reason
+            ? GameText.Get("localization.fallback", reason) : "";
+        _panel.SetStatus(status);
     }
     private bool Revealed => _text.VisibleCharacters < 0 || _text.VisibleCharacters >= _text.GetTotalCharacterCount();
     internal void Configure(GameSession session, BattleMapViewport map, GameInput input, Audio.SessionAudio? audio)
@@ -93,7 +92,7 @@ internal sealed partial class BattleStoryView : Control
     internal void Present()
     {
         var current = _session.Current;
-        if (!SessionPresentationOwner.BattleStory(current)) { Hide(); _panel.Present(false, false, false, default, "", false); _wait = null; return; }
+        if (!SessionPresentationOwner.BattleStory(current)) { Hide(); _panel.Present(false, false, false, default, false); _wait = null; return; }
         Show(); Subscribe();
         if (_wait?.Token != current.Story.Wait?.Token)
         { _mountedFrame = Engine.GetProcessFrames(); _delivered = false; _revealed = 0; _panel.ResetReading();
@@ -140,8 +139,8 @@ internal sealed partial class BattleStoryView : Control
         else ReleasePortrait();
         bool open = _wait is DialogueWait || current.Story.TextWindow is OpenTextWindow || portrait is not null;
         _panel.Present(_wait is DialogueWait or FieldTextWait, _portrait is not null, ((portrait?.Flags ?? 0) & 0x80) != 0,
-            _subject, "", open);
-        Hint();
+            _subject, open);
+        UpdateStatus();
     }
     private bool DeliveryReady => !_delivered && IsVisibleInTree() && CanProcess() && Engine.GetProcessFrames() > _mountedFrame;
     internal SessionCommand? Consume()
@@ -175,7 +174,7 @@ internal sealed partial class BattleStoryView : Control
             return new Acknowledge(field.Token);
         }
         if (!DeliveryReady || action != GameAction.Confirm || _wait is not DialogueWait dialogue || !_text.IsVisibleInTree()) return null;
-        if (!Revealed) { _revealed = _text.GetTotalCharacterCount(); _text.VisibleCharacters = (int)_revealed; Hint(); return null; }
+        if (!Revealed) { _revealed = _text.GetTotalCharacterCount(); _text.VisibleCharacters = (int)_revealed; UpdateStatus(); return null; }
         if (_panel.ReadMore()) return null;
         _delivered = true; return new Acknowledge(dialogue.Token);
     }

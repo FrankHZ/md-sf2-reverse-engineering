@@ -60,12 +60,19 @@ static func playback_reading(tree: SceneTree, owner: Node, scene: Dictionary, ca
     var ui := owner.find_child("SceneUi", true, false)
     if ui == null: return {"fits":false, "missing":"SceneUi"}
     var caption := ui.get_node_or_null(caption_name) as Label
-    var footer := ui.find_child("DialogueHint", true, false) as Label
-    if caption == null or footer == null: return {"fits":false, "missing":"caption or footer"}
+    var bar := tree.root.find_child("ActionHintBar", true, false) as Control
+    if caption == null or bar == null: return {"fits":false, "missing":"caption or ActionHintBar"}
     var viewport := tree.root.get_visible_rect()
     var body := reading_glyphs(caption, 36, viewport)
-    var hint := reading_glyphs(footer, 29, viewport)
-    var action_hint: bool = scene.get("requiresAcknowledgement", false) and footer.is_visible_in_tree()
+    var hint_label: Label = null
+    var items_row := bar.find_child("HintItems", true, false)
+    if items_row != null:
+        for child in items_row.find_children("*", "Label", true, false):
+            if child is Label and child.is_visible_in_tree() and not child.text.strip_edges().is_empty():
+                hint_label = child
+                break
+    var action_hint: bool = scene.get("requiresAcknowledgement", false) and bar.is_visible_in_tree() and hint_label != null
+    var hint := reading_glyphs(hint_label, 29, viewport) if action_hint else {}
     var no_card_overlap := true
     for card in ["actorCard", "targetCard"]:
         var status: Dictionary = scene.get(card, {})
@@ -74,7 +81,7 @@ static func playback_reading(tree: SceneTree, owner: Node, scene: Dictionary, ca
             var card_box := Rect2(float(rect.x), float(rect.y), float(rect.width), float(rect.height))
             no_card_overlap = no_card_overlap and not card_box.intersects(body.glyphs)
     return {"body":body, "hint":hint if action_hint else null, "cardsClear":no_card_overlap,
-        "fits":body.fits and body.scale == [1.0, 1.0] and no_card_overlap and (not action_hint or hint.fits)}
+        "fits":ui.find_child("DialogueHint", true, false) == null and body.fits and body.scale == [1.0, 1.0] and no_card_overlap and (not action_hint or hint.fits)}
 
 
 func _initialize() -> void:

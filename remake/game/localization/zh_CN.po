@@ -4682,3 +4682,57 @@ msgstr "切换区域"
 
 msgid "actionbar.member-switch"
 msgstr "切换队员"
+
+msgid "actionbar.scroll"
+msgstr "滚动"
+
+msgid "actionbar.page"
+msgstr "翻页"
+
+msgid "actionbar.adjust"
+msgstr "调整"
+
+msgid "actionbar.scroll-details"
+msgstr "滚动说明"
+
+msgid "actionbar.resume"
+msgstr "继续游戏"
+
+msgid "actionbar.quit"
+msgstr "退出"
+
+msgid "actionbar.cancel-capture"
+msgstr "取消录入"
+
+msgid "actionbar.equip"
+msgstr "装备"
+
+msgid "actionbar.give"
+msgstr "交付"
+
+msgid "actionbar.discard"
+msgstr "丢弃"
+
+msgid "actionbar.wait"
+msgstr "等待"
+
+msgid "actionbar.read-menu"
+msgstr "跳至菜单"
+
+msgid "actionbar.type-name"
+msgstr "输入名称"
+
+msgid "actionbar.playing"
+msgstr "演出中…"
+
+msgid "battle.attack-detail"
+msgstr "攻击武器射程内的一名敌人。"
+
+msgid "battle.magic-detail"
+msgstr "选择已习得的魔法施放。"
+
+msgid "battle.item-detail"
+msgstr "使用该单位背包中的道具。"
+
+msgid "actionbar.discard-confirm"
+msgstr "确认丢弃"

@@ -46,6 +46,9 @@ internal sealed partial class BattleRetreatView : Control
 
     internal void Configure(GameSession session, InputSettings settings) { _session = session; _settings = settings; }
 
+    internal string? ConfirmVerb => !IsVisibleInTree() || _state is not { Phase: BattleRetreatPhase.Text } state ? null
+        : !state.Revealed ? "actionbar.reveal" : _panel.MoreBelow ? "actionbar.more" : "actionbar.continue";
+
     internal void Present()
     {
         var state = _session.Current.BattleRetreat;
@@ -54,7 +57,7 @@ internal sealed partial class BattleRetreatView : Control
         if (_state?.Token != state.Token)
         {
             _elapsed = _revealed = 0; _delivered = false;
-            _panel.Present(false, false, false, default, "", lifetimeOpen: false);
+            _panel.Present(false, false, false, default, lifetimeOpen: false);
             var actor = _session.Current.Battle.GetActor(state.Actor);
             string name = DisplayNames.Battle(_session.Current.Story, actor, _session.ActiveBattleScenes);
             _text.Text = state.Payment switch
@@ -68,7 +71,7 @@ internal sealed partial class BattleRetreatView : Control
         }
         _state = state;
         _text.Visible = state.Phase == BattleRetreatPhase.Text;
-        _panel.Present(_text.Visible, false, false, default, GameText.Get(_panel.MoreBelow ? "battle.result-more" : "battle.result-continue"));
+        _panel.Present(_text.Visible, false, false, default);
         _veil.Color = state.Phase == BattleRetreatPhase.Text ? new(0, 0, 0, 0.65f) : Colors.Transparent;
     }
 
@@ -106,8 +109,7 @@ internal sealed partial class BattleRetreatView : Control
     {
         if (!CanProcess() || _state is not { Phase: BattleRetreatPhase.Text } state || action != GameAction.Confirm) return null;
         if (!state.Revealed) { _text.VisibleCharacters = -1; return null; }
-        if (_panel.ReadMore())
-        { _panel.SetHint(GameText.Get(_panel.MoreBelow ? "battle.result-more" : "battle.result-continue")); return null; }
+        if (_panel.ReadMore()) return null;
         return new Acknowledge(state.Token);
     }
 

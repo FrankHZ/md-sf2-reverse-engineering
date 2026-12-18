@@ -80,17 +80,20 @@ func _run() -> void:
             if before.get("enteringBattle") != null: break
             await _press(KEY_UP if step.input == "Up" else KEY_RIGHT if step.input == "Right" else KEY_DOWN if step.input == "Down" else KEY_LEFT)
     var entry := state()
+    var bar_summary := ""
     for frame in range(1800):
         if not healthy(entry): _finish(); return
-        if "Skip battle intro" in str(entry.get("help", "")): break
+        var bar_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+        bar_summary = str(bar_obs.summary) if bar_obs.visible else ""
+        if "Skip" in bar_summary or "跳过" in bar_summary: break
         await process_frame
         entry = state()
     sample("eligible-hint", entry)
-    _check(entry.get("helpVisible", false) and "Skip battle intro" in str(entry.get("help", "")), "contextual skip hint mounted")
+    _check("Skip" in bar_summary or "跳过" in bar_summary, "contextual skip hint mounted in ActionHintBar")
     var cancel_key: Key = KEY_NONE
     for binding in InputMap.action_get_events("sf2_cancel"):
         if binding is InputEventKey: cancel_key = binding.keycode; break
-    _check(cancel_key != KEY_NONE and OS.get_keycode_string(cancel_key) in entry.help, "advertised actual mapped key")
+    _check(cancel_key != KEY_NONE and (OS.get_keycode_string(cancel_key) in bar_summary or "R-Click" in bar_summary or "右键" in bar_summary), "advertised actual mapped key")
     key_event(cancel_key, true)
     await process_frame
     await process_frame

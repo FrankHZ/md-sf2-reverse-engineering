@@ -150,6 +150,11 @@ internal static partial class GameText
             "actionbar.battle-return-move", "actionbar.battle-target", "actionbar.battle-execute",
             "actionbar.battle-map", "actionbar.battle-details", "actionbar.battle-return",
             "actionbar.member-pane", "actionbar.member-switch",
+            "actionbar.scroll", "actionbar.page", "actionbar.adjust", "actionbar.scroll-details",
+            "actionbar.resume", "actionbar.quit", "actionbar.cancel-capture",
+            "actionbar.equip", "actionbar.give", "actionbar.discard", "actionbar.wait",
+            "actionbar.read-menu", "actionbar.type-name", "actionbar.playing", "actionbar.discard-confirm",
+            "battle.attack-detail", "battle.magic-detail", "battle.item-detail",
         })
             Arguments.Add(key, 0);
         Arguments.Add("actionbar.member-browse", 1);

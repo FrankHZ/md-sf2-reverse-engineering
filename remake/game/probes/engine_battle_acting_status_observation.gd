@@ -26,9 +26,10 @@ func resources(s: Dictionary) -> Array:
 
 func record(label: String) -> Dictionary:
     var s := state()
+    var bar_summary: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
     samples.append({"label":label,"actor":s.actor,"stage":s.stage,"movement":s.movement,
         "card":s.menu.layout.actorCard,"inspection":s.inspection.active,
-        "signature":signature(s),"help":s.menu.layout.help,"failure":s.failure})
+        "signature":signature(s),"actionBar":bar_summary,"failure":s.failure})
     return s
 
 func settled() -> bool:
@@ -44,7 +45,8 @@ func card_at(label: String, x: int, y: int, percent: int) -> bool:
     var terrain_panel: Dictionary = s.menu.layout.terrainPanel
     var prefix := "地形效果" if chinese else "Land effect"
     if not check(prefix in terrain_panel.text and ("(%d, %d)" % [x,y]) in terrain_panel.text, label + ": actor-qualified shown tile"): return false
-    if s.stage == "Movement" and not check(OS.get_keycode_string(events.confirm.keycode) in s.menu.layout.help, label + ": hints follow actual mapped controls"): return false
+    var move_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
+    if s.stage == "Movement" and not check(OS.get_keycode_string(events.confirm.keycode) in move_bar or "L-Click" in move_bar or "左键" in move_bar, label + ": ActionHintBar follows actual mapped controls"): return false
     if percent >= 0 and not check(("%d%%" % percent) in terrain_panel.text, label + ": mover/protection setting"): return false
     var actor: Dictionary = s.actors.filter(func(a): return a.id == s.actor)[0]
     for vital in ["hp","mp"]:

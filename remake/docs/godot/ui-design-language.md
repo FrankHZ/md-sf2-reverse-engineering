@@ -17,7 +17,7 @@ actions, availability, transaction results and return.
 | Command item | Admitted original icon, persistent localized name, focus marker. Align an amount, level, MP cost or slot when it distinguishes offers. Unavailable items keep their name and status. | A choice in a list, bar or diamond slot. Entry and host actions can use text alone. |
 | Choice list or command bar | One ordered set of items. Up/Down moves focus in a vertical list, Left/Right in a horizontal bar. Confirm selects the focused offer. Retain the caller's initial choice. | Right-hand lists support commands, submenus and long labels. Horizontal choices suit an attached dialogue question. |
 | Contextual detail | Show a cost, consequence or actual refusal reason when the item leaves a question. A self-explanatory command needs only its label. | Beside the current collection. Allow for a long reason without displacing focus. |
-| Dialogue frame | Body, supplied portrait, choices only in a real choice phase, footer for mapped hints. | Greeting, story, Search and battle messages. Preserve each reader's reveal/page/acknowledge behavior. |
+| Dialogue frame | Body, supplied portrait, choices only in a real choice phase, generous inner padding (`36×32px` default / `28×24px` compact, with portrait nod headroom). Mapped operation hints live in the global bottom `ActionHintBar`. | Greeting, story, Search and battle messages. Preserve each reader's reveal/page/acknowledge behavior. |
 | Confirmation prompt | Identify the person, item or slot, exact price or consequence, and existing confirm/decline actions. Retain the caller's safe default. | Replace the previous group during a quote, overwrite or other existing confirmation step. |
 | Status card | Stable identity, HP/MP gauges and numeric values. Show the actual acting, targeted or inspected unit. | Keep a card while its person matters to the decision or presentation. |
 
@@ -96,7 +96,7 @@ Earlier A/B measurements apply to their recorded builds before
 | --- | --- | --- |
 | Reading panel | Project-authored SF2-inspired 4-way symmetric 9-slice frame (`96×96`, `16px` corners/margins, `64×64` tiled interior on both axes): outer black ink → burnt amber shoulder → uninterrupted sun-gold rail → crisp pure-white highlight band → burnt-amber inner rim (`0..9px` straight edges), with continuous gold-wrapped corners cradling a hollow black-and-amber corner triangle accent and a reverse-45° white-and-amber chamfered inner corner (kept strictly inside `0..13px` corner zone, clear of `14×12` text insets), framing a calm, uniform matte royal-cobalt interior (`#09256d` / `#0b2564`, ~96%–97.5% alpha) with a crisp 2px recessed top/left cast shadow (`#2789`). `original` graphics mode renders bold 2× retro-crisp bands on clean cobalt; `hd` mode renders smooth 1px metallic bevels, a subtle 1px bottom/right recessed bevel, and an ultra-fine 1:1 tiled matte bookcloth micro-weave (`<= 1.5%` contrast, zero linear/radial gradient) with identical layout margins. | Rounded outer corners with chamfered inner corners and clear square text insets. The world may remain visible around it; terrain detail and micro-texture must not compete with `#f4f5fc` body text or Chinese glyph strokes. |
 | Recessed sub-card & slot | Recessed royal-navy secondary card (`#081b47d8`, 1px `#2d5291` edge) and interactive slot (`#102b66e6` idle / `#1a428ef2` + 2px `#e8be4e` gold selected) via `StoryTheme.SubCardStyle` / `SlotSurfaceStyle`. | Secondary visual tier inside reading panels so grouped attributes and slots organize information without competing with the outer gold-and-white frame. |
-| Bottom-bar tactile button & keycap pill | Elevated royal-sapphire chip (`#184296` secondary / `#1f51ad` primary, `1px` cool-blue `#618ee0` or warm-gold `#d4aa46` edge, `5px` radius, soft 2px drop shadow) paired with dark-navy keycap pills (`#07183e`, `1px` `#4f78c4` edge, `4px` radius, `29px` `#ffd86a` text) via `StoryTheme.CreateActionBarButton` / `KeycapPillStyle`. | Clickable shortcut and footer controls inside gold-framed bars (`ActionHintBar` right capsule and `MemberPageView` footer): clearly readable as pressable buttons while harmonizing with the surrounding gold frame and keycap-pill hint strip without competing double gold borders. |
+| Bottom-bar tactile button & keycap pill | Elevated royal-sapphire chip (`#184296` secondary / `#1f51ad` primary, `1px` cool-blue `#618ee0` or warm-gold `#d4aa46` edge, `5px` radius, soft 2px drop shadow) paired with dark-navy keycap pills (`#07183e`, `1px` `#4f78c4` edge, `4px` radius, `29px` `#ffd86a` text) via `StoryTheme.CreateActionBarButton` / `KeycapPillStyle`. | Clickable shortcut and footer controls inside gold-framed bars (`ActionHintBar` right capsule for field Adventure, battle inspection Back, modal Back/Close, and System Menu, plus `MemberPageView`'s single-bar `PartyFooter`): clearly readable as pressable buttons while harmonizing with the surrounding gold frame and keycap-pill hint strip without competing double gold borders. |
 | Standalone button | Regal royal sapphire `123274`, a single 1px antique-gold edge `b58d34` and square corners. | Standalone non-list triggers (for example inspection Back, opening skip, and name-entry buttons) lift to `1e4999` with a `e8be4e` gold edge on hover and deepen to `0d265e` on press. Selection illuminates to `1a428e` with a 2px `e8be4e` gold outline and the existing marker. Disabled recedes to deep royal-navy `091c4a` with a 1px `223c70` edge and cool steel-blue text. |
 | Grouped actions | System Menu, numbered slots, settings choices, help pagination, window recovery and preview tabs use royal sapphire `123274` with a calm `2f579e` cobalt edge inside the enclosing panel, illuminating to `1a428e` + 2px `e8be4e` gold when selected. | List and menu rows have no separate hover-only highlight (`hover` matches `normal` and selected states); moving the pointer directly updates the single illuminated gold selected state (`#2786`). Custom battle and service lists share the same unified selection rule. |
 | Selected and available | `ffe68f`, plus `›`/`▸`, `e8be4e` outline or original selected raster | Exactly one current choice per input owner. Pointer hover is not command submission. |
@@ -259,24 +259,34 @@ High-resolution gameplay decouples **world framing** (canvas 0) from **UI logica
   the full logical height keeps bottom/top anchors consistent; on ultrawide clients (`3440×1440`,
   `uiScale ≈ 1.333`, `uiSize = 2580×1080`) the centered 1920-wide safe zone keeps HUD bars and docks
   within comfortable reach while the world fills the full ultrawide viewport.
-- **Split gold-framed bottom `ActionHintBar` & released top-right inset (`#2787`):** `ActionHintBar`
-  on `PresentationCanvas.Host` retires the floating top-right `180×72` button and `BelowMenu = 128`
-  tax (`BelowMenu = 32`), anchoring a split bottom dock aligned to `StoryDialoguePanel`'s 1440-unit
-  horizontal rail (`ActionBarMaxWidth = 1440`, `ActionBarBottomInset = 26`, `ActionBarHeight = 82`,
+- **Split gold-framed bottom `ActionHintBar` & global hint unification (`#2787` / `#2793`):**
+  `ActionHintBar` (`ZIndex = 200`, always last child of `PresentationCanvas.Host`) retires the
+  floating top-right `180×72` button (`BelowMenu = 32`) and unifies operation hints across
+  gameplay, dialogue, field/service menus, battle commands/inspection/auxiliary prompts, and host
+  modals into one fixed bottom dock aligned to `StoryDialoguePanel`'s 1440-unit horizontal rail
+  (`ActionBarMaxWidth = 1440`, `ActionBarBottomInset = 26`, `ActionBarHeight = 82`,
   `ActionBarGap = 12`, `AboveActionBar = 120`): a gold-framed content-hugging left `HintCapsule`
-  (`StoryTheme.PanelFrame(18, 12)`, dark-navy `KeycapPillStyle()` badges + `29px` verbs), an open
-  transparent click-through center, and a matching gold-framed right `ActionCapsule`
-  (`StoryTheme.PanelFrame(16, 12)`) hosting clickable `FieldMenuShortcut` and `SystemMenuEntry`
-  buttons built with the shared tactile bottom-bar template (`StoryTheme.CreateActionBarButton`,
-  embedding a matching `29px` keycap pill + `36px` title). `MemberPageView`'s `PartyFooter` uses the same
-  3-paradigm keycap-pill strip and tactile bottom-bar button template (primary Confirm action +
-  secondary Back/Close). Right-hand field/service/battle stacks anchor at `32` from top and clear
-  `AboveActionBar = 120` from bottom; `StoryDialoguePanel` automatically lifts `12px` above
-  `ActionHintBar` when using default placement (`LayoutRegion is null`). Both `ActionHintBar` and
-  `MemberPageView` render live paradigm keycap badges for `KeyboardMouse` (`WASD` / `L-Click` /
+  (`StoryTheme.PanelFrame(18, 12)`, dark-navy `KeycapPillStyle()` badges + `29px` verbs plus
+  ephemeral status notices), an open transparent click-through center, and a matching gold-framed
+  right `ActionCapsule` (`StoryTheme.PanelFrame(16, 12)`) hosting clickable `FieldMenuShortcut`
+  (contextual Adventure, Battle Inspection Back, Discard Cancel, or modal Back/Close) and
+  `SystemMenuEntry` buttons built with the shared tactile bottom-bar template
+  (`StoryTheme.CreateActionBarButton`, embedding a matching `29px` keycap pill + `36px` title).
+  `GameRoot.RefreshActionBar()` resolves ownership top-down via `ActiveInputLayer()`
+  (`WindowQuit → WindowRecovery → Opening [hidden] → Settings → NameEntry → SaveSlots → Entry →
+  SystemMenu → Members [hidden] → Gameplay`). Retired internal hint footers (`DialogueHint`,
+  `SystemMenuHint`, `SettingsHint`, `HelpHint`, `SlotHint`, `RecoveryHint`, `NameHint`,
+  `InspectionFooter`, `ItemDescriptionView` `ReadHint`, `BattleMenuLayout` `Help`, and
+  `ChurchServiceView` hint) are removed rather than hidden. `MemberPageView`'s `PartyFooter` is
+  the sole intentional single-bar exception (hiding `ActionHintBar` while open and reusing the
+  exact same 3-paradigm keycap-pill strip and tactile bottom-bar button template). Centered host
+  modals (`ModalWindowShell`) reserve `AboveActionBar = 120` below their panels, right-hand
+  field/service/battle stacks anchor at `32` from top and clear `AboveActionBar = 120` from bottom,
+  and `StoryDialoguePanel` uses `36×32px` padding (`28×24px` in compact regions, with portrait nod
+  headroom) while lifting `12px` above `ActionHintBar` in default placement. Both `ActionHintBar`
+  and `MemberPageView` render live paradigm keycap badges for `KeyboardMouse` (`WASD` / `L-Click` /
   `R-Click` / `Esc`), `KeyboardOnly` (`Arrows` / `Z` / `X` / `Esc`), and `Gamepad` (active
-  controller layout). Migrating remaining modal/page internal footer hints into `ActionHintBar` is
-  tracked by [#2793](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2793).
+  controller layout).
 - **Unified consumers & preview toolbar:** `ActionHintBar` always anchors in `MenuArea` regardless
   of whether the Adventure shortcut is visible (eliminating vertical jumps between idle and
   movement). `StoryDialoguePanel`, `FieldGuidanceView`, `FieldServiceMenu`, `FieldChoicePanel`,

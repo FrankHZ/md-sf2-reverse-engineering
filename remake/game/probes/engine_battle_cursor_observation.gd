@@ -283,24 +283,28 @@ func public_cursor() -> bool:
     if not expect(main.menu.layout.commands[0].rect.height > 80,
             "Long localized Attack caption grows its row inside the Main frame"): return false
     await act("right")
-    if not expect(main.menu.layout.reader.hint != null and state().menu.layout.reader.scroll > 0 and
+    var main_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    if not expect(main_bar.visible and ("滚动详情" in main_bar.summary or "Scroll details" in main_bar.summary) and state().menu.layout.reader.scroll > 0 and
         state().menu.command == main.menu.command and signature(state()) == signature(main),
-        "Mapped Right reads overflowing Main without changing command or state"): return false
+        "Mapped Right reads overflowing Main and ActionHintBar advertises scrolling without changing command or state"): return false
 
     await act("spell")
     if not clear_marks("Public Magic") or not await decision_geometry("Public Magic"): return false
     var list := state()
     var reader: Dictionary = list.menu.layout.reader
-    if not expect(reader.maximum > 0 and reader.hint != null and within(reader.hintRect,list.menu.layout.description),
-        "Wrapped Magic shows the active reading hint below the body"): return false
+    var list_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
+    if not expect(reader.maximum > 0 and list_bar.visible and ("滚动详情" in list_bar.summary or "Scroll details" in list_bar.summary),
+        "Wrapped Magic shows the active reading hint in ActionHintBar"): return false
     await act("right")
     var keyboard: Dictionary = state().menu.layout.reader
+    var keyboard_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
     if not expect(keyboard.scroll > 0,"Keyboard reads Magic"): return false
     var key: InputEvent = events.left
     events.left = InputMap.action_get_events("sf2_left").filter(func(e): return e is InputEventJoypadButton)[0]
     await act("left"); events.left = key
     var pad: Dictionary = state().menu.layout.reader
-    if not expect(pad.scroll < keyboard.scroll and pad.hint != keyboard.hint, "Mapped D-pad reads Magic and updates its hint"): return false
+    var pad_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
+    if not expect(pad.scroll < keyboard.scroll and pad_bar != keyboard_bar, "Mapped D-pad reads Magic and updates ActionHintBar"): return false
     await read_wheel(reader)
     var wheel: Dictionary = state().menu.layout.reader
     if not expect(wheel.scroll > pad.scroll and state().menu.row == list.menu.row and signature(state()) == signature(list),
@@ -328,8 +332,9 @@ func public_cursor() -> bool:
     var m: Dictionary = state().menu.layout
     if not expect(m.targetCard.rect.x == 32 and m.description.x == 32 and board().cellCursor.rect.x > 1270,
         "Right-edge recipient moves the card and footer to the clear left column"): return false
+    var target_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
     if not expect(board().actionRange.effect.size() > 1 and board().actionRange.steady and m.reader.maximum == 0 and
-        m.reader.hint == null, "Target keeps the quiet range and concise non-overflowing footer"): return false
+        not ("滚动详情" in target_bar or "Scroll details" in target_bar), "Target keeps the quiet range and omits scroll hint in ActionHintBar"): return false
     var target := state()
     await read_wheel(m.reader)
     if not expect(state().candidate == target.candidate and signature(state()) == signature(target),

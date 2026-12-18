@@ -37,9 +37,6 @@ internal sealed partial class NameEntryView : Control
         actions.AddThemeConstantOverride("separation", 12); layout.AddChild(actions);
         if (Back is not null) AddAction("Back", "entry.back", () => Back.Invoke(_edit.Text));
         _use = AddAction("UseName", "name.use", Finish);
-        var hint = UiPrimitives.WrappingLabel("NameHint", hint: true, alignment: HorizontalAlignment.Center);
-        hint.Text = GameText.Get(Back is null ? "name.confirm-hint" : "name.hint");
-        layout.AddChild(hint);
         Validate(); FocusEditor(); _edit.SelectAll();
         GetWindow().FocusEntered += FocusEditor;
 
@@ -100,6 +97,19 @@ internal sealed partial class NameEntryView : Control
         Validate();
         if (NewGameName.Error(_edit.Text) is null) Done?.Invoke(_edit.Text);
     }
+    internal ActionHintSpec ReadActionHintSpec()
+    {
+        if (!IsVisibleInTree()) return new(false, []);
+        List<ActionHintItem> items =
+        [
+            new("Enter", GameText.Get("actionbar.confirm")),
+        ];
+        ActionBarButtonSpec? back = Back is null ? null
+            : new ActionBarButtonSpec("Esc", GameText.Get("actionbar.back"),
+                Visible: true, Enabled: true, OnPressed: () => Back.Invoke(_edit.Text));
+        return new(true, items, SecondaryAction: back);
+    }
+
     public string ReadNameObservationJson() => System.Text.Json.JsonSerializer.Serialize(new
     { draft = _edit.Text, error = _error.Text, valid = NewGameName.Error(_edit.Text) is null,
         keyboard = _edit.HasFocus(), editing = _edit.IsEditing(), inputMode = "keyboard", alphabet = NewGameName.Alphabet, maximumLength = NewGameName.MaximumLength });

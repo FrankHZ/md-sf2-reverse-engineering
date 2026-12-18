@@ -1,11 +1,9 @@
 using Godot;
 using Sf2.Remake.GodotAdapter.Battles;
-using Sf2.Remake.GodotAdapter.Input;
-using Sf2.Remake.GodotAdapter.Localization;
 
 namespace Sf2.Remake.GodotAdapter.UI;
 
-// The viewport size is independent of the selected body and of the overflow hint.
+// The viewport size is independent of the selected body.
 internal sealed partial class ItemDescriptionView : VBoxContainer
 {
     private readonly ScrollContainer _scroll = new()
@@ -19,11 +17,10 @@ internal sealed partial class ItemDescriptionView : VBoxContainer
         Name = "Body", AutowrapMode = TextServer.AutowrapMode.WordSmart,
         SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore,
     };
-    private readonly Control _hintSlot = new() { CustomMinimumSize = new(0, 36), MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _hint = new() { Name = "ReadHint", MouseFilter = MouseFilterEnum.Ignore };
     private object? _subject;
 
     internal int ReadingHeight { get; init; } = 196;
+    internal bool CanScroll => IsVisibleInTree() && Maximum > 0;
     private double Maximum => _scroll.GetVScrollBar().MaxValue - _scroll.GetVScrollBar().Page;
 
     public override void _Ready()
@@ -33,29 +30,20 @@ internal sealed partial class ItemDescriptionView : VBoxContainer
         CustomMinimumSize = new(0, ReadingHeight);
         AddThemeConstantOverride("separation", 0);
         _body.AddThemeConstantOverride("separation", 8);
-        _hint.ThemeTypeVariation = StoryTheme.HintRole;
         AddChild(_scroll); _scroll.AddChild(_body); _body.AddChild(Body);
-        AddChild(_hintSlot); _hintSlot.AddChild(_hint);
-        _hint.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _hintSlot.Hide(); _hint.Hide();
         var bar = _scroll.GetVScrollBar();
         bar.FocusMode = FocusModeEnum.None;
         bar.MouseFilter = MouseFilterEnum.Ignore;
-        bar.Changed += RefreshHint;
     }
 
-    internal void AddContext(Label heading, Label help)
+    internal void AddContext(Label heading)
     {
         _body.AddChild(heading); _body.MoveChild(heading, 0);
-        _body.AddChild(help);
     }
 
-    internal void Present(string? text, object? subject = null, GameInput? input = null)
+    internal void Present(string? text, object? subject = null)
     {
         Visible = text is not null;
-        _hintSlot.Visible = input is not null;
-        if (input is not null)
-            _hint.Text = GameText.Get("ui.read-description", input.CompactHint(GameAction.Left), input.CompactHint(GameAction.Right));
         if (!Equals(_subject, subject) || Body.Text != (text ?? ""))
         {
             _subject = subject;
@@ -63,10 +51,7 @@ internal sealed partial class ItemDescriptionView : VBoxContainer
             _scroll.ScrollVertical = 0;
         }
         Body.Visible = !string.IsNullOrWhiteSpace(text);
-        RefreshHint();
     }
-
-    private void RefreshHint() => _hint.Visible = _hintSlot.Visible && Maximum > 0;
 
     internal void Read(int step)
     {
@@ -87,7 +72,5 @@ internal sealed partial class ItemDescriptionView : VBoxContainer
         visible = IsVisibleInTree(), text = Body.Text, fontSize = Body.GetThemeFontSize("font_size"),
         rect = BattleMapViewport.Rectangle(_scroll.GetGlobalRect()), minimumHeight = Body.GetMinimumSize().Y,
         scroll = _scroll.ScrollVertical, maximum = Maximum,
-        hint = _hint.IsVisibleInTree() ? _hint.Text : null,
-        hintRect = _hint.IsVisibleInTree() ? BattleMapViewport.Rectangle(_hint.GetGlobalRect()) : null,
     };
 }
