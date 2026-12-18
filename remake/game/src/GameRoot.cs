@@ -58,6 +58,9 @@ public sealed partial class GameRoot : Node
         PackagedStartup.Configure();
         _startup = new();
         _hostUi = UI.PresentationCanvas.Mount(this, "HostUi", UI.PresentationCanvas.Host);
+        _actionBar = new UI.ActionHintBar { Name = "ActionHintBar" };
+        _hostUi.AddChild(_actionBar);
+        _menuButton = _actionBar.MenuButton;
         GetWindow().FocusExited += HostFocusLost;
         GetWindow().DpiChanged += InvalidateMenuGestures;
         GetWindow().FocusExited += CancelMenuPress;
@@ -223,10 +226,10 @@ public sealed partial class GameRoot : Node
         if (battle is not null && GodotObject.IsInstanceValid(battle)) { battle.GetParent()?.RemoveChild(battle); battle.Free(); }
         _audio?.Dispose(); _audio = null;
         CloseSystemMenu();
-        if (_actionBar is not null) { _hostUi.RemoveChild(_actionBar); _actionBar.QueueFree(); _actionBar = null; }
-        _menuButton = null;
+        CancelMenuPress();
         _menuPressSpace = null;
         _worldViewport = new();
+        RefreshActionBar();
         DisarmInput();
     }
 
@@ -359,9 +362,6 @@ public sealed partial class GameRoot : Node
                 preparedField.PublishAttachment();
             }
         }
-        _actionBar = new UI.ActionHintBar { Name = "ActionHintBar" };
-        _hostUi.AddChild(_actionBar);
-        _menuButton = _actionBar.MenuButton;
         _exploration?.AttachActionBarEntry(ReadActionBarSecondaryEntry);
         ArrangeMenuEntry();
         RefreshSystemMenuLabels();
@@ -417,6 +417,7 @@ public sealed partial class GameRoot : Node
     {
         if (_actionBar is null) return;
         var uiSize = UI.PresentationCanvas.UiRect(GetViewport()).Size;
+        if (_input is null) { _actionBar.Present(new(false, []), uiSize); return; }
         UI.ActionHintSpec spec = ActiveInputLayer() switch
         {
             InputLayer.WindowQuit => _windowQuit!.ReadActionHintSpec(),

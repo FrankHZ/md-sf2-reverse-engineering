@@ -262,8 +262,10 @@ func battle_case() -> bool:
     if not command_reading(): return false
     await act("confirm"); await frames(4)
     var opened := record("battle-actions")
-    var opened_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
-    if route == "remapped" and not expect("U/" in opened_bar and "/J" in opened_bar and "Q" in opened_bar,
+    var host_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson"))
+    var opened_bar: String = host_obs.actionBar.summary
+    if route == "remapped" and not expect("U/" in opened_bar and "/J" in opened_bar and host_obs.hints.compact.Cancel == "Q" and
+            ("Q" in opened_bar or "R-Click" in opened_bar or "右键" in opened_bar),
             "Battle ActionHintBar uses installed custom bindings"): return false
     if not expect(opened.stage == "ActionChoice","Real action boundary"): return false
     for window in [Vector2i(1600,900),Vector2i(1920,1080)]:

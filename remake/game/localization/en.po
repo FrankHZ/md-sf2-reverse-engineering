@@ -4714,13 +4714,10 @@ msgid "actionbar.discard"
 msgstr "Discard"
 
 msgid "actionbar.wait"
-msgstr "Pause"
+msgstr "Wait"
 
 msgid "actionbar.read-menu"
 msgstr "Skip to menu"
-
-msgid "actionbar.type-name"
-msgstr "Type name"
 
 msgid "actionbar.playing"
 msgstr "Playing…"

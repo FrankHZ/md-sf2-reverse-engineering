@@ -29,6 +29,7 @@ internal sealed partial class CaravanServiceView : Control
     private string _title = "";
     private string? _language, _error;
     private object? _assetSource;
+    internal bool DescriptionCanScroll => Visible && _page.Visible && _page.DescriptionCanScroll;
 
     public override void _Ready()
     {

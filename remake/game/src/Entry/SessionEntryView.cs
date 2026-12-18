@@ -314,7 +314,7 @@ public sealed partial class SessionEntryView : Control
             items.Add(new(_input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
             items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
         }
-        bool canBack = _continueText == 0 && (Replacement || (!_failed && _assetError is null));
+        bool canBack = _continueText is 0 or 225 && (Replacement || (!_failed && _assetError is null));
         ActionBarButtonSpec? back = canBack
             ? new ActionBarButtonSpec(_input.CancelBadge(), GameText.Get("actionbar.back"),
                 Visible: true, Enabled: true, OnPressed: () => Handle(GameAction.Cancel))

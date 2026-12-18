@@ -29,7 +29,7 @@ func state() -> Dictionary:
 
 func sample(label: String, current: Dictionary) -> void:
     var row := {"label":label, "owner":str(view.name), "processFrame":Engine.get_process_frames()}
-    for key in ["sessionId", "revision", "mode", "round", "actor", "stage", "stop", "stopReason", "wait", "token", "continuation", "failure", "help", "helpVisible", "simulationTick", "cursor", "entrySkip", "battleHandoffPending", "skipRequiresRelease", "textWindow", "portraitWindow", "logicalText", "logicalView", "display", "presentation", "battleMounted", "fieldText", "music"]:
+    for key in ["sessionId", "revision", "mode", "round", "actor", "stage", "stop", "stopReason", "wait", "token", "continuation", "failure", "simulationTick", "cursor", "entrySkip", "battleHandoffPending", "skipRequiresRelease", "textWindow", "portraitWindow", "logicalText", "logicalView", "display", "presentation", "battleMounted", "fieldText", "music"]:
         if current.has(key): row[key] = current[key]
     samples.append(row)
 

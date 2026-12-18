@@ -120,9 +120,10 @@ func inspection_vitals() -> bool:
     if not card_geometry(hover,"inspected enemy") or not expect(not hover.roleVisible and hover.role.is_empty(),
             "Enemy card has no role or level"): return false
     var terrain: Dictionary = inspection.terrainPanel.rect
-    if not expect(terrain_below(hover.rect,terrain) and disjoint(terrain,inspection.footer.rect)
-            and disjoint(hover.rect,inspection.footer.rect) and disjoint(terrain,board().cellCursor.drawn),
-            "Inspection pairs the card and terrain and clears the cursor and footer"): return false
+    var bar_rect: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.rect
+    if not expect(inspection.footer == null and terrain_below(hover.rect,terrain) and disjoint(terrain,bar_rect)
+            and disjoint(hover.rect,bar_rect) and disjoint(terrain,board().cellCursor.drawn),
+            "Inspection pairs the card and terrain and clears the cursor and ActionHintBar"): return false
     await click(hover.rect)
     if not await inspect_page("Cursor"): return false
     if not expect(state().inspection.cursor == enemy.Position,"Card consumes clicks over the board"): return false

@@ -22,6 +22,7 @@ internal sealed partial class ShopServiceView : Control
     private string? _assetError;
     private readonly List<string?> _identities = [];
     private bool IsMenu => _wait?.Phase == ShopPhase.Menu;
+    internal bool DescriptionCanScroll => Visible && _page.Visible && _page.DescriptionCanScroll;
     private string _title = "";
     private readonly Dictionary<ShopPhase, int> _focuses = [];
     private readonly List<(string Text, ShopCommand? Command)> _options = [];

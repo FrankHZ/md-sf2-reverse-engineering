@@ -120,7 +120,7 @@ func boundary32() -> void:
     check(settings().draft.Bindings.accelerate.Keys.size() == 32,"32nd key admitted")
     await activate("add"); await key(KEY_B)
     var capture_bar: Dictionary = mounted().actionBar
-    check(capture_bar.visible and "Esc" in capture_bar.secondaryText, "Capture page advertises Esc cancel on keyboard")
+    check(capture_bar.visible and "Esc" in capture_bar.summary and capture_bar.secondaryText == "", "Capture page advertises Esc cancel on keyboard without right capsule")
     check(settings().page == "Capture" and "32" in settings().message and settings().draft.Bindings.accelerate.Keys.size() == 32,"33rd refused without mutation")
     await key(KEY_ESCAPE); await to_root(); await go_setting("apply")
     check(mounted().applied.Bindings.accelerate.Keys.size() == 32,"all 32 installed and persisted")
@@ -173,7 +173,8 @@ func reader() -> void:
     var accept_rect := (find("Setting_accept") as Button).get_global_rect()
     var row_scroll: Variant = settings().scroll
     await Nav.tap(self, "target")
-    check(scroll.scroll_vertical > 0 and mounted().actionBar.visible,
+    check(find("SettingsDetailsHint") == null and scroll.scroll_vertical > 0 and mounted().actionBar.visible and
+        ("Scroll details" in mounted().actionBar.summary or "滚动说明" in mounted().actionBar.summary),
         "mapped read control reaches overflowing binding details")
     check(settings().focus == "accept" and settings().scroll == row_scroll
         and (find("Setting_accept") as Button).get_global_rect() == accept_rect,

@@ -29,6 +29,7 @@ internal sealed partial class SmithServiceView : Control
     private int _message, _index;
     private bool _release, _failed, _reveal;
     internal string? AssetError { get; private set; }
+    internal bool DescriptionCanScroll => Visible && _page.Visible && _page.DescriptionCanScroll;
 
     public override void _Ready()
     {

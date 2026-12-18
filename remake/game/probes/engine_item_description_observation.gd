@@ -133,7 +133,7 @@ func party_flow(is_zh: bool) -> void:
         var after: Dictionary = read().partyStatus.preparation
         samples["field mapped read"] = after.page.description
         var scroll_bar := action_bar_obs()
-        check(after.page.description.scroll > 0 and scroll_bar.visible and ("滚动详情" in scroll_bar.summary or "Scroll details" in scroll_bar.summary) and
+        check(after.page.description.scroll > 0 and scroll_bar.visible and ("滚动说明" in scroll_bar.summary or "Scroll details" in scroll_bar.summary) and
             after.index == before.index and after.pack.scroll == before.pack.scroll and
             choice_geometry(after.page) == choice_geometry(before.page) and
             read().revision == read_before.revision and field_resources(read()) == field_resources(read_before),
@@ -143,7 +143,7 @@ func party_flow(is_zh: bool) -> void:
     description("field Equip consumable", next.description, next.rect,
         [next.readingRect], "10 点 HP" if is_zh else "10 HP")
     var short_bar := action_bar_obs()
-    check(choice_geometry(next) == choice_geometry(page) and not ("滚动详情" in short_bar.summary or "Scroll details" in short_bar.summary),
+    check(choice_geometry(next) == choice_geometry(page) and not ("滚动说明" in short_bar.summary or "Scroll details" in short_bar.summary),
         "Short field description omits the scroll hint in ActionHintBar and keeps the choices in place")
     await press(KEY_ESCAPE)
     await press(KEY_ESCAPE)

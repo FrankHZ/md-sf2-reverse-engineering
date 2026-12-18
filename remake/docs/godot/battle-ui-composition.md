@@ -606,9 +606,9 @@ elapsed delivery. [Close-up resize finding](display-composition-contract.md#find
 
 - **Callers / entry.** Open the inspected cell when it has no disclosed unit.
 - **Regions & fields.** The compact list shows Member, Map, Speed and Quit with localized
-  captions and any mounted command art. Options title and any mounting error appear in the panel,
-  while mapped controls and return cues live in the global bottom `ActionHintBar`. A mounting error
-  disables the options.
+  captions and any mounted command art. Mapped controls, return cues and any mounting error route
+  to the global bottom `ActionHintBar` (with mounting errors shown in `ActionStatusNotice`). A
+  mounting error disables the options.
 
 **Actions**
 

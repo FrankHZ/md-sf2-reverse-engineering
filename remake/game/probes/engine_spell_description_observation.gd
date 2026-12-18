@@ -50,7 +50,7 @@ func spell_battle() -> bool:
         var target := state()
         var target_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
         if not expect(target.menu.page == "Target" and target.menu.layout.reader.text == "BLAZE 2" and
-                not ("滚动详情" in target_bar or "Scroll details" in target_bar) and resources(target) == resources(second),
+                not ("滚动说明" in target_bar or "Scroll details" in target_bar) and resources(target) == resources(second),
                 "Target yields the reader to the exact level before payment"): return false
         await act("cancel")
         var returned := state()

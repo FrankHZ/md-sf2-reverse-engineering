@@ -54,7 +54,7 @@ internal sealed partial class WindowRecoveryView : Control
         ];
         if (_scroll.GetVScrollBar().Visible)
             items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.scroll")));
-        var quit = new ActionBarButtonSpec(Input.CancelBadge(), GameText.Get("actionbar.quit"),
+        var quit = new ActionBarButtonSpec(Input.CancelBadge(allowMouse: false), GameText.Get("actionbar.quit"),
             Visible: true, Enabled: true, OnPressed: Quit);
         return new(true, items, SecondaryAction: quit);
     }

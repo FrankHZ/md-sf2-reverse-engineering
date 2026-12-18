@@ -416,7 +416,7 @@ func target_pointer_admission() -> void:
     check(declined.menu.page == "Target" and declined.menu.candidate == null and declined.target == ready.target
         and declined.revision == ready.revision and declined.submissions == ready.submissions
         and not declined.menu.layout.targetCard.visible and confirmation.visible and not confirmation.enabled
-        and "Choose a legal target." in declined.menu.layout.detail and not ("Confirm" in declined_bar or "确定" in declined_bar),
+        and "Choose a legal target." in declined.menu.layout.detail and not ("Execute" in declined_bar or "执行" in declined_bar),
         "Invalid board cell clears the visible candidate and confirmation while retaining the session selection")
     await tap("confirm")
     await pointer(confirmation.rect, true)
@@ -427,7 +427,7 @@ func target_pointer_admission() -> void:
     var restored_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
     check(restored.revision == declined.revision + 1 and restored.submissions == declined.submissions + 1
         and restored.menu.candidate == restored.target and restored.menu.layout.targetCard.visible
-        and restored.menu.layout.navigation[2].enabled and ("Confirm" in restored_bar or "确定" in restored_bar),
+        and restored.menu.layout.navigation[2].enabled and ("Execute" in restored_bar or "执行" in restored_bar),
         "Fresh direction restores a legal visible and confirmable target in one submission")
 
 

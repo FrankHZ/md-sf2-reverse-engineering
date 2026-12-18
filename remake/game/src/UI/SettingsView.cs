@@ -205,19 +205,10 @@ internal sealed partial class SettingsView : Control
             return new(true, [new(cancelCapture, GameText.Get("actionbar.cancel-capture"))]);
         }
         var id = Focused?.Id;
-        List<ActionHintItem> items = [];
-        if (BattleOnly && id != "reset-page")
-        {
+        List<ActionHintItem> items = [new(Input.VerticalMoveBadge(), GameText.Get("actionbar.select"))];
+        if (id is not null && IsValue(id))
             items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.adjust")));
-            items.Add(new(Input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
-        }
-        else
-        {
-            items.Add(new(Input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
-            if (_page is Page.Audio or Page.Display or Page.Assist && id is not ("apply" or "reset-page"))
-                items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.adjust")));
-            items.Add(new(Input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
-        }
+        items.Add(new(Input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
         if (_details.GetVScrollBar().Visible)
             items.Add(new(Input.ActionBadge(GameAction.Target), GameText.Get("actionbar.scroll-details")));
         var back = new ActionBarButtonSpec(Input.CancelBadge(), GameText.Get("actionbar.back"),

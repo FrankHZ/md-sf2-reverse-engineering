@@ -437,7 +437,7 @@ func ui_projection() -> bool:
     if not await cursor_to(empty.x,empty.y): return false
     if not await wait_for(func(_s): return board().settled,"UI Map camera baseline"): return false
     await act("confirm")
-    if not check("选择" in action_bar_obs().summary and "确定" in action_bar_obs().summary,"Options ActionHintBar localized"): return false
+    if not check("选择" in action_bar_obs().summary and "确认" in action_bar_obs().summary,"Options ActionHintBar localized"): return false
     await act("left"); await act("confirm")
     if not await inspect_page("Map"): return false
     if not await terrain_projection(): return false
@@ -644,8 +644,9 @@ func inspected_movement_range() -> bool:
     if not await cursor_to(5,3): return false
     if not range_checkpoint("empty-cell", baseline, "Inspection"): return false
     var empty: Dictionary = state().inspection
-    if not check(not empty.hover.visible and empty.terrainPanel.visible and empty.terrainPanel.text.begins_with(land_label) and "(5, 3)" in empty.terrainPanel.text and
-        not Rect2(empty.footer.rect.x,empty.footer.rect.y,empty.footer.rect.width,empty.footer.rect.height).intersects(
+    var empty_bar: Dictionary = action_bar_obs()
+    if not check(not empty.hover.visible and empty.footer == null and empty.terrainPanel.visible and empty.terrainPanel.text.begins_with(land_label) and "(5, 3)" in empty.terrainPanel.text and
+        not Rect2(empty_bar.rect.x,empty_bar.rect.y,empty_bar.rect.width,empty_bar.rect.height).intersects(
         Rect2(empty.terrainPanel.rect.x,empty.terrainPanel.rect.y,empty.terrainPanel.rect.width,empty.terrainPanel.rect.height)), "Empty ground identity appears once, separate from controls"): return false
     await act("confirm")
     if not await inspect_page("Options") or not range_checkpoint("options", baseline, "None"): return false

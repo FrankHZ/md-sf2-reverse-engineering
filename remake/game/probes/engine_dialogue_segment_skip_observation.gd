@@ -416,8 +416,11 @@ func region_story() -> void:
             _check(false, str(state.failure))
             return
         if not requested and state.story.active and state.story.visible and state.story.presented:
-            var region_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
-            _check(region_bar.visible and region_bar.summary.contains("Q") and region_bar.summary.contains("Skip"),
+            var host_obs: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson"))
+            var region_bar: Dictionary = host_obs.actionBar
+            _check(region_bar.visible and host_obs.hints.compact.Cancel == "Q" and
+                ("Q" in region_bar.summary or "R-Click" in region_bar.summary or "右键" in region_bar.summary) and
+                region_bar.summary.contains("Skip"),
                 "region reading projects the mapped Cancel in ActionHintBar")
             samples.append({"label":"pledge", "story":state.story, "flags":state.storyFlags})
             requested = true

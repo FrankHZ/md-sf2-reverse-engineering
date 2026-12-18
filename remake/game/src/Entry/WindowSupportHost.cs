@@ -178,6 +178,7 @@ public sealed partial class GameRoot
         _audio?.SetPaused(paused);
         if (_opening?.View is { } openingView) openingView.ProcessMode = gamePaused ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
         _opening?.Audio?.SetPaused(gamePaused);
+        RefreshActionBar();
     }
     private bool RouteWindowInput(InputEvent input)
     {

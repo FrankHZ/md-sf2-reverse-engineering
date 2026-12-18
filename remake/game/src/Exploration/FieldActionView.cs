@@ -41,6 +41,7 @@ internal sealed partial class FieldActionView : Control
     private Action? _restore;
     private bool _requiresRelease;
     internal bool Open => Visible;
+    internal bool DescriptionCanScroll => Visible && _page.Visible && _page.DescriptionCanScroll;
     private FieldServiceMenu? CommandMenu => _stage switch
     {
         "actions" => _prepare,

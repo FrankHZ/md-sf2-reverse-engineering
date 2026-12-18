@@ -197,12 +197,9 @@ public sealed partial class ExplorationSessionView
         return new(true, items, notice, secondary, menu);
     }
 
-    private bool ActiveServiceHasScrollableDescription()
-    {
-        if (FindChild("FieldUi", false, false) is not { } ui) return false;
-        foreach (var node in ui.FindChildren("*", "VBoxContainer", true, false))
-            if (node is UI.ItemDescriptionView desc && desc.CanScroll)
-                return true;
-        return false;
-    }
+    private bool ActiveServiceHasScrollableDescription() =>
+        _partyStatus.DescriptionCanScroll ||
+        _shop.DescriptionCanScroll ||
+        _caravan.DescriptionCanScroll ||
+        _smith.DescriptionCanScroll;
 }

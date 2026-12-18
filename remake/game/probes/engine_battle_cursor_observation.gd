@@ -284,7 +284,7 @@ func public_cursor() -> bool:
             "Long localized Attack caption grows its row inside the Main frame"): return false
     await act("right")
     var main_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
-    if not expect(main_bar.visible and ("滚动详情" in main_bar.summary or "Scroll details" in main_bar.summary) and state().menu.layout.reader.scroll > 0 and
+    if not expect(main_bar.visible and ("滚动说明" in main_bar.summary or "Scroll details" in main_bar.summary) and state().menu.layout.reader.scroll > 0 and
         state().menu.command == main.menu.command and signature(state()) == signature(main),
         "Mapped Right reads overflowing Main and ActionHintBar advertises scrolling without changing command or state"): return false
 
@@ -293,7 +293,7 @@ func public_cursor() -> bool:
     var list := state()
     var reader: Dictionary = list.menu.layout.reader
     var list_bar: Dictionary = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar
-    if not expect(reader.maximum > 0 and list_bar.visible and ("滚动详情" in list_bar.summary or "Scroll details" in list_bar.summary),
+    if not expect(reader.maximum > 0 and list_bar.visible and ("滚动说明" in list_bar.summary or "Scroll details" in list_bar.summary),
         "Wrapped Magic shows the active reading hint in ActionHintBar"): return false
     await act("right")
     var keyboard: Dictionary = state().menu.layout.reader
@@ -334,7 +334,7 @@ func public_cursor() -> bool:
         "Right-edge recipient moves the card and footer to the clear left column"): return false
     var target_bar: String = JSON.parse_string(host.call("ReadSettingsHostObservationJson")).actionBar.summary
     if not expect(board().actionRange.effect.size() > 1 and board().actionRange.steady and m.reader.maximum == 0 and
-        not ("滚动详情" in target_bar or "Scroll details" in target_bar), "Target keeps the quiet range and omits scroll hint in ActionHintBar"): return false
+        not ("滚动说明" in target_bar or "Scroll details" in target_bar), "Target keeps the quiet range and omits scroll hint in ActionHintBar"): return false
     var target := state()
     await read_wheel(m.reader)
     if not expect(state().candidate == target.candidate and signature(state()) == signature(target),

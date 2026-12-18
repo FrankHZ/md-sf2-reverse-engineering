@@ -48,7 +48,7 @@ internal sealed partial class StoryDialoguePanel : Control
     internal void Present(bool visible, bool portrait, bool right, Rect2 subject, bool lifetimeOpen = true)
     {
         Visible = visible; _portrait = portrait; _right = right;
-        if (!lifetimeOpen) { _placed = false; ResetReading(); Portrait.Texture = null; SetSpeaker(null, false); }
+        if (!lifetimeOpen) { _placed = false; ResetReading(); Portrait.Texture = null; SetSpeaker(null, false); SetStatus(""); }
         if (!visible) return;
         if (!_placed) _subject = subject;
         Arrange();

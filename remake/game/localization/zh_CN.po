@@ -4719,9 +4719,6 @@ msgstr "等待"
 msgid "actionbar.read-menu"
 msgstr "跳至菜单"
 
-msgid "actionbar.type-name"
-msgstr "输入名称"
-
 msgid "actionbar.playing"
 msgstr "演出中…"
 

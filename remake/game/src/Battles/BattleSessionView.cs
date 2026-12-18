@@ -698,7 +698,7 @@ public sealed partial class BattleSessionView : Control
         else if (_scene.ReadActionHint() is { Active: true } sceneHint)
         {
             if (sceneHint.ConfirmVerb is { } verb)
-                items.Add(new(_input.ConfirmBadge(), GameText.Get(verb)));
+                items.Add(new(_input.ConfirmBadge(allowMouse: false), GameText.Get(verb)));
             if (sceneHint.WaitEligible)
                 items.Add(new(_input.ActionBadge(GameAction.Wait), GameText.Get("actionbar.wait")));
             if (items.Count == 0) notice = GameText.Get("actionbar.playing");
@@ -724,8 +724,12 @@ public sealed partial class BattleSessionView : Control
             }
             else if (stage == BattleSelectionStage.GiveTargetChoice)
             {
-                items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.battle-target")));
-                items.Add(new(_input.ActionBadge(GameAction.Target), GameText.Get("actionbar.battle-target")));
+                string moveBadge = _input.MoveBadge();
+                string targetBadge = _input.ActionBadge(GameAction.Target);
+                string cycleBadge = string.IsNullOrEmpty(targetBadge) || targetBadge == moveBadge
+                    ? moveBadge
+                    : $"{moveBadge} / {targetBadge}";
+                items.Add(new(cycleBadge, GameText.Get("actionbar.battle-target")));
                 items.Add(new(_input.ConfirmBadge(allowMouse: false), GameText.Get("actionbar.confirm")));
             }
             else
@@ -733,7 +737,7 @@ public sealed partial class BattleSessionView : Control
                 items.Add(new(_input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
                 items.Add(new(_input.ConfirmBadge(allowMouse: false), GameText.Get("actionbar.confirm")));
             }
-            secondary = new UI.ActionBarButtonSpec(_input.CancelBadge(),
+            secondary = new UI.ActionBarButtonSpec(_input.CancelBadge(allowMouse: false),
                 GameText.Get(stage == BattleSelectionStage.DiscardCommitReady ? "entry.cancel" : "actionbar.back"),
                 Visible: true, Enabled: true, OnPressed: () => HandleAction(GameAction.Cancel));
         }
@@ -750,11 +754,14 @@ public sealed partial class BattleSessionView : Control
                 items.Add(new(_input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
                 items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
                 items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.battle-return-move")));
-                if (_input.KeyboardMouseHints)
+                AddIfBound(GameAction.Equipment, "actionbar.equip");
+                AddIfBound(GameAction.Give, "actionbar.give");
+                AddIfBound(GameAction.Discard, "actionbar.discard");
+                void AddIfBound(GameAction shortcut, string labelKey)
                 {
-                    items.Add(new(_input.ActionBadge(GameAction.Equipment), GameText.Get("actionbar.equip")));
-                    items.Add(new(_input.ActionBadge(GameAction.Give), GameText.Get("actionbar.give")));
-                    items.Add(new(_input.ActionBadge(GameAction.Discard), GameText.Get("actionbar.discard")));
+                    string badge = _input.ActionBadge(shortcut);
+                    if (!string.IsNullOrWhiteSpace(badge))
+                        items.Add(new(badge, GameText.Get(labelKey)));
                 }
             }
             else if (decision.IsList)

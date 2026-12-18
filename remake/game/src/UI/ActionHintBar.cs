@@ -327,7 +327,8 @@ internal sealed partial class ActionHintBar : Control
         {
             var ui = new Rect2(Vector2.Zero, uiSize);
             var area = PresentationCanvas.MenuArea(ui);
-            float totalWidth = Mathf.Min(StoryTheme.ActionBarMaxWidth, area.Size.X - 2 * StoryTheme.GameplayInset);
+            float areaMaxWidth = MathF.Max(160f, area.Size.X - 2 * StoryTheme.GameplayInset);
+            float baseWidth = Mathf.Min(StoryTheme.ActionBarMaxWidth, areaMaxWidth);
 
             if (SecondaryButton.Visible) SizeChip(SecondaryButton, _secondaryRow);
             if (MenuButton.Visible) SizeChip(MenuButton, _menuRow);
@@ -343,13 +344,31 @@ internal sealed partial class ActionHintBar : Control
                 actionHeight = MathF.Max(StoryTheme.ActionBarHeight, MathF.Ceiling(actionFrameMin.Y + actionsSize.Y));
             }
 
+            float totalWidth = baseWidth;
+            float actionReserve = anyAction ? actionWidth + 16f : 0f;
+            float hSep = 20f;
+            if (_capsule.Visible && _itemsRow.Visible)
+            {
+                var frameMin = _capsule.GetThemeStylebox("panel").GetMinimumSize();
+                float maxInnerAtBase = MathF.Max(1f, baseWidth - actionReserve - frameMin.X);
+                float singleRow20 = MeasureSingleRowWidth(20f);
+                if (singleRow20 + 4f > maxInnerAtBase)
+                {
+                    hSep = 14f;
+                    float singleRow14 = MeasureSingleRowWidth(hSep);
+                    float neededWidth = MathF.Ceiling(singleRow14 + 4f + frameMin.X + actionReserve);
+                    totalWidth = Mathf.Clamp(neededWidth, baseWidth, areaMaxWidth);
+                }
+                _itemsRow.AddThemeConstantOverride("h_separation", (int)hSep);
+            }
+
             float capsuleWidth = 0f, capsuleHeight = 0f;
             if (_capsule.Visible)
             {
                 var frameMin = _capsule.GetThemeStylebox("panel").GetMinimumSize();
-                float maxCapsuleWidth = MathF.Max(160f, totalWidth - (anyAction ? actionWidth + 16f : 0f));
+                float maxCapsuleWidth = MathF.Max(160f, totalWidth - actionReserve);
                 float maxInnerWidth = MathF.Max(1f, maxCapsuleWidth - frameMin.X);
-                var (itemsWidth, itemsHeight) = MeasureItemsFlow(maxInnerWidth);
+                var (itemsWidth, itemsHeight) = MeasureItemsFlow(maxInnerWidth, hSep);
                 float statusWidth = 0f, statusHeight = 0f;
                 if (_status.Visible)
                 {
@@ -396,10 +415,24 @@ internal sealed partial class ActionHintBar : Control
         }
     }
 
-    private (float Width, float Height) MeasureItemsFlow(float maxWidth)
+    private float MeasureSingleRowWidth(float hSep)
+    {
+        float width = 0f;
+        int visibleCount = 0;
+        foreach (var entry in _pool)
+        {
+            if (!entry.Group.Visible) continue;
+            float itemW = entry.Group.GetCombinedMinimumSize().X;
+            width += visibleCount > 0 ? hSep + itemW : itemW;
+            visibleCount++;
+        }
+        return width;
+    }
+
+    private (float Width, float Height) MeasureItemsFlow(float maxWidth, float hSep)
     {
         if (!_itemsRow.Visible) return (0f, 0f);
-        const float hSep = 20f, vSep = 6f;
+        const float vSep = 6f;
         float flowWidth = 0f, flowHeight = 0f, rowW = 0f, rowH = 0f;
         int rowCount = 0;
         foreach (var entry in _pool)
