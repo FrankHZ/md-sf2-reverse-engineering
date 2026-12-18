@@ -17,13 +17,11 @@ internal sealed partial class FieldMenuView : Control
         ("field-menu", "Item", "field-menu.item"), ("field-menu", "Search", "field-menu.search"),
         ("adventure-depot", "Depot", "caravan.depot")) { UseMenuArea = true };
     private readonly ColorRect _shade = UiPrimitives.Shade(StoryTheme.ShadeGameplay);
-    internal required Control Entry { get; init; }
-    internal required Label EntryBinding { get; init; }
-    internal required Label EntryTitle { get; init; }
     private readonly MenuInteraction _interaction = new();
     private GameInput _input = null!;
     private Action<int> _choose = null!;
-    private Action _close = null!, _begin = null!;
+    private Action _close = null!;
+    internal Func<(bool Visible, Rect2 Rect)>? ReadBarEntry { get; set; }
     private ExplorationVisuals? _visuals;
     private bool _configured, _requiresRelease = true;
     private readonly bool[] _available = new bool[DepotIndex + 1];
@@ -38,24 +36,20 @@ internal sealed partial class FieldMenuView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_shade); AddChild(_menu);
         Resized += _interaction.Cancel;
-        Entry.ItemRectChanged += _interaction.Cancel;
-        _menu.InvalidatePointer = _interaction.Cancel; HideMenu(); Entry.Hide();
+        _menu.InvalidatePointer = _interaction.Cancel; HideMenu();
     }
-    internal void Begin() { _generation++; _menu.Show(); _shade.Show(); Entry.Hide(); Suspend(); }
+    internal void Begin() { _generation++; _menu.Show(); _shade.Show(); Suspend(); }
     internal void HideMenu() { _generation++; _menu.Hide(); _shade.Hide(); Suspend(); }
     internal void Present(GameInput input, ExplorationVisuals? visuals, bool entry, bool party, bool preparation, bool search, DepotEntry depot,
-        Action begin, Action<int> choose, Action close)
+        Action<int> choose, Action close)
     {
-        _input = input; _begin = begin; _choose = choose; _close = close;
+        _input = input; _choose = choose; _close = close;
         if (!_configured || !ReferenceEquals(_visuals, visuals))
         {
             _configured = true; _visuals = visuals; AssetError = null;
             try { _menu.Configure("field-menu", visuals?.FieldMenu, visuals?.HdFieldMenu); }
             catch (Exception error) when (error is InvalidOperationException or ArgumentException) { AssetError = error.Message; }
         }
-        Entry.Visible = entry && !Open && AssetError is null;
-        EntryBinding.Text = input.GameplayCancelHint() + " ·";
-        EntryTitle.Text = GameText.Get("field-menu.title");
         _interaction.ReleaseIfNeutral(); if (!input.GameplayHeld) _requiresRelease = false;
         if (!Open) return;
         _available[0] = party;
@@ -94,32 +88,28 @@ internal sealed partial class FieldMenuView : Control
     internal void HandlePointer(InputEvent input)
     {
         if (input is not InputEventMouse mouse) return;
-        if (!Open)
-        {
-            if (input is InputEventMouseMotion motion) { _interaction.Pointer.Moved(motion); return; }
-            if (input is not InputEventMouseButton entryButton) return;
-            bool entry = Entry.IsVisibleInTree() && Entry.GetGlobalRect().HasPoint(mouse.Position);
-            string? id = entry && entryButton.ButtonIndex == MouseButton.Left ? "entry" : null;
-            string? clicked = _interaction.Pointer.Read(entryButton, id, id is not null ? Entry.GetGlobalRect() : default,
-                (_generation, Open, Entry.Visible));
-            if (!_requiresRelease && clicked == "entry")
-                _begin();
-            return;
-        }
+        if (!Open) return;
         int hit = _menu.Hit(mouse.Position);
         _interaction.HandleListPointer(
             input,
             hit,
             hit >= 0 ? _menu.RowRect(hit) : default,
             GetGlobalRect(),
-            (_generation, Open, Entry.Visible),
+            (_generation, Open),
             _requiresRelease,
             onHover: index => _index = index,
             onActivate: index => { _index = index; if (_available[_index]) { Suspend(); _choose(_index); } },
             onBack: _close,
             onWheel: (_, step) => _menu.Wheel(step));
     }
-    internal object Observe() => new { visible = Open && IsVisibleInTree(), index = _index, requiresRelease = _requiresRelease,
-        readingOverflow = _menu.ReadingOverflow,
-        entryVisible = Entry.IsVisibleInTree(), entryRect = BattleMapViewport.Rectangle(Entry.GetGlobalRect()), menu = _menu.Observe() };
+    internal object Observe()
+    {
+        var bar = ReadBarEntry?.Invoke() ?? (false, default(Rect2));
+        return new
+        {
+            visible = Open && IsVisibleInTree(), index = _index, requiresRelease = _requiresRelease,
+            readingOverflow = _menu.ReadingOverflow,
+            entryVisible = bar.Visible, entryRect = BattleMapViewport.Rectangle(bar.Rect), menu = _menu.Observe()
+        };
+    }
 }

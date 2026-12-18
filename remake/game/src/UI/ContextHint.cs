@@ -51,7 +51,7 @@ internal sealed partial class ContextHint : PanelContainer
         float height = Mathf.Max(copyHeight,
             Action?.Visible == true ? Action.GetCombinedMinimumSize().Y : 0) + frame.GetMinimumSize().Y;
         Size = new(width, Mathf.Max(64, height));
-        Position = new(area.GetCenter().X - Size.X / 2, area.End.Y - StoryTheme.GameplayInset - Size.Y);
+        Position = new(area.GetCenter().X - Size.X / 2, area.End.Y - StoryTheme.AboveActionBar - Size.Y);
         Visible = Text.Visible || OperationHint?.Visible == true || Action?.Visible == true;
     }
 

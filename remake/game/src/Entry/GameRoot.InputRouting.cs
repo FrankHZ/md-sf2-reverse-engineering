@@ -49,42 +49,50 @@ public sealed partial class GameRoot
     {
         CheckMenuPressSpace(input);
         bool focused = GetWindow().HasFocus();
-        _input?.ObserveHintInput(input, focused);
-        _input?.AllowAcceleration(!_releaseBarrier &&
-            (_opening?.View?.CanAccelerate == true || _exploration?.CanAccelerate == true || _battle?.CanAccelerate == true));
-        _input?.ObserveAccelerationInput(input);
-        if (!focused)
+        try
         {
-            DrainInactiveInput(input);
-            return;
-        }
-        if (BlockSettingsRelease(input)) { GetViewport().SetInputAsHandled(); return; }
-        if (_exploration?.BlocksDialogueSkipInput == true || _battle?.BlocksDialogueSkipInput == true)
-        {
-            DrainInactiveInput(input);
-            _exploration?.ReleaseDialogueSkipInput();
-            _battle?.ReleaseDialogueSkipInput();
-            return;
-        }
-        if (_releaseBarrier && input is not InputEventMouse)
-        {
-            _input?.Resolve(input); _input?.DisarmMovement();
-            if (_input?.GameplayHeld == false) _releaseBarrier = false;
-            GetViewport().SetInputAsHandled();
-            return;
-        }
-        if (RouteWindowInput(input)) return;
-        if (RouteOpeningInput(input)) return;
+            _input?.AllowAcceleration(!_releaseBarrier &&
+                (_opening?.View?.CanAccelerate == true || _exploration?.CanAccelerate == true || _battle?.CanAccelerate == true));
+            _input?.ObserveAccelerationInput(input);
+            if (!focused)
+            {
+                DrainInactiveInput(input);
+                return;
+            }
+            if (BlockSettingsRelease(input)) { GetViewport().SetInputAsHandled(); return; }
+            if (_exploration?.BlocksDialogueSkipInput == true || _battle?.BlocksDialogueSkipInput == true)
+            {
+                DrainInactiveInput(input);
+                _exploration?.ReleaseDialogueSkipInput();
+                _battle?.ReleaseDialogueSkipInput();
+                return;
+            }
+            if (_releaseBarrier && input is not InputEventMouse)
+            {
+                _input?.Resolve(input); _input?.DisarmMovement();
+                if (_input?.GameplayHeld == false) _releaseBarrier = false;
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (RouteWindowInput(input)) return;
+            if (RouteOpeningInput(input)) return;
 
-        switch (ActiveInputLayer())
+            switch (ActiveInputLayer())
+            {
+                case InputLayer.Settings: RouteSettingsInput(input); break;
+                case InputLayer.NameEntry: RouteNameEntryInput(input); break;
+                case InputLayer.SaveSlots: RouteSaveSlotsInput(input); break;
+                case InputLayer.Entry: RouteEntryInput(input); break;
+                case InputLayer.SystemMenu: RouteSystemMenuInput(input); break;
+                case InputLayer.Members: RouteMembersInput(input); break;
+                case InputLayer.Gameplay: RouteGameplayInput(input); break;
+            }
+        }
+        finally
         {
-            case InputLayer.Settings: RouteSettingsInput(input); break;
-            case InputLayer.NameEntry: RouteNameEntryInput(input); break;
-            case InputLayer.SaveSlots: RouteSaveSlotsInput(input); break;
-            case InputLayer.Entry: RouteEntryInput(input); break;
-            case InputLayer.SystemMenu: RouteSystemMenuInput(input); break;
-            case InputLayer.Members: RouteMembersInput(input); break;
-            case InputLayer.Gameplay: RouteGameplayInput(input); break;
+            // Observe active input device/paradigm after routing so hint refreshes never
+            // relayout or suspend pointer gestures before the triggering event completes.
+            _input?.ObserveHintInput(input, focused);
         }
     }
 
@@ -191,7 +199,7 @@ public sealed partial class GameRoot
         {
             var rawViewport = GetViewport().GetVisibleRect();
             var uiPos = UI.PresentationCanvas.ToUiPoint(rawViewport, mouseInput.Position);
-            if (_menuButton is { } button && button.IsVisibleInTree() && button.GetGlobalRect().HasPoint(uiPos)) return;
+            if (_actionBar is { Visible: true } bar && bar.Covers(uiPos)) return;
             if (_exploration is { } field && GodotObject.IsInstanceValid(field) && field.IsVisibleInTree())
                 UI.PresentationCanvas.WithUiInput(rawViewport, input, field.HandlePointer);
             else if (_battle?.IsVisibleInTree() == true) _battle.HandlePointer(input);

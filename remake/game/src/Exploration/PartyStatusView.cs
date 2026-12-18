@@ -82,16 +82,33 @@ internal sealed partial class PartyStatusView : Control
         string unavailable = GameText.Get("party.value-unavailable");
         _page.PresentRecords(member?.Carried.Kills?.ToString() ?? unavailable, member?.Carried.Defeats?.ToString() ?? unavailable,
             party.Gold?.ToString() ?? unavailable);
+        PresentFooter(input);
+    }
+
+    internal void RefreshInputHints()
+    {
+        if (Open && !_actions.Open && _input is not null) PresentFooter(_input);
+    }
+
+    private void PresentFooter(GameInput input)
+    {
         string hint = GameText.Get("party.hint", input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Up),
             input.CompactHint(GameAction.Down), _page.FocusLabel, input.CompactHint(GameAction.Target),
             input.CompactHint(GameAction.Cancel), input.CompactHint(GameAction.Equipment),
             input.CompactHint(GameAction.Left), input.CompactHint(GameAction.Right));
         string fallback = GameText.Fallback("party.", true);
-        if (fallback.Length > 0) hint += " · " + fallback;
-        if (_assetFailure is { } failure) hint += "\n" + GameText.Get("prepare.failure",
-            GameText.Get("prepare.recovery.unsupported"), failure.Code, failure.Field, failure.Message);
-        _page.PresentFooter(hint, GameText.Get("party.close"),
-            GameText.Get(_entry == "magic" ? "prepare.magic" : _entry == "item" ? "field-menu.item" : "party.prepare"));
+        List<string> notices = [];
+        if (fallback.Length > 0) { hint += " · " + fallback; notices.Add(fallback); }
+        if (_assetFailure is { } failure)
+        {
+            string msg = GameText.Get("prepare.failure",
+                GameText.Get("prepare.recovery.unsupported"), failure.Code, failure.Field, failure.Message);
+            hint += "\n" + msg;
+            notices.Add(msg);
+        }
+        _page.PresentFooter(hint, input, GameText.Get("party.close"),
+            GameText.Get(_entry == "magic" ? "prepare.magic" : _entry == "item" ? "field-menu.item" : "party.prepare"),
+            notices.Count > 0 ? string.Join("\n", notices) : null);
     }
 
     internal static string MemberName(PartyMemberDetails member, GameSession session)

@@ -63,7 +63,8 @@ internal sealed partial class StoryDialoguePanel : Control
         if (!IsVisibleInTree()) return;
         var region = LayoutRegion ?? PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
         Vector2 viewport = region.Size;
-        float inset = LayoutRegion is null ? 32 : 0;
+        float inset = LayoutRegion is null ? StoryTheme.GameplayInset : 0;
+        float bottomInset = LayoutRegion is null ? StoryTheme.AboveActionBar : 0;
         float width = Mathf.Min(1440, viewport.X - inset * 2);
         float bodyWidth = width - 48 - (_portrait ? 216 : 0);
         Body.CustomMinimumSize = new(bodyWidth, 0); Body.CustomMaximumSize = new(bodyWidth, -1);
@@ -78,16 +79,16 @@ internal sealed partial class StoryDialoguePanel : Control
         float choiceHeight = Mathf.Max(JourneyChoices ? 64 : 48, Choices.GetCombinedMinimumSize().Y);
         float nameHeight = _speaker.Visible ? _speaker.GetMinimumSize().Y + 12 : 0;
         float footer = hintHeight + statusHeight + 16 + (Choices.Visible ? choiceHeight + 12 : 0);
-        float height = Mathf.Clamp(Mathf.Max(_portrait ? 304 : 280, bodyHeight + 48 + footer + nameHeight), 280, viewport.Y - inset * 2);
+        float height = Mathf.Clamp(Mathf.Max(_portrait ? 304 : 280, bodyHeight + 48 + footer + nameHeight), 280, viewport.Y - inset - bottomInset);
         Size = new(width, height);
         if (!_placed)
         {
-            var bottom = new Rect2(region.Position + new Vector2((viewport.X - width) / 2, viewport.Y - inset - height), Size);
+            var bottom = new Rect2(region.Position + new Vector2((viewport.X - width) / 2, viewport.Y - bottomInset - height), Size);
             var top = new Rect2(region.Position + new Vector2((viewport.X - width) / 2, inset), Size);
             _top = _subject.HasArea() && bottom.Intersects(_subject.Grow(16)) && !top.Intersects(_subject.Grow(16));
             _placed = true;
         }
-        Position = region.Position + new Vector2((viewport.X - width) / 2, _top ? inset : viewport.Y - inset - height);
+        Position = region.Position + new Vector2((viewport.X - width) / 2, _top ? inset : viewport.Y - bottomInset - height);
         _frame.Size = Size;
         _scroll.Position = new(_portrait && !_right ? 240 : 24, 24 + nameHeight);
         _speaker.Position = new(_scroll.Position.X, 24);

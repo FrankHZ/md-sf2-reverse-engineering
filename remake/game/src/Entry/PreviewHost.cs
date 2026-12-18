@@ -21,12 +21,20 @@ public sealed partial class GameRoot
     }
 
     internal InputSettings? PreviewSettings => _input?.Settings;
+    internal UI.ActionHintBar? PreviewActionBar => _actionBar;
+    internal InputParadigm? PreviewParadigm => _input?.Paradigm;
     internal bool PreviewHasSession => _session is not null;
     internal bool PreviewSystemOpen => _systemMenu is not null;
     internal bool PreviewLoading => _entryLoading || _committing;
     internal bool PreviewNameEntryOpen => _nameEntry is not null;
     internal bool PreviewFieldAvailable => _session?.Current.Active is ActiveExploration &&
         _exploration?.IsVisibleInTree() == true && _systemMenu is null && _slots is null && _entry is null;
+
+    internal void SetPreviewInputParadigm(InputParadigm? paradigm)
+    {
+        _input?.SetPreviewParadigm(paradigm);
+        RefreshActionBar();
+    }
 
     internal void SetPreviewAppearance(string language, bool reducedFlash, string? graphicsMode = null)
     {

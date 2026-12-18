@@ -364,9 +364,10 @@ func return_type_case() -> bool:
                     and s.get("map") == "arena" and s.get("canWaitAtInput",false)
                     and s.flags.any(func(flag): return int(flag) == 501) and int(s.gold) == 84,
                     "Same-session victory program has returned the arena to field input"): return false
-            var footer := view.find_child("ContextHint",true,false) as PanelContainer
-            var notice := footer.find_child("ContextBody",true,false) as Label
-            var hint := footer.find_child("Help",true,false) as Label
+            var footer := host.find_child("ActionHintBar",true,false) as Control
+            var capsule := footer.find_child("HintCapsule",true,false) as PanelContainer
+            var notice := capsule.find_child("ActionStatusNotice",true,false) as Label
+            var items_row := capsule.find_child("HintItems",true,false) as Control
             var shortcut := footer.find_child("FieldMenuShortcut",true,false) as Control
             var binding := shortcut.find_child("FieldMenuEntry",true,false) as Label
             var title := shortcut.find_child("FieldMenuTitle",true,false) as Label
@@ -376,19 +377,18 @@ func return_type_case() -> bool:
             if not expect(s.returnNotice is String and not s.returnNotice.is_empty() and s.returnNotice == notice.text
                     and not s.dialoguePanel.visible and s.fieldMenu.entryVisible,
                     "Victory text gives way to the mounted ready notice and shortcut"): return false
-            if not type_label("return-body",footer,notice,36): return false
-            if not type_label("return-operation",footer,hint,29): return false
+            if not type_label("return-body",capsule,notice,29): return false
             if not type_label("return-shortcut-binding",shortcut,binding,29): return false
             if not type_label("return-shortcut-title",shortcut,title,36): return false
-            var frame := footer.get_global_rect()
-            var style := footer.get_theme_stylebox("panel")
+            var frame := capsule.get_global_rect()
+            var style := capsule.get_theme_stylebox("panel")
             var inner := Rect2(frame.position + style.get_offset(), frame.size - style.get_minimum_size())
-            var rows := [notice.get_global_rect(),hint.get_global_rect(),shortcut.get_global_rect()]
+            var rows := [notice.get_global_rect(),items_row.get_global_rect()]
             if not expect(rows.all(func(row): return inner.grow(1).encloses(row))
                     and rows[0].end.y <= rows[1].position.y + 1 and not rows[0].intersects(rows[1])
-                    and not rows[0].intersects(rows[2]) and not rows[1].intersects(rows[2])
+                    and not frame.intersects(shortcut.get_global_rect())
                     and not binding.get_global_rect().intersects(title.get_global_rect()),
-                    "Body and hint stack inside the frame without covering the shortcut"): return false
+                    "Notice and hint items stack inside the capsule without covering the shortcut"): return false
             var traveler: Dictionary = s.entities.filter(func(e): return e.id == "traveler")[0]
             await act("left")
             var moved := func(current: Dictionary) -> bool:

@@ -25,7 +25,7 @@ public partial class DesignPreview : Control
 
     private readonly record struct CanvasPreset(string Id, Vector2I TargetClient, Vector2I InternalSize, string ZhLabel, string EnLabel);
 
-    private const float ToolbarHeight = 72;
+    private const float ToolbarHeight = 88;
     private static readonly Rect2 StageBounds = new(0, ToolbarHeight, 1920, 1080 - ToolbarHeight);
 
     private static readonly SceneSpec[] Scenes =
@@ -71,7 +71,8 @@ public partial class DesignPreview : Control
     private readonly PreviewAssetPreloader _assets = new();
     private TextureRect _picture = null!;
     private OptionButton _sceneSelect = null!, _canvasSize = null!;
-    private Button _prevScene = null!, _nextScene = null!, _resetScene = null!, _graphicsMode = null!, _motion = null!, _language = null!;
+    private Button _prevScene = null!, _nextScene = null!, _resetScene = null!, _inputMode = null!, _graphicsMode = null!, _motion = null!, _language = null!;
+    private InputParadigm? _inputParadigm;
     private GameRoot? _host;
     private PreviewEntryMode? _entry;
     private ulong _entryDeadline;
@@ -94,6 +95,7 @@ public partial class DesignPreview : Control
     private bool _presentedPreloadReady;
     private string _presentedLanguage = "";
     private string _presentedGraphicsMode = "";
+    private InputParadigm? _presentedParadigm;
     private bool _presentedMotion;
     private Vector2I _targetClient = new(1920, 1080);
     private Vector2I _internalSize = new(1920, 1080);
@@ -218,6 +220,19 @@ public partial class DesignPreview : Control
         PaintToolbar();
     }
 
+    public void SetPreviewInputParadigm(string mode)
+    {
+        _inputParadigm = mode.ToLowerInvariant() switch
+        {
+            "keyboard-mouse" or "kbm" => InputParadigm.KeyboardMouse,
+            "keyboard-only" or "keyboard" or "kb" => InputParadigm.KeyboardOnly,
+            "pad" or "gamepad" => InputParadigm.Gamepad,
+            _ => null,
+        };
+        _host?.SetPreviewInputParadigm(_inputParadigm);
+        PaintToolbar();
+    }
+
     public void SelectPreviewSample(string tabName, string sampleName = "default")
     {
         string normalizedTab = tabName.ToLowerInvariant();
@@ -258,13 +273,17 @@ public partial class DesignPreview : Control
         float uiScale = PresentationCanvas.UiScale(viewport);
         var uiViewport = PresentationCanvas.UiRect(viewport);
         var menuArea = PresentationCanvas.MenuArea(uiViewport);
-        var menuButton = PresentationCanvas.MenuButtonRect(uiViewport);
+        var actionBar = PresentationCanvas.ActionBarRect(uiViewport);
+        var menuButton = _host?.PreviewActionBar?.MenuButton is { } btn && btn.IsVisibleInTree()
+            ? btn.GetGlobalRect() : default;
         var menuReservation = PresentationCanvas.MenuReservation(uiViewport);
         var window = GetWindow();
         static object Box(Rect2 r) => new { x = r.Position.X, y = r.Position.Y, width = r.Size.X, height = r.Size.Y };
         return JsonSerializer.Serialize(new
         {
             embeddedPreview = true,
+            toolbarHeight = ToolbarHeight,
+            inputParadigm = (_host?.PreviewParadigm ?? _inputParadigm ?? InputParadigm.KeyboardMouse).ToString(),
             sceneId = Scenes[DisplayedSceneIndex()].Id,
             underlyingSceneId = Scenes[_sceneIndex].Id,
             sceneCount = Scenes.Length,
@@ -290,6 +309,7 @@ public partial class DesignPreview : Control
             pictureBounds = Box(_pictureBounds),
             displayScale = _displayScale,
             menuArea = Box(menuArea),
+            actionBar = Box(actionBar),
             menuButton = Box(menuButton),
             menuReservation = Box(menuReservation),
         });
@@ -316,11 +336,11 @@ public partial class DesignPreview : Control
             MouseFilter = MouseFilterEnum.Ignore,
         }, new(0, 0, 1920, ToolbarHeight));
 
-        _prevScene = Place(toolbar, new Button { Name = "PrevScene", Text = "‹", FocusMode = FocusModeEnum.None }, new(16, 12, 48, 48));
+        _prevScene = Place(toolbar, new Button { Name = "PrevScene", Text = "‹", FocusMode = FocusModeEnum.None }, new(16, 16, 48, 56));
         _prevScene.AddThemeFontSizeOverride("font_size", 24);
         _prevScene.Pressed += () => SelectScene((DisplayedSceneIndex() - 1 + Scenes.Length) % Scenes.Length);
 
-        _sceneSelect = Place(toolbar, new OptionButton { Name = "SceneSelect", FocusMode = FocusModeEnum.None }, new(72, 12, 580, 48));
+        _sceneSelect = Place(toolbar, new OptionButton { Name = "SceneSelect", FocusMode = FocusModeEnum.None }, new(72, 16, 480, 56));
         _sceneSelect.AddThemeFontSizeOverride("font_size", 22);
         _sceneSelect.ItemSelected += index =>
         {
@@ -328,27 +348,30 @@ public partial class DesignPreview : Control
                 SelectScene((int)index, forceReload: index == DisplayedSceneIndex());
         };
 
-        _nextScene = Place(toolbar, new Button { Name = "NextScene", Text = "›", FocusMode = FocusModeEnum.None }, new(660, 12, 48, 48));
+        _nextScene = Place(toolbar, new Button { Name = "NextScene", Text = "›", FocusMode = FocusModeEnum.None }, new(560, 16, 48, 56));
         _nextScene.AddThemeFontSizeOverride("font_size", 24);
         _nextScene.Pressed += () => SelectScene((DisplayedSceneIndex() + 1) % Scenes.Length);
 
-        _resetScene = Place(toolbar, new Button { Name = "ResetScene", FocusMode = FocusModeEnum.None }, new(720, 12, 112, 48));
+        _resetScene = Place(toolbar, new Button { Name = "ResetScene", FocusMode = FocusModeEnum.None }, new(618, 16, 96, 56));
         _resetScene.AddThemeFontSizeOverride("font_size", 20);
         _resetScene.Pressed += () => SelectScene(DisplayedSceneIndex(), forceReload: true);
 
-        _canvasSize = Place(toolbar, new OptionButton { Name = "CanvasSize", FocusMode = FocusModeEnum.None }, new(848, 12, 420, 48));
+        _canvasSize = Place(toolbar, new OptionButton { Name = "CanvasSize", FocusMode = FocusModeEnum.None }, new(724, 16, 368, 56));
         _canvasSize.AddThemeFontSizeOverride("font_size", 20);
         _canvasSize.ItemSelected += index =>
         {
             if (index >= 0 && index < Presets.Length) ApplyCanvas(Presets[index].TargetClient);
         };
 
-        _graphicsMode = Place(toolbar, new Button { Name = "GraphicsMode", FocusMode = FocusModeEnum.None }, new(1284, 12, 190, 48));
-        _motion = Place(toolbar, new Button { Name = "Motion", FocusMode = FocusModeEnum.None }, new(1486, 12, 204, 48));
-        _language = Place(toolbar, new Button { Name = "Language", FocusMode = FocusModeEnum.None }, new(1702, 12, 202, 48));
+        _inputMode = Place(toolbar, new Button { Name = "InputMode", FocusMode = FocusModeEnum.None }, new(1102, 16, 196, 56));
+        _graphicsMode = Place(toolbar, new Button { Name = "GraphicsMode", FocusMode = FocusModeEnum.None }, new(1308, 16, 186, 56));
+        _motion = Place(toolbar, new Button { Name = "Motion", FocusMode = FocusModeEnum.None }, new(1504, 16, 198, 56));
+        _language = Place(toolbar, new Button { Name = "Language", FocusMode = FocusModeEnum.None }, new(1712, 16, 192, 56));
+        _inputMode.AddThemeFontSizeOverride("font_size", 20);
         _graphicsMode.AddThemeFontSizeOverride("font_size", 20);
         _motion.AddThemeFontSizeOverride("font_size", 20);
         _language.AddThemeFontSizeOverride("font_size", 20);
+        _inputMode.Pressed += CycleInputParadigm;
         _graphicsMode.Pressed += ToggleGraphicsMode;
         _motion.Pressed += () => _host?.SetPreviewAppearance(_settings.Language, !_settings.ReducedFlash);
         _language.Pressed += ToggleLanguage;
@@ -406,6 +429,19 @@ public partial class DesignPreview : Control
             $"Embedded internal canvas: {_internalSize.X}x{_internalSize.Y} (target client {_targetClient.X}x{_targetClient.Y}). Native DPI and OS mouse picking belong to Main.");
     }
 
+    private void CycleInputParadigm()
+    {
+        var current = _host?.PreviewParadigm ?? _inputParadigm ?? InputParadigm.KeyboardMouse;
+        _inputParadigm = current switch
+        {
+            InputParadigm.KeyboardMouse => InputParadigm.KeyboardOnly,
+            InputParadigm.KeyboardOnly => InputParadigm.Gamepad,
+            _ => InputParadigm.KeyboardMouse,
+        };
+        _host?.SetPreviewInputParadigm(_inputParadigm);
+        PaintToolbar();
+    }
+
     private void ToggleGraphicsMode() =>
         SetPreviewGraphicsMode(_settings.GraphicsMode == "hd" ? "original" : "hd");
 
@@ -416,12 +452,20 @@ public partial class DesignPreview : Control
     {
         _presentedLanguage = _settings.Language;
         _presentedGraphicsMode = _settings.GraphicsMode;
+        _presentedParadigm = _host?.PreviewParadigm ?? _inputParadigm;
         _presentedMotion = _settings.ReducedFlash;
         _presentedPreloadReady = _assets.CampaignReady;
         _menuOpen = _host?.PreviewSystemVisible == true;
         PaintSceneSelector();
         _resetScene.Text = _sceneLoading ? T("载入…", "Load…") : T("重载", "Reset");
         PaintCanvasSelector();
+        var paradigm = _presentedParadigm ?? InputParadigm.KeyboardMouse;
+        _inputMode.Text = paradigm switch
+        {
+            InputParadigm.KeyboardOnly => T("输入：纯键盘", "Input: KB"),
+            InputParadigm.Gamepad => T("输入：手柄", "Input: Pad"),
+            _ => T("输入：键鼠", "Input: KB+M"),
+        };
         _graphicsMode.Text = _settings.GraphicsMode == "hd" ? T("画质：HD", "Art: HD") : T("画质：原版", "Art: Classic");
         _motion.Text = _settings.ReducedFlash ? T("动效：减弱", "Motion: low") : T("动效：开", "Motion: on");
         _language.Text = T("切换英文 / L", "中文 / L");
@@ -557,6 +601,7 @@ public partial class DesignPreview : Control
                 () => Callable.From(() => SelectScene(0)).CallDeferred());
             _host = host;
             _game.AddChild(host);
+            if (_inputParadigm is { } paradigm) host.SetPreviewInputParadigm(paradigm);
             if (nextSample == Sample.Caravan && resolved.Source is null)
                 host.LoadCaravanPreview(resolved.LegacySeed, resolved.CaravanError);
         }
@@ -687,6 +732,7 @@ public partial class DesignPreview : Control
         if (_entry is { } entry && (_host?.AdvancePreviewMode(entry) == true || Time.GetTicksMsec() >= _entryDeadline))
             _entry = null;
         if (_presentedLanguage != _settings.Language || _presentedGraphicsMode != _settings.GraphicsMode ||
+            _presentedParadigm != (_host?.PreviewParadigm ?? _inputParadigm) ||
             _presentedMotion != _settings.ReducedFlash ||
             _presentedPreloadReady != _assets.CampaignReady ||
             _menuOpen != (_host?.PreviewSystemVisible == true)) PaintToolbar();

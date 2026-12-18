@@ -36,12 +36,32 @@ internal sealed partial class MemberPageView : Control
     private readonly MemberRosterView _roster;
     private readonly MenuInteraction _interaction = new();
     private readonly Label _prepare = Text("Prepare");
-    private readonly StyleBoxFlat _primaryChipNormal = ChipStyle(StoryTheme.ActionNormal, "b58d34");
-    private readonly StyleBoxFlat _primaryChipHover = ChipStyle(StoryTheme.ActionHover, "e8be4e");
-    private readonly StyleBoxFlat _secondaryChipNormal = ChipStyle(StoryTheme.ActionNormal, "2f579e");
-    private readonly StyleBoxFlat _secondaryChipHover = ChipStyle(StoryTheme.ActionHover, "5482cc");
+    private readonly Label _footerNotice = new()
+    {
+        Name = "PartyFooterNotice",
+        ThemeTypeVariation = StoryTheme.HintRole,
+        AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        Visible = false,
+        MouseFilter = MouseFilterEnum.Ignore,
+    };
+    private readonly HBoxContainer _footerItems = new()
+    {
+        Name = "PartyHintItems",
+        SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        MouseFilter = MouseFilterEnum.Ignore,
+    };
+    private readonly StyleBoxFlat _pillStyle = StoryTheme.KeycapPillStyle();
+    private readonly StyleBoxFlat _primaryChipNormal = StoryTheme.ActionBarButtonStyle("1f51ad", "d4aa46", elevated: true, horizontal: 0, vertical: 0);
+    private readonly StyleBoxFlat _primaryChipHover = StoryTheme.ActionBarButtonStyle("2a66d1", "ffe078", elevated: true, horizontal: 0, vertical: 0);
+    private readonly StyleBoxFlat _secondaryChipNormal = StoryTheme.ActionBarButtonStyle("184296", "618ee0", elevated: true, horizontal: 0, vertical: 0);
+    private readonly StyleBoxFlat _secondaryChipHover = StoryTheme.ActionBarButtonStyle("2459bd", "f0c95c", elevated: true, horizontal: 0, vertical: 0);
     private readonly List<(PanelContainer Chip, StyleBoxFlat Normal)> _chips = [];
     private PanelContainer _prepareChip = null!, _closeChip = null!;
+    private PanelContainer _preparePill = null!, _closePill = null!;
+    private Label _prepareBadge = null!, _closeBadge = null!;
+    private Label _browseBadge = null!, _paneBadge = null!, _paneVerb = null!, _switchBadge = null!, _switchVerb = null!;
+    private string _summaryHint = "";
     internal Action? Primary { get; set; }
     internal Action? Refresh { get; set; }
     internal Action? Back { get; set; }
@@ -49,7 +69,7 @@ internal sealed partial class MemberPageView : Control
     internal ActorRef? Actor => _roster.Actor;
     internal int Index => _roster.Index;
     internal int Count { get; private set; }
-    internal string Hint => _hint.Text;
+    internal string Hint => _summaryHint;
     private int? _portraitId;
     private bool _requiresRelease;
 
@@ -81,12 +101,12 @@ internal sealed partial class MemberPageView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); MouseFilter = MouseFilterEnum.Stop; MouseForcePassScrollEvents = false; Theme = StoryTheme.Create();
         Theme.SetConstant("separation", "HBoxContainer", 16);
         AddChild(UiPrimitives.Shade(StoryTheme.ShadeSheet));
-        // Anchor the logical safe canvas below the persistent top-right Menu button.
+        // Top-right persistent Menu button is retired; balance vertical breathing room cleanly.
         var page = new VBoxContainer
         {
             AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 0, AnchorBottom = 1,
             OffsetLeft = -PageWidth / 2, OffsetRight = PageWidth / 2,
-            OffsetTop = 112, OffsetBottom = -StoryTheme.GameplayInset,
+            OffsetTop = 64, OffsetBottom = -StoryTheme.GameplayInset,
             CustomMinimumSize = new(PageWidth, 0),
         };
         page.AddThemeConstantOverride("separation", 14);
@@ -109,6 +129,7 @@ internal sealed partial class MemberPageView : Control
         if (disposing)
         {
             DisposeWalkFrames();
+            _pillStyle.Dispose();
             _primaryChipNormal.Dispose();
             _primaryChipHover.Dispose();
             _secondaryChipNormal.Dispose();
@@ -229,25 +250,113 @@ internal sealed partial class MemberPageView : Control
 
     private void BuildFooter()
     {
-        _footer.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(24, 16));
+        _footer.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(22, 14));
+        var footerStack = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        footerStack.AddThemeConstantOverride("separation", 6);
+        _footer.AddChild(footerStack);
+
+        _footerNotice.AddThemeColorOverride("font_color", StoryTheme.Selected);
+        footerStack.AddChild(_footerNotice);
+
         var footerRow = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        footerRow.AddThemeConstantOverride("separation", 16);
-        _footer.AddChild(footerRow);
-        _hint.ThemeTypeVariation = StoryTheme.HintRole;
-        _hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _hint.VerticalAlignment = VerticalAlignment.Center;
-        _hint.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        footerRow.AddChild(_hint);
+        footerRow.AddThemeConstantOverride("separation", 18);
+        footerStack.AddChild(footerRow);
+
+        _footerItems.AddThemeConstantOverride("separation", 22);
+        (_browseBadge, _) = AddHintPillGroup(_footerItems, _hint);
+        (_paneBadge, _paneVerb) = AddHintPillGroup(_footerItems, Text("PartyPaneVerb"));
+        (_switchBadge, _switchVerb) = AddHintPillGroup(_footerItems, Text("PartySwitchVerb"));
+        footerRow.AddChild(_footerItems);
 
         var actions = new HBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
         actions.AddThemeConstantOverride("separation", 12);
         footerRow.AddChild(actions);
-        _prepareChip = BuildActionChip(_prepare, primary: true, minWidth: 164, minHeight: 58, expand: false,
-            () => RequestAction?.Invoke(GameAction.Confirm));
-        _closeChip = BuildActionChip(_close, primary: false, minWidth: 164, minHeight: 58, expand: false,
-            () => RequestAction?.Invoke(GameAction.Cancel));
+        (_prepareChip, _preparePill, _prepareBadge) = BuildButtonChip(_prepare, "PrepareBadge", primary: true,
+            minWidth: 164, minHeight: 58, () => RequestAction?.Invoke(GameAction.Confirm));
+        (_closeChip, _closePill, _closeBadge) = BuildButtonChip(_close, "CloseBadge", primary: false,
+            minWidth: 164, minHeight: 58, () => RequestAction?.Invoke(GameAction.Cancel));
         actions.AddChild(_prepareChip);
         actions.AddChild(_closeChip);
+    }
+
+    private (Label Badge, Label Verb) AddHintPillGroup(HBoxContainer parent, Label verb)
+    {
+        var group = new HBoxContainer
+        {
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        group.AddThemeConstantOverride("separation", 8);
+        var pill = new PanelContainer
+        {
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        pill.AddThemeStyleboxOverride("panel", _pillStyle);
+        var badge = new Label
+        {
+            ThemeTypeVariation = StoryTheme.HintRole,
+            VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        badge.AddThemeColorOverride("font_color", StoryTheme.Selected);
+        pill.AddChild(badge);
+        verb.ThemeTypeVariation = StoryTheme.HintRole;
+        verb.VerticalAlignment = VerticalAlignment.Center;
+        group.AddChild(pill);
+        group.AddChild(verb);
+        parent.AddChild(group);
+        return (badge, verb);
+    }
+
+    private (PanelContainer Chip, PanelContainer Pill, Label Badge) BuildButtonChip(
+        Label label, string badgeName, bool primary, float minWidth, float minHeight, Action activate)
+    {
+        var normal = primary ? _primaryChipNormal : _secondaryChipNormal;
+        var hover = primary ? _primaryChipHover : _secondaryChipHover;
+        var chip = new PanelContainer
+        {
+            Name = label.Name + "Chip",
+            CustomMinimumSize = new(minWidth, minHeight),
+            SizeFlagsHorizontal = SizeFlags.ShrinkEnd,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        chip.AddThemeStyleboxOverride("panel", normal);
+        var row = new HBoxContainer
+        {
+            Alignment = BoxContainer.AlignmentMode.Center,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        row.AddThemeConstantOverride("separation", 8);
+        var pill = new PanelContainer
+        {
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        pill.AddThemeStyleboxOverride("panel", _pillStyle);
+        var badge = new Label
+        {
+            Name = badgeName,
+            ThemeTypeVariation = StoryTheme.HintRole,
+            VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        badge.AddThemeColorOverride("font_color", StoryTheme.Selected);
+        pill.AddChild(badge);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        label.VerticalAlignment = VerticalAlignment.Center;
+        if (primary) label.AddThemeColorOverride("font_color", StoryTheme.Selected);
+        row.AddChild(pill);
+        row.AddChild(label);
+        var stack = MemberPageButton.Stack(UiPrimitives.Inset(row, horizontal: 16, vertical: 6));
+        var button = ButtonFor(null, activate);
+        button.MouseEntered += () => chip.AddThemeStyleboxOverride("panel", hover);
+        button.MouseExited += () => chip.AddThemeStyleboxOverride("panel", normal);
+        stack.AddChild(button);
+        chip.AddChild(stack);
+        _chips.Add((chip, normal));
+        return (chip, pill, badge);
     }
 
     private PanelContainer BuildActionChip(Label label, bool primary, float minWidth, float minHeight, bool expand, Action activate)
@@ -278,14 +387,6 @@ internal sealed partial class MemberPageView : Control
         _chips.Add((chip, normal));
         return chip;
     }
-
-    private static StyleBoxFlat ChipStyle(string fill, string border) => new()
-    {
-        BgColor = new(fill),
-        BorderColor = new(border),
-        BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-        ContentMarginLeft = 0, ContentMarginRight = 0, ContentMarginTop = 0, ContentMarginBottom = 0,
-    };
 
     private MemberPageButton ButtonFor(ScrollContainer? clip, Action activate) =>
         new(_interaction.Pointer, clip, () => (Actor, Details.FocusPane, _roster.ScrollVertical, clip?.ScrollVertical), () =>
@@ -425,17 +526,41 @@ internal sealed partial class MemberPageView : Control
     internal string FocusLabel => GameText.Get(Details.FocusPane switch
     { 1 => "party.magic", 2 => "party.items", _ => "party.member" });
 
-    internal void PresentFooter(string hint, string back, string? primary = null)
+    internal void PresentFooter(string hint, GameInput input, string back, string? primary = null, string? notice = null)
     {
-        _hint.Text = hint;
+        _summaryHint = hint;
+        string trimmedNotice = notice?.Trim() ?? "";
+        _footerNotice.Text = trimmedNotice;
+        _footerNotice.Visible = trimmedNotice.Length > 0;
+
+        _browseBadge.Text = input.VerticalMoveBadge();
+        _hint.Text = GameText.Get("actionbar.member-browse", FocusLabel);
+        _paneBadge.Text = input.ActionBadge(GameAction.Target);
+        _paneVerb.Text = GameText.Get("actionbar.member-pane");
+        _switchBadge.Text = input.HorizontalMoveBadge();
+        _switchVerb.Text = GameText.Get("actionbar.member-switch");
+
         bool hasBack = back.Length > 0;
         _closeChip.Visible = hasBack;
         _close.Visible = hasBack;
         _close.Text = back;
+        if (hasBack)
+        {
+            string cancelBadge = input.CancelBadge();
+            _closeBadge.Text = cancelBadge;
+            _closePill.Visible = !string.IsNullOrWhiteSpace(cancelBadge);
+        }
+
         bool hasPrimary = primary is not null;
         _prepareChip.Visible = hasPrimary;
         _prepare.Visible = hasPrimary;
         _prepare.Text = primary ?? "";
+        if (hasPrimary)
+        {
+            string confirmBadge = input.ConfirmBadge(allowMouse: false);
+            _prepareBadge.Text = confirmBadge;
+            _preparePill.Visible = !string.IsNullOrWhiteSpace(confirmBadge);
+        }
     }
 
     // The host may reproject the sheet while propagating its process mode to descendants.
@@ -521,7 +646,7 @@ internal sealed partial class MemberPageView : Control
     }
 
     internal object Observe(bool visible, object? preparation = null, object? projection = null, SessionFailure? failure = null) => new { visible, index = Index, count = Count, requiresRelease = _requiresRelease,
-        header = _selector.Text, hint = _hint.Text, hintRect = Rect(_hint), hintMinimumHeight = _hint.GetMinimumSize().Y, failure, memberLayerVisible = IsVisibleInTree(), selectorOpen = _roster.IsVisibleInTree(), focusPane = Details.FocusPane,
+        header = _selector.Text, hint = Hint, hintRect = Rect(_hint), hintMinimumHeight = _hint.GetMinimumSize().Y, failure, memberLayerVisible = IsVisibleInTree(), selectorOpen = _roster.IsVisibleInTree(), focusPane = Details.FocusPane,
         preparation, prepareVisible = _prepare.IsVisibleInTree(), prepareRect = Rect(_prepare),
         card = Details.Card(), layout = Details.Observe(), portraitId = _portraitId, portraitVisible = _portrait.IsVisibleInTree(),
         portraitRect = Rect(_portrait), recordRect = Rect(_recordFrame), goldRect = Rect(_goldFrame), kills = _killsValue.Text, defeats = _defeatsValue.Text, gold = _goldValue.Text,

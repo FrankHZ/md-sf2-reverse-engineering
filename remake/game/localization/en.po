@@ -807,7 +807,7 @@ msgid "party.prepare"
 msgstr "Prepare…"
 
 msgid "party.close"
-msgstr "Close ×"
+msgstr "Close"
 
 msgid "party.kills"
 msgstr "Kills"
@@ -4598,3 +4598,87 @@ msgstr "This battle cannot be suspended."
 
 msgid "bonus.quit-refused"
 msgstr "Quit (cannot suspend)"
+
+msgid "input.badge.arrows"
+msgstr "Arrows"
+
+msgid "input.badge.pad-move"
+msgstr "Stick / D-Pad"
+
+msgid "input.badge.left-click"
+msgstr "L-Click"
+
+msgid "input.badge.right-click"
+msgstr "R-Click"
+
+msgid "actionbar.move"
+msgstr "Move"
+
+msgid "actionbar.select"
+msgstr "Select"
+
+msgid "actionbar.confirm"
+msgstr "Confirm"
+
+msgid "actionbar.back"
+msgstr "Back"
+
+msgid "actionbar.talk"
+msgstr "Talk"
+
+msgid "actionbar.caravan"
+msgstr "Caravan"
+
+msgid "actionbar.search"
+msgstr "Search"
+
+msgid "actionbar.continue"
+msgstr "Continue"
+
+msgid "actionbar.reveal"
+msgstr "Reveal"
+
+msgid "actionbar.more"
+msgstr "More"
+
+msgid "actionbar.skip"
+msgstr "Skip"
+
+msgid "actionbar.no"
+msgstr "No"
+
+msgid "actionbar.accelerate"
+msgstr "Hold to speed up"
+
+msgid "actionbar.battle-stop"
+msgstr "Act here"
+
+msgid "actionbar.battle-inspect"
+msgstr "Inspect"
+
+msgid "actionbar.battle-return-move"
+msgstr "Move again"
+
+msgid "actionbar.battle-target"
+msgstr "Target"
+
+msgid "actionbar.battle-execute"
+msgstr "Execute"
+
+msgid "actionbar.battle-map"
+msgstr "Pan map"
+
+msgid "actionbar.battle-details"
+msgstr "Details"
+
+msgid "actionbar.battle-return"
+msgstr "Return"
+
+msgid "actionbar.member-browse"
+msgstr "Browse · {0}"
+
+msgid "actionbar.member-pane"
+msgstr "Switch Pane"
+
+msgid "actionbar.member-switch"
+msgstr "Switch Member"

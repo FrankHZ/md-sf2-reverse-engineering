@@ -7,29 +7,28 @@ func hints() -> Dictionary:
     return observation(host, "ReadSettingsHostObservationJson").hints
 
 func field_chrome(label: String) -> void:
-    var panel := find("ContextHint") as PanelContainer
+    var bar := find("ActionHintBar") as Control
+    var capsule := bar.find_child("HintCapsule", true, false) as PanelContainer
     var entry := find("FieldMenuShortcut") as Control
     var binding := find("FieldMenuEntry") as Label
     var title := find("FieldMenuTitle") as Label
-    var help := panel.find_child("Help", true, false) as Label
-    var outer := panel.get_global_rect()
-    var style := panel.get_theme_stylebox("panel")
-    var inner := Rect2(outer.position + style.get_offset(), outer.size - style.get_minimum_size())
+    var items_row := bar.find_child("HintItems", true, false) as Control
+    var outer := bar.get_global_rect()
+    var style := capsule.get_theme_stylebox("panel")
+    var inner := Rect2(capsule.get_global_rect().position + style.get_offset(), capsule.get_global_rect().size - style.get_minimum_size())
     var glyphs := shaped_bounds(binding).merge(shaped_bounds(title))
-    var help_glyphs := shaped_bounds(help)
-    check(help.is_visible_in_tree() and hints().compact.Accelerate in help.text and
-        inner.encloses(help_glyphs) and help.get_global_rect().encloses(help_glyphs),
+    var bar_obs: Dictionary = observation(host, "ReadSettingsHostObservationJson").actionBar
+    check(items_row != null and items_row.is_visible_in_tree() and hints().compact.Accelerate in str(bar_obs.summary),
         label + " mapped acceleration text fits beside the action")
     samples.append({"label":label, "entry":[binding.text,title.text], "frame":rect(outer), "inner":rect(inner),
-        "entryRect":rect(entry.get_global_rect()), "glyphs":rect(glyphs), "help":help.text,
-        "helpRect":rect(help.get_global_rect()), "helpGlyphs":rect(help_glyphs), "accelerate":hints().compact.Accelerate})
-    check(panel.is_visible_in_tree() and entry.is_visible_in_tree(), label + " visible frame and action")
-    check(panel.is_ancestor_of(entry) and inner.encloses(entry.get_global_rect()) and glyphs.has_area() and inner.encloses(glyphs),
-        label + " full action and shaped characters inside frame insets")
-    check(entry.get_global_rect().encloses(glyphs) and hints().compact.Cancel in binding.text,
+        "entryRect":rect(entry.get_global_rect()), "glyphs":rect(glyphs), "summary":bar_obs.summary,
+        "accelerate":hints().compact.Accelerate})
+    check(bar.is_visible_in_tree() and capsule.is_visible_in_tree() and entry.is_visible_in_tree(), label + " visible capsule and action")
+    check(bar.is_ancestor_of(entry) and outer.grow(1).encloses(entry.get_global_rect()) and glyphs.has_area() and outer.grow(1).encloses(glyphs),
+        label + " full action and shaped characters inside dock bounds")
+    check(entry.get_global_rect().encloses(glyphs) and hints().badges.gameplayCancel in binding.text,
         label + " action contains active binding and glyphs")
-    check(not help.is_visible_in_tree() or inner.encloses(help.get_global_rect()) and not
-        help.get_global_rect().intersects(entry.get_global_rect()), label + " separate reading and action")
+    check(not capsule.get_global_rect().intersects(entry.get_global_rect()), label + " separate left capsule and right action")
     check(binding.get_theme_font_size("font_size") == SettingsNav.HINT_SIZE
         and title.get_theme_font_size("font_size") == SettingsNav.BODY_SIZE,
         label + " separate body and hint roles")
@@ -167,7 +166,7 @@ func run() -> void:
     var party_hint := find("PartyHint") as Label
     check(party_hint.get_theme_font_size("font_size") == SettingsNav.HINT_SIZE and
         root.get_visible_rect().encloses(party_hint.get_global_rect()), "member footer fits at fixed role size")
-    check(not (find("ContextHint") as Control).is_visible_in_tree(), "member page retires field cues")
+    check(not (find("ActionHintBar") as Control).is_visible_in_tree(), "member page retires field cues")
     check(party_hint.is_visible_in_tree() and (find("SystemMenuEntry") as Button).disabled,
         "member sheet owns input and disables system action")
     samples.append({"label":"member footer", "font":party_hint.get_theme_font_size("font_size"),
@@ -186,7 +185,7 @@ func run() -> void:
     await mouse(system_entry, true); await mouse(system_entry, false)
     check(selected_menu() == "Resume", "system menu opened at Resume")
     geometry("SystemMenuWindow")
-    check(not (find("ContextHint") as Control).is_visible_in_tree(), "host cover retires field cues")
+    check(not (find("ActionHintBar") as Control).is_visible_in_tree(), "host cover retires field cues")
     await switch_language(cancel.keycode)
     check(find("SystemMenuView") == null and state().get("failure") == null, "system Back restores healthy field")
     await hover_system_entry()

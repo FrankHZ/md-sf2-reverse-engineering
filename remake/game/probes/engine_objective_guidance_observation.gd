@@ -306,7 +306,7 @@ func house_flow() -> void:
     capture("house-completed"); await menu_check(true)
 
 func field_type_sample(mark: String) -> void:
-    var footer := find("ContextHint") as Control
+    var footer := find("ActionHintBar") as Control
     var shortcut := find("FieldMenuShortcut") as Control
     var destination := find("Destination") as Label
     var objective := find("ObjectivePanel") as Control
@@ -352,7 +352,7 @@ func type_shortcut() -> void:
     check(menu.visible and guidance().visible and not bounds.intersects(objective.get_global_rect()),
         "Gap click opens field commands and the objective avoids the arranged command rectangle")
     await reading_input("confirm")
-    check(state().partyStatus.visible and not guidance().visible and not (find("ContextHint") as Control).is_visible_in_tree(),
+    check(state().partyStatus.visible and not guidance().visible and not (find("ActionHintBar") as Control).is_visible_in_tree(),
         "Member cover suppresses both field surfaces")
     await reading_input("cancel")
     await reading_input("cancel")
@@ -502,13 +502,19 @@ func field_reading() -> void:
                 "Ordinary school approach"): return
     var near := state()
     var traveler := player(near)
-    var field := find("ExplorationSessionView") as Control
-    var footer := field.find_child("ContextHint",true,false) as Control
-    var help := footer.find_child("Help",true,false) as Label
+    var footer := find("ActionHintBar") as Control
+    var items_row := footer.find_child("HintItems",true,false) as Control
+    var help: Label = null
+    if items_row != null:
+        for lbl in items_row.find_children("*", "Label", true, false):
+            if (lbl as Label).is_visible_in_tree() and "搜索" in (lbl as Label).text:
+                help = lbl as Label
+                break
     var near_pot: bool = near.get("failure") == null and int(traveler.x) == 59 * 384 and int(traveler.y) == 16 * 384 \
         and int(traveler.facing) == 3 and near.fieldMenu.entryVisible
     check(near_pot, "The ordinary approach faces the unclaimed pot from the legal school tile")
     if not near_pot: return
+    if not check(help != null, "ActionHintBar mounts visible Search label"): return
     var gesture := search_label(help,29,footer.get_global_rect())
     gesture.label = "search-gesture"
     samples.append(gesture)

@@ -29,10 +29,12 @@ func measure(page: String, controls: Array, labels: Array = []) -> void:
     var ui_vp := Rect2(Vector2.ZERO, viewport.size / scale)
     var area_w := minf(1920.0, ui_vp.size.x)
     var area := Rect2((ui_vp.size.x - area_w) / 2.0, 0.0, area_w, ui_vp.size.y)
-    var expected := Rect2(area.end.x - 32.0 - 180.0, area.position.y + 32.0, 180.0, 72.0)
-    if not menu_button.is_visible_in_tree() or menu_button.disabled or not button.is_equal_approx(expected):
-        geometry_errors.append(page + ": Menu unavailable or outside logical anchor")
-    var reservation := button.grow_side(SIDE_BOTTOM, 24)
+    var bar := host.find_child("ActionHintBar",true,false) as Control
+    var bar_rect := bar.get_global_rect() if bar != null else Rect2()
+    if not menu_button.is_visible_in_tree() or menu_button.disabled or bar == null or not bar.is_visible_in_tree() \
+            or not is_equal_approx(bar_rect.end.y, area.end.y - 26.0) or not bar_rect.grow(1.0).encloses(button):
+        geometry_errors.append(page + ": Menu unavailable or outside ActionHintBar anchor")
+    var reservation := bar_rect.grow_side(SIDE_TOP, 12)
     var row := native_reading_sample(self, page)
     var runtime: Dictionary = JSON.parse_string(host.call("ReadEntryPreparationObservationJson"))
     row.merge({"page":page, "window":str(viewport.size), "uiScale":scale, "menu":str(button), "controls":{}, "labels":[],
@@ -40,8 +42,9 @@ func measure(page: String, controls: Array, labels: Array = []) -> void:
     for control: Control in controls:
         var bounds := control.get_global_rect()
         row.controls[str(control.name)] = str(bounds)
-        if not control.is_visible_in_tree() or not ui_vp.grow(1.0).encloses(bounds) or bounds.intersects(reservation):
-            geometry_errors.append(page + ": " + str(control.name) + " hidden, clipped or covered by Menu")
+        var inside_bar := bar != null and (control == bar or bar.is_ancestor_of(control))
+        if not control.is_visible_in_tree() or not ui_vp.grow(1.0).encloses(bounds) or (not inside_bar and bounds.intersects(reservation)):
+            geometry_errors.append(page + ": " + str(control.name) + " hidden, clipped or covered by ActionHintBar")
     if demo_case == "relative-decision" and "CommandPanel" in row.controls:
         var layout := view.find_child("CommandMenu",true,false).get_node("Layout")
         var commands := layout.get_node("CommandPanel") as Control
@@ -62,7 +65,8 @@ func measure(page: String, controls: Array, labels: Array = []) -> void:
                 character = label.get_global_transform() * character
                 glyphs = glyphs.merge(character) if glyphs.has_area() else character
         row.labels.append({"text":label.text, "glyphs":str(glyphs)})
-        if not label.is_visible_in_tree() or not glyphs.has_area() or not label.get_global_rect().grow(1).encloses(glyphs) or reservation.intersects(glyphs):
+        var inside_bar := bar != null and bar.is_ancestor_of(label)
+        if not label.is_visible_in_tree() or not glyphs.has_area() or not label.get_global_rect().grow(1).encloses(glyphs) or (not inside_bar and reservation.intersects(glyphs)):
             geometry_errors.append(page + ": clipped or covered label " + label.text)
     samples.append(row)
 
@@ -95,9 +99,10 @@ func field_position(s: Dictionary) -> Array:
 
 func field() -> bool:
     if not await wait_for(func(s):return s.get("canWaitAtInput",false),"settled field"): return false
-    var footer := view.find_child("ContextHint",true,false)
-    var adventure := footer.find_child("FieldMenuEntry",true,false)
-    measure("field", [footer,adventure], [adventure,footer.find_child("Help",true,false)])
+    var footer := host.find_child("ActionHintBar",true,false)
+    var adventure := footer.find_child("FieldMenuShortcut",true,false)
+    var binding := footer.find_child("FieldMenuEntry",true,false)
+    measure("field", [footer,adventure], [binding])
     for key in ["normal","hover","pressed","disabled"]:
         var style := menu_button.get_theme_stylebox(key) as StyleBoxFlat
         if not expect(style != null and style.border_width_left == 1,"Menu single outline in "+key): return false
@@ -148,8 +153,8 @@ func inspect_map() -> bool:
     for window in clients:
         if demo_case == "relative-inspection":
             if not await resize_geometry(window,"overview-"+str(window),[panel,footer]): return false
-            if not expect(is_equal_approx(panel.position.y,menu_button.get_global_rect().end.y+24),
-                "Map starts immediately below the Menu reservation"): return false
+            if not expect(is_equal_approx(panel.position.y, 32.0),
+                "Map starts at the top gameplay inset without top-right Menu tax"): return false
         else:
             root.size = window; await frames(6)
         measure("overview",[panel,footer],[panel.get_node("Legend"),hint])
@@ -262,10 +267,10 @@ func decision_placement(layout: Control) -> bool:
     samples.append({"label":"decision-anchors","area":str(region),"uiScale":scale,"actor":str(actor_cell),
         "card":str(card.get_global_rect()),"reader":state().menu.layout.reader,"boardExtent":str(view.get_node("MapViewport").size)})
     return expect(region.grow(1.0).encloses(card.get_global_rect()) and region.grow(1.0).encloses(detail.get_global_rect())
-        and is_equal_approx(card.position.y, area.position.y + 128) and is_equal_approx(detail.get_global_rect().end.y,region.end.y)
+        and is_equal_approx(card.position.y, area.position.y + 32) and is_equal_approx(detail.get_global_rect().end.y, area.end.y - 120)
         and not detail.get_global_rect().intersects(actor_cell.grow(16))
         and view.get_node("MapViewport").size == viewport.size and board().cellSize == 96,
-        "Decision stack fits the logical area and clears the actor; the board still fills the native viewport")
+        "Decision stack fits the logical area above ActionHintBar and clears the actor; the board still fills the native viewport")
 
 func relative_decision() -> bool:
     if not await enter_battle() or not await settled(): return false
@@ -320,8 +325,8 @@ func relative_inspection() -> bool:
     var baseline := card.get_global_rect()
     if not await resize_geometry(Vector2i(2560,1440),"wide-close-up",[card,target]): return false
     var wide := card.get_global_rect()
-    if not expect(wide.position.is_equal_approx(baseline.position) and is_equal_approx(wide.position.y, menu_button.get_global_rect().end.y + 24),
-        "Close-up card keeps its logical 1080p position below Menu at 2560x1440"): return false
+    if not expect(wide.position.is_equal_approx(baseline.position) and is_equal_approx(wide.position.y, 32.0),
+        "Close-up card keeps its logical 1080p top inset at 2560x1440"): return false
     if not await resize_geometry(Vector2i(1920,1080),"restored-close-up",[card,target]): return false
     return expect(card.get_global_rect() == baseline and state().scene.waitToken == token,
         "Close-up returns to its earlier rect and retains delivery token")

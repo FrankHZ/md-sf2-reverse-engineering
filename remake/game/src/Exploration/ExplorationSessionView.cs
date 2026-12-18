@@ -57,6 +57,11 @@ public sealed partial class ExplorationSessionView : Control
     private Action? _suspendEntryBattle;
     internal bool CanOpenHostMenu => _session?.Current.CanWaitAtInput == true && !PartyMenuOpen && !_battleMounted;
     internal bool PartyMenuOpen => _partyStatus?.Open == true || _fieldMenuActive;
+    internal void RefreshInputHints()
+    {
+        _partyStatus?.RefreshInputHints();
+        _mandatory?.RefreshInputHints();
+    }
     private Action? _releaseBattle;
     private ExplorationDialogueView _dialogueView = null!;
     private PartyStatusView _partyStatus = null!;
@@ -124,8 +129,7 @@ public sealed partial class ExplorationSessionView : Control
             return result;
         };
         ui.AddChild(_partyStatus);
-        _fieldMenu = new FieldMenuView { Name = "FieldMenu", Entry = _dialogueView.MenuEntry,
-            EntryBinding = _dialogueView.MenuBinding, EntryTitle = _dialogueView.MenuTitle }; ui.AddChild(_fieldMenu);
+        _fieldMenu = new FieldMenuView { Name = "FieldMenu" }; ui.AddChild(_fieldMenu);
         _guidance = new FieldGuidanceView { Name = "FieldGuidance" }; ui.AddChild(_guidance);
         // Member/preparation pages cover the root diamond and retain their existing consumers.
         ui.MoveChild(_partyStatus, -1);
@@ -249,6 +253,7 @@ public sealed partial class ExplorationSessionView : Control
     public override void _Process(double delta)
     {
         _choicePointer.ReleaseIfNeutral();
+        _worldPointer.ReleaseIfNeutral();
         if (_session is null) return;
         _input.AllowAcceleration(CanAccelerate);
         if (!IsVisibleInTree() || !CanProcess() || PresentationFailure is not null)
@@ -597,7 +602,7 @@ public sealed partial class ExplorationSessionView : Control
     }
 
     internal void InvalidateMenuPointers()
-    { _fieldMenu?.Suspend(); SuspendServices(); }
+    { _fieldMenu?.Suspend(); _worldPointer.Suspend(); _choicePointer.Suspend(); SuspendServices(); }
 
     private void RefreshViewport()
     {

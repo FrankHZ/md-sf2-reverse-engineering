@@ -73,7 +73,7 @@ func commands(menu: Dictionary, label: String, centered := true) -> void:
     var area_w := minf(1920.0, ui_size.x) if centered else ui_size.x
     var inset_x := (ui_size.x - area_w) / 2.0
     check(is_equal_approx(float(menu.rect.x), ui_size.x - inset_x - 32.0 - float(menu.rect.width))
-        and is_equal_approx(float(menu.rect.y), 128.0), label + " right service region")
+        and is_equal_approx(float(menu.rect.y), 32.0), label + " right service region")
     var y: float = -1
     for index in range(menu.list.rows.size()):
         var row: Dictionary = menu.list.rows[index]
@@ -370,28 +370,30 @@ func anchor_sample(label: String, caller: String) -> void:
     var ui_vp := Rect2(Vector2.ZERO, viewport.size / scale)
     var area_w := minf(1920.0, ui_vp.size.x)
     var area := Rect2((ui_vp.size.x - area_w) / 2.0, 0.0, area_w, ui_vp.size.y)
+    var bar := host.find_child("ActionHintBar",true,false) as Control
     var button := host.find_child("SystemMenuEntry",true,false) as Button
     var menu := button.get_global_rect()
-    var expected := Rect2(area.end.x-32.0-180.0,area.position.y+32.0,180.0,72.0)
+    var bar_rect := bar.get_global_rect()
     var id := root.get_window_id()
     var client := DisplayServer.window_get_size(id)
     var handle := DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE,id)
     var current := state()
     var panel := Rect2()
-    check(handle != 0 and client == root.size and menu.is_equal_approx(expected), label + " native client and logical Menu")
+    check(handle != 0 and client == root.size and bar.is_visible_in_tree()
+        and is_equal_approx(bar_rect.end.y,area.end.y-26.0) and bar_rect.grow(1.0).encloses(menu),
+        label + " native client and bottom-bar Menu")
     if caller == "adventure":
-        var footer := view.find_child("ContextHint",true,false) as Control
-        panel = footer.get_global_rect()
-        var entry := view.find_child("FieldMenuShortcut",true,false) as Control
-        check(entry.is_visible_in_tree() and panel.encloses(entry.get_global_rect())
-            and is_equal_approx(panel.end.y,area.end.y-32)
+        panel = bar_rect
+        var entry := host.find_child("FieldMenuShortcut",true,false) as Control
+        check(entry.is_visible_in_tree() and panel.grow(1.0).encloses(entry.get_global_rect())
+            and is_equal_approx(panel.end.y,area.end.y-26)
             and is_equal_approx(panel.get_center().x,ui_vp.get_center().x), label + " composite Adventure footer")
     else:
         var list: Dictionary = current.shop.services if caller == "shop" else current.fieldMenu.menu
         commands(list, label)
         panel = Rect2(list.rect.x,list.rect.y,list.rect.width,list.rect.height)
     var world: Dictionary = current.worldGeometry
-    check(ui_vp.grow(1.0).encloses(panel) and not panel.intersects(menu.grow_side(SIDE_BOTTOM,24))
+    check(ui_vp.grow(1.0).encloses(panel) and (caller == "adventure" or not panel.intersects(bar_rect))
         and world.cellSize == 96 and Vector2(world.cachedViewport.width,world.cachedViewport.height) == viewport.size,
         label + " clear panel and full world viewport")
     var runtime: Dictionary = JSON.parse_string(host.call("ReadEntryPreparationObservationJson"))
@@ -417,7 +419,7 @@ func anchor_resize(client: Vector2i, caller: String) -> void:
     anchor_sample(caller+"-settled", caller)
 
 func held_menu_resize(client: Vector2i, caller: String) -> void:
-    var button := host.get_node("HostUi/Content/SystemMenuEntry") as Button
+    var button := host.find_child("SystemMenuEntry",true,false) as Button
     for pressed in [true,false]:
         if not pressed: await anchor_resize(client,caller)
         var point := root.get_final_transform() * (button.get_global_rect().get_center() * ui_scale_for(root.get_visible_rect()))
@@ -434,7 +436,7 @@ func relative_anchors() -> void:
     await held_menu_resize(Vector2i(2560,900),"adventure")
     check(root.get_visible_rect() == viewport and root.get_final_transform().origin.x == 480,
         "Only the letterbox offset changes on the wider fitted client")
-    var entry := view.find_child("FieldMenuShortcut",true,false) as Control
+    var entry := host.find_child("FieldMenuShortcut",true,false) as Control
     var box := entry.get_global_rect()
     var hit := root.get_final_transform() * (box.get_center() * ui_scale_for(root.get_visible_rect()))
     await click({"x":hit.x,"y":hit.y,"width":0,"height":0})
@@ -454,9 +456,10 @@ func relative_anchors() -> void:
     if not await open_service("ShopWait"): return
     var original := state()
     await anchor_resize(Vector2i(3560,2089),"shop")
-    var button := host.get_node("HostUi/Content/SystemMenuEntry") as Button
+    var bar := host.find_child("ActionHintBar",true,false) as Control
+    var button := host.find_child("SystemMenuEntry",true,false) as Button
     var inside_point := button.get_global_rect().get_center()
-    var outside_point := Vector2(button.get_global_rect().end.x+2, inside_point.y)
+    var outside_point := Vector2(inside_point.x, bar.get_global_rect().position.y - 4)
     await click_client_row({"x":outside_point.x,"y":outside_point.y,"width":0,"height":0})
     check(host.find_child("SystemMenuView",true,false) == null,"Outside shifted Menu cannot cover the Shop")
     await held_menu_resize(Vector2i(2560,1440),"shop")
@@ -503,7 +506,7 @@ func relative_shop_return(original: Dictionary) -> void:
         and DisplayServer.window_get_size(id).x >= 1600 and DisplayServer.window_get_size(id).y >= 900,
         "Native Shop root is mounted and input is released"): return
 
-    var button := host.get_node("HostUi/Content/SystemMenuEntry") as Button
+    var button := host.find_child("SystemMenuEntry",true,false) as Button
     var inside_point := button.get_global_rect().get_center()
     await click_client_row({"x":inside_point.x,"y":inside_point.y,"width":0,"height":0})
     var covered := shop_checkpoint("system-covers-shop")

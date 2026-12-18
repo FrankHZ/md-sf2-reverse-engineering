@@ -140,6 +140,19 @@ internal static partial class GameText
         Arguments.Add("item-description.self", 1);
         Arguments.Add("item-description.self-level", 0);
         Arguments.Add("item-description.self-mp", 0);
+        foreach (string key in new[]
+        {
+            "input.badge.arrows", "input.badge.pad-move", "input.badge.left-click", "input.badge.right-click",
+            "actionbar.move", "actionbar.select", "actionbar.confirm", "actionbar.back",
+            "actionbar.talk", "actionbar.caravan", "actionbar.search", "actionbar.continue",
+            "actionbar.reveal", "actionbar.more", "actionbar.skip", "actionbar.no",
+            "actionbar.accelerate", "actionbar.battle-stop", "actionbar.battle-inspect",
+            "actionbar.battle-return-move", "actionbar.battle-target", "actionbar.battle-execute",
+            "actionbar.battle-map", "actionbar.battle-details", "actionbar.battle-return",
+            "actionbar.member-pane", "actionbar.member-switch",
+        })
+            Arguments.Add(key, 0);
+        Arguments.Add("actionbar.member-browse", 1);
     }
 
     private static Candidate? _current;

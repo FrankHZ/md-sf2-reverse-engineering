@@ -17,6 +17,7 @@ internal sealed partial class MandatoryItemReceiptView : Control
     private GameInput _input = null!;
     private Func<SessionCommand, long, SessionResult> _submit = null!;
     private MandatoryItemWait? _wait;
+    private bool _emptyPack;
     private long _revision;
     private object? _source;
     private string? _error;
@@ -82,6 +83,17 @@ internal sealed partial class MandatoryItemReceiptView : Control
         string unavailable = GameText.Get("party.value-unavailable");
         _page.PresentRecords(selected?.Carried.Kills?.ToString() ?? unavailable,
             selected?.Carried.Defeats?.ToString() ?? unavailable, session.Current.Exploration!.Party.Gold?.ToString() ?? unavailable);
+        _emptyPack = wait.Phase == MandatoryItemPhase.Slot && selected?.Inventory.All(slot => slot.Empty == true) == true;
+        PresentFooter(wait, input);
+    }
+
+    internal void RefreshInputHints()
+    {
+        if (IsVisibleInTree() && _wait is { } wait && _input is not null) PresentFooter(wait, _input);
+    }
+
+    private void PresentFooter(MandatoryItemWait wait, GameInput input)
+    {
         string hint = wait.Phase == MandatoryItemPhase.Result
             ? input.CompactHint(GameAction.Confirm) + ": " + GameText.Get("shop.continue")
             : GameText.Get("shop.hint", input.CompactHint(GameAction.Up), input.CompactHint(GameAction.Down),
@@ -89,11 +101,17 @@ internal sealed partial class MandatoryItemReceiptView : Control
                 + " · " + input.CompactHint(GameAction.Target) + ": " + _page.FocusLabel
                 + " · " + input.CompactHint(GameAction.Left) + "/" + input.CompactHint(GameAction.Right)
                 + ": " + GameText.Get("party.member");
-        if (wait.Phase == MandatoryItemPhase.Slot && selected?.Inventory.All(slot => slot.Empty == true) == true)
-            hint = GameText.Get("caravan.items.result.empty-pack") + "\n" + hint;
-        if (_error is not null) hint = _error + "\n" + hint;
-        _page.PresentFooter(hint, wait.Phase == MandatoryItemPhase.Result ? "" : GameText.Get("shop.back"),
-            GameText.Get(wait.Phase == MandatoryItemPhase.Result ? "shop.continue" : "shop.confirm"));
+        List<string> notices = [];
+        if (_emptyPack)
+        {
+            string empty = GameText.Get("caravan.items.result.empty-pack");
+            hint = empty + "\n" + hint;
+            notices.Add(empty);
+        }
+        if (_error is not null) { hint = _error + "\n" + hint; notices.Add(_error); }
+        _page.PresentFooter(hint, input, wait.Phase == MandatoryItemPhase.Result ? "" : GameText.Get("shop.back"),
+            GameText.Get(wait.Phase == MandatoryItemPhase.Result ? "shop.continue" : "shop.confirm"),
+            notices.Count > 0 ? string.Join("\n", notices) : null);
     }
 
     private string ItemName(byte item) => DisplayNames.Item(item, CaravanDepotQuery.Name(_session.Definition, item));

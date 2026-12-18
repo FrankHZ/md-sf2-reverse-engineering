@@ -65,13 +65,14 @@ internal sealed partial class SystemMenuView : Control
     }
     public override void _ExitTree() => GetWindow().SizeChanged -= SuspendPointer;
     private void OnResized() => Arrange();
-    private void Arrange(bool forceScrollHint = false)
+    private void Arrange(bool forceScrollHint = false, bool suspendPointer = true)
     {
         if (_arranging) return;
         _arranging = true;
         try
         {
-            _interaction.Suspend();
+            var previousBounds = _shell.Panel.GetGlobalRect();
+            if (suspendPointer) _interaction.Suspend();
             var bounds = _shell.FitCentered(Size, MaxPanelWidth, MaxPanelHeight, fixedHeight: false);
             float width = bounds.X, maxHeight = bounds.Y;
             var frame = _shell.Panel.GetThemeStylebox("panel").GetMinimumSize() + new Vector2(ContentMarginX * 2, ContentMarginY * 2);
@@ -95,6 +96,8 @@ internal sealed partial class SystemMenuView : Control
             }
             float scrollHeight = overflow ? MathF.Floor(maxScroll) : MathF.Ceiling(rowsHeight);
             _scroll.CustomMinimumSize = new(0, Math.Min(scrollHeight, MathF.Floor(maxScroll)));
+            if (!suspendPointer && previousBounds.HasArea() && !_shell.Panel.GetGlobalRect().IsEqualApprox(previousBounds))
+                _interaction.Suspend();
         }
         finally { _arranging = false; }
     }
@@ -135,13 +138,20 @@ internal sealed partial class SystemMenuView : Control
         if (targeting.Error != "enemy-targeting-unavailable" || targeting is { ThisBattle: not null, NextBattle: null })
             strategy.Text += "\n" + GameText.StrategySummary(targeting.ThisBattle, targeting.NextBattle);
         if (targeting.Error is { } reason) strategy.Text += "\n" + GameText.StrategyError(reason);
-        RefreshInputHints();
+        UpdateNotice();
+        Arrange();
         Select(_selected);
     }
     internal void RefreshInputHints()
     {
+        string previousNotice = _notice.Text;
+        bool previousNoticeVisible = _notice.Visible;
+        string previousHint = _hint.Text;
         UpdateNotice();
-        Arrange();
+        SetHintText(includeScrollHint: _showingScrollHint);
+        if (_notice.Text != previousNotice || _notice.Visible != previousNoticeVisible ||
+            _hint.Text != previousHint || _shell.Panel.Size == Vector2.Zero)
+            Arrange(suspendPointer: false);
     }
     private void UpdateNotice()
     {

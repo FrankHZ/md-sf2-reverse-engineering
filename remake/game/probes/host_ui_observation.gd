@@ -832,11 +832,13 @@ func system_preview_controls(picture: Control, locale: String) -> void:
 
 func preview_dock(panel: Dictionary, label: String) -> void:
     var viewport := host.get_viewport().get_visible_rect()
+    var bar := find("ActionHintBar") as Control
     var entry := find("SystemMenuEntry") as Control
     var box := Rect2(panel.x,panel.y,panel.width,panel.height)
-    check(viewport.size == Vector2(1920,1080) and entry.get_global_rect() == Rect2(1708,32,180,72)
-        and box.position == Vector2(1328,128) and viewport.grow(-32).encloses(box),
-        label+" retains the 1080p Menu and service anchors")
+    check(viewport.size == Vector2(1920,1080) and bar != null and bar.get_global_rect().end.y == 1054
+        and bar.get_global_rect().grow(1).encloses(entry.get_global_rect())
+        and box.position == Vector2(1328,32) and viewport.grow(-32).encloses(box) and not box.intersects(bar.get_global_rect()),
+        label+" retains the 1080p bottom Menu and service anchors")
     samples.append({"label":label,"viewport":rect(viewport),"menu":rect(entry.get_global_rect()),"panel":rect(box)})
 
 func relative_preview(demo: Node, picture: Control) -> void:
@@ -847,9 +849,9 @@ func relative_preview(demo: Node, picture: Control) -> void:
     preview_dock(state().fieldMenu.menu.rect,"F7 field root")
     await key(KEY_X)
     var entry := find("FieldMenuShortcut") as Control
-    var footer := find("ContextHint") as Control
+    var footer := find("ActionHintBar") as Control
     check(entry.is_visible_in_tree() and footer.get_global_rect().encloses(entry.get_global_rect())
-        and footer.get_global_rect().end.y == 1048, "F7 Adventure stays in the composite reference footer")
+        and footer.get_global_rect().end.y == 1054, "F7 Adventure stays in the composite reference footer")
     await system_preview_pointer(picture, entry.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
     check(state().fieldMenu.visible, "F7 mapped pointer reaches Adventure")
     await key(KEY_X)

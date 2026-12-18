@@ -149,7 +149,8 @@ public sealed partial class BattleSessionView : Control
     {
         _map.SelectTerrain(_input.Settings.GraphicsMode);
         _scene.PublishGraphics();
-        // Inspection refreshes through RefreshInputHints. Playback retains its wait token.
+        if (_inspection.Active) _inspection.RefreshLayout();
+        // Playback retains its wait token.
         if (_result is not null && _startupFailure is null && !_inspection.Active) Present();
     }
 
@@ -186,7 +187,7 @@ public sealed partial class BattleSessionView : Control
         _map.Size = worldSize;
         InvalidateViewportPointers();
         _menu?.Arrange(uiSize);
-        _inspection?.RefreshInputHints();
+        _inspection?.RefreshLayout();
         _scene?.RefreshGeometry();
         _hud.Arrange();
         if (_feedback?.IsVisibleInTree() == true) _feedback.Arrange(uiSize);
@@ -437,7 +438,7 @@ public sealed partial class BattleSessionView : Control
         else if (_inspection.Active)
         {
             _inspection.Show();
-            _inspection.RefreshInputHints();
+            _inspection.RefreshLayout();
         }
         else Present(refreshPlayback: false);
     }
@@ -658,5 +659,85 @@ public sealed partial class BattleSessionView : Control
             hud = BattleMapViewport.Rectangle(_hud.GetGlobalRect()), hudPanel = _hud.Observe(),
             previewRect = _map.PreviewRectangle, previewInsideMap = _map.PreviewInsideMap, zoom = _map.Zoom,
         };
+    }
+
+    internal UI.ActionHintSpec ReadActionHintSpec(Action showSystemMenu, bool menuEnabled)
+    {
+        if (_session is null || _input is null || !IsVisibleInTree() || _startupFailure is not null)
+            return new(false, [], MenuAction: new("", "", false, false, null));
+        if (NativeMembers is not null)
+            return new(false, [], MenuAction: new(_input.MenuBadge(), GameText.Get("system.entry"), false, false, null));
+
+        var menu = new UI.ActionBarButtonSpec(_input.MenuBadge(), GameText.Get("system.entry"),
+            Visible: true, Enabled: menuEnabled, OnPressed: showSystemMenu);
+        List<UI.ActionHintItem> items = [];
+
+        if (_inspection.Active)
+        {
+            switch (_inspection.Page)
+            {
+                case "Cursor":
+                    items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.move")));
+                    items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.battle-details")));
+                    items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.battle-return")));
+                    break;
+                case "Full":
+                    items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
+                    break;
+                case "Options":
+                    items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.select")));
+                    items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
+                    items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
+                    break;
+                case "Map":
+                    items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.battle-map")));
+                    items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
+                    break;
+            }
+        }
+        else if (_story.Visible)
+        {
+            items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.continue")));
+            if (_story.CanRequestSkip)
+                items.Add(new(_input.CancelBadge(gameplayEntry: true), GameText.Get("actionbar.skip")));
+        }
+        else if (_decision is { Visible: true } decision)
+        {
+            if (decision.Moving)
+            {
+                items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.move")));
+                items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.battle-stop")));
+                items.Add(new(_input.CancelBadge(gameplayEntry: true), GameText.Get("actionbar.battle-inspect")));
+            }
+            else if (decision.Page == BattleDecisionPage.Main)
+            {
+                items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.select")));
+                items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
+                items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.battle-return-move")));
+            }
+            else if (decision.IsList)
+            {
+                items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.select")));
+                items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
+                items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
+            }
+            else if (decision.Targeting)
+            {
+                items.Add(new(_input.MoveBadge(), GameText.Get("actionbar.battle-target")));
+                items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.battle-execute")));
+                items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
+            }
+            else if (decision.Page == BattleDecisionPage.Commit)
+            {
+                items.Add(new(_input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
+                items.Add(new(_input.CancelBadge(), GameText.Get("actionbar.back")));
+            }
+        }
+        else if (CanAccelerate)
+        {
+            items.Add(new(_input.ActionBadge(GameAction.Accelerate), GameText.Get("actionbar.accelerate")));
+        }
+
+        return new(true, items, MenuAction: menu);
     }
 }

@@ -17,7 +17,7 @@ public sealed partial class GameRoot
     private bool _battleSettings;
 
     public string ReadSettingsHostObservationJson() => System.Text.Json.JsonSerializer.Serialize(new
-    { applied = _input?.Settings, hints = _input?.ObserveHints(), acceleration = _input?.ObserveAccelerationState(), releaseBarrier = _releaseBarrier, remapRelease = _settingsRelease?.AsText(),
+    { applied = _input?.Settings, hints = _input?.ObserveHints(), actionBar = _actionBar?.Observe(), acceleration = _input?.ObserveAccelerationState(), releaseBarrier = _releaseBarrier, remapRelease = _settingsRelease?.AsText(),
         remapDevice = _settingsRelease?.Device, held = _input?.GameplayHeld, localization = GameText.Observe() });
 
     private void HandleSettingsAction(GameAction action, InputEvent input)
@@ -115,6 +115,8 @@ public sealed partial class GameRoot
         _systemMenu?.RefreshInputHints(); _settings?.RefreshInputHints();
         _windowRecovery?.RefreshInputHints(); _windowQuit?.RefreshInputHints();
         RefreshPersistentMenuHint();
+        RefreshActionBar();
+        _exploration?.RefreshInputHints();
         _battle?.RefreshInputHints();
     }
 

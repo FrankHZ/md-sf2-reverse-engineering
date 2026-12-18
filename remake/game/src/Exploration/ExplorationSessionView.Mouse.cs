@@ -9,6 +9,7 @@ public sealed partial class ExplorationSessionView
 {
     internal UI.MemberPageView? NativeMembers => _mandatory?.NativeMembers ?? _partyStatus?.NativeMembers;
     private readonly MenuPointer _choicePointer = new();
+    private readonly MenuPointer _worldPointer = new();
     private WaitToken? _pointerChoice;
     private bool ChoiceButtonsHeld => GetWindow().HasFocus() && (_input.GameplayHeld || Godot.Input.IsMouseButtonPressed(MouseButton.Left) ||
         Godot.Input.IsMouseButtonPressed(MouseButton.Right));
@@ -27,6 +28,7 @@ public sealed partial class ExplorationSessionView
     {
         if (ServiceActive)
         {
+            _worldPointer.Suspend();
             if (_handedOff || _battleHandoffPending || _skipRequiresRelease || !GetWindow().HasFocus() ||
                 !CanProcess() || !IsVisibleInTree() || PresentationFailure is not null)
             { SuspendServices(); return; }
@@ -36,15 +38,52 @@ public sealed partial class ExplorationSessionView
             else if (_session.Current.Story.Wait is CaravanWait) _caravan.HandlePointer(input);
             else _church.HandlePointer(input); return;
         }
-        if (_partyStatus.Open) { _partyStatus.HandlePointer(input); return; }
+        if (_partyStatus.Open) { _worldPointer.Suspend(); _partyStatus.HandlePointer(input); return; }
         if (_session is null || _handedOff || _battleHandoffPending || _skipRequiresRelease ||
             !GetWindow().HasFocus() || !CanProcess() || !IsVisibleInTree() || PresentationFailure is not null ||
             _partyStatus.Open)
-        { _choicePointer.Suspend(); return; }
+        { _choicePointer.Suspend(); _worldPointer.Suspend(); return; }
+        bool menuWasOpen = _fieldMenuActive;
         _fieldMenu.HandlePointer(input);
-        if (_fieldMenuActive) { Present(); return; }
+        if (menuWasOpen || _fieldMenuActive) { _worldPointer.Suspend(); Present(); return; }
         if (_session.Current.Story.Wait is not (FieldSearchWait or ChoiceWait))
-        { _choicePointer.Suspend(); return; }
+        {
+            _choicePointer.Suspend();
+            if (input is not InputEventMouseButton worldButton ||
+                worldButton.ButtonIndex is not (MouseButton.Left or MouseButton.Right))
+                return;
+            var area = UI.PresentationCanvas.UiRect(this);
+            if (_dialogueView.Panel.IsVisibleInTree())
+            {
+                bool skip = worldButton.ButtonIndex == MouseButton.Right &&
+                    (CanRequestDialogueSkip || BattleEntrySkip.Eligible(_session.Current));
+                string? dlgId = worldButton.ButtonIndex == MouseButton.Left ? "confirm" : skip ? "skip" : null;
+                object dlgBoundary = (_session.Current.SessionId, _session.Current.Story.Wait?.Token, true);
+                if (_worldPointer.Read(worldButton, dlgId, area, dlgBoundary) is { } dlgAction)
+                    HandleAction(dlgAction == "skip" ? GameAction.Cancel : GameAction.Confirm);
+                return;
+            }
+            if (_session.Current.CanWaitAtInput && _session.Current.Story.Wait is null)
+            {
+                string? fieldId = worldButton.ButtonIndex == MouseButton.Right && CanOpenFieldMenu
+                    ? "field-menu"
+                    : worldButton.ButtonIndex == MouseButton.Left &&
+                        (_session.QueryExplorationInteraction() is not null || _session.CanSearch)
+                        ? "interact" : null;
+                // WaitAtInput ticks increment Revision while standing still; key the free-walk gesture on map/player state.
+                var exploration = _session.Current.Exploration;
+                var leader = exploration?.AllEntities.Count > 0 ? exploration.AllEntities[0] : null;
+                object fieldBoundary = (_session.Current.SessionId, exploration?.Map,
+                    leader?.Motion.X, leader?.Motion.Y, leader?.Motion.Facing, _fieldMenuActive, CanOpenFieldMenu);
+                if (_worldPointer.Read(worldButton, fieldId, area, fieldBoundary) is { } fieldAction)
+                {
+                    if (fieldAction == "field-menu") BeginFieldMenu();
+                    else HandleAction(GameAction.Confirm);
+                }
+            }
+            return;
+        }
+        _worldPointer.Suspend();
         _movementHold.Clear(_input); CancelFieldWait();
         if (_session.Current.Story.Wait is FieldSearchWait search)
         {
