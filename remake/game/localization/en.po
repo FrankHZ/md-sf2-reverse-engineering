@@ -1085,6 +1085,18 @@ msgstr "Acting"
 msgid "battle.target"
 msgstr "Target"
 
+msgid "trial.invitation"
+msgstr "Fairy Woods time trial\nBest time  {0}"
+
+msgid "trial.result"
+msgstr "Time  {0}\nBest time  {1}"
+
+msgid "trial.record"
+msgstr "Time  {0}\nNew best time!"
+
+msgid "trial.unranked"
+msgstr "Challenge complete!\nNo time recorded."
+
 msgid "battle.context"
 msgstr "Round {0}"
 

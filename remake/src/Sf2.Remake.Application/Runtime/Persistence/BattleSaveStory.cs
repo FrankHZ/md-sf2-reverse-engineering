@@ -59,13 +59,15 @@ internal static class BattleSaveStory
             new(music.Map.Value, music.Area, music.Cue, Array.AsReadOnly(music.Previous.ToArray())),
             new(player.Player.Value, player.Speed, Array.AsReadOnly((player.RetainedAllies ?? []).Select(BattleContinuationValues.Carried).ToArray()),
                 player.RetainedEnemy143?.Save(player.NextEnemyTargeting), player.NextEnemyTargeting),
-            SavedRaft.Capture(story.Raft));
+            SavedRaft.Capture(story.Raft), story.FairyWoods.BestSeconds, story.FairyWoods.Steps);
     }
 
     internal static StoryState Build(ScenarioDefinition definition, BattleSaveData data, EngineBattleState battle)
     {
         var value = data.Story;
         var route = Route(definition, data);
+        Require(value.FairyWoodsBest is not < 0 && (value.FairyWoodsSteps is null ||
+            value.FairyWoodsSteps >= 0 && route.Encounter == FairyWoodsTrial.Encounter), "fairy-woods");
         Require(value.Flags.Count <= 65536 && value.Flags.All(f => f is >= 0 and <= 65535) &&
             value.Flags.Distinct().Count() == value.Flags.Count && !value.Flags.Contains(88), "flags");
         Require(value.TextCursor is >= 0 and <= 65535 && value.TextSettings is { MessageSpeed: <= 3, ViewSpeed: 0 } &&
@@ -132,7 +134,7 @@ internal static class BattleSaveStory
                 Array.AsReadOnly(retained.Select(BattleContinuationValues.Carried).ToArray()), value.Player.RetainedEnemy143 is { } enemy
                     ? RetainedEnemySlot.Restore(enemy, definition.Encounters) : null, value.Player.NextEnemyTargeting),
             saveAnchor: value.SaveAnchor, names: value.Names,
-            raft: value.Raft?.Restore(world));
+            raft: value.Raft?.Restore(world), fairyWoods: new(value.FairyWoodsSteps, value.FairyWoodsBest));
     }
 
     private static void RequireReturnPlayer(ExplorationDefinition world, MapId destination, string player)

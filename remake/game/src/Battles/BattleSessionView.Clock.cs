@@ -153,6 +153,12 @@ public sealed partial class BattleSessionView
             var boundary = PacingBoundary();
             if (!PacingReady || ReadingBoundary) { _pacingDebt = 0; break; }
             _pacingSteps++; serviced++;
+            if (!_inputSuspended && !_hostCovered && _session.Current.Story.FairyWoods.Seconds is int seconds)
+            {
+                _session.AdvanceFairyWoodsClock();
+                if (_menu.Visible && _session.Current.Story.FairyWoods.Seconds != seconds)
+                    _menu.ShowRound(_session.Current);
+            }
             if (ConsumePacing() is { } command)
             {
                 bool playerStep = _session.Current.BattleMovement?.Purpose == BattleMovementPurpose.Player;

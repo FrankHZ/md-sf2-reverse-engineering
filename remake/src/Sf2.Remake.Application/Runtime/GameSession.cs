@@ -70,6 +70,14 @@ public sealed class GameSession
 
     public EnemyTargetingSelection QueryEnemyTargeting() => EnemyTargetingCommand.Query(Current, Rules);
 
+    // One serviced battle pacing step. Never invalidate a selection or a pending command.
+    public void AdvanceFairyWoodsClock()
+    {
+        if (Current is { Active: ActiveBattle { Battle.Definition.Encounter: FairyWoodsTrial.Encounter },
+            Story.FairyWoods.Steps: int steps } && steps < int.MaxValue)
+            _current = Current.WithStory(Current.Story.AdvanceTrial(steps + 1));
+    }
+
     public BattleSaveAvailability QueryBattleSave(ObserveBattleMusic? observedMusic = null) =>
         BattleSave.Query(Definition, Current, Rules, observedMusic);
     public BattleSaveCapture CaptureBattleSave(Guid session, long revision) => BattleSave.Capture(Definition, Current, Rules, session, revision);

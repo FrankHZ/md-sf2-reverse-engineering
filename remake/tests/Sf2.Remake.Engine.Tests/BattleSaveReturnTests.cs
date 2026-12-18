@@ -53,10 +53,14 @@ public sealed class BattleSaveReturnTests
     [InlineData(BattleOutcomeKind.Victory, false)] [InlineData(BattleOutcomeKind.Defeat, false)] [InlineData(BattleOutcomeKind.Retreat, false)]
     [InlineData(BattleOutcomeKind.Victory, true)] [InlineData(BattleOutcomeKind.Defeat, true)] [InlineData(BattleOutcomeKind.Retreat, true)]
     [InlineData(BattleOutcomeKind.Victory, false, false, true)]
+    [InlineData(BattleOutcomeKind.Victory, false, false, false, true)]
+    [InlineData(BattleOutcomeKind.Defeat, false, false, false, true)]
+    [InlineData(BattleOutcomeKind.Retreat, false, false, false, true)]
     public void LegalEndingRetainsReturnRegistersPartyAndReusableFieldSave(BattleOutcomeKind kind, bool authoredPlayer,
-        bool parked = false, bool cursed = false)
+        bool parked = false, bool cursed = false, bool trial = false)
     {
-        var (basis, original) = BattleSaveFixture.Create(main: cursed ? 0x1000ABCDu : 0x1234ABCDu);
+        var (basis, original) = BattleSaveFixture.Create(main: cursed ? 0x1000ABCDu : 0x1234ABCDu,
+            encounterId: trial ? "battle-44" : "battle01");
         var encounter = original.Battle.Definition.WithOutcome(original.Battle.Definition.Outcome!, retreatItems: [new(115, "Angel Wing")]);
         var world = basis.Exploration!;
         var sprites = new[] { 0, 1, 2, RaftRuntime.Sprite }.ToDictionary(sprite => sprite,
@@ -86,7 +90,7 @@ public sealed class BattleSaveReturnTests
         var stock = new DepotStacks([new(0, 2), new(19, 1), new(275, 3)]);
         var battle = new EngineBattleState(encounter, actors, b.MainSeed, b.ThinkingSeed, b.Round, b.Queue, b.Cursor, b.Gold,
             b.StartPolicy, b.Regions, itemCustody: b.ItemCustody!.WithDepot(stock).WithMithrilOrders(new([69, 0, 69, 0])), deathCredit: b.DeathCredit);
-        var story = original.Story;
+        var story = trial ? original.Story.Copy(null, fairyWoods: new(119, 10)) : original.Story;
         RaftBerth? berth = null;
         if (kind == BattleOutcomeKind.Victory)
         {
@@ -103,9 +107,31 @@ public sealed class BattleSaveReturnTests
         var record = OpeningSaveJson.ReadRecord(bytes, 1);
         var restored = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, record, RuleCompositions.Sf2())).Session;
         BattleSaveFixture.EqualBattle(live.Battle, restored.Current.Battle);
+        if (trial)
+        {
+            Assert.Equal(19, record.FormatVersion);
+            var before = restored.Current;
+            Assert.Equal(new FairyWoodsTrial(119, 10), before.Story.FairyWoods);
+            restored.AdvanceFairyWoodsClock();
+            Assert.Equal(2, restored.Current.Story.FairyWoods.Seconds);
+            Assert.Equal(1, before.Story.FairyWoods.Seconds);
+            Assert.Equal(before.Revision, restored.Current.Revision);
+            Assert.Same(before.Selection, restored.Current.Selection);
+        }
         var control = End(definition, live, kind);
         var resumed = End(definition, restored.Current, kind);
         Assert.True(control.CanWaitAtInput); Assert.True(resumed.CanWaitAtInput);
+        if (trial)
+        {
+            var expectedTrial = kind == BattleOutcomeKind.Victory ? new FairyWoodsTrial(null, 2, 2, true) : new(BestSeconds: 10);
+            Assert.Equal(expectedTrial, resumed.Story.FairyWoods);
+            var snapshot = SettledFieldSnapshotTests.Capture(definition, resumed);
+            var fieldRecord = new FieldSnapshotRecord(1, 1, DateTimeOffset.UnixEpoch, new(snapshot));
+            Assert.Equal(18, fieldRecord.FormatVersion);
+            var read = OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(fieldRecord), 1);
+            var session = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(definition, read, RuleCompositions.Sf2())).Session;
+            Assert.Equal(new FairyWoodsTrial(BestSeconds: expectedTrial.BestSeconds), session.Current.Story.FairyWoods);
+        }
         Assert.Equal(berth, resumed.Story.Raft);
         Assert.Equal(stock, resumed.Exploration!.Party.ItemCustody!.Depot);
         Assert.Equal(battle.ItemCustody!.MithrilOrders, resumed.Exploration.Party.ItemCustody.MithrilOrders);

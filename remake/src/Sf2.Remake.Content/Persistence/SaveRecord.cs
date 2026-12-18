@@ -26,7 +26,9 @@ public sealed record FieldSnapshotRecord(int Slot, long Sequence, DateTimeOffset
     public const int TargetingVersion = 11;
     public const int DifficultyVersion = 14;
     public const int MithrilVersion = 16;
+    public const int FairyWoodsVersion = 18;
     private static int VersionFor(FieldSnapshotData data) =>
+        data.Snapshot.Registers.FairyWoodsBest.HasValue ? FairyWoodsVersion :
         !data.Snapshot.Party.MithrilOrders.IsEmpty ? MithrilVersion : data.Snapshot.Party.EnemyTargeting switch
         {
             EnemyTargeting.Normal => CurrentVersion, EnemyTargeting.Focused => TargetingVersion, _ => DifficultyVersion,
@@ -41,7 +43,10 @@ public sealed record BattleSaveRecord(int Slot, long Sequence, DateTimeOffset Sa
     public const int TargetingVersion = 12;
     public const int DifficultyVersion = 15;
     public const int MithrilVersion = 17;
-    private static int VersionFor(BattleSaveData data) => !data.Battle.Custody.MithrilOrders.IsEmpty ? MithrilVersion :
+    public const int FairyWoodsVersion = 19;
+    private static int VersionFor(BattleSaveData data) =>
+        data.Story.FairyWoodsBest.HasValue || data.Story.FairyWoodsSteps.HasValue ? FairyWoodsVersion :
+        !data.Battle.Custody.MithrilOrders.IsEmpty ? MithrilVersion :
         (data.Battle.Options.EnemyTargeting, data.Story.Player.NextEnemyTargeting) switch
         {
             (EnemyTargeting.Normal, EnemyTargeting.Normal) => CurrentVersion,

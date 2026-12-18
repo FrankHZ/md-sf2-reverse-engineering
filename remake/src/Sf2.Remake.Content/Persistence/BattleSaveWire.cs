@@ -67,7 +67,9 @@ internal static class BattleSaveWire
         string EgressMap, int TextCursor, ExplorationTextSettings TextSettings, Display Display, Text LogicalText,
         View LogicalView, Presence<string> Speaker, Presence<bool> EntityServices, bool WindowFixPending,
         Presence<Anchor> SaveAnchor, SavedBattleMusic Music, Player Player,
-        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SavedRaft? Raft = null);
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SavedRaft? Raft = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? FairyWoodsBest = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? FairyWoodsSteps = null);
 
     internal static Record Encode(BattleSaveRecord record) => new(record.FormatVersion, record.Slot, record.Sequence, record.SavedAt,
         "battle-player-input", new(record.Data.Compatibility, record.Data.BattleRecipeRevision, record.Data.Route,
@@ -87,7 +89,7 @@ internal static class BattleSaveWire
         bool timed = record.Data.Battle.Actors.Any(a => (a.Status & BattleStatCounters.Mask) != 0 || a.LastRefreshCounters.HasValue);
         if (record.FormatVersion is 2 or 4 or 5 && timed != (record.FormatVersion == 5) ||
             (record.FormatVersion is 5 or 7 or BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion or
-                BattleSaveRecord.DifficultyVersion or BattleSaveRecord.MithrilVersion) != record.Data.HasClassTerms.HasValue ||
+                BattleSaveRecord.DifficultyVersion or BattleSaveRecord.MithrilVersion or BattleSaveRecord.FairyWoodsVersion) != record.Data.HasClassTerms.HasValue ||
             record.Data.Battle.Actors.Any(a => !BattleStatCounters.ValidSavedOperand(a.Status, a.LastRefreshCounters)))
             throw new SaveFormatException("save-battle-stat-counters");
         if ((record.FormatVersion == 7 || record.Data.LayoutWords is not null) &&
@@ -99,7 +101,7 @@ internal static class BattleSaveWire
             throw new SaveFormatException("save-battle-class");
         var depot = record.Data.Battle.Custody.Depot;
         if (depot is null && record.FormatVersion is BattleSaveRecord.CurrentVersion or BattleSaveRecord.TargetingVersion or
-                BattleSaveRecord.DifficultyVersion or BattleSaveRecord.MithrilVersion)
+                BattleSaveRecord.DifficultyVersion or BattleSaveRecord.MithrilVersion or BattleSaveRecord.FairyWoodsVersion)
             throw new SaveFormatException("save-battle-custody");
         return new(record.Slot, record.Sequence, record.SavedAt, new BattleSaveData(record.Data.Compatibility,
             record.Data.BattleRecipeRevision, record.Data.Route, Decode(record.Data.Battle, depot ?? new SavedDepot.Legacy([])),
@@ -169,7 +171,7 @@ internal static class BattleSaveWire
             Optional(a.Exp), Optional(a.Kills), Optional(a.Defeats), a.Status, Optional(a.PositionOverride, p => p),
             Optional(a.Progress, p => Encode(p, classes)), Optional(a.SourceLoadout, Encode), Optional(a.ActivationWord), Optional(a.Initialized),
             a.Absent, a.RetainDeadPosition)).ToArray(), s.Player.RetainedEnemy143,
-            targeting ? s.Player.NextEnemyTargeting : null), s.Raft);
+            targeting ? s.Player.NextEnemyTargeting : null), s.Raft, s.FairyWoodsBest, s.FairyWoodsSteps);
     private static SavedBattleStory Decode(Story s) => new(s.Flags, s.Names, s.StepCounter, s.EgressMap, s.TextCursor,
         s.TextSettings, new(s.Display.Period, new(s.Display.Base.Color2, s.Display.Base.Color3),
             new(s.Display.Current.Color2, s.Display.Current.Color3), s.Display.Visibility),
@@ -184,7 +186,7 @@ internal static class BattleSaveWire
             Value(a.Exp), Value(a.Kills), Value(a.Defeats), a.Status, Value(a.PositionOverride, p => p),
             Value(a.Progress, Decode), Value(a.SourceLoadout, Decode), Value(a.ActivationWord), Value(a.Initialized),
             a.Absent, a.RetainDeadPosition)).ToArray(), s.Player.RetainedEnemy143,
-            s.Player.NextEnemyTargeting ?? EnemyTargeting.Normal), s.Raft);
+            s.Player.NextEnemyTargeting ?? EnemyTargeting.Normal), s.Raft, s.FairyWoodsBest, s.FairyWoodsSteps);
 }
 
 // Every absence is explicit: {"present":false} or {"present":true,"value":...}.

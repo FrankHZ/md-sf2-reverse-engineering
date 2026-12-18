@@ -108,6 +108,13 @@ internal sealed partial class ExplorationDialogueView : Control
                 return member < names.Count ? CharacterNames.Member(session.Definition, current.Story, member) : null;
             });
         }
+        // The mounted pair predates scoring. Keep the authored waits and choice intact.
+        if (current.Exploration?.Map.Value == "map-24" && namedWindow is { Text: 60000 or 60003 })
+        {
+            _dialogue.Text = GameText.FairyWoods(namedWindow.Text, current.Story.FairyWoods);
+            EffectiveLocale = GameText.Language;
+            FallbackReason = null;
+        }
         // A sound wait can become an input wait on the same already-visible text window.
         // Restart reveal only for changed text or a newly opened window, not that wait handoff.
         bool retainedQuestion = current.Story.Wait is ChoiceWait { Work: null } && _dialogue.Text == previousText;

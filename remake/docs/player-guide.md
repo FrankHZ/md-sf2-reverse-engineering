@@ -12,7 +12,9 @@ This guide covers the controls and menus you need to start, play, and save your 
   After the last battle, keep exploring Granseal to reach the ending.
 - **Optional stops.** Talk to residents and revisit towns for chances to recruit allies.
   From the Elven Village you can try the [Fairy Woods challenge](application/fairy-woods.md).
-  There's no timer or best time. Decline to return to the village, or try again after a win.
+  The clock runs while you choose moves. Open the system menu to pause it. Only a faster
+  win improves your best time for this journey. Save to keep it. Decline to return to the
+  village, or try again after a win.
 - **After the credits**, continue through the Witch's farewell. When the music fades on
   the jewel picture, keep the game unpaused for about three minutes. You can't skip this
   wait. Confirm the next message to enter the [bonus battle](#saving-direct-in-game-load--known-limits).

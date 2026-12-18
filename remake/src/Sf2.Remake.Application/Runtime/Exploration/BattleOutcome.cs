@@ -40,6 +40,7 @@ internal static class BattleOutcome
             if (kind == BattleOutcomeKind.Victory && current.Story.DefeatedScene?.CompletedWorld is { } prior)
                 world = BattleDefeatedProgram.AfterDeath(prior, battle, selected.Party);
             var story = current.Story.Copy(selected.Program, callers: [], raft: selected.ResetRaft,
+                fairyWoods: current.Story.FairyWoods.Finish(kind == BattleOutcomeKind.Victory),
                 continuation: kind == BattleOutcomeKind.Victory ? ProgramContinuation.VictoryProgramFinished : ProgramContinuation.DefeatProgramFinished,
                 outcomeReturn: selected.Return, clearCameraEntity: true, clearCameraTarget: true, textWindow: new ClosedTextWindow());
             story = ExplorationTextRunner.Initialize(world, story);
@@ -86,6 +87,7 @@ internal static class BattleOutcome
             var world = MapTransfer.Build(map, player.Player, selected.ProjectionPosition,
                 route.Outcome.VictoryFacing, player.Speed, recovered, current.Story.Flags, sourcePlacement: route.Outcome.BattleOrigin is not null);
             var story = current.Story.Copy(selected.Program, callers: [], raft: selected.ResetRaft,
+                fairyWoods: current.Story.FairyWoods.Finish(false),
                 continuation: ProgramContinuation.OutcomeMapLoaded, outcomeReturn: selected.Return,
                 clearCameraEntity: true, clearCameraTarget: true, textWindow: new ClosedTextWindow());
             story = ExplorationTextRunner.Initialize(world, story);

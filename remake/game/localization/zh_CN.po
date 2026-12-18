@@ -1085,6 +1085,18 @@ msgstr "行动单位"
 msgid "battle.target"
 msgstr "目标"
 
+msgid "trial.invitation"
+msgstr "妖精森林计时挑战\n最佳成绩　{0}"
+
+msgid "trial.result"
+msgstr "本次用时　{0}\n最佳成绩　{1}"
+
+msgid "trial.record"
+msgstr "本次用时　{0}\n刷新了最佳纪录！"
+
+msgid "trial.unranked"
+msgstr "挑战完成！\n本次不记录成绩。"
+
 msgid "battle.context"
 msgstr "回合 {0}"
 

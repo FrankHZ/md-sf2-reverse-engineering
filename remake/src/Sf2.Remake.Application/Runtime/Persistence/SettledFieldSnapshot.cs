@@ -102,7 +102,7 @@ internal sealed record SettledFieldRegisters(IReadOnlyList<int> Flags, IReadOnly
     MapId EgressMap, short StepCounter, long SimulationTick, int TextCursor, ExplorationTextSettings TextSettings,
     bool? EntityServices, bool WindowFixPending, StoryItemReceipt? ItemReceipt, byte? DialogueItem, EntityRef? Speaker,
     MapPartyLists? PartyLists, FieldView View, MapPosition? CameraTarget, int? CameraEntitySlot,
-    byte FadePeriod, PalettePair Palette, FieldPaletteColors? Colors, FieldMusic Music)
+    byte FadePeriod, PalettePair Palette, FieldPaletteColors? Colors, FieldMusic Music, int? FairyWoodsBest = null)
 {
     internal static SettledFieldRegisters Capture(ScenarioDefinition definition, SessionSnapshot current)
     {
@@ -129,7 +129,7 @@ internal sealed record SettledFieldRegisters(IReadOnlyList<int> Flags, IReadOnly
             story.TextCursor, story.TextSettings!, story.EntityServices, story.WindowFixPending, story.ItemReceipt,
             story.DialogueItem, story.Speaker, story.PartyLists, FieldView.Capture(world, area, story.LogicalView!), story.CameraTarget,
             story.CameraEntitySlot, story.Display.Period, story.Display.Base,
-            colors is { } lookup ? new(lookup.Current, lookup.Previous) : null, music);
+            colors is { } lookup ? new(lookup.Current, lookup.Previous) : null, music, story.FairyWoods.BestSeconds);
     }
 
     internal static bool CanRetainActiveList(MapPartyFlagLayout layout, IReadOnlyList<int> active,
@@ -146,7 +146,7 @@ internal sealed record SettledFieldRegisters(IReadOnlyList<int> Flags, IReadOnly
             Sf2OutcomeReturnPolicy.FindEgress(definition, rule.Destination) is not null;
         SettledFieldSnapshot.Require(refuge || fallback, "egress");
         SettledFieldSnapshot.Require(TextCursor is >= 0 and <= 65535 && TextSettings is { MessageSpeed: <= 3, ViewSpeed: 0 } &&
-            SimulationTick is >= 0 and < long.MaxValue && FadePeriod > 0 && Palette is { Valid: true }, "register");
+            FairyWoodsBest is not < 0 && SimulationTick is >= 0 and < long.MaxValue && FadePeriod > 0 && Palette is { Valid: true }, "register");
         SettledFieldSnapshot.Require(ItemReceipt is null || ItemReceipt is { Member: >= 0 and < 30, Item: < 127 },
             "receipt");
         var partyLayout = content.PartyFlags!;
@@ -170,7 +170,7 @@ internal sealed record SettledFieldRegisters(IReadOnlyList<int> Flags, IReadOnly
             portraitWindow: new ClosedPortraitWindow(), display: display, textSettings: TextSettings,
             logicalText: new(), logicalView: view, entityServices: EntityServices,
             windowFixPending: WindowFixPending, music: music, stepCounter: StepCounter, egressMap: EgressMap,
-            names: Names, raft: berth, itemReceipt: ItemReceipt, dialogueItem: DialogueItem);
+            names: Names, raft: berth, itemReceipt: ItemReceipt, dialogueItem: DialogueItem, fairyWoods: new(BestSeconds: FairyWoodsBest));
     }
 
     internal bool SameValues(SettledFieldRegisters other) =>
