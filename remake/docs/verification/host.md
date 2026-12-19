@@ -595,40 +595,40 @@ functional run free of screenshots.
 
 ### Sample setup and reset
 
-Use the [ordinary startup environment](#ordinary-host-startup) with matching four-role
-media, a fresh external disposable save namespace and the worktree-local Debug build.
-Stage a known compatible, disposable slot 2 with settled field progress. Cold Continue it
-through the Witch, then use ordinary Menu → Save to create slots 3–7. Overwrite slot 7 once
-to produce its backup. The [location case fixture](#numbered-save-location-and-activity-2477)
-offers production-readable seed examples for the same package-aware store.
+Use the [ordinary startup environment](#ordinary-host-startup), matching four-role media
+and the Debug adapter. For slot 2 follow the [marked campaign method](#difficulty-trial)
+with the original crossing, default party policy, 60 gold, Map3 (32,13), facing 1, speed 32,
+Map3 refuge and flags 0–2, 32–34, 66, 67, 80, 600, 602, 603. Settle sprites and simulation
+before capture. The older observer's `seed` produces an unmarked record.
 
-Keep a read-only copy of slots 2–7 and the slot 7 backup. Create a separate baseline copy,
-replace only its slot 7 primary with the UTF-8 byte `{`, and freeze the baseline. Slot 1
-remains empty. Page 1 lists slots 1–6. Page 2 lists the damaged slot 7 and its backup status.
-Save offers Create for slot 8. For each case, copy the baseline into a new disposable namespace
-under the configured external validation root and write the ordinary format 1 language
-preference separately. English and Simplified Chinese each use their own copy.
-
-Launch Main without a direct-start argument. Keep the native client visible for window
-fit or physical picking. Use the repository-root working directory with checkout-local
-app data, TEMP, logs and receipts. Here `$godotLog` is a fresh ignored absolute path:
+Give each run a fresh external `ui-host-review-*` save namespace, format 1 preference
+(`en` or `zh-CN`, default Escape menu), isolated app data, TEMP, logs and receipts.
+Launch Main without direct-start arguments. Use a visible client for physical picking.
+For automated input on the [hidden desktop](../../tools/debug_desktop.py), set
+`SF2_HOST_UI_OUTPUT` to a fresh absolute JSON path, select `SF2_HOST_UI_CASE` below and append
+`--script res://probes/numbered_save_review.gd` to this repository-root command. Leave stills off.
 
 ```powershell
 & $env:GODOT_BIN --path remake/game --resolution 1600x900 --max-fps 120 `
     --audio-driver Dummy --log-file $godotLog
 ```
 
-Select 1920×1080 when a decorated client fits. Close the owned window before restarting
-from a fresh copy of the baseline. Use the [Debug port](debug-port.md#wire-contract-version-2)
-for readback if the run needs state checks. A preview's fixed internal viewport has its own
-review scope.
+- `stage` (English) cold Continues 2 through the Witch. Menu → Save creates 3–7 and
+  overwrites 7 once. Preserve this healthy baseline with its backup. Slot 1 remains empty.
+- `paging` uses healthy copies ending at 2, 6, 7 and 8 (create 8 through Menu → Save).
+  Repeat in both languages for Continue, New Game and Save. Check hidden arrows on 1/1.
+  From 6 hold Right to 7. Check the last-page boundary and select 8 when present.
+  Back from naming or Cancel from overwrite restores 7. Return with D-pad Left to 6
+  and click both arrows. Verify visible selection, fixed number, hints and unchanged bytes.
+- `continue` and `save` use separate copies of the seven-slot baseline. Replace only
+  primary 7 with the single UTF-8 byte `{`. Close each owned window before the next run.
 
 ### Routes and acceptance
 
 | Production route | State and input acceptance |
 | --- | --- |
-| Title → Witch → Continue → Next → slot 7 | Read the second page and Previous action. Verify the actual damaged-primary reason, backup identity and Cancel-first prompt. Cancel returns to the Witch caller with both files unchanged. Reopen the prompt and explicitly recover. Compare the installed primary and retained backup to the original backup bytes, then check the restored field progress and usable control. Use a fresh copy for the write review. |
-| Continue slot 2 → field → Menu → Save → Next → slot 7 | Read the protected-write reason and fresh-slot action. Back restores slot 7 on page 2, then the Save row in Menu, then field control. File bytes stay unchanged. On page 1, slot 6 shows the separate Cancel-first overwrite and its backup consequence. Cancel preserves bytes and selection. Confirm Save and Return on the reopened prompt and check that the previous slot 6 primary becomes its backup and the saved acknowledgement returns to the field. |
+| Title → Witch → Continue → Right → slot 7 | Read the second page and Previous action. Verify the actual damaged-primary reason, backup identity and Cancel-first prompt. Cancel restores slot 7 with both files unchanged. Go left to 6, right to 7, reopen the prompt and explicitly recover. Compare the installed primary and retained backup to the original backup bytes, then check the restored field progress and usable control. Use a fresh copy for the write review. |
+| Continue slot 2 → field → Menu → Save → Right → slot 7 | Read the protected-write reason and fresh-slot action. Back restores slot 7 on page 2, then the Save row in Menu, then field control. File bytes stay unchanged. On page 1, slot 6 shows the separate Cancel-first overwrite and its backup consequence. Cancel preserves bytes and selection. Confirm Save and Return on the reopened prompt and check that the previous slot 6 primary becomes its backup and the saved acknowledgement returns to the field. |
 | Continued field → Menu → Save, with page 2 selected | On a desktop that can fit a decorated 1600×900 client, shrink the actual window to an undersized client such as 1280×720. Read actual client/mode, pause and visibility from the running host. Only recovery owns input. Open Quit, verify Cancel starts selected, then cancel and choose Restore Window. Require actual supported readback, the same session, Save page and row, unchanged revision and files, and fresh input before activation. A pointer press started before resize must expire. |
 
 Use the existing host readback and check the running client, paused state, selection and
@@ -665,7 +665,7 @@ $env:SF2_SAVE_ROOT = $disposableSaveRoot
 
 ## Numbered save location and activity (#2477)
 
-The [native probe](../../game/probes/engine_save_slot_summary_observation.gd) opens the normal
+The [historical probe](../../game/probes/engine_save_slot_summary_observation.gd) assumes the earlier More/Previous rows. It opens the normal
 opening, title, Witch Continue and numbered Save views in the Windows background desktop.
 It uses two disposable `issue2477-*` namespaces with the same eight production-readable
 records and the corresponding language preference. The English session exercises publishing and the Chinese session

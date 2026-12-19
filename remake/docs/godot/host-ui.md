@@ -473,14 +473,16 @@ for their input-version limits.
   A valid row displays slot number, full protagonist name, saved level, local date/time and a
   separate activity/place line. Distinct empty, damaged, incompatible, unsupported, unreadable
   and missing-primary labels identify other rows. Recoverable-backup and applicable backup
-  failure information stays visible. Mapped navigation, scroll and Back cues live in the global
-  bottom `ActionHintBar` (replacing the retired internal `SlotHint` footer).
-- **Actions.** Up/Down selects a row and Confirm or a completed click opens it. Left/Right
-  and the wheel browse long labels. Previous/Next only appear when another page exists and
-  reset the row selection when used. A page reads up to six numbered slots. Save lists the
-  fresh Create action first on every page when available. New Game puts it after the numbered
-  rows, before paging. Continue and Load have no Create action. Back from history returns
-  to its caller.
+  failure information stays visible. The fixed strip below the scroll area shows page/count,
+  selected number and action. Its arrows sit outside the choices. The global `ActionHintBar`
+  follows the active mappings.
+- **Actions.** Up/Down selects a row and Confirm or a completed click opens it. Each page
+  holds up to six numbered rows. Left/Right or a click on an enabled arrow moves to the
+  previous page's last numbered row or the next page's first. Ends never wrap. On one page
+  the arrows hide and Left/Right scrolls overflow. The wheel scrolls throughout.
+  Save opens on Create when available. New Game lists Create last. Continue and Load have
+  no Create. A page turn never selects Create. Returning to a missing destination reports
+  the change, even if Create now offers the same number. Back from history returns to its caller.
 - **States.** Slots 1 and 2 stay discoverable, including as empty rows. Backup-only entries
   participate in ordinary paging. A selectable row can lead to a refusal or backup offer
   when opened. Create selects a fresh numbered destination and follows the write caller's
@@ -497,7 +499,7 @@ for their input-version limits.
 
 | Caller | Eligibility and entry | Cancel / Back and successful outcome |
 | --- | --- | --- |
-| Title → Witch → Continue | The Witch initially focuses Continue when a primary is admitted, or New Game otherwise. Continue enters history through the Witch's reading sequence where supplied. A missing or invalid primary can still be examined from Continue. | History Back, refusal Back or recovery Cancel returns to the Witch. A valid primary or explicit recovery follows the remaining Witch dialogue where present, then mounts the saved field or battle. |
+| Title → Witch → Continue | The Witch initially focuses Continue when a primary is admitted, or New Game otherwise. Continue enters history through the Witch's reading sequence where supplied. A missing or invalid primary can still be examined from Continue. | Refusal Back or recovery Cancel restores the numbered row. History Back returns to the Witch. A valid primary or explicit recovery follows the remaining Witch dialogue where present, then mounts the saved field or battle. |
 | Witch New Game or System → New Game → replacement entry | The settled Witch or admitted replacement entry opens the write picker. Select a writable destination, choose the name and difficulty, then confirm Start. The replacement entry also offers Settings and keeps the live caller paused. | Name Back retains the draft and returns to the selected destination. Final confirmation Back returns to difficulty, then to the editor. Cancel from the picker returns to the Witch or replacement entry. Back from replacement restores New Game in System. Successful Start creates the new journey. |
 | Settled field → System Save / Load, or mapped direct field Save | The live field offer checks the admitted visit, representable state/bindings and settled leader/followers, story, display and music. Menu-entry settlement may complete a moving field before admission. Busy text, choices, service, transition or story work retain their reasons. Safe Settings can be available separately. | System history Back or terminal error Back restores Save or Load. Direct Save Back returns to the field. Save and return acknowledges success then resumes walking. Load mounts the selected session. |
 | Church Record | The explicit service caller completes its existing parent sequence before using field Save admission. | Back or Save and return goes to the field from the completed service. Save and Quit exits only after publication. |
@@ -557,16 +559,18 @@ and [battle Options Quit](../application/battle-save-and-continue.md#empty-groun
   explanation, scroll the reading region separately from its actions.
 - **Actions.** Protected-write Back restores the selected history row and page. When a fresh
   destination is offered, Create selects it and opens Save confirmation or New Game naming.
-  Continue failure Back closes history to its caller. Save failure Back returns to its caller.
+  Witch row refusal Back restores history. In-game Load and terminal Save errors return to
+  their callers. A failed history read has no selectable result.
   New Game error offers Back to slot selection, Retry as the error permits and Cancel to entry.
   An uncertain publication exposes Inspect to reopen Continue history.
 - **States.** Damaged, unknown format/shape and unreadable primaries stay protected. An
   invalid or unreadable backup blocks writes. An explicitly incompatible primary with
   an admissible backup state can reach overwrite confirmation. Reading a protected slot,
   cancellation or a pre-publication refusal leaves the original pair intact. Only `ShowHistory`
-  presenting the affected Continue row after reading both paths clears its guard, even for an
-  empty pair. A storage error, another page, Save or New Game listing, default-focus check or
-  cancelled read leaves it pending. Other slots stay usable. Quit waits for all guards.
+  publishing the affected row on Continue entry or explicit Inspect after reading both paths
+  clears its guard, even for an empty pair. Paging, Back, Save or New Game listing, a storage
+  error, a default-focus check or a cancelled read leaves it pending. Other slots stay usable.
+  Quit waits for all guards.
   [Ending completion](../../game/src/Entry/EndingCompletionHost.cs) separately keys its result
   by session and wait token. Back from slot inspection restores the localized failure choices
   without repeating the completion write.
@@ -596,8 +600,9 @@ and [battle Options Quit](../application/battle-save-and-continue.md#empty-groun
 - **Regions & fields.** The backup identity, primary failure detail, translation notice
   when applicable, separate Cancel and Recover Backup actions and mapped footer.
 - **Actions.** Read overflow with Left/Right or wheel, select an action with Up/Down and
-  activate with Confirm or pointer. Cancel starts selected and closes the picker to its
-  caller. Recover Backup preflights restoration and explicitly repairs the primary from
+  activate with Confirm or pointer. Cancel starts selected. At the Witch it restores the
+  numbered row. In-game Load and Inspect return to their callers.
+  Recover Backup preflights restoration and explicitly repairs the primary from
   the backup before attaching the saved session.
 - **States.** Cancel preserves both files. Successful recovery retains the backup bytes.
   Unsupported format, incompatible rules or unavailable backup retain their own refusal

@@ -189,6 +189,15 @@ and A/B rejection evidence is retained; it does not turn these unavailable nativ
 
 ## Slot inspection
 
+For the current [numbered history](host.md#numbered-save-main-state-and-input-checks),
+hold a disposable primary 7 with `FileShare.Read` during a confirmed overwrite. After
+uncertainty, Back → Load → Right → Back must leave 7 protected. Reopen Save, turn to 7
+and confirm that Inspect is required. Deny reads on 7 during Inspect. Check its unreadable
+row on 2/2 and the retained guard. Release the lock, explicitly inspect 7 and compare both
+files to the baseline before retrying. Only a new, confirmed retry may rotate the primary.
+Separately, move both disposable files aside during overwrite confirmation. Cancel must
+report a changed selection and never switch to Create 7.
+
 **Confirmed under controlled conditions ([#2876](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2876)).**
 Use the [numbered save observer](../../game/probes/numbered_save_review.gd) helpers with a disposable
 Map3 start, English and explicit F10 Menu. Save slots 1–7. On Windows keep slot 7 open for reading

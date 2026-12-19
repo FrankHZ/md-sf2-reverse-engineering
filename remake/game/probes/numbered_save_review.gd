@@ -9,7 +9,7 @@ func run() -> void:
     storage = save_root.path_join(space).path_join("sf2-opening")
     if output.is_empty() or not save_root.is_absolute_path() or not space.begins_with("ui-host-review-") \
             or space.get_file() != space or not DirAccess.dir_exists_absolute(storage) \
-            or case_name not in ["seed", "stage", "continue", "save", "summary"] or not OS.get_cmdline_user_args().is_empty():
+            or case_name not in ["seed", "stage", "continue", "save", "summary", "paging"] or not OS.get_cmdline_user_args().is_empty():
         push_error("Use the dedicated numbered-save review recipe and a fresh disposable namespace")
         quit(2)
         return
@@ -37,10 +37,14 @@ func run() -> void:
                 await write_slot(2)
     elif case_name == "continue":
         await recovery_flow()
+    elif case_name == "paging":
+        await paging_review()
     elif case_name == "summary":
         await summary_review()
     elif await open_continue():
-        await choose("2")
+        await frames(5)
+        slot_sample("initial")
+        await choose(numbered(2))
         if await attached(2, slot_bytes(2)):
             if case_name == "stage":
                 for slot in range(3, 8):
@@ -73,9 +77,9 @@ func summary_review() -> void:
     slot_sample("summary-page-1")
     if not await second_page("continue-slots"): return
     slot_sample("summary-page-2")
-    if not await choose("Previous saves" if "Previous saves" in slots().choices else "上一页存档"): return
+    await key(KEY_LEFT)
     if not await wait_slots("continue-slots"): return
-    check(slots().selected == 0 and slots().choices[1] == manifest.choices[1], "Previous retains exact summary and resets focus")
+    check(slots().selected == 5 and slots().choices[1] == manifest.choices[1], "Previous retains exact summary and selects slot 6")
     for number in [1, 3, 4, 5]:
         if not await choose(("Slot " if manifest.language == "en" else "槽位 ") + str(number)): return
         if not await wait_slots("recover-backup" if number == 5 else "error"): return
@@ -86,18 +90,22 @@ func summary_review() -> void:
                 "recovery separately identifies backup name, level and local time")
         slot_sample("summary-exception-%d" % number)
         await key(KEY_ESCAPE)
-        if not await open_continue(): return
+        if not await wait_slots("continue-slots"): return
+        check(slots().selected == number - 1, "Back restores inspected row")
     check(history() == before, "paging and exceptional cancellation preserve all bytes")
-    if not await choose("2"): return
+    if not await choose(numbered(2)): return
     if not await attached(2, slot_bytes(2)): return
     if not await open_save(): return
-    check(slots().choices[1] == manifest.choices[1], "ordinary Save shares Witch summary")
-    if not await choose("2"): return
+    check(slots().choices[2] == manifest.choices[1], "ordinary Save shares Witch summary")
+    if not await choose(numbered(2)): return
     check(slots().state == "confirm-save" and slots().selected == 0, "ordinary overwrite starts on Cancel")
     await key(KEY_ENTER)
     if not await wait_slots("save-slots"): return
-    check(slots().selected == 1 and slots().choices[1] == manifest.choices[1], "overwrite Cancel restores selected row")
+    check(slots().selected == 2 and slots().choices[2] == manifest.choices[1], "overwrite Cancel restores selected row")
     check(history() == before, "summary review leaves storage unchanged")
+
+func numbered(slot: int) -> String:
+    return ("槽位 " if "槽位 " in slots().choices[0] else "Slot ") + str(slot) + " · "
 
 func choose(label: String) -> bool:
     var page := slots()
@@ -111,7 +119,7 @@ func choose(label: String) -> bool:
         page = slots()
     return require(false, "missing choice %s: %s" % [label, choices])
 
-func open_continue() -> bool:
+func open_continue(action: String = "Continue") -> bool:
     var entry := find("SessionEntryView")
     if observation(entry, "ReadEntryObservationJson").get("stage") == "title":
         await key(KEY_ENTER)
@@ -122,12 +130,13 @@ func open_continue() -> bool:
     var page := observation(entry, "ReadEntryObservationJson")
     if not require(page.get("stage") == "menu", "Witch menu reachable"): return false
     if page.visibleCharacters >= 0 and page.visibleCharacters < page.totalCharacters: await key(KEY_ENTER)
-    var button := entry.find_child("Continue", true, false) as Button
+    var button := entry.find_child(action, true, false) as Button
     for i in range(page.buttons.size()):
         if button.theme_type_variation == "EntrySelectedButton": break
         await key(KEY_DOWN)
-    if not require(button.theme_type_variation == "EntrySelectedButton", "Witch Continue selected"): return false
+    if not require(button.theme_type_variation == "EntrySelectedButton", "Witch " + action + " selected"): return false
     await key(KEY_ENTER)
+    if action == "NewGame": return await wait_slots("new-game-slots")
     for i in range(1600):
         if slots().get("state") == "continue-slots": break
         if observation(entry, "ReadEntryObservationJson").get("stage") == "continue-dialogue":
@@ -152,6 +161,7 @@ func attached(slot: int, expected: PackedByteArray) -> bool:
         if observation(entry, "ReadEntryObservationJson").get("stage") == "continue-dialogue":
             await key(KEY_ENTER)
         await process_frame
+    if restored.is_empty(): sample("attach-failure")
     var envelope = JSON.parse_string(expected.get_string_from_utf8())
     if not require(envelope is Dictionary and not restored.is_empty(), "ordinary Continue attached from a real record"):
         return false
@@ -182,9 +192,9 @@ func attached(slot: int, expected: PackedByteArray) -> bool:
 
 func open_save() -> bool:
     root.grab_focus()
-    await edge(KEY_F10, false)
+    await edge(KEY_ESCAPE, false)
     if not require(root.has_focus(), "native client focused before Menu input"): return false
-    await key(KEY_F10)
+    await key(KEY_ESCAPE)
     for i in range(300):
         if find("SystemMenuView") != null: break
         await process_frame
@@ -219,12 +229,33 @@ func history() -> Dictionary:
             result["slot%d.%s" % [slot, extension]] = slot_bytes(slot, extension)
     return result
 
-func second_page(state_name: String) -> bool:
-    if not await choose("More saves" if "More saves" in slots().choices else "下一页存档"): return false
-    if not await wait_slots(state_name): return false
+func selected_slot(slot: int, current: int, count: int) -> bool:
     var page := slots()
-    return require(page.selected == 0 and ("Slot 7" in page.choices[0] or "槽位 7" in page.choices[0])
-        and page.choices[-1] in ["Previous saves", "上一页存档"], "page 2 opens at slot 7 and offers Previous")
+    var position := find("SlotPosition") as Label
+    var previous := find("SlotPrevious") as Button
+    var next := find("SlotNext") as Button
+    var row := find("SlotChoice%d" % int(page.selected)) as Button
+    var reading := find("SlotReading") as Control
+    var text := "槽位 " if "槽位 " in row.text else "Slot "
+    var target := text + str(slot) + " · "
+    var bar: Dictionary = observation(host, "ReadSettingsHostObservationJson").actionBar
+    samples.append({"label": "selection", "position": position.text, "row": row.text, "index": page.selected,
+        "summary": bar.summary, "bounds": rect(row.get_global_rect()), "reading": rect(reading.get_global_rect())})
+    return require(position.text.begins_with("%d/%d" % [current, count]) and target in position.text
+        and row.text.begins_with(target) and row.theme_type_variation == "EntrySelectedButton"
+        and reading.get_global_rect().grow(1).encloses(row.get_global_rect())
+        and (find("SlotWindow") as Control).get_global_rect().encloses(position.get_global_rect())
+        and row.get_theme_font_size("font_size") == 36
+        and previous.visible == (count > 1) and next.visible == (count > 1)
+        and previous.disabled == (current == 1) and next.disabled == (current == count)
+        and ("Page" in bar.summary or "翻页" in bar.summary) == (count > 1),
+        "page %d/%d: visible selected slot %d, fixed position, directions and mapped hint" % [current, count, slot])
+
+func second_page(state_name: String) -> bool:
+    await key(KEY_RIGHT)
+    if not await wait_slots(state_name): return false
+    await frames(5)
+    return selected_slot(7, 2, 2)
 
 func slot_sample(label: String, view: String = "SaveSlotView") -> void:
     var owner := find(view)
@@ -239,8 +270,15 @@ func slot_sample(label: String, view: String = "SaveSlotView") -> void:
         .encloses(panel.get_global_rect()) and bar != null and bar.is_visible_in_tree() and not panel.get_global_rect().intersects(bar.get_global_rect()),
         label + " panel visible inside client above ActionHintBar")
     for button in owner.find_children("*", "Button", true, false):
-        if reading.is_ancestor_of(button): continue
+        if reading.is_ancestor_of(button) or not button.is_visible_in_tree(): continue
         var bounds: Rect2 = button.get_global_rect()
+        if button.name in ["SlotPrevious", "SlotNext"]:
+            var font: Font = button.get_theme_font("font")
+            var size: int = button.get_theme_font_size("font_size")
+            var style: StyleBox = button.get_theme_stylebox("disabled" if button.disabled else "normal")
+            check(font.has_char(button.text.unicode_at(0)) and size == 36
+                and font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_CENTER, -1, size).x
+                    <= bounds.size.x - style.get_minimum_size().x, label + " arrow fits at body size")
         check(panel.get_global_rect().encloses(bounds) and not bounds.intersects(reading.get_global_rect()),
             label + " fixed action visible: " + button.text)
         row.actions.append({"text": button.text, "rect": rect(bounds)})
@@ -253,13 +291,82 @@ func still(label: String) -> void:
     check(image != null and image.save_png(output.get_base_dir().path_join(label + ".png")) == OK,
         "dedicated still written: " + label)
 
+func paging_review() -> void:
+    var before := history()
+    var last := 8
+    while last > 2 and slot_bytes(last).is_empty(): last -= 1
+    var count := 2 if last > 6 else 1
+    for action in ["Continue", "NewGame", "Save"]:
+        if action == "Save":
+            if not await open_continue() or not await choose(numbered(2)): return
+            if not await attached(2, slot_bytes(2)) or not await open_save(): return
+            check(slots().selected == 0 and "+" in (find("SlotPosition") as Label).text, "Save starts on Create")
+            await key(KEY_DOWN)
+        elif not await open_continue(action): return
+        var initial := slots()
+        var state_name: String = initial.state
+        await frames(5)
+        if not selected_slot(1, 1, count): return
+        slot_sample(action + "-first")
+        await key(KEY_LEFT)
+        check(slots() == initial, "no wrap before first page")
+        for i in range(mini(last, 6) - 1): await key(KEY_DOWN)
+        if not selected_slot(mini(last, 6), 1, count): return
+        if count == 1:
+            var current := slots()
+            await pad(JOY_BUTTON_DPAD_RIGHT)
+            check(slots() == current, "single page cannot turn")
+        else:
+            var old_row := find("SlotChoice%d" % int(slots().selected)) as Button
+            var point := root.get_final_transform() * old_row.get_global_transform_with_canvas() * (old_row.size / 2)
+            await pointer_edge(point, true)
+            check(old_row.button_pressed, "row pressed before turning")
+            await edge(KEY_RIGHT, true)
+            if not await wait_slots(state_name): return
+            await frames(8)
+            if not selected_slot(7, 2, 2): return
+            await edge(KEY_RIGHT, false)
+            await pointer_edge(point, false)
+            if not require(slots().get("state") == state_name, "release from old page cannot activate"): return
+            await pad(JOY_BUTTON_DPAD_RIGHT)
+            if not selected_slot(7, 2, 2): return
+            if last == 8:
+                await key(KEY_DOWN)
+                if not selected_slot(8, 2, 2): return
+                await key(KEY_UP)
+            if action != "Continue":
+                await key(KEY_ENTER)
+                if action == "NewGame":
+                    if not require(find("NameEntryView") != null, "slot 7 opens name entry"): return
+                elif not require(slots().state == "confirm-save" and slots().selected == 0 and "7" in slots().message,
+                        "slot 7 overwrite defaults to Cancel"): return
+                await key(KEY_ESCAPE)
+                if not await wait_slots(state_name): return
+                await frames(5)
+                if not selected_slot(7, 2, 2): return
+            await pad(JOY_BUTTON_DPAD_LEFT)
+            if not await wait_slots(state_name): return
+            await frames(5)
+            if not selected_slot(6, 1, 2): return
+            for arrow in ["SlotNext", "SlotPrevious"]:
+                var button := find(arrow) as Button
+                await mouse(button, true)
+                check(button.button_pressed, "native arrow receives press")
+                await mouse(button, false)
+                if not await wait_slots(state_name): return
+                await frames(5)
+                if not selected_slot(7 if arrow == "SlotNext" else 6, 2 if arrow == "SlotNext" else 1, 2): return
+        await key(KEY_ESCAPE)
+        check(history() == before, action + " browsing and cancellation preserve exact files")
+
 func recovery_flow() -> void:
     var before := history()
     var backup := slot_bytes(7, "bak")
     if not require(slot_bytes(7) == "{".to_utf8_buffer() and not backup.is_empty(), "damaged slot 7 and staged backup"):
         return
+    if not await open_continue(): return
     for cancel in [true, false]:
-        if not await open_continue() or not await second_page("continue-slots"): return
+        if not await second_page("continue-slots"): return
         if cancel:
             slot_sample("continue-page-2")
             await still("continue-page-2")
@@ -271,8 +378,13 @@ func recovery_flow() -> void:
             slot_sample("backup-offer")
             await still("backup-offer")
             await key(KEY_ENTER)
-            check(find("SaveSlotView") == null and observation(find("SessionEntryView"),
-                "ReadEntryObservationJson").get("stage") == "menu", "Cancel restores Witch")
+            if not await wait_slots("continue-slots"): return
+            await frames(5)
+            if not selected_slot(7, 2, 2): return
+            await key(KEY_LEFT)
+            if not await wait_slots("continue-slots"): return
+            await frames(5)
+            if not selected_slot(6, 1, 2): return
             check(history() == before, "Continue Cancel keeps files byte-identical")
         else:
             await key(KEY_DOWN)
@@ -286,13 +398,14 @@ func save_review() -> void:
     if not await open_save() or not await second_page("save-slots"): return
     await key(KEY_ENTER)
     if not await wait_slots("error"): return
-    check("save-malformed" in (find("SlotDetail") as Label).text and slots().choices == ["Back", "Create a new save (Slot 8)"],
+    check("save-malformed" in (find("SlotDetail") as Label).text and slots().choices in [["Back", "Create a new save (Slot 8)"], ["返回", "新建存档（槽位 8）"]],
         "protected slot offers Back and fresh slot 8")
     slot_sample("protected-write")
     await still("protected-write")
     await key(KEY_ENTER)
     if not await wait_slots("save-slots"): return
-    if not require(slots().selected == 0 and "Slot 7" in slots().choices[0], "Back restores slot 7 on page 2"): return
+    await frames(5)
+    if not selected_slot(7, 2, 2): return
     await window_review(before)
     if not failures.is_empty(): return
     await key(KEY_ESCAPE)
@@ -300,14 +413,14 @@ func save_review() -> void:
     await key(KEY_ESCAPE)
     check(find("SystemMenuView") == null and state().canWaitAtInput, "Menu Back restores walking")
     check(history() == before, "protected write and window recovery leave exact history")
-    if not await open_save() or not await choose("Slot 6"): return
+    if not await open_save() or not await choose(numbered(6)): return
     if not require(slots().get("state") == "confirm-save" and slots().get("selected") == 0
-        and "becomes its backup" in slots().message, "ordinary overwrite names the backup consequence with Cancel first"): return
+        and ("becomes its backup" in slots().message or "成为备份" in slots().message), "ordinary overwrite names the backup consequence with Cancel first"): return
     slot_sample("overwrite")
     await still("overwrite")
     await key(KEY_ENTER)
     if not await wait_slots("save-slots"): return
-    check("Slot 6" in slots().choices[int(slots().selected)] and history() == before,
+    check(numbered(6) in slots().choices[int(slots().selected)] and history() == before,
         "overwrite Cancel restores slot 6 and exact files")
     await key(KEY_ENTER)
     if not await publish(): return
@@ -319,7 +432,7 @@ func window_review(before: Dictionary) -> void:
     var original := window()
     var persistence := observation(host, "ReadPersistenceObservationJson")
     var page := slots()
-    var button := find("SaveSlotView").find_children("*", "Button", true, false)[0] as Button
+    var button := find("SlotChoice%d" % int(page.selected)) as Button
     var point := root.get_final_transform() * button.get_global_transform_with_canvas() * (button.size / 2)
     var usable := DisplayServer.screen_get_usable_rect(root.current_screen)
     samples.append({"label": "before-shrink", "window": original, "usable": rect(usable), "page": page})
@@ -339,7 +452,9 @@ func window_review(before: Dictionary) -> void:
         and covered.slotsPaused == "Disabled" and slots() == page, "recovery hides and freezes Save and field")
     await still("native-recovery")
     await key(KEY_RIGHT)
-    check(window().recovery.scroll > 0 and slots() == page, "recovery alone scrolls the explanation")
+    var recovery := window()
+    check(recovery.recovery.scroll == minf(covered.recovery.scrollMaximum, 128) and slots() == page,
+        "Right affects only recovery and clamps to the available explanation scroll")
     await key(KEY_LEFT)
     await key(KEY_ESCAPE)
     var quit_view := find("WindowQuitView")
@@ -367,7 +482,7 @@ func window_review(before: Dictionary) -> void:
     samples.append({"label": "after-restore", "window": after, "outer": rect(outer), "page": slots()})
     await key(KEY_ENTER)
     if await wait_slots("error"):
-        check(slots().choices == ["Back", "Create a new save (Slot 8)"], "fresh Confirm activates retained slot")
+        check(slots().choices in [["Back", "Create a new save (Slot 8)"], ["返回", "新建存档（槽位 8）"]], "fresh Confirm activates retained slot")
         await key(KEY_ENTER)
         await wait_slots("save-slots")
 
