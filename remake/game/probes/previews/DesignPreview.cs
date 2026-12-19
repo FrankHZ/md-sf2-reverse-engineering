@@ -10,7 +10,7 @@ namespace Sf2.Remake.GodotAdapter.Previews;
 public partial class DesignPreview : Control
 {
     private enum Tab { Witch, Dialogue, Church, Battle, Members, Shop, Field, Inspect, Results, System }
-    private enum Sample { Default, DialogueChoice, MandatoryItem, Preparation, Caravan, Smith, SmithReady, Settings, BattleWindow, BattleFull, MapFeedback, Gauges, MagicFlat, MagicGrouped }
+    private enum Sample { Default, DialogueChoice, MandatoryItem, Preparation, Caravan, Smith, SmithReady, Settings, BattleWindow, BattleFull, MapFeedback, Gauges, FairyTrial, MagicFlat, MagicGrouped }
     private enum Outcome { Victory, Defeat, Retreat }
 
     private readonly record struct SceneSpec(
@@ -42,6 +42,7 @@ public partial class DesignPreview : Control
         new("magic-flat", Tab.Battle, Sample.MagicFlat, Outcome.Victory, "--magic-flat", null, "魔法：平铺", "Magic: Flat"),
         new("magic-grouped", Tab.Battle, Sample.MagicGrouped, Outcome.Victory, "--magic-grouped", null, "魔法：先选法术", "Magic: Spell first"),
         new("gauges", Tab.Battle, Sample.Gauges, Outcome.Victory, "--gauges", null, "战场：生命与经验", "Battle: HP & EXP"),
+        new("fairy-trial", Tab.Battle, Sample.FairyTrial, Outcome.Victory, "--fairy-trial", null, "妖精森林：计时试炼", "Fairy Woods: Time Trial"),
         new("members", Tab.Members, Sample.Default, Outcome.Victory, "--members", "F5", "队员状态", "Members"),
         new("prepare", Tab.Members, Sample.Preparation, Outcome.Victory, "--prepare", null, "队员整备（装备／交付／道具／魔法）", "Prepare (Equip / Give / Item / Magic)"),
         new("shop", Tab.Shop, Sample.Default, Outcome.Victory, "--shop", "F6", "商店服务", "Shop Service"),
@@ -261,6 +262,11 @@ public partial class DesignPreview : Control
             SelectSceneById("settings");
             return;
         }
+        if (normalizedTab == "fairy-trial" || normalizedSample == "fairy-trial")
+        {
+            SelectSceneById("fairy-trial");
+            return;
+        }
         if (normalizedTab == "mandatory-item" || normalizedSample == "mandatory-item")
         {
             SelectSceneById("mandatory-item");
@@ -402,7 +408,7 @@ public partial class DesignPreview : Control
         if (_sceneSelect is null) return;
         _suppressSceneEvent = true;
         bool comparison = _sample is Sample.BattleWindow or Sample.BattleFull or Sample.MapFeedback;
-        _sceneSelect.AllowReselect = comparison || _sample is Sample.MandatoryItem or Sample.MagicFlat or Sample.MagicGrouped or Sample.Smith or Sample.SmithReady;
+        _sceneSelect.AllowReselect = comparison || _sample is Sample.FairyTrial or Sample.MandatoryItem or Sample.MagicFlat or Sample.MagicGrouped or Sample.Smith or Sample.SmithReady;
         _sceneSelect.Clear();
         for (int i = 0; i < Scenes.Length; i++)
         {
@@ -423,6 +429,10 @@ public partial class DesignPreview : Control
             _sceneSelect.TooltipText += T(
                 "\n按 Enter、H 打开魔法。用 ‹/› 切换平铺与先选法术，每次从同一起点开始。",
                 "\nPress Enter, H for Magic. Use ‹/› to compare Flat and Spell first from the same start.");
+        if (_sample == Sample.FairyTrial)
+            _sceneSelect.TooltipText += T(
+                "\n按 Enter、F、Enter 攻击。按 Enter 读完成绩。邀请时按 Enter 再挑战，Esc 回码头。重载清空纪录。",
+                "\nAttack with Enter, F, Enter. Dismiss the result with Enter. At the prompt, Enter retries and Esc returns to the quay. Reset clears the record.");
         if (comparison)
             _sceneSelect.TooltipText += T(
                 "\n对照 BLAZE 2：重载后依次按 Enter、H、↓、Enter、Enter。用 ‹/› 切换并重开。",
@@ -507,7 +517,7 @@ public partial class DesignPreview : Control
     private static bool? SampleAnimations(Sample sample) => sample switch
     {
         Sample.BattleWindow or Sample.BattleFull => true,
-        Sample.MapFeedback or Sample.Gauges or Sample.MagicFlat or Sample.MagicGrouped => false,
+        Sample.MapFeedback or Sample.Gauges or Sample.FairyTrial or Sample.MagicFlat or Sample.MagicGrouped => false,
         _ => null,
     };
 
@@ -629,7 +639,7 @@ public partial class DesignPreview : Control
 
             var host = Main.Instantiate<GameRoot>();
             host.ConfigurePreview(resolved.Source, _settings,
-                nextSample is Sample.Caravan or Sample.Smith or Sample.SmithReady ? NewSavePath() : _save,
+                nextSample is Sample.FairyTrial or Sample.Caravan or Sample.Smith or Sample.SmithReady ? NewSavePath() : _save,
                 () => Callable.From(() => SelectScene(0)).CallDeferred());
             _host = host;
             _game.AddChild(host);
@@ -776,6 +786,7 @@ public partial class DesignPreview : Control
     public override void _Process(double delta)
     {
         if (_host?.PreviewSettings is { } settings) _settings = settings;
+        if (_sample == Sample.FairyTrial) _host?.RefreshTrialPreview(_presentedLanguage != _settings.Language);
         if (_entry is { } entry && (_host?.AdvancePreviewMode(entry) == true || Time.GetTicksMsec() >= _entryDeadline))
             _entry = null;
         if (_presentedLanguage != _settings.Language || _presentedGraphicsMode != _settings.GraphicsMode ||

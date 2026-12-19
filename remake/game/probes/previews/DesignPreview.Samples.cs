@@ -21,6 +21,7 @@ public partial class DesignPreview
         Tab.Battle when sample is Sample.BattleWindow or Sample.BattleFull or Sample.MapFeedback => new SampleSource("attack-spells", StartAtMapFeedbackWithLoot),
         Tab.Battle when sample is Sample.MagicFlat or Sample.MagicGrouped => new SampleSource("attack-spells", StartAtMagic),
         Tab.Battle when sample == Sample.Gauges => new SampleSource("attack-spells", StartAtGauges),
+        Tab.Battle when sample == Sample.FairyTrial => new SampleSource("jaro-victory", StartAtFairyTrial),
         Tab.Battle => Authored("practice-yard"),
         Tab.Members when sample == Sample.Preparation => new SampleSource("localization-pilot", StartAtPreparation),
         Tab.Field when sample == Sample.Caravan => null,

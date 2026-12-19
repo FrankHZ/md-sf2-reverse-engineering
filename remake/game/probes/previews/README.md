@@ -56,6 +56,7 @@ the subpage paths, visual checks and connected-game fallbacks.
 | Magic: Flat / 魔法：平铺 | [Compare casting](#magic-comparison) with one row per learned level. |
 | Magic: Spell first / 魔法：先选法术 | Same public battle and production menu with a separate level choice for multi-level spells. |
 | Battle: HP & EXP / 战场：生命与经验 | [Layered health and growth](#battle-hp-and-exp) in an authored battle with compact playback. |
+| Fairy Woods: Time Trial / 妖精森林：计时试炼 | [Time a short battle and retry](#fairy-woods-time-trial) with the public Battle44 sample. |
 | F5 Members / Prepare | With registered campaign media, opens Granseal Map3 (`Bowie`, `Sarah`, `Chester`) with real portraits and item/spell icons; **Members** opens `PartyStatusView` and **Prepare** auto-opens `FieldActionView` (`Esc` returns to Member). With `--authored-only`, uses `shop-supplies` / `localization-pilot`. |
 | F6 Shop | With registered campaign media, opens Granseal Map3 Item Shop (`(8, 20)` facing the counter) and auto-enters `ShopServiceView` (Sell / Buy / Repair / Deals with real icons). With `--authored-only`, uses `shop-supplies`. |
 | F7 Field & Adventure | With registered campaign media, opens Granseal Map3 `FieldMenuView` (`Talk / Magic / Item / Search`). With `--authored-only`, opens the `shop-supplies` field sign sample. |
@@ -113,7 +114,7 @@ $project = (Resolve-Path -LiteralPath 'remake/game').Path
 ```
 
 Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --mandatory-item`, `-- --church`, `-- --battle`, `-- --battle-window`, `-- --battle-full`,
-`-- --map-feedback`, `-- --magic-flat`, `-- --magic-grouped`, `-- --gauges`,
+`-- --map-feedback`, `-- --magic-flat`, `-- --magic-grouped`, `-- --gauges`, `-- --fairy-trial`,
 `-- --members`, `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --smith`,
 `-- --smith-ready`, `-- --inspect`, `-- --results`,
 `-- --defeat`, `-- --retreat`, `-- --system`, or `-- --settings` for direct entry. Pass
@@ -230,6 +231,32 @@ Leaving the sample restores the previous animation preference.
 3. Watch the gold row without pressing Confirm. Guard earns **+10** from 97 EXP.
    Read **107/100** at level 5, then level 6 and **7/100**. Reserve takes the next
    turn at level 40 with **MAX**. The sample uses real growth with flat stats.
+
+### Fairy Woods time trial
+
+Choose **妖精森林：计时试炼 / Fairy Woods: Time Trial** after Battle: HP & EXP, or run
+
+```powershell
+uv run --locked python remake/game/probes/previews/launch_preview.py --authored-only --tab fairy-trial --lang zh-CN
+```
+
+1. Watch the round clock start at **00:00**. **F10** pauses it in the system menu.
+   Press **Esc** to resume. **L** switches languages.
+2. Press **Enter, F, Enter** to attack the adjacent enemy. Let the result appear.
+   The first timed win sets the record. Press **Enter** to read the invitation.
+3. Press **Enter** for Yes. The clock restarts at zero. Wait until the clock passes the
+   previous best, then repeat the attack to see both times. Only a faster finish replaces
+   the record. If text is still appearing, press **Enter** to reveal it first.
+4. At the invitation, **Esc** declines and returns to the quay. Press **Enter** facing
+   the ferryman for the same invitation. **Reset** or reselect the sample to clear the record.
+
+The [preview start](DesignPreview.FairyWoods.cs) uses the initialized arena from
+`jaro-victory` with only Leader and one 1 HP enemy, plus Leader's growth data from
+`progression-outcome-victory` for repeated wins. It opens directly in battle with
+close-ups off. The [Battle44 clock, victory and Map24 dialogue](../../../docs/application/fairy-woods.md#timing-and-records)
+run in one preview session. The invitation follows the result directly. No campaign
+media or player save is required. For the full forest, village and save route see
+[the campaign run](../../../docs/evidence/mid-late-showcase-e2e.md#battle44-fairy-woods).
 
 ### Bounded geometry and workflow check
 

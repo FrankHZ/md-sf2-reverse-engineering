@@ -26,6 +26,7 @@ TAB_FLAGS = {
     "magic-flat": "--magic-flat",
     "magic-grouped": "--magic-grouped",
     "gauges": "--gauges",
+    "fairy-trial": "--fairy-trial",
     "members": "--members",
     "prepare": "--prepare",
     "shop": "--shop",
