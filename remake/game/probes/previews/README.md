@@ -47,6 +47,7 @@ the subpage paths, visual checks and connected-game fallbacks.
 | --- | --- |
 | F1 Title & Witch | `SessionEntryView` at the actual title with registered entry/opening media. Start opens the Witch greeting and menu. New Game, name, Difficulty, final Start and Continue use the actual entry host and one isolated preview file. |
 | F2 Dialogue: Reading / Yes & No | With registered campaign media, opens Map19 facing Astral (`entity-140`) with real portrait and localized text; **Yes / No** advances straight to the real portrait `ChoiceWait`. With `--authored-only`, uses `localization-pilot`. |
+| Story Item: Full Packs / 剧情必得物品：背包已满 | [Make room for a story item](#story-item-with-full-packs) in the public `MandatoryItemReceiptView` sample. |
 | F3 Church | With registered campaign media, opens Map26 HQ facing the priest and auto-enters `ChurchServiceView` (with real icons and sprites). With `--authored-only`, enters `practice-church`. |
 | F4 Battle | With registered campaign media, enters real Granseal Tower Battle01 (`map-57`) and auto-skips the opening pan straight to Turn 1 Movement. With `--authored-only`, opens Practice Yard. |
 | Battle: Window / 战场：地图开窗 | [Compare a spell](#battle-close-up-comparison) in a framed window above the live map. |
@@ -111,7 +112,7 @@ $project = (Resolve-Path -LiteralPath 'remake/game').Path
 & $env:GODOT_BIN --path $project --resolution 1600x900 res://probes/previews/DesignPreview.tscn -- --shop --canvas 3560x2089 --lang zh-CN
 ```
 
-Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --battle-window`, `-- --battle-full`,
+Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --mandatory-item`, `-- --church`, `-- --battle`, `-- --battle-window`, `-- --battle-full`,
 `-- --map-feedback`, `-- --magic-flat`, `-- --magic-grouped`, `-- --gauges`,
 `-- --members`, `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --smith`,
 `-- --smith-ready`, `-- --inspect`, `-- --results`,
@@ -126,6 +127,32 @@ initial UI language, and `-- --caravan-start <path>` overrides the tracked Map26
 [`localization-pilot.zh-CN.json`](../../../content/authored/localization-pilot.zh-CN.json) in the
 launching process. L switches the UI language. F1 uses one explicit save file in a
 fresh `user://design-preview` directory. The preview keeps preferences in memory. The public export excludes `probes/`.
+
+### Story item with full packs
+
+Choose **剧情必得物品：背包已满 / Story Item: Full Packs** after Dialogue: Yes / No, or run
+
+```powershell
+uv run --locked python remake/game/probes/previews/launch_preview.py --authored-only --tab mandatory-item --lang zh-CN
+```
+
+This [public start](DesignPreview.Samples.cs) puts both joined members of `jaro-victory`
+on the quay with four items each. It uses the `battle-discard` catalog and a preview-only
+gift instruction. No campaign media is required. **L** switches the controls and prompts.
+The authored names and follow-up dialogue are in English.
+
+- **Enter, Enter** selects Leader's first Medical Herb and asks to drop it. Keep holding
+  the second press to check that it waits. Release and press **Esc** to decline and
+  return to member selection with both packs intact.
+- **Right, Enter, Enter, Enter** chooses Ally Jaro, selects a Medical Herb and confirms.
+  One Sky Orb replaces one herb. Press **Enter** to resume the encounter briefing,
+  then advance the dialogue to regain field control.
+- **Reset**, then **Enter, Down, Enter** tries Leader's protected Sky Orb. **Esc** returns
+  to the members. **Enter, Down, Down, Enter, Enter** drops the rare Achilles Sword into
+  Deals. Press **Enter** to return to member selection. The gift still needs an ordinary
+  discard.
+
+Reselect the scene or press **Reset** to restart. **F5** switches to the separate Members sample.
 
 ### Magic comparison
 

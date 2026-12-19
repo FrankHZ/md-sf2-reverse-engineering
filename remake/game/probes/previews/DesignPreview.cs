@@ -10,7 +10,7 @@ namespace Sf2.Remake.GodotAdapter.Previews;
 public partial class DesignPreview : Control
 {
     private enum Tab { Witch, Dialogue, Church, Battle, Members, Shop, Field, Inspect, Results, System }
-    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Smith, SmithReady, Settings, BattleWindow, BattleFull, MapFeedback, Gauges, MagicFlat, MagicGrouped }
+    private enum Sample { Default, DialogueChoice, MandatoryItem, Preparation, Caravan, Smith, SmithReady, Settings, BattleWindow, BattleFull, MapFeedback, Gauges, MagicFlat, MagicGrouped }
     private enum Outcome { Victory, Defeat, Retreat }
 
     private readonly record struct SceneSpec(
@@ -33,6 +33,7 @@ public partial class DesignPreview : Control
         new("witch", Tab.Witch, Sample.Default, Outcome.Victory, "--witch", "F1", "标题与女巫", "Title & Witch"),
         new("dialogue", Tab.Dialogue, Sample.Default, Outcome.Victory, "--dialogue", "F2", "对白：阅读", "Dialogue: Reading"),
         new("dialogue-choice", Tab.Dialogue, Sample.DialogueChoice, Outcome.Victory, "--dialogue-choice", null, "对白：是／否选择", "Dialogue: Yes / No"),
+        new("mandatory-item", Tab.Dialogue, Sample.MandatoryItem, Outcome.Victory, "--mandatory-item", null, "剧情必得物品：背包已满", "Story Item: Full Packs"),
         new("church", Tab.Church, Sample.Default, Outcome.Victory, "--church", "F3", "教堂服务", "Church Service"),
         new("battle", Tab.Battle, Sample.Default, Outcome.Victory, "--battle", "F4", "战场操作", "Battle"),
         new("battle-window", Tab.Battle, Sample.BattleWindow, Outcome.Victory, "--battle-window", null, "战场：地图开窗", "Battle: Window"),
@@ -260,6 +261,11 @@ public partial class DesignPreview : Control
             SelectSceneById("settings");
             return;
         }
+        if (normalizedTab == "mandatory-item" || normalizedSample == "mandatory-item")
+        {
+            SelectSceneById("mandatory-item");
+            return;
+        }
         if (normalizedSample is "dialogue-choice" or "dialoguechoice")
         {
             SelectSceneById("dialogue-choice");
@@ -396,7 +402,7 @@ public partial class DesignPreview : Control
         if (_sceneSelect is null) return;
         _suppressSceneEvent = true;
         bool comparison = _sample is Sample.BattleWindow or Sample.BattleFull or Sample.MapFeedback;
-        _sceneSelect.AllowReselect = comparison || _sample is Sample.MagicFlat or Sample.MagicGrouped or Sample.Smith or Sample.SmithReady;
+        _sceneSelect.AllowReselect = comparison || _sample is Sample.MandatoryItem or Sample.MagicFlat or Sample.MagicGrouped or Sample.Smith or Sample.SmithReady;
         _sceneSelect.Clear();
         for (int i = 0; i < Scenes.Length; i++)
         {
@@ -691,7 +697,8 @@ public partial class DesignPreview : Control
         }
 
         bool explicitAuthoredPackage = OS.GetCmdlineUserArgs().Contains("--authored-package");
-        if (UseCampaignAssets && !explicitAuthoredPackage && tab is not Tab.Results && SampleAnimations(sample) is null)
+        if (UseCampaignAssets && !explicitAuthoredPackage && tab != Tab.Results &&
+            sample != Sample.MandatoryItem && SampleAnimations(sample) is null)
         {
             ScenarioReadResult? cached = null;
             bool ok = tab switch
