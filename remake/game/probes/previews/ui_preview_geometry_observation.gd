@@ -321,8 +321,8 @@ func test_shop_preview() -> void:
     if not await wait_until(func(): return state().get("shop", {}).get("visible", false), "Shop menu open", 600):
         return
     var meta := preview_meta()
-    check(int(meta.sceneCount) == 20 and meta.assetMode == "campaign",
-        "Shop runs on 20-scene dropdown with campaign assets (count=%s mode=%s)" % [str(meta.sceneCount), str(meta.assetMode)])
+    check(int(meta.sceneCount) == 22 and meta.assetMode == "campaign",
+        "Shop runs on 22-scene dropdown with campaign assets (count=%s mode=%s)" % [str(meta.sceneCount), str(meta.assetMode)])
     for lang in ["zh-CN", "en"]:
         await set_language(lang)
         for preset in CANVASES:

@@ -49,7 +49,9 @@ the subpage paths, visual checks and connected-game fallbacks.
 | F2 Dialogue: Reading / Yes & No | With registered campaign media, opens Map19 facing Astral (`entity-140`) with real portrait and localized text; **Yes / No** advances straight to the real portrait `ChoiceWait`. With `--authored-only`, uses `localization-pilot`. |
 | F3 Church | With registered campaign media, opens Map26 HQ facing the priest and auto-enters `ChurchServiceView` (with real icons and sprites). With `--authored-only`, enters `practice-church`. |
 | F4 Battle | With registered campaign media, enters real Granseal Tower Battle01 (`map-57`) and auto-skips the opening pan straight to Turn 1 Movement. With `--authored-only`, opens Practice Yard. |
-| Battle: Damage & Recovery / 战场：伤害与回复 | Public [map feedback sample](#battle-damage-and-recovery). Battle animations start Off for this sample. Reset restarts the encounter and leaving it restores the previous preview preference. |
+| Battle: Window / 战场：地图开窗 | [Compare a spell](#battle-close-up-comparison) in a framed window above the live map. |
+| Battle: Full screen / 战场：全屏特写 | Same start with the existing full-screen close-up. |
+| Battle: Off · Damage & Recovery / 战场：关闭特写 · 伤害与回复 | Public [map feedback sample](#battle-damage-and-recovery). Battle animations start Off for this sample. Reset restarts the encounter and leaving it restores the previous preview preference. |
 | Battle: HP & EXP / 战场：生命与经验 | [Layered health and growth](#battle-hp-and-exp) in an authored battle with compact playback. |
 | F5 Members / Prepare | With registered campaign media, opens Granseal Map3 (`Bowie`, `Sarah`, `Chester`) with real portraits and item/spell icons; **Members** opens `PartyStatusView` and **Prepare** auto-opens `FieldActionView` (`Esc` returns to Member). With `--authored-only`, uses `shop-supplies` / `localization-pilot`. |
 | F6 Shop | With registered campaign media, opens Granseal Map3 Item Shop (`(8, 20)` facing the counter) and auto-enters `ShopServiceView` (Sell / Buy / Repair / Deals with real icons). With `--authored-only`, uses `shop-supplies`. |
@@ -107,7 +109,8 @@ $project = (Resolve-Path -LiteralPath 'remake/game').Path
 & $env:GODOT_BIN --path $project --resolution 1600x900 res://probes/previews/DesignPreview.tscn -- --shop --canvas 3560x2089 --lang zh-CN
 ```
 
-Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --map-feedback`, `-- --gauges`,
+Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --battle-window`, `-- --battle-full`,
+`-- --map-feedback`, `-- --gauges`,
 `-- --members`, `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --smith`,
 `-- --smith-ready`, `-- --inspect`, `-- --results`,
 `-- --defeat`, `-- --retreat`, `-- --system`, or `-- --settings` for direct entry. Pass
@@ -122,9 +125,27 @@ initial UI language, and `-- --caravan-start <path>` overrides the tracked Map26
 launching process. L switches the UI language. F1 uses one explicit save file in a
 fresh `user://design-preview` directory. The preview keeps preferences in memory. The public export excludes `probes/`.
 
+### Battle close-up comparison
+
+```powershell
+uv run --locked python remake/game/probes/previews/launch_preview.py --authored-only --tab battle-window --lang zh-CN
+```
+
+1. From Mage's first turn tap **Enter, H, ↓, Enter, Enter** for BLAZE 2. Use the spell
+   because this public sample has a diagram for magic and no character art for Attack.
+   Watch Wing and Center in turn. Press Enter when prompted until Guard can move.
+2. Click **›** for **Full screen** (`battle-full`), then **›** again for **Off · Damage &
+   Recovery** (`map-feedback`). Repeat the same keys in each. Every switch starts fresh.
+3. **Reset** restarts the current comparison. **F10** covers or resumes playback.
+   **F4** leaves the comparison and restores the previous preview animation preference.
+
+The [three-mode check](../../../docs/verification/battle-ui.md#battle-close-up-comparison)
+also covers a target on the map edge. This route casts immediately, before the Attack
+and Leaf used in the longer route below, so damage and rewards differ.
+
 ### Battle damage and recovery
 
-Choose **Battle: Damage & Recovery** in the dropdown, or launch it from the repository root
+Choose **Battle: Off · Damage & Recovery** in the dropdown, or launch it from the repository root
 with the environment above.
 
 ```powershell
