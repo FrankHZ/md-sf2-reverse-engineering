@@ -7,6 +7,7 @@ namespace Sf2.Remake.GodotAdapter.UI;
 internal sealed partial class StoryDialoguePanel : Control
 {
     private readonly Panel _frame = new() { Name = "Frame", MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Panel _portraitBacking = new() { Name = "PortraitBacking", MouseFilter = MouseFilterEnum.Ignore };
     private readonly ScrollContainer _scroll = new() { Name = "ReadingArea",
         HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
         VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever, MouseFilter = MouseFilterEnum.Ignore,
@@ -17,11 +18,12 @@ internal sealed partial class StoryDialoguePanel : Control
     private readonly Label _status = new() { Name = "DialogueStatus", Visible = false,
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
         MouseFilter = MouseFilterEnum.Ignore };
-    private readonly Label _speaker = new() { Name = "SpeakerName", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+    private readonly Label _speaker = new() { Name = "SpeakerName", Visible = false,
+        AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
     internal void SetSpeaker(string? name, bool defeated)
     {
         _speaker.Text = name ?? "";
-        _speaker.Visible = name is not null;
+        _speaker.Visible = !string.IsNullOrWhiteSpace(name);
         _speaker.Modulate = defeated ? new Color(1, 0.45f, 0.45f) : Colors.White;
     }
     internal StoryChoiceRow Choices { get; } = new() { Name = "Choice" };
@@ -39,7 +41,9 @@ internal sealed partial class StoryDialoguePanel : Control
     {
         Theme = StoryTheme.Create(); MouseFilter = MouseFilterEnum.Ignore;
         AddChild(_frame); AddChild(_scroll); _scroll.AddChild(Body);
-        AddChild(Portrait); AddChild(Choices); AddChild(_status); AddChild(_speaker);
+        _portraitBacking.AddThemeStyleboxOverride("panel", StoryTheme.SubCardStyle());
+        _speaker.AddThemeColorOverride("font_color", StoryTheme.SectionHeaderColor);
+        AddChild(_portraitBacking); AddChild(Portrait); AddChild(Choices); AddChild(_status); AddChild(_speaker);
         Choices.JourneyStyle = JourneyChoices;
         Hide();
         if (LayoutRegion is null)
@@ -65,8 +69,8 @@ internal sealed partial class StoryDialoguePanel : Control
         float inset = compactRegion ? 0 : StoryTheme.GameplayInset;
         float bottomInset = compactRegion ? 0 : StoryTheme.AboveActionBar;
         float width = Mathf.Min(1440, viewport.X - inset * 2);
-        const float portraitWidth = 192f, portraitHeight = 256f, portraitGap = 24f;
-        float portraitColumn = portraitWidth + portraitGap;
+        const float portraitWidth = 192f, portraitHeight = 256f, backingInset = 8f;
+        float portraitColumn = portraitWidth + 24f;
         float bodyWidth = Mathf.Max(1f, width - padX * 2f - (_portrait ? portraitColumn : 0f));
         Body.CustomMinimumSize = new(bodyWidth, 0); Body.CustomMaximumSize = new(bodyWidth, -1);
         Body.Size = new(bodyWidth, 0);
@@ -74,13 +78,16 @@ internal sealed partial class StoryDialoguePanel : Control
         _status.CustomMaximumSize = new(bodyWidth, -1); _status.Size = new(bodyWidth, 0);
         float statusHeight = _status.Visible ? _status.GetMinimumSize().Y : 0f;
         float choiceHeight = Choices.Visible ? Mathf.Max(JourneyChoices ? 64 : 48, Choices.GetCombinedMinimumSize().Y) : 0f;
+        _speaker.CustomMaximumSize = new(bodyWidth, -1); _speaker.Size = new(bodyWidth, 0);
         float nameHeight = _speaker.Visible ? _speaker.GetMinimumSize().Y + 12f : 0f;
         float footer = 0f;
         if (statusHeight > 0f) footer += statusHeight + 12f;
         if (Choices.Visible) footer += choiceHeight + 16f;
-        float minHeight = _portrait ? portraitHeight + padY * 2f : (compactRegion ? 200f : 224f);
+        float minHeight = compactRegion ? 200f : JourneyChoices ? 180f : 224f;
+        if (_portrait) minHeight = portraitHeight + padY * 2f;
         float maxHeight = Mathf.Max(minHeight, viewport.Y - inset - bottomInset);
-        float height = Mathf.Clamp(Mathf.Max(minHeight, bodyHeight + padY * 2f + footer + nameHeight), minHeight, maxHeight);
+        float naturalHeight = bodyHeight + padY * 2f + footer + nameHeight;
+        float height = Mathf.Clamp(naturalHeight, minHeight, maxHeight);
         Size = new(width, height);
         if (!_placed)
         {
@@ -109,11 +116,15 @@ internal sealed partial class StoryDialoguePanel : Control
             _status.Size = new(bodyWidth, 0f);
         }
         Choices.Position = new(bodyX, bottomY - choiceHeight);
-        Choices.Size = new(bodyWidth, choiceHeight);
-        if (IsVisibleInTree()) _readThrough = Mathf.Max(_readThrough, _scroll.ScrollVertical + _scroll.Size.Y);
+        Choices.Size = new(JourneyChoices ? Mathf.Min(bodyWidth, 560f) : bodyWidth, choiceHeight);
+        _readThrough = Mathf.Max(_readThrough, _scroll.ScrollVertical + _scroll.Size.Y);
         Portrait.Visible = _portrait && Portrait.Texture is not null;
-        // PadY (32px) reserves a dedicated nod safe zone so -20px peak nod stays strictly clear of the 10px top frame.
-        Portrait.Position = new(_right ? width - padX - portraitWidth : padX, padY + Mathf.Clamp(_portraitY, -10, 0) * 2);
+        _portraitBacking.Visible = Portrait.Visible;
+        // Keep the inset stationary during a nod. The full 20px rise still clears the outer frame.
+        var slot = new Vector2(_right ? width - padX - portraitWidth : padX, padY);
+        _portraitBacking.Position = slot - Vector2.One * backingInset;
+        _portraitBacking.Size = new(portraitWidth + backingInset * 2, portraitHeight + backingInset * 2);
+        Portrait.Position = slot + new Vector2(0, Mathf.Clamp(_portraitY, -10, 0) * 2);
         Portrait.Size = new(portraitWidth, portraitHeight);
     }
     internal Rect2 MountPortrait(Texture2D texture, float sourceY)

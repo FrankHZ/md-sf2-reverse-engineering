@@ -230,6 +230,20 @@ same texture. Check that a purchase changes the party seen in F5, inspection ret
 the right parent, F10 restores the covered session, and outcome waits reach actual field
 control. The scene review records bounded visual findings by page. Ordinary-game reading comfort and physical-device review remain **Unknown**.
 
+## Review dialogue and choices
+
+Press **F2** (or launch with `--tab dialogue`) and use fresh Enter presses to read the
+Map19 conversation. For the attached question directly, choose **Dialogue: Yes / No**
+(`--tab dialogue-choice`). Switch canvas size with the question open. Move focus with
+Left/Right, then click an answer or press Enter. Watch the portrait, its inset and the
+question leave together when the window closes.
+
+Use **L** and reopen the sample to read the other language from the beginning.
+For the same controls without a portrait, launch with `--authored-only` and the
+[authored display catalog](#run-from-the-repository-root). Neither sample supplies a
+speaker name. The [field reader check](../../../docs/verification/field-programs.md#field-reader-reading-sizes-2457)
+covers a named caller.
+
 <a id="compare-ui-size"></a>
 
 ## Review fixed reading sizes

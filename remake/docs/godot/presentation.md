@@ -314,7 +314,12 @@ Back returns to naming. Confirm opens Final Start without writing the slot. The 
 - **Regions & fields.** The reader measures the shaped text, optional portrait or explicitly
   supplied name, choices and hint before placing the window. The usual field/battle position
   moves to the top if the bottom covers the subject and the top is clear, then stays fixed for
-  that window. Portrait and body have disjoint space. Details follow the
+  that window. A supplied portrait occupies a 192×256 slot with an 8-unit recessed surround
+  on the caller's side. Body text starts at the top inset so appending a line does not
+  recenter earlier lines. A supplied name has a separate wrapping heading above the text.
+  Portraitless field speech uses the full text column and a 180-unit minimum height.
+  Field Yes/No shares the text column's left edge and spans up to 560 units.
+  [F2 preview](../../game/probes/previews/README.md#review-dialogue-and-choices) ·
   [shared reading rules](ui-design-language.md#reading-without-shrinking).
 - **Actions.**
 
@@ -355,8 +360,10 @@ and [Confirm method](../verification/field-programs.md#ordinary-dialogue-confirm
 
 ### Coordinated dialogue exit (#1613)
 
-A closed logical portrait remains with its open field text window until the combined window
-closes. The next portraitless window starts without it.
+During logical portrait close the field portrait stays in its settled slot. Its last texture
+and recessed surround remain with the open text window, then leave with the frame and text
+without a separate exit animation. The next portraitless window starts without them.
+The [two logical waits](../evidence/portrait-dialogue-close.md) remain independent.
 
 ### Special-pose dialogue portraits (#2070)
 

@@ -311,6 +311,17 @@ for the earlier Map3 portrait observation. [Choice specification](../godot/prese
 
 ### Field reader reading sizes (#2457)
 
+For [F2](../../game/probes/previews/README.md#review-dialogue-and-choices), check the question
+at 1920×1080 and 3560×2089 in both languages. Keep the same choice token through resize,
+check the 36-unit labels and 29-unit dock, then click the scaled answer. Compare the
+portrait and its backing against the body and answers. Both must be absent on the
+authored-only sample. For the named case, start the registered campaign on Map46 at
+(17,8) facing up with flags 0, 1, 2, 32, 33, 34, 411 and 707. Talk to the seated member
+(3524), check the name above the body and confirm. Through portrait movement and text
+close the portrait stays 32 units below the frame top. At field control the name and
+texture are clear. Use the [speaker handoff](../evidence/portrait-dialogue-close.md#ordinary-confirmation-and-speaker-handoff)
+for the following portraitless window.
+
 Use the [locked Debug adapter](../development-and-verification.md#locked-net-workflow) on the
 native unshown Windows desktop with Dummy audio and a fresh external save namespace and log
 directory per case. Load the [format-1 editable preferences](host.md#entry-and-host-reading-size-cases)
