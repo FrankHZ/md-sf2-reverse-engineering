@@ -17,6 +17,7 @@ TAB_FLAGS = {
     "witch": None,
     "dialogue": "--dialogue",
     "dialogue-choice": "--dialogue-choice",
+    "mandatory-item": "--mandatory-item",
     "church": "--church",
     "battle": "--battle",
     "battle-window": "--battle-window",

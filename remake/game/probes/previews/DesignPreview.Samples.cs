@@ -14,6 +14,7 @@ public partial class DesignPreview
     {
         Tab.Witch => null,
         Tab.Dialogue when sample == Sample.DialogueChoice => new SampleSource("localization-pilot", AddInvitationChoice),
+        Tab.Dialogue when sample == Sample.MandatoryItem => new SampleSource("jaro-victory", StartAtMandatoryItem),
         Tab.Dialogue => Authored("localization-pilot"),
         Tab.Church => new SampleSource("localization-pilot", StartAtChurch),
         Tab.Inspect => InspectionSource(),
@@ -159,6 +160,25 @@ public partial class DesignPreview
             return new JsonObject { ["actor"] = id, ["classId"] = classId, ["stats"] = stats, ["spells"] = new JsonArray() };
         }
         document["growth"] = new JsonArray(Growth("mage", 3), Growth("guard", 4), Growth("reserve", 2));
+    }
+
+    private static void StartAtMandatoryItem(JsonNode document)
+    {
+        // Keep the two joined member bindings, but start on the quay outside battle admission.
+        var battle = document["battle"]!;
+        var actors = battle["actors"]!.AsArray().ToDictionary(row => (string)row!["id"]!, row => row!);
+        actors["leader"]["items"] = new JsonArray(0, 113, 61, 0);
+        actors["ally-jaro"]["items"] = new JsonArray(0, 0, 0, 0);
+        battle.AsObject().Remove("items"); // The discard catalog supplies its own name for item 0.
+        battle["battleDiscard"] = ContentDocument("battle-discard")["battleDiscard"]!.DeepClone();
+        battle["start"]!["itemCustody"] = new JsonObject { ["onceFlags"] = new JsonArray(), ["deals"] = new JsonArray() };
+
+        document["world"]!["programs"]!.AsArray().Add(JsonNode.Parse("""
+            {"id":"gift","instructions":[{"op":"receive-mandatory-item","item":113},
+                {"op":"jump","target":{"program":"before","instruction":0}}]}
+            """));
+        document["start"]!["map"] = "quay";
+        document["start"]!["program"] = new JsonObject { ["program"] = "gift", ["instruction"] = 0 };
     }
 
     private static void StartAtChurch(JsonNode document) =>
