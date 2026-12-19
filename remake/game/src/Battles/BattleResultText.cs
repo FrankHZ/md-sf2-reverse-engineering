@@ -84,7 +84,11 @@ internal abstract partial class BattleResultText : Control
             return null;
         }
         if (Panel.ReadMore())
+        {
+            // Refresh MoreBelow from the clamped scroll before the host reads this frame's hint.
+            Panel.Arrange();
             return null;
+        }
         return new Acknowledge(wait.Token);
     }
 

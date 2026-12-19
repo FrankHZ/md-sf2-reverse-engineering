@@ -143,6 +143,15 @@ records identify their controlled Map57 starts and asset boundary. The
 owns the larger Search outcomes. Keep reaction and after-turn playback checks with their rule and
 scene owners.
 
+For a multi-page Drop result, append 24 repetitions of a newline and `x` to the
+`Medical Herb` name in a disposable copy of the authored Drop package. Use English,
+1920×1080 and 20 characters per second. Page through the item and confirmation menus
+before committing. Confirm once to reveal the result and again to page. Compare
+`discard.panel` with the visible action bar after drawing the first frame of the final
+page. Expect positive scroll, unchanged token and revision, `moreBelow=false` and
+**Continue**. Only the next Confirm returns to ActionChoice. The next result starts at
+scroll zero. This forced overflow makes no claim about normal item names.
+
 ## Free inspection
 
 Use [the inspection observer](../../game/probes/engine_battle_inspection_observation.gd).
