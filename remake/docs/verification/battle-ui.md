@@ -332,8 +332,11 @@ with the [battle UI launcher](#launch-and-read-the-active-page), `--max-fps 120 
 `sf2-preferences/input.json` with `{"formatVersion":1,"language":"en","runInBackground":true}` and omit
 `--input-settings`. Use `SF2_OBSERVATION_EXPECT_OUTCOME=victory` with
 [progression-outcome-victory.json](../../content/authored/progression-outcome-victory.json).
-Check Cancel, Apply, reset and cold preference selection. Check that a held Confirm does not
-advance the next reader and that the ordered outcome releases same-session field movement.
+Check Cancel, Apply, reset and cold preference selection. Hold Confirm from the attack
+commit through the damage number and automatic results. Check Leader's +49 and 148/100
+on the EXP row alone, then level 2 with 48 EXP. Echo and release must leave the same
+victory dialogue token (text 101) waiting. Use fresh Confirm and verify the ordered
+outcome, same-session field return and one step west.
 
 The legacy setting observer asserts the earlier compact reader sequence. For current
 compact checks use the Debug launcher above and the following controlled inputs directly.

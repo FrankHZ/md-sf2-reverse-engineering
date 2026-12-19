@@ -3,6 +3,8 @@ extends "res://probes/engine_progression_outcome_observation.gd"
 const Nav = preload("res://probes/settings_navigation.gd")
 
 var action_tokens: Array = []
+var confirm_held := false
+var saw_number := false
 var held_confirm_checked := false
 var split_spell := false
 
@@ -103,6 +105,12 @@ func _active() -> Dictionary:
     if not state.has("scene") or state.scene.phase == null:
         return state
     var scene: Dictionary = state.scene
+    if confirm_held and scene.mapFeedback != null and scene.mapFeedback.visible and not saw_number:
+        saw_number = true
+        _check(Input.is_key_pressed(KEY_ENTER) and scene.reactionTarget == "enemy" and
+            scene.mapFeedback.text == "−" + str(int(scene.reactionAmount)),
+            "attack Confirm stays down through the enemy damage number")
+        samples.append({"label": "held-damage", "token": scene.waitToken, "number": scene.mapFeedback.text})
     if scene.fieldDeath != null or action_tokens.has(scene.waitToken):
         return state
     action_tokens.append(scene.waitToken)
@@ -132,29 +140,34 @@ func _confirm_edge(pressed: bool, echo := false) -> void:
     await process_frame
 
 func _press(key: Key) -> void:
-    if key != KEY_ENTER or held_confirm_checked or not is_instance_valid(view) or not view.has_method("ReadSceneObservationJson"):
+    if key != KEY_ENTER or held_confirm_checked:
         await super._press(key)
         return
-    var start := _active()
-    if start.get("scene", {}).get("phase") != "ActionMessage":
-        await super._press(key)
+    var state := _active()
+    if state.get("stage") == "CommitReady":
+        confirm_held = true
+        await _confirm_edge(true)
         return
-    held_confirm_checked = true
-    await _confirm_edge(true)
-    var saw_number := false
-    for i in 240:
-        var scene: Dictionary = _active().get("scene", {})
-        if scene.get("mapFeedback") != null:
-            saw_number = true
-        if scene.get("phase") == "DeathMessage":
-            break
-        await process_frame
-    var result: Dictionary = _active().get("scene", {})
-    await _confirm_edge(true, true)
-    _check(saw_number and result.get("phase") == "DeathMessage" and result.mapFeedback == null and
-        _active().get("scene", {}).get("waitToken") == result.get("waitToken"),
-        "held Confirm and echo let the damage finish and leave death for a fresh press")
-    await _confirm_edge(false)
+    if confirm_held:
+        # Let the parent sample each reward and growth frame without tapping Enter.
+        if state.has("scene"):
+            await process_frame
+            return
+        var token = state.get("token")
+        _check(saw_number and Input.is_key_pressed(KEY_ENTER) and state.get("wait") == "DialogueWait" and
+            state.get("textId") == 101 and token != null, "held attack reaches the victory reader")
+        await _confirm_edge(true, true)
+        var echoed := _active()
+        await _confirm_edge(false)
+        var released := _active()
+        _check(echoed.get("wait") == "DialogueWait" and echoed.get("token") == token and
+            released.get("wait") == "DialogueWait" and released.get("token") == token and
+            not Input.is_key_pressed(KEY_ENTER), "echo and release keep victory waiting for fresh Confirm")
+        samples.append({"label": "held-victory", "token": token, "echo": echoed.get("token"),
+            "release": released.get("token")})
+        confirm_held = false
+        held_confirm_checked = true
+    await super._press(key)
 
 func _finish() -> void:
     _check(not action_tokens.is_empty() and held_confirm_checked, "ordinary compact action and held input observed")
