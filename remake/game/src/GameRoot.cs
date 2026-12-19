@@ -33,6 +33,7 @@ public sealed partial class GameRoot : Node
         _debugPort?.Dispose();
         _entryPreparation.Dispose();
         ReleaseOpening();
+        if (GetTree() is { } tree) tree.ProcessFrame -= RefreshActionBar;
         GetViewport().SizeChanged -= ArrangeMenuEntry;
         if (GetViewport() != GetWindow()) GetWindow().SizeChanged -= ArrangeMenuEntry;
         GetWindow().DpiChanged -= InvalidateMenuGestures;
@@ -69,6 +70,7 @@ public sealed partial class GameRoot : Node
         if (GetViewport() != GetWindow()) GetWindow().SizeChanged += ArrangeMenuEntry;
         GetWindow().FocusEntered += PacingFocusReturned;
         Godot.Input.JoyConnectionChanged += PacingDeviceChanged;
+        GetTree().ProcessFrame += RefreshActionBar;
         if (_preview is { } preview)
         {
             ConfigureInput(preview.Settings);
@@ -415,7 +417,7 @@ public sealed partial class GameRoot : Node
 
     private void RefreshActionBar()
     {
-        if (_actionBar is null) return;
+        if (_actionBar is null || !IsInsideTree() || !GodotObject.IsInstanceValid(_actionBar)) return;
         var uiSize = UI.PresentationCanvas.UiRect(GetViewport()).Size;
         if (_input is null) { _actionBar.Present(new(false, []), uiSize); return; }
         UI.ActionHintSpec spec = ActiveInputLayer() switch

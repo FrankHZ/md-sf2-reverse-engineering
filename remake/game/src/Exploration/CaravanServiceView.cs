@@ -58,7 +58,8 @@ internal sealed partial class CaravanServiceView : Control
 
         if (!ReferenceEquals(_assetSource, session.Definition))
         {
-            _icons.Configure(session.Definition.Exploration?.Visuals?.IdentityIcons);
+            var visuals = session.Definition.Exploration?.Visuals;
+            _icons.Configure(visuals?.IdentityIcons, visuals?.HdIdentityIcons);
             _assetSource = session.Definition;
         }
 
@@ -97,21 +98,104 @@ internal sealed partial class CaravanServiceView : Control
             _release = false;
         }
         _index = Math.Clamp(_index, 0, Math.Max(0, _options.Count - 1));
-        _page.Present(_title + (_error is null ? "" : "\n" + _error),
-            _options.Select(row => (row.Text, row.Command switch
+        if (wait.Phase == CaravanPhase.Menu)
+        {
+            // Keep Caravan root as a lightweight corner entry menu (consistent with Shop/Church, with #2501 service icons).
+            _page.Present(_title + (_error is null ? "" : "\n" + _error),
+                _options.Select(row => (row.Text, row.Command is ChooseCaravan choice ? ServiceIcon(choice.Action) : null, row.Available)).ToArray(), _icons, _index);
+            _pack.Visible = false;
+            return;
+        }
+
+        var focusedOption = _options.Count > 0 ? _options[_index] : default;
+        var member = focusedOption.Member;
+        bool leftListsInventory = wait.Phase is CaravanPhase.DepotSlot or CaravanPhase.DepotExchange
+            or CaravanPhase.ItemSlot or CaravanPhase.ItemExchange;
+        bool showPack = member is not null && !leftListsInventory;
+
+        ushort? focusedWord = focusedOption.Command switch
+        {
+            SelectDepotItem depotItem => depotItem.Expected.Word,
+            SelectDepotSlot depotSlot => depotSlot.ExpectedWord,
+            SelectCaravanItemSlot itemSlot => itemSlot.ExpectedWord,
+            _ when wait.Phase == CaravanPhase.DepotRecipient && wait.Stack is { } incoming => incoming.Word,
+            _ => null,
+        };
+        bool inspectItem = wait.Phase is CaravanPhase.DepotIndex or CaravanPhase.DepotSlot or CaravanPhase.DepotExchange
+            or CaravanPhase.ItemSlot or CaravanPhase.ItemExchange
+            || (wait.Phase == CaravanPhase.DepotRecipient && wait.Stack.HasValue);
+
+        string? description = null, detailHeading = null, detailIcon = null, detailBadge = null;
+        if (inspectItem)
+        {
+            byte? itemId = focusedWord is { } w ? (byte)(w & 127) : null;
+            bool broken = focusedWord is { } bw && (bw & 256) != 0;
+            description = ItemDescriptions.Read(session, itemId, member, broken);
+            if (!showPack && focusedWord is { } fw && itemId is { } id)
+            {
+                detailHeading = DisplayNames.Item(id, CaravanDepotQuery.Name(session.Definition, id));
+                detailIcon = IdentityIcons.Item(fw);
+                if (focusedOption.Command is SelectDepotItem stackCmd)
+                    detailBadge = $"×{stackCmd.Expected.Quantity}" + (broken ? " · " + GameText.Get("party.broken") : "");
+                else
+                    detailBadge = string.Join(" · ", new[]
+                    {
+                        (fw & 128) != 0 ? GameText.Get("party.equipped") : null,
+                        broken ? GameText.Get("party.broken") : null,
+                    }.Where(s => !string.IsNullOrEmpty(s)));
+            }
+            else
+            {
+                detailHeading = GameText.Get("workspace.item-details");
+            }
+        }
+
+        string headerTitle = _title;
+        string? subtitle = null;
+        int newline = _title.IndexOf('\n');
+        if (newline >= 0)
+        {
+            headerTitle = _title[..newline];
+            subtitle = _title[(newline + 1)..];
+        }
+
+        var choices = _options.Select(row => new WorkspaceChoiceItem(
+            row.Text,
+            row.Command switch
             {
                 ChooseCaravan choice => ServiceIcon(choice.Action),
                 SelectCaravanMember when row.Member is { } memberRow => MemberIcon(memberRow),
                 SelectDepotItem item => IdentityIcons.Item(item.Expected.Word),
                 SelectDepotSlot slot => IdentityIcons.Item(slot.ExpectedWord),
                 SelectCaravanItemSlot { ExpectedWord: { } word } => IdentityIcons.Item(word),
-                _ => (string?)null,
-            }, row.Available)).ToArray(), _icons, _index);
-        var member = _options.Count > 0 ? _options[_index].Member : null;
-        _pack.Visible = member is not null;
-        if (member is not null)
+                _ => null,
+            },
+            row.Available)).ToArray();
+
+        _page.PresentWorkspace(
+            headerTitle,
+            choices,
+            _icons,
+            _index,
+            hasCompanionPack: showPack,
+            subtitle: subtitle,
+            errorNotice: _error,
+            description: description,
+            descriptionSubject: (wait.Token, _index, member?.Carried.Actor),
+            detailHeading: detailHeading,
+            detailIcon: detailIcon,
+            detailBadge: detailBadge,
+            reserveIcons: wait.Phase is CaravanPhase.DepotIndex or CaravanPhase.DepotSlot or CaravanPhase.DepotExchange
+                or CaravanPhase.ItemSlot or CaravanPhase.ItemExchange);
+
+        _pack.Visible = showPack;
+        if (_pack.Visible)
         {
-            _pack.Present(member, PartyStatusView.MemberName(member, session), _icons, _page.Position);
+            var layout = ServiceWorkspaceLayout.Compute(this);
+            var packRect = description is not null
+                ? layout.RightTop
+                : new Rect2(layout.RightFull.Position.X, _page.ListFrameRect.Position.Y, layout.RightFull.Size.X, _page.ListFrameRect.Size.Y);
+            _pack.PresentWorkspace(member!, PartyStatusView.MemberName(member!, session), _icons, packRect);
         }
     }
 
@@ -212,11 +296,13 @@ internal sealed partial class CaravanServiceView : Control
         }
         else if (action is GameAction.Left or GameAction.Right)
         {
-            _page.Wheel(action == GameAction.Left ? -192 : 192);
-            if (_pack.Visible)
+            int step = action == GameAction.Left ? -112 : 112;
+            _page.Read(step);
+            if (_pack.Visible && !(_page.Visible && _page.DescriptionCanScroll))
             {
-                _pack.Wheel(action == GameAction.Left ? -192 : 192);
+                _pack.Wheel(step);
             }
+            return;
         }
         else if (_options.Count > 0 && action is GameAction.Up or GameAction.Down)
         {
@@ -246,7 +332,7 @@ internal sealed partial class CaravanServiceView : Control
             onWheel: (pos, step) =>
             {
                 if (_pack.Visible && _pack.GetGlobalRect().HasPoint(pos)) _pack.Wheel(step);
-                else _page.Wheel(step);
+                else _page.Wheel(pos, step);
             });
     }
 

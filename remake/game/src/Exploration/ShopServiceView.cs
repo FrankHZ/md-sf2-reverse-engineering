@@ -21,9 +21,14 @@ internal sealed partial class ShopServiceView : Control
     private object? _assetSource;
     private string? _assetError;
     private readonly List<string?> _identities = [];
+    private readonly List<string?> _trailings = [];
     private bool IsMenu => _wait?.Phase == ShopPhase.Menu;
     internal bool DescriptionCanScroll => Visible && _page.Visible && _page.DescriptionCanScroll;
     private string _title = "";
+    private string _workspaceTitle = "";
+    private string _workspaceMeta = "";
+    private string _workspaceSubtitle = "";
+    private string _workspaceWarning = "";
     private readonly Dictionary<ShopPhase, int> _focuses = [];
     private readonly List<(string Text, ShopCommand? Command)> _options = [];
     private readonly MenuInteraction _interaction = new();
@@ -77,6 +82,7 @@ internal sealed partial class ShopServiceView : Control
         var focused = _options.ElementAtOrDefault(_index).Command;
         if (focused is SelectShopMember memberChoice) actor = memberChoice.Member;
         var member = members.FirstOrDefault(row => row.Carried.Actor == actor);
+        bool showPack = member is not null && wait.Phase is ShopPhase.Member or ShopPhase.Confirm;
         if (IsMenu) _services.Present(input, _index, _title, reason,
             _options.Select(option => _assetError is null && option.Command is not null).ToArray());
         else
@@ -85,21 +91,94 @@ internal sealed partial class ShopServiceView : Control
                 wait.Phase == ShopPhase.Slot ? member?.Inventory.ElementAtOrDefault(_index)?.ItemId :
                 wait.Phase == ShopPhase.Member ? wait.Item : null;
             bool broken = focused is SelectShopSlot slot && (slot.Word & 256) != 0;
-            bool inspectItem = wait.Phase is ShopPhase.Stock or ShopPhase.Slot ||
+            bool inspectItem = (wait.Phase == ShopPhase.Stock && _options.Count > 0) ||
+                wait.Phase == ShopPhase.Slot ||
                 wait.Phase == ShopPhase.Member && wait.Item.HasValue;
-            _page.Present(reason.Length == 0 ? _title : _title + "\n" + reason,
-                _options.Select((option, i) => (option.Text, _identities[i], option.Command is not null)).ToArray(), _icons, _index,
-                description: inspectItem ? ItemDescriptions.Read(session, item, member, broken) : null);
+            string? detailHeading = null, detailIcon = null, detailBadge = null;
+            if (inspectItem)
+            {
+                if (wait.Phase == ShopPhase.Stock && focused is SelectShopItem focusedStock)
+                {
+                    var def = wait.Definition.Items[focusedStock.Item];
+                    detailHeading = DisplayNames.Item(focusedStock.Item, def.Name);
+                    detailIcon = IdentityIcons.Item(focusedStock.Item);
+                    detailBadge = GameText.Get("workspace.price", def.Price);
+                }
+                else if (wait.Phase == ShopPhase.Slot && focused is SelectShopSlot focusedSlot)
+                {
+                    byte slotItemId = (byte)(focusedSlot.Word & 127);
+                    string slotItemName = wait.Definition.Items.TryGetValue(slotItemId, out var slotDef)
+                        ? DisplayNames.Item(slotItemId, slotDef.Name)
+                        : GameText.Get("shop.unknown", slotItemId);
+                    detailHeading = slotItemName;
+                    detailIcon = IdentityIcons.Item(focusedSlot.Word);
+                    detailBadge = string.Join(" · ", new[]
+                    {
+                        (focusedSlot.Word & 128) != 0 ? GameText.Get("party.equipped") : null,
+                        (focusedSlot.Word & 256) != 0 ? GameText.Get("party.broken") : null,
+                    }.Where(s => !string.IsNullOrEmpty(s)));
+                }
+                else
+                {
+                    detailHeading = GameText.Get("workspace.item-details");
+                }
+            }
+            var choices = _options.Select((option, i) => new WorkspaceChoiceItem(
+                option.Text, _identities[i], option.Command is not null, _trailings[i])).ToArray();
+            string combinedError = string.Join("\n", new[] { _workspaceWarning, reason }.Where(s => !string.IsNullOrWhiteSpace(s)));
+            _page.PresentWorkspace(
+                _workspaceTitle,
+                choices,
+                _icons,
+                _index,
+                hasCompanionPack: showPack,
+                headerMeta: _workspaceMeta,
+                subtitle: _workspaceSubtitle,
+                errorNotice: combinedError,
+                description: inspectItem ? ItemDescriptions.Read(session, item, member, broken) : null,
+                detailHeading: detailHeading,
+                detailIcon: detailIcon,
+                detailBadge: detailBadge,
+                reserveIcons: wait.Phase is ShopPhase.Stock or ShopPhase.Slot);
         }
-        _pack.Visible = member is not null && wait.Phase is ShopPhase.Member or ShopPhase.Slot or ShopPhase.Confirm;
-        if (_pack.Visible) _pack.Present(member!, PartyStatusView.MemberName(member!, session), _icons, _page.Position);
+        _pack.Visible = showPack;
+        if (_pack.Visible)
+        {
+            var layout = ServiceWorkspaceLayout.Compute(this);
+            bool hasDetail = _page.Visible && wait.Phase == ShopPhase.Member && wait.Item.HasValue;
+            var packRect = hasDetail
+                ? layout.RightTop
+                : new Rect2(layout.RightFull.Position.X, _page.ListFrameRect.Position.Y, layout.RightFull.Size.X, _page.ListFrameRect.Size.Y);
+            _pack.PresentWorkspace(member!, PartyStatusView.MemberName(member!, session), _icons, packRect);
+        }
     }
 
     private void Build(ShopWait wait)
     {
-        _options.Clear(); _identities.Clear();
-        _title = GameText.Get("shop.title", _session.Current.Exploration!.Party.Gold?.ToString() ?? "?");
-        void Add(string key, ShopCommand? command) => _options.Add((GameText.Get(key), command));
+        _options.Clear(); _identities.Clear(); _trailings.Clear();
+        string goldText = _session.Current.Exploration!.Party.Gold?.ToString() ?? "?";
+        _title = GameText.Get("shop.title", goldText);
+        _workspaceMeta = GameText.Get("workspace.gold", goldText);
+        _workspaceSubtitle = "";
+        _workspaceWarning = "";
+        string actionTitle = wait.Action switch
+        {
+            ShopAction.Sell => GameText.Get("shop.sell"),
+            ShopAction.Repair => GameText.Get("shop.repair"),
+            ShopAction.Deals => GameText.Get("shop.deals"),
+            _ => GameText.Get("shop.buy"),
+        };
+        _workspaceTitle = actionTitle;
+        void Add(string key, ShopCommand? command, string? trailing = null)
+        {
+            _options.Add((GameText.Get(key), command));
+            _trailings.Add(trailing);
+        }
+        void AddText(string text, ShopCommand? command, string? trailing = null)
+        {
+            _options.Add((text, command));
+            _trailings.Add(trailing);
+        }
         switch (wait.Phase)
         {
             case ShopPhase.Menu:
@@ -113,32 +192,44 @@ internal sealed partial class ShopServiceView : Control
                 foreach (byte id in wait.AvailableStock(_session.Current.Exploration!.Party.ItemCustody))
                 {
                     var item = wait.Definition.Items[id];
-                    _options.Add((GameText.Get("shop.stock", DisplayNames.Item(id, item.Name), item.Price), new SelectShopItem(wait.Token, id)));
+                    AddText(DisplayNames.Item(id, item.Name), new SelectShopItem(wait.Token, id), GameText.Get("workspace.price", item.Price));
                 }
-                if (_options.Count == 0) _title += "\n" + GameText.Get("shop.deals.empty");
+                if (_options.Count == 0)
+                {
+                    _title += "\n" + GameText.Get("shop.deals.empty");
+                    _workspaceSubtitle = GameText.Get("shop.deals.empty");
+                }
                 break;
             case ShopPhase.Member:
-                _title += "\n" + GameText.Get(wait.Action switch
+                string prompt = GameText.Get(wait.Action switch
                 {
                     ShopAction.Sell => "shop.seller",
                     ShopAction.Repair => "shop.repair-owner",
                     _ => "shop.recipient",
                 });
-                if (wait.Item is { } itemId) _title += "\n" + GameText.Get("shop.stock", DisplayNames.Item(itemId, wait.Definition.Items[itemId].Name), wait.Definition.Items[itemId].Price);
+                _title += "\n" + prompt;
+                _workspaceTitle = prompt;
+                if (wait.Item is { } itemId)
+                {
+                    string selectedStock = GameText.Get("shop.stock", DisplayNames.Item(itemId, wait.Definition.Items[itemId].Name), wait.Definition.Items[itemId].Price);
+                    _title += "\n" + selectedStock;
+                    _workspaceSubtitle = selectedStock;
+                }
                 foreach (var member in _session.QueryPartyDetails()!.Members)
-                    _options.Add((PartyStatusView.MemberName(member, _session), new SelectShopMember(wait.Token, member.Carried.Actor)));
+                    AddText(PartyStatusView.MemberName(member, _session), new SelectShopMember(wait.Token, member.Carried.Actor));
                 break;
             case ShopPhase.Slot:
                 var owner = _session.QueryPartyDetails()!.Members.Single(row => row.Carried.Actor == wait.Member);
+                _workspaceTitle = $"{actionTitle} · {PartyStatusView.MemberName(owner, _session)}";
                 var loadout = owner.Carried.SourceLoadout ?? owner.Carried.Progress?.SourceLoadout ?? owner.Deployment!.Definition.SourceLoadout!;
                 for (int slot = 0; slot < loadout.Items.Count; slot++)
                 {
                     ushort word = loadout.Items[slot]; byte id = (byte)(word & 127);
-                    if (id == 127) { _options.Add(($"{slot + 1}. " + GameText.Get("party.empty"), null)); continue; }
+                    if (id == 127) { AddText($"{slot + 1}. " + GameText.Get("party.empty"), null); continue; }
                     string name = wait.Definition.Items.TryGetValue(id, out var item) ? DisplayNames.Item(id, item.Name) : GameText.Get("shop.unknown", id);
                     if ((word & 256) != 0) name += " · " + GameText.Get("party.broken");
-                    _options.Add((GameText.Get("shop.slot", slot + 1, name, (word & 128) != 0 ? GameText.Get("shop.equipped") : ""),
-                        new SelectShopSlot(wait.Token, slot, word)));
+                    AddText(GameText.Get("shop.slot", slot + 1, name, (word & 128) != 0 ? GameText.Get("shop.equipped") : ""),
+                        new SelectShopSlot(wait.Token, slot, word));
                 }
                 break;
             case ShopPhase.Confirm:
@@ -146,19 +237,28 @@ internal sealed partial class ShopServiceView : Control
                 var selected = _session.QueryPartyDetails()!.Members.Single(row => row.Carried.Actor == offer.Member);
                 bool selling = offer.Action == ShopAction.Sell;
                 bool repairing = offer.Action == ShopAction.Repair;
-                _title += "\n" + GameText.Get(selling ? "shop.confirm-sell" : repairing ? "shop.confirm-repair" : "shop.confirm-buy",
+                string confirmLine = GameText.Get(selling ? "shop.confirm-sell" : repairing ? "shop.confirm-repair" : "shop.confirm-buy",
                     DisplayNames.Item(offer.Item, wait.Definition.Items[offer.Item].Name), PartyStatusView.MemberName(selected, _session), offer.Price);
                 uint balance = _session.Current.Exploration!.Party.Gold ?? 0;
                 long after = selling ? Math.Min(9_999_999L, (long)balance + offer.Price) : (long)balance - offer.Price;
                 bool full = selected.Inventory.All(slot => slot.Empty == false);
                 string? refusal = selling ? null : !repairing && full ? "full" : balance < offer.Price ? "insufficientgold" :
                     repairing && (offer.Word.GetValueOrDefault() & 128) != 0 && wait.Definition.Items[offer.Item].Cursed ? "equippedcurse" : null;
-                _title += "\n" + GameText.Get("party.gold", balance.ToString()) + " → " + (refusal is null ? after : balance);
-                if (refusal is not null) _title += "\n" + GameText.Get("shop.result." + refusal);
+                string balanceLine = GameText.Get("workspace.gold", balance.ToString()) + " → " + (refusal is null ? after : balance);
+                _title += "\n" + confirmLine + "\n" + balanceLine;
+                _workspaceSubtitle = confirmLine + "\n" + balanceLine;
+                if (refusal is not null)
+                {
+                    string refusalLine = GameText.Get("shop.result." + refusal);
+                    _title += "\n" + refusalLine;
+                    _workspaceWarning = refusalLine;
+                }
                 Add("shop.confirm", new AnswerShop(wait.Token, offer, true)); Add("shop.back", new AnswerShop(wait.Token, offer, false)); break;
             case ShopPhase.Result:
-                _title += "\n" + GameText.Get(wait.Action == ShopAction.Sell && wait.Result == ShopResult.EquippedCurse
+                string resultLine = GameText.Get(wait.Action == ShopAction.Sell && wait.Result == ShopResult.EquippedCurse
                     ? "depot.cursed" : "shop.result." + wait.Result!.Value.ToString().ToLowerInvariant());
+                _title += "\n" + resultLine;
+                _workspaceSubtitle = resultLine;
                 Add("shop.continue", new ContinueShop(wait.Token)); break;
         }
         foreach (var option in _options)
@@ -166,7 +266,6 @@ internal sealed partial class ShopServiceView : Control
             {
                 SelectShopItem item => IdentityIcons.Item(item.Item),
                 SelectShopSlot slot => IdentityIcons.Item(slot.Word),
-                AnswerShop answer => IdentityIcons.Item(answer.Offer.Item),
                 _ => null,
             });
     }
@@ -186,7 +285,7 @@ internal sealed partial class ShopServiceView : Control
     {
         _interaction.ResetForAction(); if (_release || _wait is null) return;
         if (action == GameAction.Cancel) Choose(_wait.Phase == ShopPhase.Result ? new ContinueShop(_wait.Token) : new BackShop(_wait.Token));
-        else if (action is GameAction.Left or GameAction.Right) { if (IsMenu) _services.Wheel(action == GameAction.Left ? -192 : 192); else _page.Wheel(action == GameAction.Left ? -192 : 192); if (_pack.Visible) _pack.Wheel(action == GameAction.Left ? -192 : 192); return; }
+        else if (action is GameAction.Left or GameAction.Right) { int step = action == GameAction.Left ? -112 : 112; if (IsMenu) _services.Wheel(step); else _page.Read(step); if (_pack.Visible && !(_page.Visible && _page.DescriptionCanScroll)) _pack.Wheel(step); return; }
         else if (_options.Count == 0) return;
         else if (action is GameAction.Up or GameAction.Down) { _index = MenuInteraction.StepIndex(_index, _options.Count, action == GameAction.Up ? -1 : 1); _error = null; }
         else if (action == GameAction.Confirm) Choose(_options[_index].Command);

@@ -76,15 +76,14 @@ dynamic preview pointer hit at `3560×2089`, nested Back focus preservation, rea
 Prepare auto-open + Back + Give persisting after close, Caravan auto-open + Join + Map26 return,
 plus Map19 portrait Yes/No, Map26 Church, Battle01 Turn 1 and Settings), alongside `native-main` on a
 `192` DPI Windows host at `1600×900`, `1920×1080` and `2560×1440` (`3` samples) and the existing
-`reading-relative-preview` regression (`50/50` checks). Two pre-existing wide-screen
-`MenuReservation` overlaps owned by [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)
-were reproduced and recorded as explicit `layoutFindings` (promoted to hard failures under
-`--strict-layout`): at `3560×2089` in `DesignPreview`, `PreparePack` (`[2416, 112, 528×461]`)
-intersects centered `MenuReservation` (`[2548, 536.5, 160×80]`, intersection `160×36.5`) while
-unmigrated `FieldChoicePanel` pages (`ShopStock`, `CaravanRoot`) dock at the outer top-right edge
-`(2968, 112)`; at `2560×1440` in native `Main.tscn`, `CaravanRootPage` (`[1968, 112, 560×566]`)
-overlaps centered `MenuReservation` (`[2048, 212, 160×80]`). Real OS mouse picking on scaled
-desktops remains owned by [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434).
+`reading-relative-preview` regression (`50/50` checks). The earlier wide-screen `MenuReservation`
+overlaps and outer-edge service docking were subsequently resolved by decoupled UI scaling
+(`#2787`) and the central content workspace migration in
+[#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551), where lightweight root
+menus (`FieldMenu`, Shop root, Church root, Caravan root) stay right-corner docked while expanded
+Prepare, Shop, Caravan, Smith and Church subpages center cleanly inside `MenuArea` above
+`ActionHintBar` (verified with `--strict-layout`). Real OS mouse picking on scaled desktops
+remains owned by [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434).
 
 ### Typography coverage (#2457)
 
@@ -394,10 +393,11 @@ requirements in the host specification.
 [Campaign coverage](../capability-status.md#campaign-feature-trace) ·
 [Save access by caller](host-ui.md#access-by-caller)
 
-- **Central content area.** The central layout for Member, Prepare, Shop and Caravan is pending
-  design and implementation; the `#2716` wide-canvas probe above reproduces current outer-edge
-  docking of `FieldChoicePanel` and the `MenuReservation` overlaps of `PreparePack` at `3560×2089`
-  and `CaravanRootPage` at `2560×1440` (use `--strict-layout` as the `#2551` clearance check).
+- **Central content area (#2551).** Implemented: lightweight root entry menus (`FieldMenu`, Shop
+  root, Church root, Caravan root) stay right-corner docked so central NPCs remain visible, while
+  Prepare, expanded Shop, Caravan, Smith and Church subpages center inside `MenuArea` above
+  `ActionHintBar` (`ServiceWorkspaceLayout`, hiding redundant companion packs on inventory/catalog
+  pages in favor of a full-height item/spell showcase) and pass `--strict-layout` cleanly.
   [Shared placement rules](ui-design-language.md#relative-menu-placement-at-high-resolution-2457) ·
   [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)
 - **Quit.** A controlled cold Continue on Map36 with the unselected #2573 post-rain candidate

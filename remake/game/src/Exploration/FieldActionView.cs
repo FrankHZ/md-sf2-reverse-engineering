@@ -17,10 +17,10 @@ internal sealed partial class FieldActionView : Control
     private readonly ColorRect _shade = UiPrimitives.Shade(StoryTheme.ShadeGameplay);
     private IdentityIcons _iconOwner = null!;
     private readonly FieldServiceMenu _operations = new("item-menu", ("Use", "prepare.use"),
-        ("Give", "prepare.give"), ("Equip", "prepare.equip"), ("Drop", "prepare.drop")) { Name = "ItemOperations", UseMenuArea = true };
+        ("Give", "prepare.give"), ("Equip", "prepare.equip"), ("Drop", "prepare.drop")) { Name = "ItemOperations", UseMenuArea = true, CenteredWorkspace = true };
     private readonly FieldServiceMenu _prepare = new(("item-menu", "Equip", "prepare.equip"),
         ("item-menu", "Give", "prepare.give"), ("item-menu", "Use", "prepare.use"),
-        ("field-menu", "Magic", "prepare.magic"), ("item-menu", "Drop", "prepare.drop")) { Name = "PrepareCommands", UseMenuArea = true };
+        ("field-menu", "Magic", "prepare.magic"), ("item-menu", "Drop", "prepare.drop")) { Name = "PrepareCommands", UseMenuArea = true, CenteredWorkspace = true };
     private FieldInventoryChoice?[] _slotItems = [];
     private ActorRef[] _targets = [];
     private ActorRef? _packActor;
@@ -303,6 +303,12 @@ internal sealed partial class FieldActionView : Control
         _page.Visible = commands is null;
         string fallback = GameText.Fallback("prepare.", true);
         var party = _session.QueryPartyDetails();
+        ActorRef actor = _stage.EndsWith("-target", StringComparison.Ordinal) && _index < _targets.Length ? _targets[_index] :
+            _stage is "exchange" or "confirm" && _packActor is { } recipient ? recipient : _member;
+        var member = party?.Members.FirstOrDefault(row => row.Carried.Actor == actor);
+        // Show the companion 4-slot pack only when the left column isn't already listing that person's items/spells.
+        bool leftListsInventoryOrSpells = _stage is "use-item" or "give-item" or "drop-item" or "equipment" or "exchange" or "magic";
+        bool showPack = member is not null && _stage != "result" && !leftListsInventoryOrSpells;
         if (commands is not null) commands.Present(_input, _index, _titleText(), fallback);
         else
         {
@@ -315,8 +321,25 @@ internal sealed partial class FieldActionView : Control
                     .ElementAt(i - _slotItems.Length).ExpectedWord is { } word ? IdentityIcons.Item(word) : IdentityIcons.Unarmed,
                 _ => null,
             };
-            string title = _titleText() + (_givingItem is not null && _stage is "give-target" or "exchange" or "confirm" ? "\n" + _givingItem : "");
-            if (fallback.Length > 0) title += "\n" + fallback;
+            string rawTitle = _titleText();
+            string headerTitle = rawTitle;
+            string? subtitle = null;
+            int newline = rawTitle.IndexOf('\n');
+            if (newline >= 0)
+            {
+                headerTitle = rawTitle[..newline];
+                subtitle = rawTitle[(newline + 1)..];
+            }
+            else if (_stage is "confirm" or "result")
+            {
+                headerTitle = GameText.Get("prepare.title", _name);
+                subtitle = rawTitle;
+            }
+            if (_givingItem is not null && _stage is "give-target" or "exchange" or "confirm")
+                subtitle = string.IsNullOrWhiteSpace(subtitle) ? _givingItem : _givingItem + "\n" + subtitle;
+            if (fallback.Length > 0)
+                subtitle = string.IsNullOrWhiteSpace(subtitle) ? fallback : subtitle + "\n" + fallback;
+
             ActorRef owner = _stage == "exchange" && _packActor is { } receiver ? receiver : _member;
             ushort? word = _stage switch
             {
@@ -329,15 +352,74 @@ internal sealed partial class FieldActionView : Control
                 party?.Members.FirstOrDefault(row => row.Carried.Actor == owner), broken: (word.GetValueOrDefault() & 256) != 0) : null;
             if (_stage == "magic" && _choices.Spells.ElementAtOrDefault(_index)?.Description is { } spell)
                 description = SpellDescriptions.Read(spell);
-            _page.Present(title,
-                _options.Select((option, i) => (option.Label(), Icon(i), option.Available)).ToArray(), _iconOwner, _index,
-                description: description, descriptionSubject: (_generation, _index, owner));
+
+            var choices = _options.Select((option, i) =>
+            {
+                string label = option.Label();
+                string? trailing = null;
+                Color? trailingColor = null;
+                if (_stage == "magic" && i < _choices.Spells.Count)
+                {
+                    label = SpellLabel(_choices.Spells[i]);
+                    trailing = $"{_choices.Spells[i].MpCost} MP";
+                    trailingColor = new Color("8fd4ff");
+                }
+                return new WorkspaceChoiceItem(label, Icon(i), option.Available, trailing, trailingColor);
+            }).ToArray();
+
+            string? detailHeading = null, detailIcon = null, detailBadge = null;
+            if (description is not null)
+            {
+                if (_stage == "magic" && _choices.Spells.ElementAtOrDefault(_index) is { } focusedSpell)
+                {
+                    detailHeading = SpellLabel(focusedSpell);
+                    detailIcon = IdentityIcons.Spell(_session.Definition, focusedSpell.Spell);
+                    detailBadge = $"{focusedSpell.MpCost} MP";
+                }
+                else if (inspectItem && word is { } focusedWord)
+                {
+                    var focusedItem = _stage == "exchange"
+                        ? _exchangeItems.ElementAtOrDefault(_index)
+                        : _slotItems.ElementAtOrDefault(_index);
+                    detailHeading = focusedItem is not null
+                        ? DisplayNames.ItemWord(focusedWord, focusedItem.Name)
+                        : GameText.Get("workspace.item-details");
+                    detailIcon = IdentityIcons.Item(focusedWord);
+                    detailBadge = string.Join(" · ", new[]
+                    {
+                        (focusedWord & 128) != 0 ? GameText.Get("party.equipped") : null,
+                        (focusedWord & 256) != 0 ? GameText.Get("party.broken") : null,
+                    }.Where(s => !string.IsNullOrEmpty(s)));
+                }
+                else
+                {
+                    detailHeading = _stage == "magic" ? GameText.Get("workspace.spell-details") : GameText.Get("workspace.item-details");
+                }
+            }
+
+            _page.PresentWorkspace(
+                headerTitle,
+                choices,
+                _iconOwner,
+                _index,
+                hasCompanionPack: showPack,
+                headerMeta: _stage == "magic" && member is not null ? $"MP {member.Carried.Mp}/{member.MaxMp}" : null,
+                subtitle: subtitle,
+                description: description,
+                descriptionSubject: (_generation, _index, owner),
+                detailHeading: detailHeading,
+                detailIcon: detailIcon,
+                detailBadge: detailBadge,
+                reserveIcons: leftListsInventoryOrSpells);
         }
-        ActorRef actor = _stage.EndsWith("-target", StringComparison.Ordinal) && _index < _targets.Length ? _targets[_index] :
-            _stage is "exchange" or "confirm" && _packActor is { } recipient ? recipient : _member;
-        var member = party?.Members.FirstOrDefault(row => row.Carried.Actor == actor);
-        _pack.Visible = member is not null && _stage != "result";
-        if (_pack.Visible) _pack.Present(member!, PartyStatusView.MemberName(member!, _session), _iconOwner, commands?.Position ?? _page.Position);
+        _pack.Visible = showPack;
+        if (_pack.Visible)
+        {
+            var layout = ServiceWorkspaceLayout.Compute(this);
+            var leftRect = commands is not null ? new Rect2(commands.Position, commands.Size) : _page.ListFrameRect;
+            var packRect = new Rect2(layout.RightFull.Position.X, leftRect.Position.Y, layout.RightFull.Size.X, leftRect.Size.Y);
+            _pack.PresentWorkspace(member!, PartyStatusView.MemberName(member!, _session), _iconOwner, packRect);
+        }
     }
     internal void Suspend() { _requiresRelease = true; _interaction.Suspend(); _operations.Suspend(); _prepare.Suspend(); }
     internal void Handle(GameAction action)
@@ -349,6 +431,7 @@ internal sealed partial class FieldActionView : Control
             int step = action == GameAction.Left ? -112 : 112;
             if (CommandMenu is { } commands) commands.Wheel(step);
             else _page.Read(step);
+            if (_pack.Visible && !(_page.Visible && _page.DescriptionCanScroll)) _pack.Wheel(step);
             return;
         }
         if (action is GameAction.Up or GameAction.Down) _index = MenuInteraction.StepIndex(_index, _options.Count, action == GameAction.Up ? -1 : 1);

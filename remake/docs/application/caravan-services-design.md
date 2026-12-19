@@ -52,8 +52,9 @@ for navigation and the [visual language](../godot/ui-design-language.md) for sha
   The title shows active battle party count and capacity. The footer shows mapped list and
   selection inputs. Pack-bearing pages reuse the numbered
   [pack presentation](../godot/field-and-shop.md#field-item-slots-recipients-and-exchange).
-  The pack follows the focused member or slot owner and is read-only. Caravan lists do not
-  supply a per-slot description reader. Depot Look has its own appraisal.
+  The pack follows the focused member or slot owner on member-selection pages and is read-only.
+  Depot index and inventory-slot pages replace the duplicate pack with an item showcase and
+  description reader (`ItemDescriptions`); Depot Look keeps its own appraisal text.
 
 **Actions**
 
@@ -70,8 +71,9 @@ for navigation and the [visual language](../godot/ui-design-language.md) for sha
   a reason on the same page. Menu, movement and ordinary field preparation stay unavailable
   while the service owns input.
 - **Status & evidence.** Implemented. **Confirmed** for scoped root focus, input barriers and
-  caller return. Central workspace layout remains pending design in
-  [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551).
+  caller return. Caravan root stays right-corner docked while expanded formation, Depot and Item
+  pages use the centered content workspace
+  ([#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)).
   Physical device behavior remains **Unknown**.
   [Service checks](../verification/field-programs.md#caravan-service-observation) ·
   [Preview and reading records](../evidence/field-program-verification-records.md#caravan-preview-and-reading-records).

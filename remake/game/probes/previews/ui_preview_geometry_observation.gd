@@ -3,6 +3,7 @@ extends SceneTree
 # Bounded UI preview geometry, resize, language, Back and real-transaction verification
 # for #2716 across Shop, Member, Prepare and Caravan in DesignPreview (and native Main check).
 
+const NativeMainCheck := preload("res://probes/previews/ui_preview_native_main_check.gd")
 const BODY_SIZE := 36
 const HINT_SIZE := 29
 const SHOP_PHASE_MENU := 0
@@ -329,6 +330,7 @@ func test_shop_preview() -> void:
             await switch_canvas(preset)
             var s := state()
             var shop_rect := dict_rect(s.shop.services.rect)
+            check(s.shop.services.get("centered", false) == false, "Shop root stays corner-docked (%s-%s)" % [lang, preset.id])
             measure_surface("shop-root-%s-%s" % [lang, preset.id], "ShopService", preset.internal,
                 [{"name": "ShopRootMenu", "rect": shop_rect}])
             if lang == "zh-CN" and preset.id in ["1920x1080", "3560x2089"]:
@@ -344,6 +346,8 @@ func test_shop_preview() -> void:
     if not await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_STOCK, "Shop Buy stock open"):
         return
     var stock_first: Dictionary = state().shop
+    check(stock_first.page.get("centered", false) == true and not stock_first.pack.visible and stock_first.page.detailRect != null,
+        "Shop Stock uses centered workspace with item showcase and no duplicate pack")
     measure_surface("shop-stock-1920x1080", "ShopService", CANVASES[1].internal,
         [{"name": "ShopStockPage", "rect": dict_rect(stock_first.page.rect)}])
     await switch_canvas(CANVASES[2])
@@ -371,6 +375,9 @@ func test_shop_preview() -> void:
         await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_MEMBER, "Shop Member for Sell")
         await press_key(KEY_ENTER, 6) # Member[0] -> Slot
         await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_SLOT, "Shop Slot for Sell")
+        var sell_slot: Dictionary = state().shop
+        check(sell_slot.page.get("centered", false) == true and not sell_slot.pack.visible and sell_slot.page.description.visible,
+            "Shop Sell Slot hides duplicate pack and shows centered item showcase")
         await press_key(KEY_ENTER, 6) # Slot[0] -> Confirm
         if await wait_until(func(): return shop_phase(state()) == SHOP_PHASE_CONFIRM, "Shop Sell Confirm reached"):
             await press_key(KEY_ENTER, 6) # Confirm sale
@@ -477,12 +484,12 @@ func test_member_and_prepare_preview() -> void:
     await set_language("zh-CN")
     await switch_canvas(CANVASES[2])
     var prep_state: Dictionary = state().partyStatus.preparation
-    check(prep_state.stage == "actions", "Prepare preserves actions stage across live resize (got: %s)" % str(prep_state.stage))
-    var panels: Array = [
-        {"name": "PrepareCommands", "rect": dict_rect(prep_state.commands.rect), "strictClearMenu": false, "overlapOwner": "#2551"},
-    ]
+    check(prep_state.stage == "actions" and prep_state.commands.get("centered", false) == true and prep_state.pack.get("centered", false) == true,
+        "Prepare uses centered two-column workspace across live resize (stage=%s)" % str(prep_state.stage))
+    var panels: Array = [{"name": "PrepareCommands", "rect": dict_rect(prep_state.commands.rect)}]
     if prep_state.pack.visible:
-        panels.append({"name": "PreparePack", "rect": dict_rect(prep_state.pack.rect), "strictClearMenu": false, "overlapOwner": "#2551"})
+        panels.append({"name": "PreparePack", "rect": dict_rect(prep_state.pack.rect)})
+        check(not dict_rect(prep_state.commands.rect).intersects(dict_rect(prep_state.pack.rect)), "Prepare commands and pack do not overlap")
     measure_surface("prepare-3560x2089", "FieldActions", CANVASES[2].internal, panels)
     capture_still("prepare-zh-3560x2089")
     # Back returns to Member with same member index
@@ -544,6 +551,9 @@ func test_member_and_prepare_preview() -> void:
     await press_key(KEY_DOWN, 4)  # Give (index 1)
     await press_key(KEY_ENTER, 6) # give-item
     await wait_until(func(): return state().partyStatus.preparation.stage == "give-item", "Prepare give-item stage")
+    var prep_give: Dictionary = state().partyStatus.preparation
+    check(prep_give.page.get("centered", false) == true and not prep_give.pack.visible and prep_give.page.description.visible,
+        "Prepare give-item hides duplicate pack and shows centered item showcase")
     await press_key(KEY_ENTER, 6) # Slot 0 -> give-target
     await wait_until(func(): return state().partyStatus.preparation.stage == "give-target", "Prepare give-target stage")
     await press_key(KEY_DOWN, 4)  # Second member (index 1)
@@ -583,6 +593,7 @@ func test_caravan_preview() -> void:
             await switch_canvas(preset)
             var s := state()
             var page_rect := dict_rect(s.caravan.page.rect)
+            check(s.caravan.page.get("centered", false) == false, "Caravan root stays corner-docked (%s-%s)" % [lang, preset.id])
             measure_surface("caravan-root-%s-%s" % [lang, preset.id], "CaravanService", preset.internal,
                 [{"name": "CaravanRootPage", "rect": page_rect}])
             if lang == "zh-CN" and preset.id in ["1920x1080", "3560x2089"]:
@@ -619,9 +630,11 @@ func test_caravan_preview() -> void:
     await press_key(KEY_UP, 4)
     await press_key(KEY_ENTER, 6) # Join member list
     if await wait_until(func(): return caravan_phase(state()) == CARAVAN_PHASE_MEMBER, "Caravan Join member list"):
-        var join_rect := dict_rect(state().caravan.page.rect)
+        var join_c: Dictionary = state().caravan
+        check(join_c.page.get("centered", false) == true and join_c.pack.visible and join_c.pack.get("centered", false) == true,
+            "Caravan Join uses centered two-column workspace with member pack")
         measure_surface("caravan-join-1920x1080", "CaravanService", CANVASES[1].internal,
-            [{"name": "CaravanJoinPage", "rect": join_rect}])
+            [{"name": "CaravanJoinPage", "rect": dict_rect(join_c.page.rect)}, {"name": "CaravanJoinPack", "rect": dict_rect(join_c.pack.rect)}])
         capture_still("caravan-join-zh-1920x1080")
         await press_key(KEY_ENTER, 6) # Recruit reserve member
         await wait_until(func(): return state().flags != flags_before, "Caravan Join updated live active party flags")
@@ -856,106 +869,9 @@ func test_other_campaign_scenes() -> void:
                     str(final_meta.campaignPreloadReady), str(final_meta.campaignReadCount)])
 
 
-func run_native_main_check() -> void:
-    # Verify actual native Main window canvas & centered MenuArea at 1600x900, 1920x1080, and wide client
-    # without conflating DesignPreview's embedded transform with OS DPI/mouse (#2434).
-    host = load("res://Main.tscn").instantiate()
-    root.add_child(host)
-    await frames(10)
-    root.grab_focus()
-    if not await wait_until(func():
-        var found := host.find_child("ExplorationSessionView", true, false)
-        return found != null and found.is_visible_in_tree(), "Native Main ExplorationSessionView", 600):
-        return
-    view = host.find_child("ExplorationSessionView", true, false)
-    DisplayServer.window_move_to_foreground()
-    root.grab_focus()
-    if not await wait_until(func():
-        var s := state()
-        return s.get("canWaitAtInput", false) and s.get("settledFieldEntry", false) and s.get("focused", false),
-        "Native Main settled focused Map26", 480):
-        return
-    await frames(6)
-    # Open Caravan on native Main
-    for attempt in range(60):
-        var s := state()
-        if s.get("caravan", {}).get("visible", false):
-            break
-        if s.get("canWaitForText", false) or s.get("wait") == "FieldTextWait" or (s.get("canWaitAtInput", false) and attempt % 5 == 0):
-            await press_key(KEY_ENTER, 4)
-        else:
-            await frames(3)
-    var after_open := state()
-    check(after_open.get("caravan", {}).get("visible", false),
-        "Native Main opened Caravan via Map26 start (map=%s focused=%s wait=%s failure=%s)" % [
-            str(after_open.get("map")), str(after_open.get("focused")), str(after_open.get("wait")), str(after_open.get("failure"))])
-    for target in [Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
-        root.size = target
-        await frames(8)
-        var actual_client := DisplayServer.window_get_size(root.get_window_id())
-        var vp := root.get_visible_rect()
-        var expected_vp := Vector2(1920, 1080) if actual_client.x < 1920 or actual_client.y < 1080 else Vector2(actual_client)
-        var expected_scale := minf(vp.size.x / 1920.0, vp.size.y / 1080.0) if (vp.size.x > 1920.0 and vp.size.y > 1080.0) else 1.0
-        var ui_vp := Rect2(Vector2.ZERO, vp.size / expected_scale)
-        var area_width := minf(1920.0, ui_vp.size.x)
-        var expected_area := Rect2((ui_vp.size.x - area_width) / 2.0, 0.0, area_width, ui_vp.size.y)
-        var host_layer := host.get_node("HostUi") as CanvasLayer
-        check(host_layer != null and host_layer.scale.is_equal_approx(Vector2(expected_scale, expected_scale)),
-            "Native Main HostUi CanvasLayer scale %s matches %.4f" % [str(host_layer.scale), expected_scale])
-        var expected_oversampling := expected_scale if expected_scale > 1.001 else 0.0
-        check(is_equal_approx(root.oversampling_override, expected_oversampling),
-            "Native Main oversampling_override %.4f matches %.4f" % [root.oversampling_override, expected_oversampling])
-        var action_bar := host.find_child("ActionHintBar", true, false) as Control
-        var menu_btn := host.find_child("SystemMenuEntry", true, false) as Control
-        check(vp.size.is_equal_approx(expected_vp), "Native Main world viewport %s matches %s" % [str(vp.size), str(expected_vp)])
-        var reservation := Rect2()
-        if action_bar != null and action_bar.is_visible_in_tree():
-            reservation = action_bar.get_global_rect()
-            check(is_equal_approx(reservation.end.y, expected_area.end.y - 26.0),
-                "Native Main ActionHintBar bottom %.1f == %.1f" % [reservation.end.y, expected_area.end.y - 26.0])
-        if menu_btn != null and menu_btn.is_visible_in_tree():
-            check(reservation.grow(1.0).encloses(menu_btn.get_global_rect()),
-                "Native Main bottom SystemMenuEntry inside ActionHintBar")
-            check(menu_btn.get_theme_stylebox("hover") != menu_btn.get_theme_stylebox("normal"),
-                "Bottom-bar SystemMenuEntry retains hover highlight")
-        var s := state()
-        var world_geom: Dictionary = s.worldGeometry
-        check(int(world_geom.cellSize) == 96 and Vector2(world_geom.cachedViewport.width, world_geom.cachedViewport.height).is_equal_approx(vp.size),
-            "Native Main world retains 96px cells and full native viewport at " + str(actual_client))
-        var page_rect := dict_rect(s.caravan.page.rect)
-        check(page_rect.has_area() and ui_vp.grow(1.0).encloses(page_rect), "Native Main Caravan panel inside logical UI viewport at " + str(actual_client))
-        if reservation.has_area() and page_rect.intersects(reservation):
-            layout_findings.append({
-                "tag": "native-main-caravan-%dx%d" % [target.x, target.y],
-                "panel": "CaravanRootPage",
-                "panelRect": box(page_rect),
-                "menuReservation": box(reservation),
-                "intersection": box(page_rect.intersection(reservation)),
-                "owner": "#2551",
-            })
-            if strict_layout:
-                check(false, "Native Main Caravan panel clears Menu reservation at %s: %s vs %s" % [str(actual_client), str(page_rect), str(reservation)])
-        samples.append({
-            "tag": "native-main-caravan-%dx%d" % [target.x, target.y],
-            "requestedClient": [target.x, target.y],
-            "actualClient": [actual_client.x, actual_client.y],
-            "dpi": DisplayServer.screen_get_dpi(root.current_screen),
-            "windowPosition": [root.position.x, root.position.y],
-            "viewport": box(vp),
-            "uiScale": snapped(expected_scale, 0.0001),
-            "uiViewport": box(ui_vp),
-            "menuArea": box(expected_area),
-            "menuButton": box(menu_btn.get_global_rect()) if menu_btn != null else null,
-            "caravanPanel": box(page_rect),
-            "finalTransform": str(root.get_final_transform()),
-        })
-    host.queue_free()
-    await frames(4)
-
-
 func run() -> void:
     if mode == "native-main":
-        await run_native_main_check()
+        await NativeMainCheck.run(self)
     else:
         root.size = Vector2i(1600, 900)
         demo = load("res://probes/previews/DesignPreview.tscn").instantiate()

@@ -155,9 +155,12 @@ internal static partial class GameText
             "actionbar.equip", "actionbar.give", "actionbar.discard", "actionbar.wait",
             "actionbar.read-menu", "actionbar.playing", "actionbar.discard-confirm",
             "battle.attack-detail", "battle.magic-detail", "battle.item-detail",
+            "workspace.item-details", "workspace.spell-details",
         })
             Arguments.Add(key, 0);
         Arguments.Add("actionbar.member-browse", 1);
+        Arguments.Add("workspace.gold", 1);
+        Arguments.Add("workspace.price", 1);
     }
 
     private static Candidate? _current;

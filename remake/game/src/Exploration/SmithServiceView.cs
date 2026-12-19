@@ -146,21 +146,70 @@ internal sealed partial class SmithServiceView : Control
     private void Render()
     {
         var offer = _wait!.Offer;
-        _page.Present(_failed ? _title + "\n" + GameText.Get("shop.failed") : _title, _rows, _icons, _index);
-        if (_reveal)
-        {
-            // Restoring a long roster after a short message needs the new scroll range.
-            _reveal = false;
-            Callable.From(_page.RevealSelection).CallDeferred();
-        }
         ActorRef? actor = _commands[_index] switch
         {
             SelectSmithMember choice => choice.Member,
             _ when offer.Phase is SmithPhase.Confirm or SmithPhase.Paid => offer.Holder,
             _ => offer.Member ?? offer.Holder,
         };
-        _pack.Visible = actor.HasValue;
-        if (actor is { } owner) _pack.Present(Member(owner), NameOf(owner), _icons, _page.Position);
+        bool isMaterialList = _wait.Phase == SmithPhase.Material && _message == _wait.Messages.Count - 1;
+        bool showPack = actor.HasValue && !isMaterialList;
+
+        string? description = null, detailHeading = null, detailIcon = null, detailBadge = null;
+        if (isMaterialList && _commands[_index] is SelectSmithMaterial matCmd)
+        {
+            byte itemId = (byte)(matCmd.Word & 127);
+            bool broken = (matCmd.Word & 256) != 0;
+            var holder = Member(offer.Holder!.Value);
+            description = ItemDescriptions.Read(_session, itemId, holder, broken);
+            var slotItem = holder.Inventory.FirstOrDefault(i => i.Slot == matCmd.Slot);
+            detailHeading = DisplayNames.ItemWord(matCmd.Word, slotItem?.Name ?? GameText.Get("party.item-unavailable"));
+            detailIcon = IdentityIcons.Item(matCmd.Word);
+            detailBadge = string.Join(" · ", new[]
+            {
+                (matCmd.Word & 128) != 0 ? GameText.Get("party.equipped") : null,
+                broken ? GameText.Get("party.broken") : null,
+            }.Where(s => !string.IsNullOrEmpty(s)));
+        }
+
+        string headerTitle = _title;
+        string? subtitle = null;
+        int newline = _title.IndexOf('\n');
+        if (newline >= 0)
+        {
+            headerTitle = _title[..newline];
+            subtitle = _title[(newline + 1)..];
+        }
+
+        var choices = _rows.Select(r => new WorkspaceChoiceItem(r.Text, r.Icon, r.Available)).ToArray();
+        _page.PresentWorkspace(
+            headerTitle,
+            choices,
+            _icons,
+            _index,
+            hasCompanionPack: showPack,
+            subtitle: subtitle,
+            errorNotice: _failed ? GameText.Get("shop.failed") : null,
+            description: description,
+            descriptionSubject: (_wait.Token, _message, _index),
+            detailHeading: detailHeading,
+            detailIcon: detailIcon,
+            detailBadge: detailBadge,
+            reserveIcons: isMaterialList);
+
+        if (_reveal)
+        {
+            // Restoring a long roster after a short message needs the new scroll range.
+            _reveal = false;
+            Callable.From(_page.RevealSelection).CallDeferred();
+        }
+        _pack.Visible = showPack;
+        if (showPack && actor is { } owner)
+        {
+            var layout = ServiceWorkspaceLayout.Compute(this);
+            var packRect = new Rect2(layout.RightFull.Position.X, _page.ListFrameRect.Position.Y, layout.RightFull.Size.X, _page.ListFrameRect.Size.Y);
+            _pack.PresentWorkspace(Member(owner), NameOf(owner), _icons, packRect);
+        }
     }
 
     private void Choose(bool back)
@@ -191,9 +240,9 @@ internal sealed partial class SmithServiceView : Control
         }
         else if (action is GameAction.Left or GameAction.Right)
         {
-            int step = action == GameAction.Left ? -192 : 192;
-            _page.Wheel(step);
-            if (_pack.Visible) _pack.Wheel(step);
+            int step = action == GameAction.Left ? -112 : 112;
+            _page.Read(step);
+            if (_pack.Visible && !(_page.Visible && _page.DescriptionCanScroll)) _pack.Wheel(step);
         }
     }
 

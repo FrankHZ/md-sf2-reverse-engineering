@@ -468,8 +468,10 @@ It uses the enclosing list's focus, scroll, Confirm/click and Cancel/right-click
   instructions separate. [Reading roles](ui-design-language.md#large-text-mode) ·
   [Focus and return](ui-design-language.md#focus-action-and-return)
 - **Status & evidence.** Implemented. **Confirmed** at the sampled merchant and authored
-  boundaries. The central workspace is pending design in
-  [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551).
+  boundaries. Shop root remains a lightweight right-corner menu while Stock, Member, Slot,
+  Confirm and Result open in the centered content workspace
+  ([#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)); Stock and Slot
+  pages replace the duplicate pack with a full-height item showcase and description reader.
   [Shop checks](../verification/field-programs.md#shop-service-observation) ·
   [Shop records](../evidence/field-program-verification-records.md#shop-service-records)
 

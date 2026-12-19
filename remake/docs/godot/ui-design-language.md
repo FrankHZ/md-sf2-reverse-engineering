@@ -302,8 +302,14 @@ Recompute scale, oversampling, geometry and hits together on mount, resize and r
 while covered. Restore the same caller, selection, draft and readable scroll position. Expire
 interrupted gestures on a geometry or physical transform change and require fresh input. The
 [geometry owners](ui-architecture.md#geometry-and-resources) identify the input and rendering
-boundaries. [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551) owns central
-content workspaces on top of this logical UI canvas.
+boundaries. [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551) implements
+the distinction between lightweight right-corner entry menus (`FieldMenu`, Shop root, Church root,
+and Caravan root at `560px` wide so the central NPC/map scene remains visible) and centered
+content workspaces inside `MenuArea` above `ActionHintBar` (`ServiceWorkspaceLayout`: up to
+`1440px` two-column `768px` list + `16px` gap + `656px` companion panel, or `840px` single-column
+for standalone menus/quotes/receipts). Companion four-slot packs appear on the right only when the
+left column is not already listing that member's items or spells; inventory, catalog, and spell
+pages replace the duplicate pack with a full-height item/spell showcase and description reader.
 
 #### Placement and input owners
 
@@ -397,10 +403,11 @@ docking layout before accepting later mouse-dependent changes. The bounded
 [preview improvement](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2716) supplies
 missing viewport/geometry and Caravan entry support where needed; it is not a gate for unrelated fixes.
 
-[#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551) owns the central content
-workspace within the existing centered docking area. Its accepted family layout feeds
-[#2501](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2501) Caravan icons and
-[#2410](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2410) four-spell details.
+[#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551) established the
+corner-entry vs centered content workspace layout within the logical UI area. Its shared family
+layout feeds [#2501](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2501) Caravan
+icons and [#2410](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2410) four-spell
+details.
 The latter's required four-spell capacity does not wait for the separate casting-menu decision.
 Map feedback [#2510](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2510) may proceed
 independently when its battle view/document owners and native execution slot are free.

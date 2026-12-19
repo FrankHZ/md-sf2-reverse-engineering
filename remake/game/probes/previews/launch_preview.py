@@ -214,7 +214,7 @@ def main() -> int:
     parser.add_argument(
         "--strict-layout",
         action="store_true",
-        help="fail probe on unmigrated wide-screen Menu-reservation layout findings (for #2551 acceptance)",
+        help="fail probe on wide-screen Menu-reservation layout findings",
     )
     parser.add_argument("--report", type=Path, help="JSON report output path for a probe run")
     parser.add_argument(

@@ -103,12 +103,20 @@ consumed across centered host modals (`SystemMenuView`, `SettingsView`, `Control
 `SaveSlotView`, `WindowRecoveryView`) and structured panels (`PartyDetailsPanel`,
 `FieldServiceMenu`/`FieldChoicePanel`/`FieldPackPanel`, `ChurchServiceView`, `MemberPageView`).
 `DockPlacement` centralizes right/left side-column docking and subject/menu-reservation avoidance
-over `PresentationCanvas` bounds for `FieldServiceMenu`, `BattleMenuLayout`,
-`BattleInspectionPointer`, and `BattleInspectionOptions`. Presenters own their content insets and
-observation contracts. [Theme](../../game/src/UI/StoryTheme.cs) ·
+over `PresentationCanvas` bounds for lightweight corner entry menus (`FieldServiceMenu`, Shop
+root, Church root, Caravan root), `BattleMenuLayout`, `BattleInspectionPointer`, and
+`BattleInspectionOptions`. `ServiceWorkspaceLayout` and `FieldWorkspacePanels` (`FieldChoicePanel`,
+`FieldPackPanel`) own the centered content workspace inside `MenuArea` clearing `ActionHintBar`
+(`1440px` two-column or `840px` single-column, showing the right-hand four-slot pack only when the
+left list does not already display that member's inventory/spells, and a full-height item/spell
+showcase otherwise) for `ShopServiceView`, `FieldActionView`, `CaravanServiceView`,
+`SmithServiceView`, and expanded `ChurchServiceView` subpages. Presenters own their content insets
+and observation contracts. [Theme](../../game/src/UI/StoryTheme.cs) ·
 [Frame art](../../game/src/UI/StoryFrameArt.cs) ·
 [UI primitives](../../game/src/UI/UiPrimitives.cs) ·
 [Dock placement](../../game/src/UI/DockPlacement.cs) ·
+[Workspace layout](../../game/src/Exploration/ServiceWorkspaceLayout.cs) ·
+[Workspace panels](../../game/src/Exploration/FieldWorkspacePanels.cs) ·
 [Design roles](ui-design-language.md#surfaces-and-hierarchy)
 
 `WindowSupportHost` owns window fit and recovery and triggers `PresentationCanvas.SyncAll` when

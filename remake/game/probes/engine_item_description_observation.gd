@@ -54,7 +54,7 @@ func canvas_layer(node: Node) -> int:
     return node.layer if node is CanvasLayer else 0
 
 func description(label: String, detail: Dictionary, parent: Dictionary,
-        adjacent: Array, expected: String, body_size := 30) -> void:
+        adjacent: Array, expected: String, body_size := SettingsNav.BODY_SIZE) -> void:
     samples[label] = detail
     var area := rect(detail.rect)
     check(detail.visible and detail.fontSize == body_size, label + " visible fixed body font")
