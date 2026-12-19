@@ -10,7 +10,7 @@ namespace Sf2.Remake.GodotAdapter.Previews;
 public partial class DesignPreview : Control
 {
     private enum Tab { Witch, Dialogue, Church, Battle, Members, Shop, Field, Inspect, Results, System }
-    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Settings, MapFeedback }
+    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Smith, SmithReady, Settings, MapFeedback }
     private enum Outcome { Victory, Defeat, Retreat }
 
     private readonly record struct SceneSpec(
@@ -41,6 +41,8 @@ public partial class DesignPreview : Control
         new("shop", Tab.Shop, Sample.Default, Outcome.Victory, "--shop", "F6", "商店服务", "Shop Service"),
         new("field", Tab.Field, Sample.Default, Outcome.Victory, "--field", "F7", "探索与冒险菜单", "Field & Adventure"),
         new("caravan", Tab.Field, Sample.Caravan, Outcome.Victory, "--caravan", "F11", "马车服务（编队／仓库／道具）", "Caravan Service (Join / Depot / Item)"),
+        new("smith", Tab.Field, Sample.Smith, Outcome.Victory, "--smith", null, "矮人铁匠", "Dwarven Smith"),
+        new("smith-ready", Tab.Field, Sample.SmithReady, Outcome.Victory, "--smith-ready", null, "矮人铁匠：取件", "Dwarven Smith: Pickup"),
         new("inspect", Tab.Inspect, Sample.Default, Outcome.Victory, "--inspect", "F8", "战场检视", "Battle Inspect"),
         new("results", Tab.Results, Sample.Default, Outcome.Victory, "--results", "F9", "战果：胜利", "Results: Victory"),
         new("defeat", Tab.Results, Sample.Default, Outcome.Defeat, "--defeat", null, "战果：败北", "Results: Defeat"),
@@ -237,9 +239,10 @@ public partial class DesignPreview : Control
     {
         string normalizedTab = tabName.ToLowerInvariant();
         string normalizedSample = sampleName.ToLowerInvariant();
-        if (normalizedTab == "caravan" || normalizedSample == "caravan")
+        static bool FieldService(string id) => id is "caravan" or "smith" or "smith-ready";
+        if (FieldService(normalizedTab) || FieldService(normalizedSample))
         {
-            SelectSceneById("caravan");
+            SelectSceneById(FieldService(normalizedTab) ? normalizedTab : normalizedSample);
             return;
         }
         if (normalizedTab == "prepare" || normalizedSample is "prepare" or "preparation")
@@ -386,6 +389,7 @@ public partial class DesignPreview : Control
     {
         if (_sceneSelect is null) return;
         _suppressSceneEvent = true;
+        _sceneSelect.AllowReselect = _sample is Sample.Smith or Sample.SmithReady;
         _sceneSelect.Clear();
         for (int i = 0; i < Scenes.Length; i++)
         {
@@ -597,7 +601,7 @@ public partial class DesignPreview : Control
 
             var host = Main.Instantiate<GameRoot>();
             host.ConfigurePreview(resolved.Source, _settings,
-                nextSample == Sample.Caravan ? NewSavePath() : _save,
+                nextSample is Sample.Caravan or Sample.Smith or Sample.SmithReady ? NewSavePath() : _save,
                 () => Callable.From(() => SelectScene(0)).CallDeferred());
             _host = host;
             _game.AddChild(host);
@@ -624,6 +628,7 @@ public partial class DesignPreview : Control
             (Tab.Members, _) => PreviewEntryMode.Party,
             (Tab.Shop, _) => PreviewEntryMode.Shop,
             (Tab.Field, Sample.Caravan) => PreviewEntryMode.Caravan,
+            (Tab.Field, Sample.Smith or Sample.SmithReady) => PreviewEntryMode.Smith,
             (Tab.Field, _) => PreviewEntryMode.FieldMenu,
             (Tab.Inspect, _) => PreviewEntryMode.Inspection,
             (Tab.Results, _) => PreviewEntryMode.Outcome,
@@ -639,6 +644,11 @@ public partial class DesignPreview : Control
         Tab tab, Sample sample, Outcome outcome,
         out (IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError) resolved)
     {
+        if (sample is Sample.Smith or Sample.SmithReady)
+        {
+            resolved = default;
+            return false;
+        }
         if (sample == Sample.Caravan)
         {
             if (_assets.TryGetCaravanSceneImmediate(_caravanStartPath, out var ready))
@@ -692,6 +702,12 @@ public partial class DesignPreview : Control
     private async Task<(IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError)>
         ResolveSceneSourceAsync(Tab tab, Sample sample, Outcome outcome)
     {
+        if (sample is Sample.Smith or Sample.SmithReady)
+        {
+            var smith = await _assets.GetSmithSceneAsync(UseCampaignAssets, sample == Sample.SmithReady);
+            return (new CachedPreviewScenarioSource(smith), smith is ExplorationReadAccepted ? "campaign" : "unconfigured",
+                "unused", null, null);
+        }
         if (sample == Sample.Caravan)
         {
             var (result, mode, legacySeed, error) = await _assets.GetCaravanSceneAsync(_caravanStartPath);

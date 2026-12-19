@@ -18,6 +18,7 @@ internal enum PreviewEntryMode
     Shop,
     Church,
     Caravan,
+    Smith,
     DialogueReading,
     DialogueChoice,
     FieldMenu,
@@ -33,7 +34,7 @@ internal sealed class CachedPreviewScenarioSource(ScenarioReadResult result) : I
     public ScenarioReadResult Read() => result;
 }
 
-internal sealed class PreviewAssetPreloader
+internal sealed partial class PreviewAssetPreloader
 {
     private readonly ConcurrentDictionary<string, Task<ScenarioReadResult>> _authoredCache = new(StringComparer.Ordinal);
     private Task<ScenarioReadResult>? _campaignBaseTask;
@@ -151,7 +152,8 @@ internal sealed class PreviewAssetPreloader
     }
 
     private static ExplorationReadAccepted DeriveCampaignStart(
-        ExplorationReadAccepted baseAccepted, string mapName, int x, int y, byte facing, int[] flags)
+        ExplorationReadAccepted baseAccepted, string mapName, int x, int y, byte facing, int[] flags,
+        BattleStartInput? carried = null)
     {
         var definition = baseAccepted.Definition;
         var exploration = definition.Exploration!;
@@ -160,7 +162,7 @@ internal sealed class PreviewAssetPreloader
         var display = new ExplorationDisplay(3, palette, palette, FullFadeVisibility.BaseRestored);
         var lists = MapPartyMembership.Rebuild(flags, exploration.PartyFlags!);
         var active = lists.Active.Select(member => new ActorRef($"ally-{member}")).ToArray();
-        var baseParty = baseAccepted.Start.Party;
+        var baseParty = carried ?? baseAccepted.Start.Party;
         var party = new BattleStartInput(baseParty.Encounter, baseParty.Actors, baseParty.MainSeed,
             baseParty.ThinkingSeed, baseParty.Gold, baseParty.NewBattle, active, baseParty.ItemCustody);
         var start = new ExplorationStartInput(
@@ -403,6 +405,7 @@ public sealed partial class GameRoot
             case PreviewEntryMode.Shop:
             case PreviewEntryMode.Church:
             case PreviewEntryMode.Caravan:
+            case PreviewEntryMode.Smith:
                 return AdvanceServiceCaller(mode);
             default:
                 return true;
@@ -439,6 +442,7 @@ public sealed partial class GameRoot
         if (mode == PreviewEntryMode.Shop && wait is ShopWait) return true;
         if (mode == PreviewEntryMode.Church && wait is ChurchWait) return true;
         if (mode == PreviewEntryMode.Caravan && wait is CaravanWait) return true;
+        if (mode == PreviewEntryMode.Smith && wait is SmithWait) return true;
 
         if (wait is ShopWait or ChurchWait or CaravanWait)
         {

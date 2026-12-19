@@ -12,8 +12,8 @@ through [`launch_preview.py`](launch_preview.py), or direct launch with `SF2_SHA
 background thread at startup and reuses that immutable `ScenarioDefinition` across all scene switches
 so switching never re-reads disk or stalls the UI. Preview scenes load **real campaign assets by
 default** (Title/Witch, Map19 castle portrait dialogue & Yes/No, Map26 HQ Church, Battle01 Granseal
-Tower & Inspect, Granseal Map3 Members / Prepare / Shop / Field / System / Settings, and Map26
-Caravan). Service scenes (`Church`, `Prepare`, `Shop`, `Caravan`, `Settings`) auto-enter their
+Tower & Inspect, Granseal Map3 Members / Prepare / Shop / Field / System / Settings, Map26
+Caravan and Map29 Smith). Service scenes (`Church`, `Prepare`, `Shop`, `Caravan`, `Smith`, `Settings`) auto-enter their
 production UI via ordinary gameplay actions (`Esc` returns cleanly to the caller/field). Pass
 `--authored-only` (or omit private media) to fall back to the public authored packages used by
 public checks and legacy authored probes.
@@ -54,6 +54,7 @@ the subpage paths, visual checks and connected-game fallbacks.
 | F6 Shop | With registered campaign media, opens Granseal Map3 Item Shop (`(8, 20)` facing the counter) and auto-enters `ShopServiceView` (Sell / Buy / Repair / Deals with real icons). With `--authored-only`, uses `shop-supplies`. |
 | F7 Field & Adventure | With registered campaign media, opens Granseal Map3 `FieldMenuView` (`Talk / Magic / Item / Search`). With `--authored-only`, opens the `shop-supplies` field sign sample. |
 | F11 Caravan | Top-level scene in the dropdown: loads Map26 from registered `selection.json` + [`caravan-map26-start.json`](caravan-map26-start.json) and auto-enters `CaravanServiceView` (`Esc` exits back to Map26). See [Caravan sample](#caravan-sample). |
+| Dwarven Smith / Dwarven Smith: Pickup | [Order or collect a weapon](#dwarven-smith) in `SmithServiceView` on Map29. Both require registered campaign media. |
 | F8 Battle Inspect | With registered campaign media, opens real Battle01 and auto-enters `BattleInspectionView`. With `--authored-only` or `--authored-package <path>`, uses Practice Yard or the supplied package. |
 | F9 Results (Victory / Defeat / Retreat) | Listed directly as three scenes in the dropdown; uses the fast 1-turn outcome packages so Victory, Defeat and Retreat return routes remain immediately inspectable. |
 | F10 System / Settings | Covers the live session with `SystemMenuView`. **Difficulty** follows Settings and shows the journey's current and next choice where applicable. **Settings** opens `SettingsView` directly (`Esc` returns to `SystemMenuView`). |
@@ -106,7 +107,8 @@ $project = (Resolve-Path -LiteralPath 'remake/game').Path
 ```
 
 Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --map-feedback`,
-`-- --members`, `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --inspect`, `-- --results`,
+`-- --members`, `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --smith`,
+`-- --smith-ready`, `-- --inspect`, `-- --results`,
 `-- --defeat`, `-- --retreat`, `-- --system`, or `-- --settings` for direct entry. Pass
 `-- --authored-only` to force public authored packages when private media is configured (under
 `--script` probe runs, `DesignPreview` stays on synchronous public authored packages unless
@@ -199,6 +201,33 @@ for Witch Continue and field Save on page 2, slot protection and backup recovery
 recovery while Save is open. The launch opens a native root window with a fresh disposable copy
 of numbered history. The F1–F10 preview embeds `Main.tscn` in `ProductionViewport` and does not
 substitute for native window-recovery or OS-mouse checks.
+
+## Dwarven Smith
+
+Choose **矮人铁匠 / Dwarven Smith** or **矮人铁匠：取件 / Dwarven Smith: Pickup** beside
+Caravan in the dropdown. From the repository root with the registered campaign loaded,
+run either command.
+
+```powershell
+uv run --locked python remake/game/probes/previews/launch_preview.py --tab smith --lang zh-CN
+uv run --locked python remake/game/probes/previews/launch_preview.py --tab smith-ready --lang en
+```
+
+- **Order** — Press **Enter, Enter, ↓, ↓, Enter, ↑, Enter** to choose Bowie, Mithril in
+  slot 3 and Gyan. **Esc, Enter** declines the 5,000 gold quote and returns to Gyan.
+  **Enter, Enter** requests the quote again and pays. Advance twice and choose Yes
+  to place another order with the remaining Mithril.
+- **Pickup** — From the weapon announcement press **Enter, ↑, Enter** to select Gyan
+  and reach the equip question. Choose Yes, advance to the holder list, press **Esc**
+  and acknowledge the farewell to return to Map29.
+
+**Reset** or reselect either scene to start over. The two samples are independent.
+[Setup](DesignPreview.Smith.cs) uses two [Hassan searches](../../../docs/application/campaign-field-search.md)
+and 10,000 gold. Pickup also places one order through the service and carries the paid
+party into a controlled Map29 return with F80 set. Both start facing the smith at (38,5)
+and use ordinary Talk. See the [full departure and return](../../../docs/evidence/dwarven-village-smith.md#native-service-and-cold-continue)
+for the connected journey. Without campaign media, switch from the configuration message to
+a public sample such as F6.
 
 ## Caravan sample
 
