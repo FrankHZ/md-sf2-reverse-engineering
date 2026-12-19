@@ -127,6 +127,26 @@ low MP and paid suppression. Back from Target restores that rank. Use the
 [field preparation methods](field-programs.md#field-preparation-input-and-transactions)
 for the field caller.
 
+### Magic comparison
+
+Use the [Design Preview route](../../game/probes/previews/README.md#magic-comparison).
+Both tabs stage [the same authored battle](../../game/probes/previews/DesignPreview.Samples.cs)
+with compact playback. The extra level and long healing name are sample data.
+
+- **Confirmed in preview.** At 1600×900 fit and 1920×1080 in zh-CN and en, fixed 36/29,
+  Mage's first two grouped rows fit. Flat shows three complete levels and 7 logical pixels
+  of BLAST before scrolling. BLAZE 1 costs 2 MP for one enemy, level 2 costs 6 MP and
+  adds radius 1 at range 1–2. Level 3 remains marked unavailable. Scroll the reader for
+  the MP reason. Guard's RESTORING-LIGHT wraps and both levels remain readable at zero MP.
+- From Reset, confirm BLAZE 2 on Wing once. Both routes spent 6 MP, left Wing at 0 HP
+  and Center at 2 HP, gave Mage 49 EXP and reached Guard's Movement with matching RNG.
+  Guard opens at the first spell. Inspect the second group's two ranges and Back to it.
+- Before committing, compare Mage MP, HP and seed across Target Back, list Back and refusal.
+  Check held Confirm/Cancel, a held direction across Target entry then a fresh direction,
+  mapped pad buttons, row clicks, right-click and a mouse release after a keyboard page
+  change. Injected Godot events cover the embedded viewport. Physical picking stays with
+  [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434).
+
 ## Auxiliary commands
 
 | Route | Existing focused input and scenario | Check at the submitting boundary |

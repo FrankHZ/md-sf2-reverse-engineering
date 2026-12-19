@@ -22,6 +22,8 @@ TAB_FLAGS = {
     "battle-window": "--battle-window",
     "battle-full": "--battle-full",
     "map-feedback": "--map-feedback",
+    "magic-flat": "--magic-flat",
+    "magic-grouped": "--magic-grouped",
     "gauges": "--gauges",
     "members": "--members",
     "prepare": "--prepare",

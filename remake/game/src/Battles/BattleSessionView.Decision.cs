@@ -14,7 +14,11 @@ public sealed partial class BattleSessionView
     private BattleCommandRow _command;
     private bool _listOpen;
     private int _row;
+    private bool _groupSpells;
+    private int? _spellRow;
     private ActorRef? _attemptedTarget;
+
+    internal void EnableGroupedMagicPreview() => _groupSpells = true;
 
     private bool CanRouteBattleInput => CanRouteBattleAction && !_inputSuspended && GetWindow().HasFocus();
     private bool CanRouteBattleAction => _startupFailure is null && !_hostCovered &&
@@ -30,6 +34,7 @@ public sealed partial class BattleSessionView
         _command = BattleCommandRow.Attack;
         _row = 0;
         _listOpen = false;
+        _spellRow = null;
         _attemptedTarget = null;
     }
 
@@ -48,7 +53,8 @@ public sealed partial class BattleSessionView
             _attemptedTarget = null;
 
         bool show = acting is not null && _result!.StopReason is not (SessionStopReason.Unsupported or SessionStopReason.Faulted);
-        var decision = new BattleDecision(current, choices, show, _command, _listOpen, _row, _attemptedTarget);
+        var decision = new BattleDecision(current, choices, show, _command, _listOpen, _row, _attemptedTarget,
+            _groupSpells, _spellRow);
         _decision = decision;
         _row = decision.Row;
         if (previous?.Targeting != decision.Targeting)
@@ -74,6 +80,12 @@ public sealed partial class BattleSessionView
         if (action == GameAction.Cancel)
         {
             if (decision.Page is Page.Target or Page.Commit) Send(new ReturnToBattleActions());
+            else if (decision.Page == Page.Magic && _spellRow is int parent)
+            {
+                _row = parent;
+                _spellRow = null;
+                Present();
+            }
             else if (decision.IsList) { _listOpen = false; _row = 0; Present(); }
             else Send(new Cancel());
             return true;
@@ -138,7 +150,13 @@ public sealed partial class BattleSessionView
     {
         bool changed = _row != row;
         _row = row;
-        if (activate) ActivateDecision(decision.RowActivation(row));
+        if (activate && decision.OpensLevels(row))
+        {
+            _spellRow = row;
+            _row = 0;
+            Present();
+        }
+        else if (activate) ActivateDecision(decision.RowActivation(row));
         else if (changed) Present();
     }
 

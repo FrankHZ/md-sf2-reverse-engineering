@@ -4,7 +4,7 @@ using Sf2.Remake.Domain.Battles;
 
 namespace Sf2.Remake.GodotAdapter.Battles;
 
-internal enum BattleDecisionPage { Main, Magic, Items, Target, Commit }
+internal enum BattleDecisionPage { Main, Magic, Items, Target, Commit, Spells }
 internal enum BattleCommandRow { Attack, Magic, Item, Stay }
 
 // A projection of one live snapshot. Only row, parent list and attempted target
@@ -22,8 +22,12 @@ internal sealed class BattleDecision
     internal readonly ActorRef? Candidate;
     private readonly BattleActionChoice[][] _offers;
 
+    // Only the grouped design sample projects a spell list above the normal level offers.
+    internal readonly BattleActionChoice[][] SpellGroups = [];
+
     internal BattleDecision(SessionSnapshot snapshot, BattleChoicesSnapshot choices, bool show,
-        BattleCommandRow command, bool listOpen, int row, ActorRef? attemptedTarget)
+        BattleCommandRow command, bool listOpen, int row, ActorRef? attemptedTarget,
+        bool groupSpells = false, int? spellRow = null)
     {
         Snapshot = snapshot;
         Choices = choices;
@@ -37,6 +41,7 @@ internal sealed class BattleDecision
             BattleSelectionStage.SearchCommitReady => BattleDecisionPage.Commit,
             BattleSelectionStage.ActionChoice when listOpen => command switch
             {
+                BattleCommandRow.Magic when groupSpells && spellRow is null => BattleDecisionPage.Spells,
                 BattleCommandRow.Magic => BattleDecisionPage.Magic,
                 BattleCommandRow.Item => BattleDecisionPage.Items,
                 _ => throw new InvalidOperationException("Only Magic and Item own a battle decision list."),
@@ -51,6 +56,13 @@ internal sealed class BattleDecision
             choices.Actions.Where(option => option.Action.ItemSlot is not null).ToArray(),
             choices.Actions.Where(option => option.Action.Kind == BattleActionKind.Stay).ToArray(),
         ];
+        if (groupSpells && Page is BattleDecisionPage.Spells or BattleDecisionPage.Magic)
+        {
+            SpellGroups = Offers(command).GroupBy(offer => offer.Action.Spell!.Value.Value)
+                .Select(group => group.OrderBy(offer => offer.Action.Spell!.Value.Level).ToArray()).ToArray();
+            _offers[(int)command] = spellRow is int parent
+                ? SpellGroups[parent] : SpellGroups.Select(group => group[0]).ToArray();
+        }
         Row = Math.Clamp(row, 0, Math.Max(0, Offers(command).Length - 1));
         SelectedAction = Page == BattleDecisionPage.Target ? ActionOffer(choices, selection!.ActionReference) : null;
         Targets = SelectedAction?.Targets.Where(target => target.Enabled).ToArray() ?? [];
@@ -58,7 +70,7 @@ internal sealed class BattleDecision
             Candidate = actor;
     }
 
-    internal bool IsList => Page is BattleDecisionPage.Magic or BattleDecisionPage.Items;
+    internal bool IsList => Page is BattleDecisionPage.Spells or BattleDecisionPage.Magic or BattleDecisionPage.Items;
     internal bool Targeting => Visible && Page == BattleDecisionPage.Target;
     internal bool Search => Choices.Search is not null;
     internal BattleActionChoice[] Offers(BattleCommandRow row) => _offers[(int)row];
@@ -73,7 +85,9 @@ internal sealed class BattleDecision
     internal SessionCommand? MainActivation(BattleCommandRow row) =>
         row == BattleCommandRow.Stay && Search ? new BeginBattleSearch() : Activate(Offers(row).FirstOrDefault());
 
-    internal SessionCommand? RowActivation(int row) => Activate(Offers(Command)[row]);
+    internal bool OpensLevels(int row) => Page == BattleDecisionPage.Spells && SpellGroups[row].Length > 1;
+
+    internal SessionCommand? RowActivation(int row) => OpensLevels(row) ? null : Activate(Offers(Command)[row]);
 
     private static SessionCommand? Activate(BattleActionChoice? offer) => offer is not { Enabled: true } ? null :
         offer.Action.Kind == BattleActionKind.Stay ? new CommitBattleStay() : new SelectBattleAction(offer.Action);
@@ -83,7 +97,8 @@ internal sealed class BattleDecision
     internal bool CanActivateFocus => Page switch
     {
         BattleDecisionPage.Main => CommandAvailable(Command),
-        BattleDecisionPage.Magic or BattleDecisionPage.Items => Offers(Command).Length > 0 && RowActivation(Row) is not null,
+        BattleDecisionPage.Spells or BattleDecisionPage.Magic or BattleDecisionPage.Items =>
+            Offers(Command).Length > 0 && (OpensLevels(Row) || RowActivation(Row) is not null),
         _ => Confirmation is not null,
     };
 
