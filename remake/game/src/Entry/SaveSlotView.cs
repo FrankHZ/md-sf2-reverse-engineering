@@ -20,6 +20,12 @@ internal sealed partial class SaveSlotView : Control
     private readonly List<Action> _actions = [];
     private readonly MenuInteraction _interaction = new();
     private int _selected;
+    private HBoxContainer? _pager;
+    private Label? _position;
+    private Button? _previous, _next;
+    private Action<int>? _turn;
+    private Func<int, string>? _positionText;
+    private bool _revealSelection;
     private Func<int, string>? _describeChoice;
     private bool _loading;
     private Action? _loadingBack;
@@ -72,6 +78,7 @@ internal sealed partial class SaveSlotView : Control
 
     private void ArrangeWindow()
     {
+        if (_pager is not null) _revealSelection = true;
         if (_shell is { } shell)
         {
             _interaction.Suspend();
@@ -111,7 +118,9 @@ internal sealed partial class SaveSlotView : Control
         List<ActionHintItem> items = [];
         if (_buttons.Count > 1) items.Add(new(Input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
         if (_buttons.Count > 0) items.Add(new(Input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
-        if (_reading?.GetVScrollBar().Visible == true)
+        if (_turn is not null)
+            items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.page")));
+        else if (_reading?.GetVScrollBar().Visible == true)
             items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.scroll")));
         ActionBarButtonSpec? back = Cancel is null ? null
             : new ActionBarButtonSpec(Input.CancelBadge(), GameText.Get("actionbar.back"),
@@ -119,9 +128,44 @@ internal sealed partial class SaveSlotView : Control
         return new(items.Count > 0 || back is not null, items, SecondaryAction: back);
     }
 
+    internal void ShowPage(int page, int count, int selected, Func<int, string> describe, Action<int> turn)
+    {
+        // Keep the current destination in view even when its long summary needs scrolling.
+        // Arrow buttons have no selection marker. Use the symmetric action padding.
+        _pager = new HBoxContainer { Name = "SlotPager", Theme = StoryTheme.CreateEntry() };
+        _reading!.GetParent().AddChild(_pager);
+        _previous = Arrow("SlotPrevious", "←", "slot.previous", -1, page == 0);
+        _position = UiPrimitives.WrappingLabel("SlotPosition", alignment: HorizontalAlignment.Center, expandHorizontal: true);
+        _position.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _pager.AddChild(_position);
+        _next = Arrow("SlotNext", "→", "slot.next", 1, page + 1 == count);
+        _turn = count > 1 ? turn : null;
+        _positionText = i => $"{page + 1}/{count}   ·   {describe(i)}";
+        Select(selected);
+
+        Button Arrow(string name, string symbol, string hint, int step, bool disabled)
+        {
+            var button = UiPrimitives.ActionButton(name, symbol);
+            button.CustomMinimumSize = new(84, 76);
+            button.TooltipText = GameText.Get(hint);
+            button.Visible = count > 1;
+            button.Disabled = disabled;
+            button.Pressed += () => Handle(step < 0 ? GameAction.Left : GameAction.Right);
+            _pager.AddChild(button);
+            return button;
+        }
+    }
+
     internal void ShowChoices(string state, string message, params (string Label, Action Action)[] choices)
     {
         _interaction.Suspend();
+        if (_pager is not null)
+        {
+            _pager.GetParent().RemoveChild(_pager);
+            _pager.QueueFree();
+            _pager = null; _position = null; _previous = _next = null;
+            _turn = null; _positionText = null;
+        }
         _describeChoice = null;
         _loading = false; _loadingBack = null; State = state; _message.Text = message;
         _detail.Hide(); _detail.Text = "";
@@ -165,7 +209,11 @@ internal sealed partial class SaveSlotView : Control
         if (action == GameAction.Cancel) { if (Cancel is null) return false; Cancel(); return true; }
         if (_buttons.Count == 0) return false;
         if (action is GameAction.Left or GameAction.Right && _reading is not null)
-            _reading.ScrollVertical += action == GameAction.Left ? -112 : 112;
+        {
+            int step = action == GameAction.Left ? -1 : 1;
+            if (_turn is null) _reading.ScrollVertical += step * 112;
+            else if (!(step < 0 ? _previous! : _next!).Disabled) _turn(step);
+        }
         else if (action is GameAction.Up or GameAction.Down)
             Select(MenuInteraction.StepIndex(_selected, _buttons.Count, action == GameAction.Up ? -1 : 1));
         else if (action == GameAction.Confirm && _actions.Count > 0) _actions[_selected]();
@@ -176,13 +224,23 @@ internal sealed partial class SaveSlotView : Control
     {
         _interaction.Suspend();
         // Native buttons keep their own in-progress left click across viewport changes.
-        foreach (var button in _buttons)
-            if (button.ButtonPressed && !button.Disabled) { button.Disabled = true; button.Disabled = false; }
+        foreach (var button in _buttons) Release(button);
+        Release(_previous); Release(_next);
+        static void Release(Button? button)
+        {
+            if (button is { ButtonPressed: true, Disabled: false }) { button.Disabled = true; button.Disabled = false; }
+        }
     }
     public override void _Process(double delta)
     {
         if (!IsVisibleInTree() || !GetWindow().HasFocus()) { _interaction.Suspend(); return; }
         _interaction.ReleaseIfNeutral();
+        // A page rebuilt after loading has no final wrapped row heights until containers sort.
+        if (_revealSelection && _pager is not null)
+        {
+            _reading!.EnsureControlVisible(_buttons[_selected]);
+            _revealSelection = false;
+        }
     }
     private void Hover(Vector2 position)
     {
@@ -207,6 +265,11 @@ internal sealed partial class SaveSlotView : Control
     internal void Select(int index)
     {
         _selected = index;
+        if (_positionText is not null)
+        {
+            _position!.Text = _positionText(index);
+            _revealSelection = true;
+        }
         if (_describeChoice is not null)
         {
             _message.Text = _describeChoice(index);
@@ -214,10 +277,10 @@ internal sealed partial class SaveSlotView : Control
         }
         for (int i = 0; i < _buttons.Count; i++)
             StoryTheme.Select(_buttons[i], i == index);
-        if (_reading is not null && !_confirmationActions.Visible)
+        if (_pager is null && _reading is not null && !_confirmationActions.Visible)
             Callable.From(() =>
             {
-                if (index < _buttons.Count && _reading.IsAncestorOf(_buttons[index]) && _buttons[index].IsVisibleInTree())
+                if (_pager is null && index < _buttons.Count && _reading.IsAncestorOf(_buttons[index]) && _buttons[index].IsVisibleInTree())
                     _reading.EnsureControlVisible(_buttons[index]);
             }).CallDeferred();
     }

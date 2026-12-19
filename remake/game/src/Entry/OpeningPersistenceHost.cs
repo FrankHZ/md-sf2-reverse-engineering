@@ -26,6 +26,7 @@ public sealed partial class GameRoot
     private bool _battleSaveCaller;
     private int? _historySlot;
     private int _historyPage;
+    private bool _historyCreate;
     private string? _seedFile, _outputFile;
     private bool SeedOnly => _seedFile is not null && _outputFile is null;
     private sealed record HostSaveOffer(Guid SessionId, long Revision, string Destination, string? Error);
@@ -153,64 +154,93 @@ public sealed partial class GameRoot
         });
 
     private async Task ShowHistory(LocalSaveStore store, ScenarioDefinition definition, string state, string message,
-        Action<int, SlotRead> choose, Action cancel, bool continuing = false, int? inspectSlot = null)
+        Action<int, SlotRead> choose, Action cancel, int? inspectSlot = null, int direction = 0, bool review = false)
     {
-        var page = await LoadEntry(() => store.ReadPage(_historyPage, inspectSlot));
-        _historyPage = page.Index;
-        var choices = new List<(string Label, Action Choose, int? Slot)>();
-        (string Label, Action Choose, int? Slot)? create = !continuing && page.NewSlot is int fresh
-            ? (GameText.Get("slot.create", fresh), () =>
-            {
-                _historySlot = fresh;
-                if (NeedsInspection(fresh)) SaveError("save-publication-uncertain");
-                else choose(fresh, new(new(null, null), new(null, null)));
-            }, fresh) : null;
-        bool savePage = state == "save-slots";
-        if (savePage && create is { } first) choices.Add(first);
-        foreach (var (slot, read) in page.Rows)
-            choices.Add((Label(slot, read, definition, continuing), () =>
-            {
-                _historySlot = slot;
-                if (NeedsInspection(slot)) SaveError("save-publication-uncertain");
-                else if (!continuing && read.WriteError is { } blocked)
-                    ShowBlockedWrite(read, blocked, BackToHistory, create is { } choice ? (choice.Label, choice.Choose) : null);
-                else choose(slot, read);
-            }, slot));
-        if (!savePage && create is { } last) choices.Add(last);
-        if (page.Index > 0) choices.Add((GameText.Get("slot.previous"), () => ChangePage(-1), null));
-        if (page.Index + 1 < page.Count) choices.Add((GameText.Get("slot.next"), () => ChangePage(1), null));
-        string heading = _outputFile is null ? message : message + "\n" + GameText.Get("slot.output", System.IO.Path.GetFileName(_outputFile));
-        if (CurrentCampaign is { } current) heading += "\n" + GameText.CurrentCampaign(current);
-        _slots!.Cancel = cancel;
-        _slots.ShowChoices(state, heading, choices.Select(choice => (choice.Label, choice.Choose)).ToArray());
-        // Only a published Continue row is a receipt. Save/New Game, menu focus checks
-        // and cancelled reads must never admit a second publication.
-        if (continuing)
+        bool continuing = state == "continue-slots";
+        int requested = _historyPage + direction;
+        var page = await LoadEntry(() => store.ReadPage(requested, inspectSlot));
+        int? receipt = null;
+        if (continuing && review)
         {
             foreach (var (slot, read) in page.Rows)
             {
                 if (!NeedsInspection(slot) || (inspectSlot is not null && slot != inspectSlot)) continue;
-                _historySlot = slot;
+                inspectSlot = slot;
                 if (read.Error != "save-storage-unavailable" && read.BackupError != "save-storage-unavailable")
-                    _pendingInspections.Remove(store.PrimaryPath(slot));
+                    receipt = slot;
                 break;
             }
         }
-        int selected = _historySlot is int target ? choices.FindIndex(choice => choice.Slot == target) : 0;
-        _slots.Select(Math.Max(0, selected));
+        bool savePage = state == "save-slots";
+        var choices = new List<(string Label, Action Choose, int Slot, string Cue)>();
+        (string Label, Action Choose, int Slot, string Cue)? create = !continuing && page.NewSlot is int fresh
+            ? (GameText.Get("slot.create", fresh), () =>
+            {
+                _historySlot = fresh; _historyCreate = true;
+                if (NeedsInspection(fresh)) SaveError("save-publication-uncertain");
+                else choose(fresh, new(new(null, null), new(null, null)));
+            }, fresh, NeedsInspection(fresh) ? GameText.Get("entry.inspect")
+                : "+ " + GameText.Get(savePage ? "entry.save" : "entry.new")) : null;
+        if (savePage && create is { } first) choices.Add(first);
+        int firstRow = choices.Count;
+        foreach (var (slot, read) in page.Rows)
+        {
+            choices.Add((Label(slot, read, definition, continuing), () =>
+            {
+                _historySlot = slot; _historyCreate = false;
+                if (NeedsInspection(slot)) SaveError("save-publication-uncertain");
+                else if (!continuing && read.WriteError is { } blocked)
+                    ShowBlockedWrite(read, blocked, BackToHistory, create is { } choice ? (choice.Label, choice.Choose) : null);
+                else choose(slot, read);
+            }, slot, GameText.Get(HistoryCue(slot, read))));
+        }
+        if (!savePage && create is { } last) choices.Add(last);
+
+        // Returning to a numbered row must never select Create, even if the last file vanished
+        // and its number is now the next fresh destination.
+        int selected = direction > 0 ? firstRow : direction < 0 ? firstRow + page.Rows.Length - 1 : 0;
+        if (direction == 0 && (inspectSlot ?? _historySlot) is int target)
+        {
+            bool creating = !continuing && _historyCreate;
+            selected = choices.FindIndex(c => c.Slot == target);
+            if (creating != (create?.Slot == target)) selected = -1;
+        }
+        if (selected < 0 || direction != 0 && page.Index != requested)
+        {
+            SaveError("save-record-changed");
+            return;
+        }
+
+        string heading = _outputFile is null ? message : message + "\n" + GameText.Get("slot.output", System.IO.Path.GetFileName(_outputFile));
+        if (CurrentCampaign is { } current) heading += "\n" + GameText.CurrentCampaign(current);
+        _historyPage = page.Index;
+        _slots!.Cancel = cancel;
+        _slots.ShowChoices(state, heading, choices.Select(choice => (choice.Label, choice.Choose)).ToArray());
+        _slots.ShowPage(page.Index, page.Count, selected, i =>
+            GameText.Get("slot.status", choices[i].Slot, choices[i].Cue), Reload);
+        // Acknowledge only the published, readable Continue target. Paging and Back never review.
+        if (receipt is int admitted) _pendingInspections.Remove(store.PrimaryPath(admitted));
 
         bool NeedsInspection(int slot) => _pendingInspections.ContainsKey(store.PrimaryPath(slot));
-
-        void ChangePage(int direction)
+        string HistoryCue(int slot, SlotRead read)
         {
-            if (_entryLoading) return;
-            _historyPage += direction; _historySlot = null;
-            BackToHistory();
+            if (slot != receipt && NeedsInspection(slot)) return "entry.inspect";
+            if (continuing)
+            {
+                if (read.Primary is not null) return "entry.load-menu";
+                return read.CanRecover ? "entry.recover" : "actionbar.battle-details";
+            }
+            if (read.WriteError is not null) return "actionbar.battle-details";
+            if (read.Primary is not null || read.HasIncompatiblePrimary) return "settings.replace";
+            return savePage ? "entry.save" : "entry.new";
         }
-        async void BackToHistory()
+
+        void BackToHistory() => Reload(0);
+        async void Reload(int step)
         {
             if (_entryLoading) return;
-            try { await ShowHistory(store, definition, state, message, choose, cancel, continuing); }
+            _slots!.Cancel = cancel;
+            try { await ShowHistory(store, definition, state, message, choose, cancel, direction: step); }
             catch (ArgumentException error) { SaveError(error.Message); }
             catch (OperationCanceledException) { }
         }
@@ -235,7 +265,7 @@ public sealed partial class GameRoot
     private void OpenSavePanel(bool overEntry = false)
     {
         if (_slots is not null) return;
-        _historySlot = null; _historyPage = 0;
+        _historySlot = null; _historyPage = 0; _historyCreate = false;
         if (_entry is not null && !overEntry) _entry.Hide();
         _slots = new SaveSlotView { Name = "SaveSlotView", Cancel = BackFromSavePanel, OverEntry = overEntry, Input = _input };
         if (overEntry) _entry?.Setup(true);
@@ -274,14 +304,15 @@ public sealed partial class GameRoot
         return GameText.CurrentCampaign(current) + "\n" + reason + "\n" + GameText.Get(required is null ? "save.legacy" : "save.restart");
     }
 
-    private void SaveError(string code, string? message = null)
+    private void SaveError(string code, string? message = null, Action? returnTo = null)
     {
         bool uncertain = code == "save-publication-uncertain";
-        _slots!.Cancel = BackFromSavePanel;
+        returnTo ??= BackFromSavePanel;
+        _slots!.Cancel = returnTo;
         string back = GameText.Get(_seedFile is not null && _session is null && _entry is null ? "entry.quit" : "entry.back");
         _slots.ShowChoices(uncertain ? "save-uncertain" : "error", message ?? Explain(code),
             uncertain ? [(GameText.Get("entry.inspect"), InspectPublication),
-                (back, BackFromSavePanel)] : [(back, BackFromSavePanel)]);
+                (back, returnTo)] : [(back, returnTo)]);
         _slots.ShowDetail(GameText.Get("save.details", code), campaignMismatch: code == CompositionMismatch);
     }
     private void QuitFromMenu() { CloseSavePanel(); RequestQuit(); }
@@ -469,10 +500,11 @@ public sealed partial class GameRoot
 
     private void InspectPublication() => ShowContinue(loadSeed: false, inspect: true);
 
-    private async void ShowContinue(bool loadSeed, SessionEntryView? witch = null, bool inspect = false)
+    private async void ShowContinue(bool loadSeed, SessionEntryView? witch = null, bool inspect = false, bool returning = false)
     {
         if (_entryLoading || _input is null) return;
         OpenSavePanel(overEntry: _entry is not null);
+        if (returning) _slots!.Cancel = CloseSavePanel;
         try
         {
             var source = RestoreSource();
@@ -491,15 +523,19 @@ public sealed partial class GameRoot
                 return;
             }
             var store = Store(admitted.Definition);
+            // Witch details return to history. In-game Load and inspection keep their own callers.
+            Action back = _entry is not null && !inspect
+                ? () => ShowContinue(false, witch, returning: true) : CloseSavePanel;
             int? target = inspect ? _historySlot ?? _pendingInspections.Values.First() : null;
             await ShowHistory(store, admitted.Definition, "continue-slots", GameText.Get("save.choose"),
-                (slot, seen) => ContinueSlot(slot, seen, store, admitted.Definition, witch), CloseSavePanel, continuing: true, inspectSlot: target);
+                (slot, seen) => ContinueSlot(slot, seen, store, admitted.Definition, witch, back), CloseSavePanel,
+                inspectSlot: target, review: !returning);
         }
         catch (ArgumentException error) { SaveError(error.Message); }
         catch (OperationCanceledException) { }
     }
 
-    private async void ContinueSlot(int slot, SlotRead seen, LocalSaveStore store, ScenarioDefinition definition, SessionEntryView? witch)
+    private async void ContinueSlot(int slot, SlotRead seen, LocalSaveStore store, ScenarioDefinition definition, SessionEntryView? witch, Action back)
     {
         try
         {
@@ -511,29 +547,30 @@ public sealed partial class GameRoot
                     throw new ArgumentException("save-content-changed");
                 return store.Read(slot);
             });
-            if (!read.Matches(seen)) { SaveError("save-record-changed"); return; }
+            if (!read.Matches(seen)) { SaveError("save-record-changed", returnTo: back); return; }
             if (read.Primary is { } primary) { RestoreRecord(primary, definition, witch: witch); return; }
             if (read.Backup is { } backup && read.CanRecover)
             {
-                _slots!.ShowChoices("recover-backup", GameText.Get("save.recovery-record", Label(slot,
+                _slots!.Cancel = back;
+                _slots.ShowChoices("recover-backup", GameText.Get("save.recovery-record", Label(slot,
                     new(read.Previous, new(null, null)), definition)),
-                    (GameText.Get("entry.cancel"), CloseSavePanel), (GameText.Get("entry.recover"), () =>
+                    (GameText.Get("entry.cancel"), back), (GameText.Get("entry.recover"), () =>
                         RestoreRecord(backup, definition, () => PublishSlot(store, slot, () => store.Recover(slot, read)), witch)));
                 _slots.ShowDetail(GameText.Get("save.details", read.Error ?? GameText.Get("slot.primary-missing")));
                 return;
             }
             if (read.BackupError is { } backupError && read.Error is null)
             {
-                _slots!.Cancel = CloseSavePanel;
+                _slots!.Cancel = back;
                 string message = backupError == CompositionMismatch ? CampaignError(read.Previous.RequiredCampaign, "slot.backup-status")
                     : GameText.Get("slot.backup-status", SlotStatus(backupError));
                 _slots.ShowChoices("error", message,
-                    (GameText.Get("entry.back"), CloseSavePanel));
+                    (GameText.Get("entry.back"), back));
                 _slots.ShowDetail(GameText.Get("save.details", backupError), campaignMismatch: backupError == CompositionMismatch);
                 return;
             }
             SaveError(read.Error ?? "save-slot-empty", read.Error == CompositionMismatch
-                ? CampaignError(read.Main.RequiredCampaign, "save.primary") : null);
+                ? CampaignError(read.Main.RequiredCampaign, "save.primary") : null, back);
         }
         catch (OperationCanceledException) { }
         catch (ArgumentException error) { SaveError(error.Message); }
