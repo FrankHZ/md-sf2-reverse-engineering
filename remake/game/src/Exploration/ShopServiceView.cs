@@ -91,7 +91,8 @@ internal sealed partial class ShopServiceView : Control
                 wait.Phase == ShopPhase.Slot ? member?.Inventory.ElementAtOrDefault(_index)?.ItemId :
                 wait.Phase == ShopPhase.Member ? wait.Item : null;
             bool broken = focused is SelectShopSlot slot && (slot.Word & 256) != 0;
-            bool inspectItem = wait.Phase is ShopPhase.Stock or ShopPhase.Slot ||
+            bool inspectItem = (wait.Phase == ShopPhase.Stock && _options.Count > 0) ||
+                wait.Phase == ShopPhase.Slot ||
                 wait.Phase == ShopPhase.Member && wait.Item.HasValue;
             string? detailHeading = null, detailIcon = null, detailBadge = null;
             if (inspectItem)
@@ -284,7 +285,7 @@ internal sealed partial class ShopServiceView : Control
     {
         _interaction.ResetForAction(); if (_release || _wait is null) return;
         if (action == GameAction.Cancel) Choose(_wait.Phase == ShopPhase.Result ? new ContinueShop(_wait.Token) : new BackShop(_wait.Token));
-        else if (action is GameAction.Left or GameAction.Right) { int step = action == GameAction.Left ? -112 : 112; if (IsMenu) _services.Wheel(step); else _page.Read(step); if (_pack.Visible) _pack.Wheel(step); return; }
+        else if (action is GameAction.Left or GameAction.Right) { int step = action == GameAction.Left ? -112 : 112; if (IsMenu) _services.Wheel(step); else _page.Read(step); if (_pack.Visible && !(_page.Visible && _page.DescriptionCanScroll)) _pack.Wheel(step); return; }
         else if (_options.Count == 0) return;
         else if (action is GameAction.Up or GameAction.Down) { _index = MenuInteraction.StepIndex(_index, _options.Count, action == GameAction.Up ? -1 : 1); _error = null; }
         else if (action == GameAction.Confirm) Choose(_options[_index].Command);

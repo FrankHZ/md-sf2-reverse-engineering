@@ -298,10 +298,11 @@ internal sealed partial class CaravanServiceView : Control
         {
             int step = action == GameAction.Left ? -112 : 112;
             _page.Read(step);
-            if (_pack.Visible)
+            if (_pack.Visible && !(_page.Visible && _page.DescriptionCanScroll))
             {
                 _pack.Wheel(step);
             }
+            return;
         }
         else if (_options.Count > 0 && action is GameAction.Up or GameAction.Down)
         {
@@ -331,7 +332,7 @@ internal sealed partial class CaravanServiceView : Control
             onWheel: (pos, step) =>
             {
                 if (_pack.Visible && _pack.GetGlobalRect().HasPoint(pos)) _pack.Wheel(step);
-                else _page.Wheel(step);
+                else _page.Wheel(pos, step);
             });
     }
 

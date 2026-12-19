@@ -242,7 +242,7 @@ internal sealed partial class SmithServiceView : Control
         {
             int step = action == GameAction.Left ? -112 : 112;
             _page.Read(step);
-            if (_pack.Visible) _pack.Wheel(step);
+            if (_pack.Visible && !(_page.Visible && _page.DescriptionCanScroll)) _pack.Wheel(step);
         }
     }
 

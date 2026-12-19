@@ -91,8 +91,9 @@ internal sealed partial class FieldChoicePanel : Panel
     internal Action InvalidatePointer { get; set; } = () => { };
     private int _focus = -1;
     private string _heading = "";
+    private string _subheading = "";
     private bool _workspaceMode;
-    private bool _lastWorkspaceStyled;
+    private bool? _lastWorkspaceStyled;
     private Rect2 _listRect;
     private Rect2 _detailRect;
 
@@ -100,6 +101,7 @@ internal sealed partial class FieldChoicePanel : Panel
     {
         Theme = StoryTheme.Create();
         MouseFilter = MouseFilterEnum.Ignore;
+        AddThemeStyleboxOverride("panel", TransparentPanel);
 
         _listFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(horizontal: 24, vertical: 20));
         _listColumn.AddThemeConstantOverride("separation", 6);
@@ -127,7 +129,8 @@ internal sealed partial class FieldChoicePanel : Panel
         _detailFrame.AddThemeStyleboxOverride("panel", StoryTheme.PanelFrame(horizontal: 22, vertical: 18));
         _detailColumn.AddThemeConstantOverride("separation", 6);
         _detailHeaderRow.AddThemeConstantOverride("separation", 14);
-        _detailHeaderRow.CustomMinimumSize = new(0, 72);
+        _detailHeaderRow.CustomMinimumSize = new(0, 100);
+        _detailIconSlot.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _detailIconSlot.AddChild(_detailIcon);
         _detailHeadingCol.AddThemeConstantOverride("separation", 2);
         _detailHeadingCol.SizeFlagsVertical = SizeFlags.ShrinkCenter;
@@ -172,10 +175,11 @@ internal sealed partial class FieldChoicePanel : Panel
         string? detailBadge = null,
         bool reserveIcons = false)
     {
+        bool changed = !_workspaceMode || _heading != title || _subheading != (subtitle ?? "") || _rows.Count < choices.Count;
         _workspaceMode = true;
         EnsureOuterStyle(workspace: true);
-        bool changed = _heading != title || _rows.Count < choices.Count;
         _heading = title;
+        _subheading = subtitle ?? "";
 
         bool hasDetail = description is not null;
         bool twoColumn = hasCompanionPack || hasDetail;
@@ -221,7 +225,7 @@ internal sealed partial class FieldChoicePanel : Panel
             row.Trailing.Text = choice.Trailing ?? "";
             float trailingW = hasTrailing ? row.Trailing.GetMinimumSize().X + 12f : 0f;
 
-            float textWidth = MathF.Max(1f, scrollInner - 22f - 28f - (showIconCol ? 78f : 0f) - trailingW);
+            float textWidth = MathF.Max(1f, scrollInner - 22f - 30f - (showIconCol ? 78f : 0f) - trailingW);
             row.Text.CustomMaximumSize = new(textWidth, -1);
             row.Text.Text = choice.Text;
             row.Text.Size = new(textWidth, 0);
@@ -232,13 +236,13 @@ internal sealed partial class FieldChoicePanel : Panel
             row.Text.CustomMinimumSize = new(0, height);
             row.Marker.CustomMinimumSize = new(24, height);
             row.Marker.Text = selected ? "›" : "";
-            if (showIconCol) row.Icon.Present(icons, choice.Icon, selected);
+            row.Icon.Present(icons, showIconCol ? choice.Icon : null, selected);
 
             var color = !choice.Available ? StoryTheme.Unavailable : selected ? StoryTheme.Selected : new Color("f4f5fc");
             row.Text.AddThemeColorOverride("font_color", color);
             row.Marker.AddThemeColorOverride("font_color", color);
             row.Trailing.AddThemeColorOverride("font_color",
-                !choice.Available ? StoryTheme.Unavailable : choice.TrailingColor ?? (selected ? StoryTheme.Selected : StoryTheme.Selected));
+                !choice.Available ? StoryTheme.Unavailable : choice.TrailingColor ?? StoryTheme.Selected);
             rowsHeight += height + 10f + 6f;
         }
 
@@ -278,9 +282,11 @@ internal sealed partial class FieldChoicePanel : Panel
             _detailDivider.Visible = showShowcaseHeader;
             if (showShowcaseHeader)
             {
+                // Keep header height steady across items with/without badges (36px heading + 2px gap + 29px badge ~= 97px).
+                _detailHeaderRow.CustomMinimumSize = new(0, hasCompanionPack ? 44f : 100f);
                 bool hasIcon = !string.IsNullOrWhiteSpace(detailIcon);
                 _detailIconSlot.Visible = hasIcon;
-                if (hasIcon) _detailIcon.Present(icons, detailIcon, false);
+                _detailIcon.Present(icons, hasIcon ? detailIcon : null, false);
                 _detailHeading.Text = detailHeading!;
                 if (hasIcon)
                 {
@@ -322,10 +328,11 @@ internal sealed partial class FieldChoicePanel : Panel
     private void PresentLegacy(string title, IReadOnlyList<WorkspaceChoiceItem> choices,
         IdentityIcons icons, int focus, float width, string? description, object? descriptionSubject)
     {
+        bool changed = _workspaceMode || _heading != title || _subheading.Length > 0 || _rows.Count < choices.Count;
         _workspaceMode = false;
         EnsureOuterStyle(workspace: false);
-        bool changed = _heading != title || _rows.Count < choices.Count;
         _heading = title;
+        _subheading = "";
 
         _title.Text = title;
         _headerMeta.Visible = false;
@@ -340,7 +347,7 @@ internal sealed partial class FieldChoicePanel : Panel
 
         bool showIconCol = choices.Any(c => !string.IsNullOrWhiteSpace(c.Icon));
         float inner = width - 48;
-        float textWidth = MathF.Max(1f, inner - (showIconCol ? 112f : 52f));
+        float textWidth = MathF.Max(1f, inner - (showIconCol ? 130f : 52f));
         float rowsHeight = 0f;
         for (int i = 0; i < _rows.Count; i++)
         {
@@ -360,7 +367,7 @@ internal sealed partial class FieldChoicePanel : Panel
             row.Text.CustomMinimumSize = new(0, height);
             row.Marker.CustomMinimumSize = new(24, height);
             row.Marker.Text = selected ? "›" : "";
-            if (showIconCol) row.Icon.Present(icons, choice.Icon, selected);
+            row.Icon.Present(icons, showIconCol ? choice.Icon : null, selected);
             var color = !choice.Available ? StoryTheme.Unavailable : selected ? StoryTheme.Selected : new Color("f4f5fc");
             row.Text.AddThemeColorOverride("font_color", color);
             row.Marker.AddThemeColorOverride("font_color", color);
@@ -372,6 +379,7 @@ internal sealed partial class FieldChoicePanel : Panel
         _detailFrame.Visible = hasDesc;
         _detailHeaderRow.Visible = false;
         _detailDivider.Visible = false;
+        if (hasDesc) _description.CustomMinimumSize = new(0, _description.ReadingHeight);
         float descriptionSpace = !hasDesc ? 0f : _description.ReadingHeight + 16f;
         float desired = _title.GetMinimumSize().Y + rowsHeight + 48f + descriptionSpace;
         var area = PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
