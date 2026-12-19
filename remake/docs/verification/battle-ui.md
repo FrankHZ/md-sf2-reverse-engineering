@@ -258,7 +258,7 @@ For paused close-up resize use
 the [versioned private Battle01 selection and controlled start](../godot/battle-ui-composition.md#reproduce-slice-1).
 Compare the held token before and after cover, then deliver its actual remaining input.
 
-For optional text, compare default and suppressed playback using the
+With close-ups On, compare default and suppressed playback using the
 [settled Speed caller](../godot/host-ui.md#battle-speed). Use the same controlled attack and
 read the actual phase sequence. The eligible damage and coin waits each acknowledge once
 with no mounted text. Check required attack, death and EXP readers and compare HP, EXP,
@@ -286,14 +286,35 @@ when needed and uses zero close-up textures.
 With Off, inspect `scene.mapFeedback` on each `Reaction` and compare its cell with the
 recipient in `fieldActors`. At normal speed expect about 0.7 seconds before the ordinary
 `automaticResult` completes without input. For the route above the sequence is Center −5,
-Mage +10, Wing −9 then Center −8. Both lethal numbers precede their death readers. At
+Mage +10, Wing −9 then Center −8. Both lethal numbers finish before removal. At
 Guard's next turn Mage has HP30, MP14, EXP57 and two kills. Guard's Leaf slot is empty
 and the party has 114 gold. Open Main and go Back. In [battle-mp-drain.json](../../content/authored/battle-mp-drain.json) attack
-Raider and check for −7, the counter's −4 and a separate 5 MP reader without another mark.
+Raider and check for −7, the counter's −4 and a timed 5 MP notice without another mark.
+To exercise a different credited unit, set Swordsman to `unpromoted-warrior`, EXP99,
+and bind a flat class 2 growth row as in [Gauges](../../game/probes/previews/DesignPreview.Samples.cs).
+The drain ends on Raider. Check Swordsman's `scene.targetCard.exp` for +2, 101/100
+then 1/100 at level 2.
+
+Use [Damage & Recovery](../../game/probes/previews/README.md#battle-damage-and-recovery)
+for the same sequence with a guaranteed rare drop on Center. Read `scene.compactNotice`
+and the live cards alongside `pacing.reading`. Check that attack, item use, knockout,
+EXP and gold require no key. ItemReceivedMessage should show the recipient and sword
+immediately, pause once, then yield to EXP and gold. Check item 61 in Mage's pack.
+Hold attack Confirm until Guard's Movement, release and open Main with a fresh press.
+Pause a reward with F10 and resize. The token and elapsed time must survive cover.
+
+In [HP & EXP](../../game/probes/previews/README.md#battle-hp-and-exp), read
+`scene.actorCard.exp`. Check +1 at 33/100, then Guard's 97 → 107 → 7/100 with +10
+and a level 6 notice. There should be no second EXP caption. Without a gauge the
+other sample shows signed EXP instead. For the gold preference comparison start
+[attack-spells.json](../../content/authored/attack-spells.json) with only Mage moved to (3,2).
+Attack Center with animations On, Off, then Off with `suppressBattleHitCoinMessages: true`.
+Expect 48 EXP, one kill, 107 gold and Guard's Movement in all three. Check for the
+gold reader, timed amount and silent acknowledgement respectively.
 
 For corner placement use 26 rows of 44 open `p` cells, Guard (41,0), Mage (42,0), Center
 (43,0) and Wing (43,1). Turn Reduced Flash and hit/coin suppression on. Attack Center.
-Check the steady mark, the amount below Menu, the displaced actor card and the EXP reader.
+Check the steady mark, the amount below Menu, the displaced actor card and the EXP notice.
 Use the [dedicated preview](../../game/probes/previews/README.md#battle-damage-and-recovery)
 for a visual check. Cover the number with F10, change Canvas and language, resume and
 compare the same token, amount and updated bounds. Switch scenes during a repeat.
@@ -314,16 +335,18 @@ with the [battle UI launcher](#launch-and-read-the-active-page), `--max-fps 120 
 Check Cancel, Apply, reset and cold preference selection. Check that a held Confirm does not
 advance the next reader and that the ordered outcome releases same-session field movement.
 
-For compact playback, copy [silence-watch.json](../../content/authored/silence-watch.json).
+The legacy setting observer asserts the earlier compact reader sequence. For current
+compact checks use the Debug launcher above and the following controlled inputs directly.
+Copy [silence-watch.json](../../content/authored/silence-watch.json).
 Move Smoke to (3,1), set its strategy to `stay` and initial MP to 0, and add DISPEL 1 to
 Mage's spells. Start each route with the English Off preference from Apply or set `battleAnimations: false`
 in the disposable preference above. Use a fresh namespace and receipt.
 
-| `SF2_OBSERVATION_EXPECT_OUTCOME` | Controlled input | Read and return |
+| Route | Controlled input | Read and return |
 | --- | --- | --- |
 | `compact-reactions` | Mage HP20, main seed `0x000e1234`, original agility and extra-action settings. | Attack Smoke. Check automatic −5 and −2, the counter notice and Priest's Movement. |
-| `compact-heal-return` | Mage HP18 and agility 60, Priest agility 100, Smoke `extraRoundAction` false, main seed `0x00001234`. | HEAL 1 on Mage. Exercise fresh Wait and Confirm at the cast, observe +12 and automatic recovery at the timed gate, then acknowledge EXP. Main and Back from Mage's Movement. |
-| `compact-dispel` | Same HP, seed and extra-action setting, Mage agility 100 and Priest 60. | DISPEL 1 on Smoke. Read action, status and EXP. Main and Back from Priest's Movement. |
+| `compact-heal-return` | Mage HP18 and agility 60, Priest agility 100, Smoke `extraRoundAction` false, main seed `0x00001234`. | HEAL 1 on Mage. Exercise fresh Wait and Confirm at the cast, observe +12 and automatic recovery at the timed gate, then check timed EXP. Main and Back from Mage's Movement. |
+| `compact-dispel` | Same HP, seed and extra-action setting, Mage agility 100 and Priest 60. | DISPEL 1 on Smoke. Check timed spell, status and EXP notices. Main and Back from Priest's Movement. |
 
 The combined `compact-heal-status` timeout and missing phase stay in the
 [animation records](../evidence/development-verification-records.md#battle-animation-setting-observations-2439).

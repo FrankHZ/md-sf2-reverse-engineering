@@ -123,6 +123,9 @@ internal sealed partial class BattleSceneView : Control
         _laser = new PrismLaserView { Name = "PrismLaser", ZIndex = 4 }; _canvas.AddChild(_laser); _laser.Hide();
         CreateBurstRockView();
         _overlay.Theme = StoryTheme.Create();
+        _overlay.AddChild(_notice);
+        _notice.AddThemeColorOverride("font_outline_color", StoryTheme.ShadeOpaque);
+        _notice.AddThemeConstantOverride("outline_size", 10);
         _overlay.AddChild(_aura.Caption); _overlay.AddChild(_laser.Caption);
         Hide();
     }
@@ -137,7 +140,7 @@ internal sealed partial class BattleSceneView : Control
     {
         var state = _session.Current.BattleScene;
         ArrangeCanvas();
-        if (_state?.Token != state?.Token) _feedback.Clear();
+        if (_state?.Token != state?.Token) { _feedback.Clear(); _notice.Hide(); }
         if (state is null)
         {
             _messagePanel.Present(false, false, false, default, false);
@@ -878,8 +881,8 @@ internal sealed partial class BattleSceneView : Control
     { var node = new Sprite2D { Name = name, Position = position, Centered = false }; _canvas.AddChild(node); return node; }
     private void PresentMessage(BattleSceneState state)
     {
-        bool hide = Compact && !state.RequiresAcknowledgement && !IsTimedActionNotice(state)
-            || AutomaticResult(state) && !state.IsHealingMessage;
+        if (Compact) PresentNotice(state);
+        bool hide = Compact && (!state.RequiresAcknowledgement || AutomaticMessage(state));
         _message.Text = hide ? "" : Message(state);
         _messagePanel.Present(!state.IsFieldDeath && _message.Text.Length > 0, false, false, default);
         RefreshMessageStatus(state);
@@ -924,6 +927,7 @@ internal sealed partial class BattleSceneView : Control
         allyVisible = _ally.Visible, enemyVisible = _enemy.Visible, backgroundVisible = _background.Visible, groundVisible = _ground.Visible,
         actionKind = _state?.ActionKind, reactionKind = _state?.ReactionKind, supportSpell = _state?.SupportSpell, silencedSpell = _state?.SilencedSpell,
         reactionAmount = _state?.Amount, mapFeedback = _feedback.Observe(),
+        compactNotice = _notice.IsVisibleInTree() ? _notice.Text : null,
         automaticResult = _state is { } result && AutomaticResult(result),
         reactionTarget = _state?.Target?.Value,
         item = _state?.EquipmentItem?.ItemId ?? _state?.AttackItem?.ItemId ?? _state?.Item?.ItemId,

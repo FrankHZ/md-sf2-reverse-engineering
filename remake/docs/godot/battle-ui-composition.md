@@ -106,7 +106,7 @@ state. The board and command chrome retire for the full close-up.
 An admitted ineffective physical reaction reads as ineffective and omits damaging recoil.
 Host cover suspends the active wait. Resizing under cover lays out the existing art, cards and
 reader again. Returning requires fresh input at the same wait.
-When Speed suppresses optional messages, only ordinary noncritical physical damage text
+In close-ups, when Speed suppresses optional messages, only ordinary noncritical physical damage text
 and gold text auto-acknowledge their exact waits. The other messages and effects keep
 their input and delivery. [Battle Speed](host-ui.md#battle-speed) ·
 [Message eligibility](battle-scenes.md#selective-hitcoin-message-delivery-1650).
@@ -136,7 +136,7 @@ connected outcome, counter, timed healing and status. [Animation setting method]
 
 ### Map feedback with animations Off (#2510)
 
-**First playable design.** Keep the combatants in view. After the action line, the affected
+**Compact playback.** Keep the combatants in view. On each HP reaction, the affected
 unit gets a short pair of inward marks and a dark-outlined, body-size number. Warm `−12`
 means damage and cool `+8` means HP recovery. Hold close to the unit, lift slightly and fade
 over 0.7 seconds total at normal speed. Reduced Flash holds the marks and number steady.
@@ -155,10 +155,17 @@ Host cover freezes the beat. Reflow and repeated presentation cannot start anoth
 
 | Delivery | Reading and input |
 | --- | --- |
-| Ordinary damage or HP recovery | Complete the beat before advancing. Acknowledge only the matching numeric result automatically. No Confirm hint or input on this path. Speed may suppress eligible text independently of the map mark. |
-| Timed HEAL | Keep cast reading and fresh Wait/Confirm. Run recovery work on its existing clock with a supplementary progress line, then acknowledge at the first eligible input or logical completion. |
-| Critical hit or curse recoil | Show the damage and keep the explanatory reader. Cutoff, instant death, miss, ineffective, status and MP effects use their own messages without HP numbers. |
-| Other messages | Keep action, item, equipment, death, EXP, level, loot, choice and story waits. Gold follows the separate hit/coin preference. |
+| Ordinary attack, restorative item, HP result and knockout | Let the map number and participant cards tell the story. Finish the reaction before retiring its numeric line. Speed can suppress eligible text independently of the mark. |
+| Timed HEAL | Keep the cast reader and fresh Wait/Confirm. Run the recovery work on its existing clock and acknowledge the numeric result at the first eligible input or logical completion. |
+| Distinct actions and effects | Briefly show spell and level, counter or second strike. Explain critical hits, recoil, status, misses, ineffective results, MP changes and instant death. Keep equipment wear on its reader. |
+| EXP and growth | Hold the [credited card](#readable-battle-status-cards) for 1.1 seconds at normal speed. Without its growth row, show the recipient and signed EXP instead. Only after the reward acknowledgement can the new level and remainder appear. Show the new level for 1.6 seconds, each stat for one second and a learned spell for two seconds. |
+| Gold | At GoldMessage show the delivered amount for one second unless Speed suppresses hit/coin text. Neither path asks for input. |
+| Special drop | Retire the drop line. At ItemReceivedMessage show the item and recipient together immediately and keep one Confirm with normal overflow handling. Only a successful [inventory receipt](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemyItemDropRules.cs) has this pair of tokens. Full packs have no scene receipt for Deals or discard. |
+
+A noninteractive native label above the action bar shows timed notices. The scene clock owns
+their duration and the current token owns each acknowledgement or presentation completion.
+Pausing and reprojecting preserve elapsed time. Manual operations, choices and story retain
+their readers. The hit/coin preference and compact delivery are separate decisions.
 
 Keep close-ups and their default unchanged. Use the [paired controlled routes](../verification/battle-ui.md#battle-animation-settings)
 for order, pause, placement, return and equal gameplay outcomes. Cadence and appearance await player review.
@@ -740,9 +747,8 @@ level limits of 40 for class IDs below 12 and 99 otherwise. **MAX** replaces pro
 limit. The signed gain belongs only to the credited unit during Reward, RewardMessage and
 GrowthMessage. Credit can publish a total above 100 before growth. Keep the bar full and
 show that total until the session publishes the new level and residual EXP. Changes are
-immediate in both motion modes. The row adds no timer, input or wait. The current reader
-still owns narration. [#2510](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2510)
-will need to preserve a readable reward interval when compact narration changes.
+immediate in both motion modes. The row adds no timer, input or wait. The [compact scene](#map-feedback-with-animations-off-2510)
+owns the reward interval when animations are Off. Close-ups retain their reader.
 [Replay the sample](../../game/probes/previews/README.md#battle-hp-and-exp) for visual review.
 
 Use the [fixed reading roles](ui-design-language.md#fixed-reading-sizes) and

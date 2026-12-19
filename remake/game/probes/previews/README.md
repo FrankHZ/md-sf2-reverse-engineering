@@ -134,10 +134,16 @@ uv run --locked python remake/game/probes/previews/launch_preview.py --authored-
 The [controlled encounter](../../../docs/verification/battle-ui.md#battle-animation-settings)
 uses the production battle controls and numbered board. Tap each key separately.
 
-1. From Mage's Movement press **Enter, F, Enter, Enter**. Center takes **−5**.
-2. Acknowledge EXP with **Enter**. From Guard's Movement press **Enter, I, Enter, Right, Enter, Enter**
-   to use Practice Leaf on Mage. Look for **+10**. Confirm EXP to return to Mage.
-3. **Reset** repeats the same start. **L** switches language. **F10** covers or resumes playback.
+1. From Mage's Movement press **Enter, F, Enter**. Watch Center take **−5** and Mage
+   earn **EXP +8**. Wait for Guard's Movement. This sample has no growth rows.
+2. Press **Enter, I, Enter, Right, Enter** to use Practice Leaf on Mage. Look for **+10**
+   and Guard's **EXP +1**. Wait for Mage's Movement.
+3. Press **Enter, H, Down, Enter, Enter** for BLAZE 2 on Center. Wing takes **−9** and
+   Center takes **−8**. Read who receives the **Achilles Sword** and press **Enter** once.
+   Mage earns **EXP +49** and the party gains **14 gold**. The gold notice follows the
+   hit/coin preference. Guard's Movement returns automatically.
+
+**Reset** repeats the same start. **L** switches language. **F10** covers or resumes playback.
 
 ### Battle HP and EXP
 
@@ -147,15 +153,16 @@ Choose **Battle: HP & EXP** (战场：生命与经验) or launch the authored sa
 uv run --locked python remake/game/probes/previews/launch_preview.py --authored-only --tab gauges --lang zh-CN
 ```
 
-Use separate presses and let each message finish revealing. **L** switches languages.
-**Reset** restarts this sample. Leaving the sample restores the previous animation preference.
+Tap each key separately. **L** switches languages. **Reset** restarts this sample.
+Leaving the sample restores the previous animation preference.
 
-1. From Mage press **Enter, F, Enter, Enter**. Center falls from 103 to 98 HP.
-   Mage earns **+1** and moves from 32 to 33 EXP. Confirm the EXP message.
-2. From Guard press **Enter, I, Enter, Right, Enter, Enter**. Check the target changes
-   from Guard to Mage, then Mage recovers from 96 to 106 HP. Guard earns **+10**.
-3. Read **107/100** at level 5. Confirm to see level 6 and **7/100**. Confirm again
-   to see Reserve at level 40 with **MAX**. The sample uses real growth with flat stats.
+1. From Mage press **Enter, F, Enter**. Center falls from 103 to 98 HP.
+   Mage earns **+1** and moves from 32 to 33 EXP. Wait for Guard's Movement.
+2. From Guard press **Enter, I, Enter, Right, Enter**. Check the target changes
+   from Guard to Mage, then Mage recovers from 96 to 106 HP.
+3. Watch the gold row without pressing Confirm. Guard earns **+10** from 97 EXP.
+   Read **107/100** at level 5, then level 6 and **7/100**. Reserve takes the next
+   turn at level 40 with **MAX**. The sample uses real growth with flat stats.
 
 ### Bounded geometry and workflow check
 
