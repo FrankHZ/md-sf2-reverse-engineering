@@ -122,7 +122,7 @@ internal sealed partial class PartyStatusView : Control
                 ? CharacterNames.ReadableIdentity(member.Carried.Actor) : GameText.Get("party.name-unavailable"));
     }
 
-    private static int? SpriteFor(GameSession session, PartyMemberDetails member)
+    internal static int? SpriteFor(GameSession session, PartyMemberDetails member)
     {
         int? binding = member.Deployment?.Initialization?.AllyPartyMember;
         var appearance = session.Current.Exploration?.Population?.AllySprites?.FirstOrDefault(row => row.Character == binding);

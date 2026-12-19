@@ -777,6 +777,14 @@ for bounded geometry, resize, nested Back and Join checks across `DesignPreview`
 `Main.tscn`. Explicit `SF2_CARAVAN_PREVIEW_SEED` remains a legacy Continue fallback. This preview
 is included in Debug and excluded from `ExportRelease`.
 
+After the service and action hints settle, check the following at 1920×1080 and 3560×2089
+in English and Simplified Chinese. Click each root symbol (add member, chest, pack, remove
+member), then return with the mapped Back action. The gold outline follows the focused row
+with keyboard and gamepad movement too. On Join and Purge, compare the first reserve and
+first active member with their pack titles. The same member keeps their portrait in Depot
+and Item pickers. Missing portraits leave the name and availability intact. Text-only action
+lists clear the previous symbol, and occupied slots and stored stacks keep their item icons.
+
 | Affected check | Input and observation |
 | --- | --- |
 | Formation | Inspect a reserve and its pack, deploy if appropriate, and acknowledge the result. Back to root, try Purge on Bowie and verify the refusal preserves deployment. Check return focus and that a held Confirm does not submit a second action. |

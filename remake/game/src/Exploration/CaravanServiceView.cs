@@ -58,10 +58,11 @@ internal sealed partial class CaravanServiceView : Control
 
         if (!ReferenceEquals(_assetSource, session.Definition))
         {
-            _assetSource = session.Definition;
             _icons.Configure(session.Definition.Exploration?.Visuals?.IdentityIcons);
+            _assetSource = session.Definition;
         }
 
+        _icons.Preferences = input.Settings;
         Show();
         bool changed = _wait?.Token != wait.Token;
         if (changed)
@@ -99,6 +100,8 @@ internal sealed partial class CaravanServiceView : Control
         _page.Present(_title + (_error is null ? "" : "\n" + _error),
             _options.Select(row => (row.Text, row.Command switch
             {
+                ChooseCaravan choice => ServiceIcon(choice.Action),
+                SelectCaravanMember when row.Member is { } memberRow => MemberIcon(memberRow),
                 SelectDepotItem item => IdentityIcons.Item(item.Expected.Word),
                 SelectDepotSlot slot => IdentityIcons.Item(slot.ExpectedWord),
                 SelectCaravanItemSlot { ExpectedWord: { } word } => IdentityIcons.Item(word),

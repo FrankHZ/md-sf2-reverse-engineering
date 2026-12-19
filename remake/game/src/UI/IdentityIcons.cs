@@ -11,10 +11,17 @@ internal sealed class IdentityIcons : IDisposable
 {
     private readonly Dictionary<string, ImageTexture> _textures = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ImageTexture> _hd = new(StringComparer.Ordinal);
+    private Dictionary<string, ImageTexture>? _local;
     private bool _required;
     internal InputSettings? Preferences { private get; set; }
     internal string Mode => Preferences?.GraphicsMode ?? "original";
     internal bool Mounted => _required;
+
+    // View-owned art has one texture. Selection is drawn in the slot, independent of the item catalog.
+    internal void BindLocal(string identity, ImageTexture texture) =>
+        (_local ??= new(StringComparer.Ordinal)).Add(identity, texture);
+    internal ImageTexture? Local(string? identity) => identity is null ? null : _local?.GetValueOrDefault(identity);
+
     internal string? Error(string? identity) => identity is not null && _required &&
         (!_textures.ContainsKey(identity + ".normal") || !_textures.ContainsKey(identity + ".selected")) ? "identity-icon-binding-required" : null;
     internal static string Item(int word) => $"identity-icon.item.{word & 127}";
@@ -68,6 +75,11 @@ internal sealed class IdentityIcons : IDisposable
     public void Dispose()
     {
         foreach (var texture in _textures.Values.Concat(_hd.Values)) texture.Dispose();
+        if (_local is not null)
+        {
+            foreach (var texture in _local.Values) texture.Dispose();
+            _local.Clear();
+        }
         _textures.Clear(); _hd.Clear(); _required = false;
     }
 }
@@ -76,6 +88,7 @@ internal sealed partial class IdentityIcon : Control
 {
     private readonly int _pixelScale;
     private ImageTexture? _texture;
+    private bool _selected;
     private string? _identity, _resource, _drawn, _error;
     private string _mode = "original", _variant = "text";
     private readonly Label _missing = new() { Name = "MissingIdentityIcon", Text = "!", MouseFilter = MouseFilterEnum.Ignore,
@@ -94,8 +107,14 @@ internal sealed partial class IdentityIcon : Control
     { _pixelScale = pixelScale; MouseFilter = MouseFilterEnum.Ignore; TextureFilter = TextureFilterEnum.Nearest; CustomMinimumSize = new(16 * pixelScale, 24 * pixelScale); }
     internal void Present(IdentityIcons owner, string? identity, bool selected)
     {
-        _identity = identity; _texture = owner.Get(identity, selected); _error = owner.Error(identity);
-        _mode = owner.Mode; _variant = owner.Variant(identity);
+        if (_variant == "local" && identity is null) _drawn = null;
+        _selected = selected;
+        _identity = identity;
+        var local = owner.Local(identity);
+        _texture = local ?? owner.Get(identity, selected);
+        _error = local is null ? owner.Error(identity) : null;
+        _mode = owner.Mode;
+        _variant = local is null ? owner.Variant(identity) : "local";
         _missing.Visible = _error is not null; _missing.TooltipText = _error is null ? "" : $"{_error}: {identity}";
         _resource = _texture is null ? null : identity + (selected ? ".selected" : ".normal");
         Visible = identity is not null && (_texture is not null || _error is not null); QueueRedraw();
@@ -104,7 +123,16 @@ internal sealed partial class IdentityIcon : Control
     {
         _drawn = null;
         if (_texture is null) return;
-        DrawTextureRect(_texture, new Rect2(Vector2.Zero, new(16 * _pixelScale, 24 * _pixelScale)), false); _drawn = _resource;
+        var bounds = new Rect2(Vector2.Zero, CustomMinimumSize);
+        if (_variant == "local")
+        {
+            float height = bounds.Size.X * _texture.GetHeight() / _texture.GetWidth();
+            bounds = new(0, (bounds.Size.Y - height) / 2, bounds.Size.X, height);
+        }
+        DrawTextureRect(_texture, bounds, false);
+        if (_variant == "local" && _selected)
+            DrawRect(bounds.Grow(-1), StoryTheme.Selected, false, 2);
+        _drawn = _resource;
     }
     internal string? PixelDigest()
     {
