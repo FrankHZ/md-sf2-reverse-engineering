@@ -52,6 +52,8 @@ the subpage paths, visual checks and connected-game fallbacks.
 | Battle: Window / 战场：地图开窗 | [Compare a spell](#battle-close-up-comparison) in a framed window above the live map. |
 | Battle: Full screen / 战场：全屏特写 | Same start with the existing full-screen close-up. |
 | Battle: Off · Damage & Recovery / 战场：关闭特写 · 伤害与回复 | Public [map feedback sample](#battle-damage-and-recovery). Battle animations start Off for this sample. Reset restarts the encounter and leaving it restores the previous preview preference. |
+| Magic: Flat / 魔法：平铺 | [Compare casting](#magic-comparison) with one row per learned level. |
+| Magic: Spell first / 魔法：先选法术 | Same public battle and production menu with a separate level choice for multi-level spells. |
 | Battle: HP & EXP / 战场：生命与经验 | [Layered health and growth](#battle-hp-and-exp) in an authored battle with compact playback. |
 | F5 Members / Prepare | With registered campaign media, opens Granseal Map3 (`Bowie`, `Sarah`, `Chester`) with real portraits and item/spell icons; **Members** opens `PartyStatusView` and **Prepare** auto-opens `FieldActionView` (`Esc` returns to Member). With `--authored-only`, uses `shop-supplies` / `localization-pilot`. |
 | F6 Shop | With registered campaign media, opens Granseal Map3 Item Shop (`(8, 20)` facing the counter) and auto-enters `ShopServiceView` (Sell / Buy / Repair / Deals with real icons). With `--authored-only`, uses `shop-supplies`. |
@@ -110,7 +112,7 @@ $project = (Resolve-Path -LiteralPath 'remake/game').Path
 ```
 
 Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --battle-window`, `-- --battle-full`,
-`-- --map-feedback`, `-- --gauges`,
+`-- --map-feedback`, `-- --magic-flat`, `-- --magic-grouped`, `-- --gauges`,
 `-- --members`, `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --smith`,
 `-- --smith-ready`, `-- --inspect`, `-- --results`,
 `-- --defeat`, `-- --retreat`, `-- --system`, or `-- --settings` for direct entry. Pass
@@ -124,6 +126,23 @@ initial UI language, and `-- --caravan-start <path>` overrides the tracked Map26
 [`localization-pilot.zh-CN.json`](../../../content/authored/localization-pilot.zh-CN.json) in the
 launching process. L switches the UI language. F1 uses one explicit save file in a
 fresh `user://design-preview` directory. The preview keeps preferences in memory. The public export excludes `probes/`.
+
+### Magic comparison
+
+```powershell
+uv run --locked python remake/game/probes/previews/launch_preview.py --authored-only --tab magic-grouped --lang zh-CN
+```
+
+1. **Enter, H** opens Magic at Mage's starting position. In **Spell first**, press **Enter**
+   for BLAZE levels, **Down, Enter** for BLAZE 2 on Wing. **Esc** returns to level 2.
+   **Down** shows the unaffordable 10 MP level. Read with Left/Right or the wheel.
+2. **Esc, Down, Enter** goes straight from BLAST to its target. Back up twice to Main.
+   On a pad use South to confirm, North for Magic, D-pad to browse and East to return.
+   With a mouse click a row to choose it and right-click to go back.
+3. Use **‹** for **Flat**, **›** to switch back, or **Reset** to restart. From Movement cast
+   BLAZE 2 with **Enter, H, Down, Enter, Enter** in Flat. Insert one **Enter** after H in
+   Spell first. Advance prompts until Guard moves, then **Enter, H** to inspect both
+   unavailable groups. [Expected results](../../../docs/verification/battle-ui.md#magic-comparison).
 
 ### Battle close-up comparison
 

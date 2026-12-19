@@ -141,11 +141,14 @@ internal sealed partial class BattleCommandMenu : Control
             button.Available = decision.CommandAvailable(commandRow);
         }
         var rows = list ? offers : [];
-        _layout.ShowRows(rows.Select(option => OptionLabel(option, current)).ToArray(),
-            rows.Select(option => option.Enabled).ToArray(), row, list, rows.Select(option => OptionIcon(option, current)).ToArray());
+        _layout.ShowRows(rows.Select((option, i) => decision.OpensLevels(i)
+                ? SpellGroupLabel(decision.SpellGroups[i]) : OptionLabel(option, current)).ToArray(),
+            rows.Select((option, i) => page == Page.Spells ? decision.SpellGroups[i].Any(level => level.Enabled) : option.Enabled).ToArray(),
+            row, list, rows.Select(option => OptionIcon(option, current)).ToArray());
         _layout.Heading.Text = moving ? GameText.Get("battle.position") : page switch
         {
-            Page.Magic => GameText.Get("battle.magic"),
+            Page.Spells when offers.Length > 0 && decision.OpensLevels(row) => OptionLabel(offers[row], current),
+            Page.Spells or Page.Magic => GameText.Get("battle.magic"),
             Page.Items => GameText.Get("battle.items"),
             Page.Target => GameText.Get("battle.choose-target"),
             Page.Commit => GameText.Get(search ? "battle.search-confirm" : "battle.stay-here"),
@@ -194,6 +197,14 @@ internal sealed partial class BattleCommandMenu : Control
     private string? OptionIcon(BattleActionChoice option, SessionSnapshot current) => _definition?.PrivateDefinitions is null ? null : option.Action.Spell is { } spell
         ? UI.IdentityIcons.Spell(_definition!, spell) : option.Action.ItemSlot is { } slot && current.Selection is { } selection
             ? UI.IdentityIcons.Item(current.Battle.GetActor(selection.Actor).SourceLoadout!.Items[slot]) : null;
+
+    private static string SpellGroupLabel(BattleActionChoice[] levels)
+    {
+        var first = levels[0].Action.Spell!.Value;
+        var last = levels[^1].Action.Spell!.Value;
+        return $"{DisplayNames.Spell(first)}  Lv.{first.Level}–{last.Level}  ›";
+    }
+
     private string OptionLabel(BattleActionChoice option, SessionSnapshot current)
     {
         string name = DisplayNames.Action(option, current);

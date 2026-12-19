@@ -10,7 +10,7 @@ namespace Sf2.Remake.GodotAdapter.Previews;
 public partial class DesignPreview : Control
 {
     private enum Tab { Witch, Dialogue, Church, Battle, Members, Shop, Field, Inspect, Results, System }
-    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Smith, SmithReady, Settings, BattleWindow, BattleFull, MapFeedback, Gauges }
+    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Smith, SmithReady, Settings, BattleWindow, BattleFull, MapFeedback, Gauges, MagicFlat, MagicGrouped }
     private enum Outcome { Victory, Defeat, Retreat }
 
     private readonly record struct SceneSpec(
@@ -38,6 +38,8 @@ public partial class DesignPreview : Control
         new("battle-window", Tab.Battle, Sample.BattleWindow, Outcome.Victory, "--battle-window", null, "战场：地图开窗", "Battle: Window"),
         new("battle-full", Tab.Battle, Sample.BattleFull, Outcome.Victory, "--battle-full", null, "战场：全屏特写", "Battle: Full screen"),
         new("map-feedback", Tab.Battle, Sample.MapFeedback, Outcome.Victory, "--map-feedback", null, "战场：关闭特写 · 伤害与回复", "Battle: Off · Damage & Recovery"),
+        new("magic-flat", Tab.Battle, Sample.MagicFlat, Outcome.Victory, "--magic-flat", null, "魔法：平铺", "Magic: Flat"),
+        new("magic-grouped", Tab.Battle, Sample.MagicGrouped, Outcome.Victory, "--magic-grouped", null, "魔法：先选法术", "Magic: Spell first"),
         new("gauges", Tab.Battle, Sample.Gauges, Outcome.Victory, "--gauges", null, "战场：生命与经验", "Battle: HP & EXP"),
         new("members", Tab.Members, Sample.Default, Outcome.Victory, "--members", "F5", "队员状态", "Members"),
         new("prepare", Tab.Members, Sample.Preparation, Outcome.Victory, "--prepare", null, "队员整备（装备／交付／道具／魔法）", "Prepare (Equip / Give / Item / Magic)"),
@@ -394,7 +396,7 @@ public partial class DesignPreview : Control
         if (_sceneSelect is null) return;
         _suppressSceneEvent = true;
         bool comparison = _sample is Sample.BattleWindow or Sample.BattleFull or Sample.MapFeedback;
-        _sceneSelect.AllowReselect = comparison || _sample is Sample.Smith or Sample.SmithReady;
+        _sceneSelect.AllowReselect = comparison || _sample is Sample.MagicFlat or Sample.MagicGrouped or Sample.Smith or Sample.SmithReady;
         _sceneSelect.Clear();
         for (int i = 0; i < Scenes.Length; i++)
         {
@@ -411,6 +413,10 @@ public partial class DesignPreview : Control
         _sceneSelect.TooltipText = T(
             $"场景切换（当前素材：{(_assetMode == "campaign" ? "正式战役素材" : "占位/authored")}）{preloadStatus}。可用下拉菜单、‹/› 或 F1–F11 快速切换。",
             $"Scene switcher (active assets: {_assetMode}){preloadStatus}. Use dropdown, ‹/›, or F1–F11.");
+        if (_sample is Sample.MagicFlat or Sample.MagicGrouped)
+            _sceneSelect.TooltipText += T(
+                "\n按 Enter、H 打开魔法。用 ‹/› 切换平铺与先选法术，每次从同一起点开始。",
+                "\nPress Enter, H for Magic. Use ‹/› to compare Flat and Spell first from the same start.");
         if (comparison)
             _sceneSelect.TooltipText += T(
                 "\n对照 BLAZE 2：重载后依次按 Enter、H、↓、Enter、Enter。用 ‹/› 切换并重开。",
@@ -495,7 +501,7 @@ public partial class DesignPreview : Control
     private static bool? SampleAnimations(Sample sample) => sample switch
     {
         Sample.BattleWindow or Sample.BattleFull => true,
-        Sample.MapFeedback or Sample.Gauges => false,
+        Sample.MapFeedback or Sample.Gauges or Sample.MagicFlat or Sample.MagicGrouped => false,
         _ => null,
     };
 
@@ -621,6 +627,7 @@ public partial class DesignPreview : Control
                 () => Callable.From(() => SelectScene(0)).CallDeferred());
             _host = host;
             _game.AddChild(host);
+            if (nextSample == Sample.MagicGrouped) host.EnableGroupedMagicPreview();
             if (nextSample == Sample.BattleWindow) host.EnableBattleWindowPreview();
             if (_inputParadigm is { } paradigm) host.SetPreviewInputParadigm(paradigm);
             if (nextSample == Sample.Caravan && resolved.Source is null)

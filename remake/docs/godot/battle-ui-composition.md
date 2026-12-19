@@ -392,6 +392,49 @@ presentation remain **Unknown**.
   [Localized descriptions](../../game/src/Localization/SpellDescriptions.cs) ·
   [Spell reading method](../verification/battle-ui.md#command-rows-and-reading)
 
+### Spell first in Design Preview
+
+**Confirmed, static USA source.** The pinned
+[spell menu](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/menus/magicmenu.asm#L65-L171)
+maps directions to occupied slots. A/C enters
+[SelectSpellLevel](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/menus/magicmenu.asm#L278-L343)
+even for one level. D5 starts at the encoded learned maximum in D4. Left/Right wrap,
+A/C accepts and B rebuilds the spell menu on the same slot. Outer B returns to commands.
+The [battle caller](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/battlefunctions/battlefunctions_2.asm#L213-L288)
+starts at slot zero and loops back to spell selection after insufficient MP, no target
+or target cancellation. These branches establish control flow only.
+
+**Standard scope for #2410.** The comparison spans menu focus, input and presentation.
+Acceptance covers the two preview paths, identical cast results and safe cancellation.
+Promotion to ordinary play needs user review.
+
+**Preview choice.** [Two samples](../../game/probes/previews/README.md#magic-comparison)
+share the same battle. Only Spell first groups live offers by spell ID in learned order.
+A single level opens Target directly. A multi-level row shows its level span and ›, with
+the lowest level's name, cost and description below. Open it to compare exact costs
+and availability in ascending order. Start at the lowest learned level on each entry
+to avoid preselecting a costly cast. Even a wholly unavailable group opens for reading.
+Individual rows retain the production icon binding, effect, target side, range, area and
+scrollable refusal. Public samples use text identities. Keep Up/Down for rows and
+[Left/Right for reading](ui-design-language.md#reading-without-shrinking).
+
+Back from Target restores the exact level or single-level spell. Back from levels restores
+the parent spell. Closing Magic returns to Main at Magic. Reopening starts at the first
+spell. Movement, a new actor or a new session clears the selection. No setting is saved.
+
+**Recommendation for review.** Keep Flat as the ordinary default pending user choice.
+In the [comparison](../verification/battle-ui.md#magic-comparison), grouping exposes both
+spells immediately and makes the second one easier to find with a pointer. From Magic,
+BLAZE 2 takes Down and Confirm in Flat, with one extra Confirm in Spell first. BLAST
+takes three Down presses versus one, but wrapping Up once works in both. Flat also
+exposes competing MP costs without entering a subpage. Reconsider grouping for longer
+lists after user review. The public reader caps each actor at four learned levels.
+
+[Field and Prepare](field-and-shop.md#field-magic-levels-and-targets) could share grouping,
+level descriptions and restore-by-level. Keep their member, field query, recipient and
+confirmation paths, including NoEffect, Egress and field payment. Defer changes until
+[#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551) settles.
+
 ## Item slots and Use
 
 - **Callers / entry.** Main Item or the mapped Item shortcut opens the battle item-use list. The

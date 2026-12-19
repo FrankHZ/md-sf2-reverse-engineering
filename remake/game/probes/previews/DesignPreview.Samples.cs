@@ -18,6 +18,7 @@ public partial class DesignPreview
         Tab.Church => new SampleSource("localization-pilot", StartAtChurch),
         Tab.Inspect => InspectionSource(),
         Tab.Battle when sample is Sample.BattleWindow or Sample.BattleFull or Sample.MapFeedback => new SampleSource("attack-spells", StartAtMapFeedbackWithLoot),
+        Tab.Battle when sample is Sample.MagicFlat or Sample.MagicGrouped => new SampleSource("attack-spells", StartAtMagic),
         Tab.Battle when sample == Sample.Gauges => new SampleSource("attack-spells", StartAtGauges),
         Tab.Battle => Authored("practice-yard"),
         Tab.Members when sample == Sample.Preparation => new SampleSource("localization-pilot", StartAtPreparation),
@@ -91,6 +92,36 @@ public partial class DesignPreview
             ["enemySlots"] = new JsonArray(new JsonObject { ["actor"] = "center", ["slot"] = 128 }),
             ["rows"] = new JsonArray(new JsonObject { ["battle"] = 18, ["enemySlot"] = 128, ["item"] = 61, ["onceFlag"] = 25 }),
         };
+    }
+
+    private static void StartAtMagic(JsonNode document)
+    {
+        StartAtMapFeedback(document);
+        var actors = document["actors"]!.AsArray().ToDictionary(row => (string)row!["id"]!, row => row!);
+        var mage = actors["mage"]["spells"]!.AsArray();
+        document["start"]!["actors"]!.AsArray().Single(row => (string?)row!["actor"] == "mage")!["mp"] = 6;
+        var spells = document["spells"]!.AsArray();
+        var blaze = spells.Single(row => (string?)row!["id"] == "blaze" && (int)row["level"]! == 2)!.DeepClone();
+        blaze["level"] = 3;
+        blaze["mpCost"] = 10;
+        blaze["effect"]!["power"] = 15;
+        spells.Add(blaze);
+        mage.Insert(2, new JsonObject { ["id"] = "blaze", ["level"] = 3 });
+
+        // Four learned levels per public actor. Give the second caster two groups at zero MP.
+        actors["guard"]["classRule"] = "unpromoted-priest";
+        var guard = actors["guard"]["spells"]!.AsArray();
+        foreach (var spell in mage.Take(2)) guard.Add(spell!.DeepClone());
+        var heal = ContentDocument("healing-rule-demo")["spells"]![0]!;
+        foreach (int level in new[] { 1, 2 })
+        {
+            heal["id"] = "restoring-light";
+            heal["level"] = level;
+            heal["mpCost"] = level * 3;
+            heal["maximumRange"] = level;
+            spells.Add(heal.DeepClone());
+            guard.Add(new JsonObject { ["id"] = "restoring-light", ["level"] = level });
+        }
     }
 
     private static void StartAtGauges(JsonNode document)
