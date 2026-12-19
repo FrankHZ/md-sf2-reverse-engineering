@@ -18,6 +18,7 @@ public partial class DesignPreview
         Tab.Church => new SampleSource("localization-pilot", StartAtChurch),
         Tab.Inspect => InspectionSource(),
         Tab.Battle when sample == Sample.MapFeedback => new SampleSource("attack-spells", StartAtMapFeedback),
+        Tab.Battle when sample == Sample.Gauges => new SampleSource("attack-spells", StartAtGauges),
         Tab.Battle => Authored("practice-yard"),
         Tab.Members when sample == Sample.Preparation => new SampleSource("localization-pilot", StartAtPreparation),
         Tab.Field when sample == Sample.Caravan => null,
@@ -74,6 +75,43 @@ public partial class DesignPreview
         document["items"] = ContentDocument("localization-pilot")["battle"]!["items"]!.DeepClone();
         var guard = document["actors"]!.AsArray().Single(row => (string?)row!["id"] == "guard")!;
         guard["items"]!.AsArray().Add(0);
+    }
+
+    private static void StartAtGauges(JsonNode document)
+    {
+        StartAtMapFeedback(document);
+        var actors = document["actors"]!.AsArray().ToDictionary(row => (string)row!["id"]!, row => row!);
+        var start = document["start"]!["actors"]!.AsArray().ToDictionary(row => (string)row!["actor"]!, row => row!);
+        actors["center"]["maxHp"] = 140;
+        start["center"]["hp"] = 103;
+        actors["mage"]["maxHp"] = 125;
+        start["mage"]["hp"] = 96;
+        start["mage"]["exp"] = 32;
+        // A priest earns recovery EXP, leaving a visible remainder after leveling.
+        actors["guard"]["classRule"] = "unpromoted-priest";
+        start["guard"]["exp"] = 97;
+
+        // The third player turn shows a capped ally without changing the first two commands.
+        var reserve = document["encounters"]![0]!["placements"]!.AsArray()
+            .Single(row => (string?)row!["actor"] == "reserve")!;
+        reserve["faction"] = "ally";
+        reserve["processingOrder"] = 2;
+        reserve["control"] = "player";
+        reserve["aiStrategy"] = null;
+        actors["reserve"]["level"] = 40;
+        actors["reserve"]["agility"] = 18;
+
+        JsonNode Growth(string id, int classId)
+        {
+            var stats = new JsonArray();
+            foreach (string key in new[] { "maxHp", "maxMp", "attack", "defense", "agility" })
+            {
+                int value = (int)actors[id][key]!;
+                stats.Add(new JsonObject { ["start"] = value, ["projected"] = value, ["curve"] = new JsonArray() });
+            }
+            return new JsonObject { ["actor"] = id, ["classId"] = classId, ["stats"] = stats, ["spells"] = new JsonArray() };
+        }
+        document["growth"] = new JsonArray(Growth("mage", 3), Growth("guard", 4), Growth("reserve", 2));
     }
 
     private static void StartAtChurch(JsonNode document) =>

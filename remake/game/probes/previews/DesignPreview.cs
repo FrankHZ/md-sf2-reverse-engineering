@@ -10,7 +10,7 @@ namespace Sf2.Remake.GodotAdapter.Previews;
 public partial class DesignPreview : Control
 {
     private enum Tab { Witch, Dialogue, Church, Battle, Members, Shop, Field, Inspect, Results, System }
-    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Smith, SmithReady, Settings, MapFeedback }
+    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Smith, SmithReady, Settings, MapFeedback, Gauges }
     private enum Outcome { Victory, Defeat, Retreat }
 
     private readonly record struct SceneSpec(
@@ -36,6 +36,7 @@ public partial class DesignPreview : Control
         new("church", Tab.Church, Sample.Default, Outcome.Victory, "--church", "F3", "教堂服务", "Church Service"),
         new("battle", Tab.Battle, Sample.Default, Outcome.Victory, "--battle", "F4", "战场操作", "Battle"),
         new("map-feedback", Tab.Battle, Sample.MapFeedback, Outcome.Victory, "--map-feedback", null, "战场：伤害与回复", "Battle: Damage & Recovery"),
+        new("gauges", Tab.Battle, Sample.Gauges, Outcome.Victory, "--gauges", null, "战场：生命与经验", "Battle: HP & EXP"),
         new("members", Tab.Members, Sample.Default, Outcome.Victory, "--members", "F5", "队员状态", "Members"),
         new("prepare", Tab.Members, Sample.Preparation, Outcome.Victory, "--prepare", null, "队员整备（装备／交付／道具／魔法）", "Prepare (Equip / Give / Item / Magic)"),
         new("shop", Tab.Shop, Sample.Default, Outcome.Victory, "--shop", "F6", "商店服务", "Shop Service"),
@@ -591,7 +592,7 @@ public partial class DesignPreview : Control
                 _settings.BattleAnimations = previous;
                 _animationsBeforeFeedback = null;
             }
-            if (nextSample == Sample.MapFeedback)
+            if (nextSample is Sample.MapFeedback or Sample.Gauges)
             {
                 _animationsBeforeFeedback = _settings.BattleAnimations;
                 _settings.BattleAnimations = false;
@@ -667,7 +668,7 @@ public partial class DesignPreview : Control
         }
 
         bool explicitAuthoredPackage = OS.GetCmdlineUserArgs().Contains("--authored-package");
-        if (UseCampaignAssets && !explicitAuthoredPackage && tab is not Tab.Results && sample != Sample.MapFeedback)
+        if (UseCampaignAssets && !explicitAuthoredPackage && tab is not Tab.Results && sample is not (Sample.MapFeedback or Sample.Gauges))
         {
             ScenarioReadResult? cached = null;
             bool ok = tab switch

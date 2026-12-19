@@ -8,7 +8,7 @@ namespace Sf2.Remake.Application.Runtime.Battles;
 
 public sealed record BattleUnitSummary(ActorRef Actor, bool Ally, string Name, int? NameIndex,
     string? CustomName, byte? ClassId, string? ClassName, int? Level,
-    int? Hp, int? MaxHp, int? Mp, int? MaxMp, ushort Status);
+    int? Hp, int? MaxHp, int? Mp, int? MaxMp, ushort Status, int? Exp);
 public sealed record BattleLandEffect(ActorRef Actor, MapPosition Position, BattleMover Mover, int Percent);
 
 // Shared live disclosure for ordinary acting cards and settled-origin inspection.
@@ -40,7 +40,8 @@ internal static class BattleUnitProjection
         return new(actor.Actor, actor.IsAlly, Name(definition, current, actor),
             NameIndex(actor, definition.ScenesFor(current.Battle.Definition)), current.Story.Names.GetValueOrDefault(actor.Actor.Value),
             classId, className, actor.IsAlly ? actor.Level : null,
-            Stat(definition, actor.Hp), Stat(definition, actor.MaxHp), Stat(definition, actor.Mp), Stat(definition, actor.MaxMp), actor.Status);
+            Stat(definition, actor.Hp), Stat(definition, actor.MaxHp), Stat(definition, actor.Mp), Stat(definition, actor.MaxMp), actor.Status,
+            actor.IsAlly ? actor.Exp : null);
     }
 
     internal static BattleLandEffect Land(SessionSnapshot current, BattleActorState actor, MapPosition position) =>
@@ -53,7 +54,7 @@ internal static class BattleUnitProjection
         return new(actor.Actor, actor.Position, actor.IsAlly, summary.Name,
             summary.NameIndex, summary.CustomName, summary.ClassId, summary.ClassName,
             summary.Hp, summary.MaxHp, summary.Mp, summary.MaxMp, summary.Level,
-            actor.IsAlly ? actor.Exp : null, Stat(actor.Attack), Stat(actor.Defense), Stat(actor.Agility), Stat(actor.Move),
+            summary.Exp, Stat(actor.Attack), Stat(actor.Defense), Stat(actor.Agility), Stat(actor.Move),
             Status(actor.Status), Array.AsReadOnly(actor.Spells.Select(spell => new PartySpell(spell,
                 PartyDetailsQuery.SpellName(definition, spell))).ToArray()),
             Array.AsReadOnly(Enumerable.Range(0, 4).Select(slot =>
