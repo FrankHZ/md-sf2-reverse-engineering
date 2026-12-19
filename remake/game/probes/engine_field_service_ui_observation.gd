@@ -68,9 +68,12 @@ func choices(page: Dictionary, label: String) -> void:
     var page_rect := Rect2(page.rect.x, page.rect.y, page.rect.width, page.rect.height)
     var bar_rect := Rect2(bar.rect.x, bar.rect.y, bar.rect.width, bar.rect.height)
     check(not page_rect.intersects(bar_rect), label + " clears ActionHintBar")
+    var text_offset: float = -1.0
     for row in page.rows:
         check(row.minimumHeight <= row.rect.height + 1, label + " full row reading")
-        check(row.textRect.x - row.rect.x == 88, label + " fixed marker/icon columns")
+        var offset: float = float(row.textRect.x) - float(row.rect.x)
+        if text_offset < 0.0: text_offset = offset
+        check(offset >= 36.0 and is_equal_approx(offset, text_offset), label + " fixed marker/icon columns")
 
 func commands(menu: Dictionary, label: String, centered := true) -> void:
     inside(menu.rect, label)
@@ -78,8 +81,16 @@ func commands(menu: Dictionary, label: String, centered := true) -> void:
     var ui_size := viewport.size / ui_scale_for(viewport)
     var area_w := minf(1920.0, ui_size.x) if centered else ui_size.x
     var inset_x := (ui_size.x - area_w) / 2.0
-    check(is_equal_approx(float(menu.rect.x), ui_size.x - inset_x - 32.0 - float(menu.rect.width))
-        and is_equal_approx(float(menu.rect.y), 32.0), label + " right service region")
+    if menu.get("centered", false):
+        var bar := action_bar_obs()
+        var bar_rect := Rect2(bar.rect.x, bar.rect.y, bar.rect.width, bar.rect.height)
+        var menu_rect := Rect2(menu.rect.x, menu.rect.y, menu.rect.width, menu.rect.height)
+        var expected_x := inset_x + (area_w - minf(1440.0, area_w - 64.0)) / 2.0
+        check(is_equal_approx(float(menu.rect.x), expected_x) and not menu_rect.intersects(bar_rect),
+            label + " centered workspace region")
+    else:
+        check(is_equal_approx(float(menu.rect.x), ui_size.x - inset_x - 32.0 - float(menu.rect.width))
+            and is_equal_approx(float(menu.rect.y), 32.0), label + " right service region")
     var y: float = -1
     for index in range(menu.list.rows.size()):
         var row: Dictionary = menu.list.rows[index]
@@ -608,7 +619,8 @@ func shop_repair_and_deals(initial: Dictionary) -> void:
     phase(3, "Repair slots")
     var slots: Array = state().shop.page.rows
     var repair: Dictionary = state()
-    check(slots.size() == 4 and repair.shop.pack.rows.size() == 4, "Repair presents four numbered slots")
+    check(slots.size() == 4 and not repair.shop.pack.visible and repair.shop.page.description.visible,
+        "Repair presents four numbered slots with centered item showcase and no duplicate pack")
     await shop_focus(0); await press(confirm_key)
     var declined: Dictionary = state()
     var undamaged := int(declined.shop.wait.Phase) == 5 and int(declined.shop.wait.Result) == 7
@@ -666,7 +678,7 @@ func ordinary_quit() -> void:
     await SETTINGS.tap(self, "confirm")
     check(false, "ordinary Quit did not terminate the tree")
 
-func caravan_page(label: String, expected_phase: int, four_slots: bool = false) -> bool:
+func caravan_page(label: String, expected_phase: int, four_slots: bool = false, item_showcase: bool = false) -> bool:
     var entry: Dictionary = state().caravan
     var open: bool = entry.visible and entry.wait != null and int(entry.wait.Phase) == expected_phase
     check(open, label + " reaches real Caravan phase " + str(expected_phase))
@@ -674,6 +686,7 @@ func caravan_page(label: String, expected_phase: int, four_slots: bool = false) 
     var before := failures.size()
     choices(entry.page, label)
     if four_slots: check(entry.pack.visible and entry.pack.rows.size() == 4, label + " four-slot pack")
+    if item_showcase: check(not entry.pack.visible and entry.page.description.visible, label + " non-redundant item showcase")
     type_sample("CaravanService", label)
     return failures.size() == before
 
@@ -728,7 +741,7 @@ func map26_typography() -> void:
     await press(KEY_DOWN); await press(confirm_key)
     if not caravan_page("Depot actions", 5): return
     await press(KEY_DOWN); await press(confirm_key); await press(confirm_key)
-    if not caravan_page("Depot donor slots", 7, true): return
+    if not caravan_page("Depot donor slots", 7, false, true): return
     await press(back_key); await press(back_key); await press(back_key)
     if not caravan_page("Back to Caravan from Depot", 0): return
     check(state().caravan.index == 1, "Depot restores root focus")
@@ -739,7 +752,7 @@ func caravan_give_and_exit(entered: Dictionary) -> void:
     await press(confirm_key)
     if not caravan_page("Caravan Item actions", 14): return
     await press(KEY_DOWN); await press(confirm_key); await press(confirm_key)
-    if not caravan_page("Caravan Give slots", 16, true): return
+    if not caravan_page("Caravan Give slots", 16, false, true): return
     await press(confirm_key)
     if not caravan_page("Caravan Give recipients", 17, true): return
     await press(back_key)

@@ -867,7 +867,13 @@ func relative_preview(demo: Node, picture: Control) -> void:
     preview_dock(church.church.panelRect,"F3 Church root")
     await key(KEY_ENTER)
     if not await reading_wait(func(): return state().get("church",{}).get("page") == "offer", "F3 real Raise quote"): return
-    preview_dock(state().church.panelRect,"F3 Raise quote")
+    var quote: Dictionary = state().church
+    var quote_box := Rect2(quote.panelRect.x, quote.panelRect.y, quote.panelRect.width, quote.panelRect.height)
+    var quote_vp := host.get_viewport().get_visible_rect()
+    var quote_bar := find("ActionHintBar") as Control
+    check(quote.get("centered", false) == true and is_equal_approx(quote_box.get_center().x, quote_vp.get_center().x)
+        and quote_vp.grow(-32).encloses(quote_box) and quote_bar != null and not quote_box.intersects(quote_bar.get_global_rect()),
+        "F3 Raise quote uses centered single-column workspace above ActionHintBar")
     await key(KEY_X)
     for i in 8:
         if state().church.page == "services": break

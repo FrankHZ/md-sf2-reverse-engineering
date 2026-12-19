@@ -62,7 +62,7 @@
 
 ## 哪些操作已经能用？
 
-[界面功能索引（英文源）](../../../../../remake/docs/godot/ui-scene-review.md#ui-function-index)可查各页已支持的操作和[改版方案（英文源）](../../../../../remake/docs/godot/ui-design-language.md#design-changes-and-regression-review)。成员、整备、商店和车队共用中央工作区仍是[提案](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)。[接近 4K 的窗口与混合 DPI 环境](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)下，实体鼠标能否准确点中菜单按钮仍属**未知**。曾有一个候选版本在[冷启动读取 Map36 存档后退出时崩溃](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)，原因仍未查明。
+[界面功能索引（英文源）](../../../../../remake/docs/godot/ui-scene-review.md#ui-function-index)可查各页已支持的操作和[改版方案（英文源）](../../../../../remake/docs/godot/ui-design-language.md#design-changes-and-regression-review)。冒险指令与商店、教堂、车队的轻量级根菜单保留在角落以避让画面中央，整备页与商店、车队、铁匠铺及教堂的展开子页已迁入屏幕中央内容工作区（[#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)）。[接近 4K 的窗口与混合 DPI 环境](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)下，实体鼠标能否准确点中菜单按钮仍属**未知**。曾有一个候选版本在[冷启动读取 Map36 存档后退出时崩溃](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)，原因仍未查明。
 
 [战役能力一览（英文源）](../../../../../remake/docs/capability-status.md#campaign-feature-trace)分别说明已实现的路线、正式选用的内容与实测范围。章节已实现，不能据此断定引导已覆盖、阅读舒适或实体设备操作正常。
 原版规则见[输入（英文源）](../../../contracts/interface/input-system.md)、[对白（英文源）](../../../contracts/interface/dialogue-system.md)、[服务（英文源）](../../../contracts/party/service-interactions.md)与[存档（英文源）](../../../contracts/system/save-system.md)契约。

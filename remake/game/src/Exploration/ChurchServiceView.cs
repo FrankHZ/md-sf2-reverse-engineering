@@ -12,8 +12,21 @@ namespace Sf2.Remake.GodotAdapter.Exploration;
 // Only focus/gesture state lives here. Offers and transaction progression belong to the session.
 internal sealed partial class ChurchServiceView : Control
 {
+    private static readonly StyleBoxEmpty ChurchRowIdle = new()
+    {
+        ContentMarginLeft = 10, ContentMarginRight = 12, ContentMarginTop = 6, ContentMarginBottom = 6,
+    };
+    private static readonly StyleBoxFlat ChurchRowSelected = new()
+    {
+        BgColor = new(StoryTheme.ActionSelected),
+        BorderColor = new("e8be4e"),
+        BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2,
+        ContentMarginLeft = 10, ContentMarginRight = 12, ContentMarginTop = 6, ContentMarginBottom = 6,
+    };
+
     private readonly PanelContainer _panel = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly VBoxContainer _column = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly MarginContainer _titleDivider = UiPrimitives.Divider(top: 2, bottom: 8, name: "TitleDivider");
     private readonly VBoxContainer _rowList = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Label _title = FieldServiceMenu.ReadingLabel("Title");
     private readonly Label _note = FieldServiceMenu.ReadingLabel("ServiceNote");
@@ -21,7 +34,7 @@ internal sealed partial class ChurchServiceView : Control
         new("Cure", "church.cure", "church-menu"), new("Promote", "church.icon-promote", "church-menu"), new("Save", "church.icon-save", "church-menu")];
     private CompactCommandList _commandsList = null!;
     private bool IsMenu => _wait?.Phase == ChurchPhase.Menu;
-    private readonly List<Label> _rows = [];
+    private readonly List<(PanelContainer Surface, Label Text)> _rows = [];
     private readonly List<(string Label, ChurchCommand? Command)> _options = [];
     private readonly MenuInteraction _interaction = new();
     private GameSession _session = null!;
@@ -32,6 +45,7 @@ internal sealed partial class ChurchServiceView : Control
     private string? _language;
     private int _index;
     private bool _requiresRelease = true;
+    private bool _lastMenuStyled = true;
     private string? _error;
     internal string? AssetError { get; private set; }
 
@@ -45,7 +59,9 @@ internal sealed partial class ChurchServiceView : Control
         _rowList.AddThemeConstantOverride("separation", 12);
         _panel.AddChild(_column);
         _commandsList = new(_commands) { Name = "ServiceCommands", InvalidatePointer = _interaction.Cancel };
-        _column.AddChild(UiPrimitives.Inset(_title, left: 0, top: 0, right: 0, bottom: 12));
+        _column.AddChild(UiPrimitives.Inset(_title, left: 0, top: 0, right: 0, bottom: 4));
+        _titleDivider.Visible = false;
+        _column.AddChild(_titleDivider);
         _column.AddChild(_commandsList);
         _column.AddChild(_rowList);
         _panel.ItemRectChanged += _interaction.Cancel;
@@ -153,16 +169,28 @@ internal sealed partial class ChurchServiceView : Control
             }
             while (_rows.Count < Math.Max(1, _options.Count))
             {
+                var surface = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+                surface.AddThemeStyleboxOverride("panel", ChurchRowIdle);
                 var row = FieldServiceMenu.ReadingLabel("Choice" + _rows.Count);
-                row.CustomMinimumSize = new(0, 64);
-                _rows.Add(row); _rowList.AddChild(row);
+                row.VerticalAlignment = VerticalAlignment.Center;
+                row.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+                row.CustomMinimumSize = new(0, 56);
+                surface.AddChild(row);
+                _rows.Add((surface, row));
+                _rowList.AddChild(surface);
             }
             for (int i = 0; i < _rows.Count; i++)
-            { _rows[i].Visible = !IsMenu && i < _options.Count; }
+            { _rows[i].Surface.Visible = !IsMenu && i < _options.Count; }
         }
         _interaction.ReleaseIfNeutral(); if (!_input.GameplayHeld) _requiresRelease = false;
         _commandsList.Visible = IsMenu;
         _rowList.Visible = !IsMenu;
+        _titleDivider.Visible = !IsMenu;
+        if (_lastMenuStyled != IsMenu)
+        {
+            _lastMenuStyled = IsMenu;
+            _panel.AddThemeStyleboxOverride("panel", IsMenu ? StoryTheme.PanelFrame(16, 16) : StoryTheme.PanelFrame(24, 24));
+        }
         if (IsMenu)
         {
             for (int i = 0; i < _commands.Length; i++)
@@ -174,9 +202,11 @@ internal sealed partial class ChurchServiceView : Control
         }
         else for (int i = 0; i < _options.Count; i++)
         {
-            _rows[i].Visible = i / 4 == _index / 4;
-            _rows[i].Text = (i == _index ? "> " : "   ") + _options[i].Label;
-            _rows[i].AddThemeColorOverride("font_color", i == _index ? StoryTheme.Selected : Colors.White);
+            bool selected = i == _index;
+            _rows[i].Surface.Visible = i / 4 == _index / 4;
+            _rows[i].Surface.AddThemeStyleboxOverride("panel", selected ? ChurchRowSelected : ChurchRowIdle);
+            _rows[i].Text.Text = (selected ? "› " : "   ") + _options[i].Label;
+            _rows[i].Text.AddThemeColorOverride("font_color", selected ? StoryTheme.Selected : new Color("f4f5fc"));
         }
         bool save = IsMenu && _options[_index].Command is LeaveChurch { Save: true };
         _note.Text = string.Join("\n", new[] { _error, save ? GameText.Get("church.save-hint") : null,
@@ -188,19 +218,25 @@ internal sealed partial class ChurchServiceView : Control
     private int _serviceIndex;
     private void Arrange()
     {
-        static void PrimeWrap(Label label, float wrapWidth)
+        static void PrimeWrap(Label label, float wrapWidth, float minHeight = 0f)
         {
+            var min = new Vector2(wrapWidth, minHeight);
             var max = new Vector2(wrapWidth, -1);
+            if (!label.CustomMinimumSize.IsEqualApprox(min)) label.CustomMinimumSize = min;
             if (!label.CustomMaximumSize.IsEqualApprox(max)) label.CustomMaximumSize = max;
             if (!Mathf.IsEqualApprox(label.Size.X, wrapWidth)) label.Size = new(wrapWidth, 0);
         }
 
-        const float inset = 16;
+        float insetX = IsMenu ? 16f : 24f;
         var area = PresentationCanvas.MenuArea(PresentationCanvas.UiRect(this));
         float margin = StoryTheme.GameplayInset;
-        float width = Math.Min(560, area.Size.X - margin * 2), inner = Math.Max(1f, width - inset * 2);
+        float width = IsMenu
+            ? Math.Min(560, area.Size.X - margin * 2)
+            : Math.Min(ServiceWorkspaceLayout.MaxSingleWidth, area.Size.X - margin * 2);
+        float inner = Math.Max(1f, width - insetX * 2f);
         PrimeWrap(_title, inner);
         if (_note.Visible) PrimeWrap(_note, inner);
+        else if (!_note.CustomMinimumSize.IsEqualApprox(Vector2.Zero)) _note.CustomMinimumSize = Vector2.Zero;
         if (IsMenu)
         {
             _commandsList.Arrange(inner);
@@ -209,7 +245,7 @@ internal sealed partial class ChurchServiceView : Control
         else
         {
             for (int i = 0; i < _options.Count; i++)
-                if (_rows[i].Visible) PrimeWrap(_rows[i], inner);
+                if (_rows[i].Surface.Visible) PrimeWrap(_rows[i].Text, Math.Max(1f, inner - 24f), 56f);
         }
         var minimum = new Vector2(width, 0);
         var maximum = new Vector2(width, -1);
@@ -217,8 +253,18 @@ internal sealed partial class ChurchServiceView : Control
         if (!_panel.CustomMaximumSize.IsEqualApprox(maximum)) _panel.CustomMaximumSize = maximum;
         var targetSize = new Vector2(width, _panel.GetCombinedMinimumSize().Y);
         if (!_panel.Size.IsEqualApprox(targetSize)) _panel.Size = targetSize;
-        // Focus/refusal can grow downward; the root service hit regions stay at their origin.
-        var dock = DockPlacement.DockRight(area, width, margin, StoryTheme.BelowMenu);
+        Vector2 dock;
+        if (IsMenu)
+        {
+            // Keep Church root as a lightweight corner entry menu; focus/refusal grows downward cleanly.
+            dock = DockPlacement.DockRight(area, width, margin, StoryTheme.BelowMenu);
+        }
+        else
+        {
+            // Center Church subpages (treatment quotes, promotion candidates/confirmations, results) above ActionHintBar.
+            var centered = ServiceWorkspaceLayout.Compute(this).SingleCentered(targetSize.Y);
+            dock = new(centered.Position.X, centered.Position.Y);
+        }
         if (!_panel.Position.IsEqualApprox(dock)) _panel.Position = dock;
     }
 
@@ -266,8 +312,8 @@ internal sealed partial class ChurchServiceView : Control
         Vector2 position = mouse.Position;
         var commandHit = IsMenu ? _commandsList.Hit(position) : (-1, default);
         int hit = IsMenu ? commandHit.Index :
-            _rows.FindIndex(row => row.Visible && row.GetGlobalRect().HasPoint(position));
-        Rect2 rowRect = hit < 0 ? default : IsMenu ? commandHit.Rect : _rows[hit].GetGlobalRect();
+            _rows.FindIndex(row => row.Surface.Visible && row.Surface.GetGlobalRect().HasPoint(position));
+        Rect2 rowRect = hit < 0 ? default : IsMenu ? commandHit.Rect : _rows[hit].Surface.GetGlobalRect();
         _interaction.HandleListPointer(
             input,
             hit,
@@ -298,5 +344,6 @@ internal sealed partial class ChurchServiceView : Control
             rect = BattleMapViewport.Rectangle(button.GetGlobalRect()), art = button.ObserveArt() }),
         panelRect = BattleMapViewport.Rectangle(_panel.GetGlobalRect()), titleRect = BattleMapViewport.Rectangle(_title.GetGlobalRect()), titleMinimumHeight = _title.GetMinimumSize().Y,
         requiresRelease = _requiresRelease,
-        rows = _rows.Where(row => row.Visible).Select(row => new { text = row.Text, rect = BattleMapViewport.Rectangle(row.GetGlobalRect()) }) };
+        centered = !IsMenu,
+        rows = _rows.Where(row => row.Surface.Visible).Select(row => new { text = row.Text.Text, rect = BattleMapViewport.Rectangle(row.Surface.GetGlobalRect()) }) };
 }

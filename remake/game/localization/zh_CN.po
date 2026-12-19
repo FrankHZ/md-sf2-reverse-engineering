@@ -4733,3 +4733,15 @@ msgstr "使用该单位背包中的道具。"
 
 msgid "actionbar.discard-confirm"
 msgstr "确认丢弃"
+
+msgid "workspace.gold"
+msgstr "金币 {0}"
+
+msgid "workspace.price"
+msgstr "{0} 金币"
+
+msgid "workspace.item-details"
+msgstr "道具说明"
+
+msgid "workspace.spell-details"
+msgstr "法术说明"

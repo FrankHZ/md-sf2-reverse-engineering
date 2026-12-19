@@ -4733,3 +4733,15 @@ msgstr "Use an item from this unit's inventory."
 
 msgid "actionbar.discard-confirm"
 msgstr "Confirm discard"
+
+msgid "workspace.gold"
+msgstr "Gold {0}"
+
+msgid "workspace.price"
+msgstr "{0} gold"
+
+msgid "workspace.item-details"
+msgstr "Item Details"
+
+msgid "workspace.spell-details"
+msgstr "Spell Details"

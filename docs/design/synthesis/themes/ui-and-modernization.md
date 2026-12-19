@@ -105,7 +105,10 @@ To close it and come back later, save first.
 
 The [page index](../../../../remake/docs/godot/ui-scene-review.md#ui-function-index) distinguishes available
 controls from [design proposals](../../../../remake/docs/godot/ui-design-language.md#design-changes-and-regression-review).
-The central workspace for Member, Prepare, shops and Caravan remains a [proposal](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551).
+Lightweight root command menus (`FieldMenu`, Shop root, Church root and Caravan root) stay
+corner-docked to keep central NPCs visible, while Prepare and expanded Shop, Caravan, Blacksmith
+and Church subpages open in the centered content workspace
+([#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551)).
 Actual Menu button hits near 4K and across mixed DPI remain **Unknown** in the
 [reported desktop case](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434). A [Quit crash after a cold Map36 Continue](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2577)
 was observed with a particular candidate. Its cause remains unresolved.
