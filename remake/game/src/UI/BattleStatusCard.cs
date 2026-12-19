@@ -15,6 +15,7 @@ internal sealed partial class BattleStatusCard : PanelContainer
     internal Vector2 RequestedSize => new(_width, GetCombinedMinimumSize().Y);
     private readonly Label _name = Text("CharacterName"), _role = Text("ClassLevel");
     private readonly BattleVitalGauge _hp = new("HP"), _mp = new("MP");
+    private readonly BattleExperienceGauge _exp = new();
     private readonly VBoxContainer _column = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly HBoxContainer _identity = new() { MouseFilter = MouseFilterEnum.Ignore };
     private float _width = BaseWidth, _minimumWidth;
@@ -40,35 +41,45 @@ internal sealed partial class BattleStatusCard : PanelContainer
         _role.HorizontalAlignment = HorizontalAlignment.Right;
         _role.AddThemeColorOverride("font_color", StoryTheme.Selected);
         _identity.AddChild(_name); _column.AddChild(_role);
-        _column.AddChild(_hp); _column.AddChild(_mp);
+        _column.AddChild(_hp); _column.AddChild(_mp); _column.AddChild(_exp);
         if (!DecisionHeader) MinimumSizeChanged += () => Size = RequestedSize;
         _minimumWidth = MeasureMinimumWidth();
         Size = RequestedSize;
     }
 
-    internal void Present(BattleActorState? actor, string name) =>
+    internal void Present(BattleActorState? actor, string name, bool privateStats, BattleSceneState? scene = null)
+    {
+        // Direct target/playback callers have live actors, unlike the already filtered queries.
+        int? Vital(int? value) => privateStats && actor is { IsAlly: false } && value >= 100 ? null : value;
+        bool credited = scene is { Phase: BattleScenePhase.Reward or BattleScenePhase.RewardMessage
+            or BattleScenePhase.GrowthMessage } && scene.RewardActor == actor?.Actor;
         Present(actor?.Actor, name, actor?.IsAlly == true ? actor.Definition.Growth?.ClassId : null,
-            actor?.IsAlly == true ? actor.Level : null, actor?.Hp, actor?.MaxHp, actor?.Mp, actor?.MaxMp);
+            actor?.IsAlly == true ? actor.Level : null, Vital(actor?.Hp), Vital(actor?.MaxHp),
+            Vital(actor?.Mp), Vital(actor?.MaxMp), actor?.IsAlly == true ? actor.Exp : null,
+            credited ? scene!.RewardAmount : 0);
+    }
 
     internal void PresentActing(BattleActingStatus? status)
     {
         var unit = status?.Unit;
         Present(unit?.Actor, unit is null ? "" : DisplayNames.InspectionName(unit.Ally, unit.NameIndex, unit.Name, unit.CustomName),
-            unit?.ClassId, unit?.Level, unit?.Hp, unit?.MaxHp, unit?.Mp, unit?.MaxMp);
+            unit?.ClassId, unit?.Level, unit?.Hp, unit?.MaxHp, unit?.Mp, unit?.MaxMp, unit?.Exp);
     }
 
     internal void PresentInspected(BattleInspectionUnit? unit, string name) =>
         Present(unit?.Actor, name, unit?.ClassId, unit is { Ally: true } ? unit.Level : null,
-            unit?.Hp, unit?.MaxHp, unit?.Mp, unit?.MaxMp);
+            unit?.Hp, unit?.MaxHp, unit?.Mp, unit?.MaxMp, unit?.Exp);
 
     private static string ClassAndLevel(byte? classId, int? level)
     {
         if (level is not { } rank) return "";
         string levelText = GameText.Get("battle.card-level", rank);
-        return classId is null ? levelText : DisplayNames.Class(classId) + " · " + levelText;
+        string? role = classId is null ? null : DisplayNames.Class(classId);
+        return role is null || role == GameText.Get("party.class-unavailable") ? levelText : role + " · " + levelText;
     }
 
-    private void Present(ActorRef? actor, string name, byte? classId, int? level, int? hp, int? maxHp, int? mp, int? maxMp)
+    private void Present(ActorRef? actor, string name, byte? classId, int? level, int? hp, int? maxHp, int? mp, int? maxMp,
+        int? exp, int gain = 0)
     {
         _actor = actor;
         _level = level;
@@ -77,6 +88,7 @@ internal sealed partial class BattleStatusCard : PanelContainer
         _role.Visible = role.Length > 0;
         _role.Modulate = hp > 0 && maxHp > 0 && hp * 4 <= maxHp ? StoryTheme.Selected : Colors.White;
         _hp.Present(hp, maxHp); _mp.Present(mp, maxMp);
+        _exp.Present(classId, level, exp, gain);
         bool headerChanged = _name.Text != name || _role.Text != role;
         if (headerChanged)
         {
@@ -152,7 +164,7 @@ internal sealed partial class BattleStatusCard : PanelContainer
         nameRect = BattleMapViewport.Rectangle(_name.GetGlobalRect()),
         nameLines = _name.GetLineCount(), nameFontSize = _name.GetThemeFontSize("font_size"),
         nameVisibleLines = _name.GetVisibleLineCount(), decisionHeader = DecisionHeader,
-        hp = _hp.Observe(), mp = _mp.Observe(),
+        hp = _hp.Observe(), mp = _mp.Observe(), exp = _exp.Observe(),
     };
 
     private static Label Text(string name) => new() { Name = name, MouseFilter = MouseFilterEnum.Ignore };
@@ -177,8 +189,7 @@ internal sealed partial class BattleVitalGauge : HBoxContainer
     {
         _current = current; _maximum = maximum;
         _value.Text = Value(current, maximum);
-        _image.Fraction = current is null || maximum is null or 0 ? 0 : Mathf.Clamp((float)current.Value / maximum.Value, 0, 1);
-        _image.QueueRedraw();
+        _image.Present(current, maximum);
     }
     internal static string Value(int? current, int? maximum) => maximum == 0 ? "—" :
         $"{current?.ToString() ?? GameText.Get("party.value-unavailable")}/{maximum?.ToString() ?? GameText.Get("party.value-unavailable")}";
@@ -202,11 +213,29 @@ internal sealed partial class BattleGaugeImage : Control
     private const string Root = "res://assets/ui/battle-status/";
     private readonly string _fillName;
     private Texture2D _frame = null!, _track = null!, _fill = null!;
-    private Rect2 _drawnFill;
+    private const int Layer = 100;
+    private readonly bool _hp;
+    private int? _current, _maximum;
+    private Rect2 _drawnFill, _upperFill, _lowerTrack, _upperTrack;
     private float _drawnFraction;
     private int _drawCount;
-    internal float Fraction { get; set; }
-    internal BattleGaugeImage(string vital) { _fillName = vital == "HP" ? "hp-fill.png" : "mp-fill.png"; }
+    private float Fraction => _current is { } value && _maximum is > 0
+        ? Mathf.Clamp((float)value / _maximum.Value, 0, 1) : 0;
+
+    internal BattleGaugeImage(string vital)
+    {
+        _hp = vital == "HP";
+        _fillName = _hp ? "hp-fill.png" : "mp-fill.png";
+    }
+
+    internal void Present(int? current, int? maximum)
+    {
+        if ((_current, _maximum) == (current, maximum)) return;
+        _current = current;
+        _maximum = maximum;
+        CustomMinimumSize = new(220, _hp && maximum > Layer && current.HasValue ? 44 : 28);
+        QueueRedraw();
+    }
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore; TextureFilter = TextureFilterEnum.Nearest;
@@ -216,17 +245,41 @@ internal sealed partial class BattleGaugeImage : Control
     }
     public override void _Draw()
     {
-        DrawTextureRect(_frame, new Rect2(Vector2.Zero, Size), false);
-        var inside = new Rect2(new Vector2(6, 6), Size - new Vector2(12, 12));
-        DrawTextureRect(_track, inside, false);
         _drawnFraction = Fraction;
-        _drawnFill = new(inside.Position, new(inside.Size.X * Fraction, inside.Size.Y));
-        if (Fraction > 0) DrawTextureRectRegion(_fill, _drawnFill, new Rect2(0, 0, _fill.GetWidth() * Fraction, _fill.GetHeight()));
         _drawCount++;
+        _upperTrack = _upperFill = default;
+        if (_hp && _maximum is > Layer && _current is { } hp)
+        {
+            // Bound the stack even for word-sized authored HP. Fill the foundation first.
+            int capacity = ((_maximum.Value + 2 * Layer - 1) / (2 * Layer)) * Layer;
+            int upper = _maximum.Value - capacity;
+            (_lowerTrack, _drawnFill) = DrawBar(new(0, 23, Size.X, 21), (float)hp / capacity);
+            (_upperTrack, _upperFill) = DrawBar(new(0, 0, 12 + (Size.X - 12) * upper / capacity, 21),
+                (float)(hp - capacity) / upper);
+            return;
+        }
+        // Keep short bars legible while reserving the same value column as MP.
+        float length = _hp && _maximum is > 0 and < Layer && _current.HasValue
+            ? Mathf.Lerp(72, Size.X, (float)_maximum.Value / Layer) : Size.X;
+        (_lowerTrack, _drawnFill) = DrawBar(new(0, 0, length, Size.Y), Fraction);
+    }
+
+    private (Rect2 Track, Rect2 Fill) DrawBar(Rect2 bounds, float fraction)
+    {
+        DrawTextureRect(_frame, bounds, false);
+        float inset = bounds.Size.Y < Size.Y ? 4 : 6;
+        var inside = new Rect2(bounds.Position + new Vector2(6, inset), bounds.Size - new Vector2(12, 2 * inset));
+        DrawTextureRect(_track, inside, false);
+        fraction = Mathf.Clamp(fraction, 0, 1);
+        var fill = new Rect2(inside.Position, new(inside.Size.X * fraction, inside.Size.Y));
+        if (fraction > 0)
+            DrawTextureRectRegion(_fill, fill, new Rect2(0, 0, _fill.GetWidth() * fraction, _fill.GetHeight()));
+        return (inside, fill);
     }
     internal object Observe() => new { frame = Root + "frame.png", track = Root + "track.png", fill = Root + _fillName,
         fraction = Fraction, drawnFraction = _drawnFraction, drawCount = _drawCount,
         mounted = _frame is not null && _track is not null && _fill is not null,
         rect = BattleMapViewport.Rectangle(GetGlobalRect()), drawnFill = BattleMapViewport.Rectangle(_drawnFill),
-        filter = TextureFilter.ToString() };
+        lowerTrack = BattleMapViewport.Rectangle(_lowerTrack), upperTrack = BattleMapViewport.Rectangle(_upperTrack),
+        upperFill = BattleMapViewport.Rectangle(_upperFill), filter = TextureFilter.ToString() };
 }

@@ -716,6 +716,35 @@ Land is its own frame below the acting or hover card. It survives without the ca
 Cursor cell. Target omits Land. Actual playback participants use the same compact card through
 the [battle scene owner](battle-scenes.md#message-and-outcome-presentation).
 
+**Source reference.** In the pinned USA [mini status routine](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/menus/ministatuswindow.asm#L248-L356),
+`DrawColoredStatBar` takes the larger of current and maximum, capped at 100 columns, for HP
+and MP. The current value divided by 100 selects a color pair. The remainder sets the leading
+width, so exactly 100 fills one whole layer. [Column data](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/menus/ministatuswindow.asm#L395-L418)
+uses yellow over red, green over yellow, blue over green, then black entries. This is static
+evidence for the layout, with no claim about which totals occur in play.
+
+**First playable design.** A fixed-length meter hides early capacity growth. Length alone
+runs out of space at high HP. Within the existing value column the HP track grows from a
+readable minimum to full width at 100. Above 100 a separate upper track shows the extra
+capacity. Damage empties it first and healing refills the lower track first. Both tracks
+use the same scale. Above 200 each full track represents the smallest multiple of 100 that
+can accommodate half the maximum, keeping the card to two tracks. Exact numbers stay visible.
+MP retains its single proportional track so it can be read independently of HP growth.
+Unavailable readings give no proportional or layer hints. Acting and inspection retain their
+query disclosure, including private stats at or above 100. Direct target and scene cards also
+mask those enemy stats. Full details and field sheets keep their existing layout.
+
+The thinner gold **EXP** row needs an ally with a growth class, level and known EXP.
+[Growth rules](../../../docs/design/contracts/party/level-up.md) set a 100-point threshold and
+level limits of 40 for class IDs below 12 and 99 otherwise. **MAX** replaces progress at the
+limit. The signed gain belongs only to the credited unit during Reward, RewardMessage and
+GrowthMessage. Credit can publish a total above 100 before growth. Keep the bar full and
+show that total until the session publishes the new level and residual EXP. Changes are
+immediate in both motion modes. The row adds no timer, input or wait. The current reader
+still owns narration. [#2510](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2510)
+will need to preserve a readable reward interval when compact narration changes.
+[Replay the sample](../../game/probes/previews/README.md#battle-hp-and-exp) for visual review.
+
 Use the [fixed reading roles](ui-design-language.md#fixed-reading-sizes) and
 [layout rules](ui-design-language.md#layout-that-preserves-the-world).
 [Card owner](../../game/src/UI/BattleStatusCard.cs) ·

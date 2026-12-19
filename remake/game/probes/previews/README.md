@@ -50,6 +50,7 @@ the subpage paths, visual checks and connected-game fallbacks.
 | F3 Church | With registered campaign media, opens Map26 HQ facing the priest and auto-enters `ChurchServiceView` (with real icons and sprites). With `--authored-only`, enters `practice-church`. |
 | F4 Battle | With registered campaign media, enters real Granseal Tower Battle01 (`map-57`) and auto-skips the opening pan straight to Turn 1 Movement. With `--authored-only`, opens Practice Yard. |
 | Battle: Damage & Recovery / 战场：伤害与回复 | Public [map feedback sample](#battle-damage-and-recovery). Battle animations start Off for this sample. Reset restarts the encounter and leaving it restores the previous preview preference. |
+| Battle: HP & EXP / 战场：生命与经验 | [Layered health and growth](#battle-hp-and-exp) in an authored battle with compact playback. |
 | F5 Members / Prepare | With registered campaign media, opens Granseal Map3 (`Bowie`, `Sarah`, `Chester`) with real portraits and item/spell icons; **Members** opens `PartyStatusView` and **Prepare** auto-opens `FieldActionView` (`Esc` returns to Member). With `--authored-only`, uses `shop-supplies` / `localization-pilot`. |
 | F6 Shop | With registered campaign media, opens Granseal Map3 Item Shop (`(8, 20)` facing the counter) and auto-enters `ShopServiceView` (Sell / Buy / Repair / Deals with real icons). With `--authored-only`, uses `shop-supplies`. |
 | F7 Field & Adventure | With registered campaign media, opens Granseal Map3 `FieldMenuView` (`Talk / Magic / Item / Search`). With `--authored-only`, opens the `shop-supplies` field sign sample. |
@@ -106,7 +107,7 @@ $project = (Resolve-Path -LiteralPath 'remake/game').Path
 & $env:GODOT_BIN --path $project --resolution 1600x900 res://probes/previews/DesignPreview.tscn -- --shop --canvas 3560x2089 --lang zh-CN
 ```
 
-Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --map-feedback`,
+Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --church`, `-- --battle`, `-- --map-feedback`, `-- --gauges`,
 `-- --members`, `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --smith`,
 `-- --smith-ready`, `-- --inspect`, `-- --results`,
 `-- --defeat`, `-- --retreat`, `-- --system`, or `-- --settings` for direct entry. Pass
@@ -137,6 +138,24 @@ uses the production battle controls and numbered board. Tap each key separately.
 2. Acknowledge EXP with **Enter**. From Guard's Movement press **Enter, I, Enter, Right, Enter, Enter**
    to use Practice Leaf on Mage. Look for **+10**. Confirm EXP to return to Mage.
 3. **Reset** repeats the same start. **L** switches language. **F10** covers or resumes playback.
+
+### Battle HP and EXP
+
+Choose **Battle: HP & EXP** (战场：生命与经验) or launch the authored sample directly.
+
+```powershell
+uv run --locked python remake/game/probes/previews/launch_preview.py --authored-only --tab gauges --lang zh-CN
+```
+
+Use separate presses and let each message finish revealing. **L** switches languages.
+**Reset** restarts this sample. Leaving the sample restores the previous animation preference.
+
+1. From Mage press **Enter, F, Enter, Enter**. Center falls from 103 to 98 HP.
+   Mage earns **+1** and moves from 32 to 33 EXP. Confirm the EXP message.
+2. From Guard press **Enter, I, Enter, Right, Enter, Enter**. Check the target changes
+   from Guard to Mage, then Mage recovers from 96 to 106 HP. Guard earns **+10**.
+3. Read **107/100** at level 5. Confirm to see level 6 and **7/100**. Confirm again
+   to see Reserve at level 40 with **MAX**. The sample uses real growth with flat stats.
 
 ### Bounded geometry and workflow check
 

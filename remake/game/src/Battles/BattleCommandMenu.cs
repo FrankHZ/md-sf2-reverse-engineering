@@ -126,7 +126,8 @@ internal sealed partial class BattleCommandMenu : Control
 
         _layout.Actor.PresentActing(targetPage ? null : acting);
         var candidate = decision.Candidate is { } targetRef ? current.Battle.GetActor(targetRef) : null;
-        _layout.Target.Present(candidate, candidate is null ? "" : BattleCharacterNames.Resolve(candidate, _content, current.Story));
+        _layout.Target.Present(candidate, candidate is null ? "" : BattleCharacterNames.Resolve(candidate, _content, current.Story),
+            _definition?.PrivateDefinitions is not null);
         ShowRound(current);
         _layout.Terrain.Visible = !targetPage && acting is not null;
         if (_layout.Terrain.Visible) _layout.Terrain.Present(acting!.Land);

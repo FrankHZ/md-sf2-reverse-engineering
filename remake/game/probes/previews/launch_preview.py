@@ -20,6 +20,7 @@ TAB_FLAGS = {
     "church": "--church",
     "battle": "--battle",
     "map-feedback": "--map-feedback",
+    "gauges": "--gauges",
     "members": "--members",
     "prepare": "--prepare",
     "shop": "--shop",

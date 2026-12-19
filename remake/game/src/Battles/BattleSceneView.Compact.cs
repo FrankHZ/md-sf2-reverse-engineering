@@ -102,6 +102,7 @@ internal sealed partial class BattleSceneView
     private void PresentStatus(BattleSceneState state)
     {
         var battle = _session.Current.Battle;
+        bool privateStats = _session.Definition.PrivateDefinitions is not null;
         var actor = battle.GetActor(state.Actor);
         var target = !state.IsAfterTurnNotice && state.Target is { } id ? battle.GetActor(id) : null;
         if (state.IsCurseRecoil) target = null;
@@ -110,8 +111,8 @@ internal sealed partial class BattleSceneView
         {
             var displayed = state.DisplayedAlly ?? state.DisplayedEnemy;
             actor = displayed.HasValue ? battle.GetActor(displayed.Value) : null;
-            _actorCard.Present(actor, actor is null ? "" : ActorName(actor.Actor));
-            _targetCard.Present(null, "");
+            _actorCard.Present(actor, actor is null ? "" : ActorName(actor.Actor), privateStats, state);
+            _targetCard.Present(null, "", privateStats);
             ArrangeStatus(state);
             return;
         }
@@ -122,8 +123,8 @@ internal sealed partial class BattleSceneView
             actor = battle.GetActor(state.DisplayedAlly ?? state.DisplayedEnemy ?? state.Actor);
             target = null;
         }
-        _actorCard.Present(actor, ActorName(actor.Actor));
-        _targetCard.Present(target, target is null ? "" : ActorName(target.Actor));
+        _actorCard.Present(actor, ActorName(actor.Actor), privateStats, state);
+        _targetCard.Present(target, target is null ? "" : ActorName(target.Actor), privateStats, state);
         ArrangeStatus(state);
     }
 
