@@ -9,8 +9,13 @@ namespace Sf2.Remake.GodotAdapter.Previews;
 
 public partial class DesignPreview : Control
 {
-    private enum Tab { Witch, Dialogue, Church, Battle, Members, Shop, Field, Inspect, Results, System }
-    private enum Sample { Default, DialogueChoice, MandatoryItem, Preparation, Caravan, Smith, SmithReady, Settings, BattleWindow, BattleFull, MapFeedback, Gauges, FairyTrial, MagicFlat, MagicGrouped }
+    private enum Tab { Witch, Dialogue, Church, Battle, Members, Shop, Field, Inspect, Results, System, Ending }
+    internal enum Sample
+    {
+        Default, DialogueChoice, MandatoryItem, Preparation, Caravan, Smith, SmithReady, Settings,
+        BattleWindow, BattleFull, MapFeedback, Gauges, FairyTrial, MagicFlat, MagicGrouped,
+        Farewell, WriteFailed, Check, Bonus, NoDestination,
+    }
     private enum Outcome { Victory, Defeat, Retreat }
 
     private readonly record struct SceneSpec(
@@ -54,6 +59,11 @@ public partial class DesignPreview : Control
         new("results", Tab.Results, Sample.Default, Outcome.Victory, "--results", "F9", "战果：胜利", "Results: Victory"),
         new("defeat", Tab.Results, Sample.Default, Outcome.Defeat, "--defeat", null, "战果：败北", "Results: Defeat"),
         new("retreat", Tab.Results, Sample.Default, Outcome.Retreat, "--retreat", null, "战果：撤退", "Results: Retreat"),
+        new("ending-witch", Tab.Ending, Sample.Farewell, Outcome.Victory, "--ending-witch", null, "片尾女巫：告别", "Ending Witch: Farewell"),
+        new("completion-failed", Tab.Ending, Sample.WriteFailed, Outcome.Victory, "--completion-failed", null, "完成记录：写入失败", "Completion: Write Failed"),
+        new("completion-check", Tab.Ending, Sample.Check, Outcome.Victory, "--completion-check", null, "完成记录：待检查", "Completion: Check Record"),
+        new("bonus-terminal", Tab.Ending, Sample.Bonus, Outcome.Victory, "--bonus-terminal", null, "奖励战：结束菜单", "Battle 00: Finish"),
+        new("bonus-no-destination", Tab.Ending, Sample.NoDestination, Outcome.Victory, "--bonus-no-destination", null, "奖励战：无存档位置", "Battle 00: No Destination"),
         new("system", Tab.System, Sample.Default, Outcome.Victory, "--system", "F10", "系统菜单", "System Menu"),
         new("settings", Tab.System, Sample.Settings, Outcome.Victory, "--settings", null, "系统设置", "Settings"),
     ];
@@ -408,7 +418,8 @@ public partial class DesignPreview : Control
         if (_sceneSelect is null) return;
         _suppressSceneEvent = true;
         bool comparison = _sample is Sample.BattleWindow or Sample.BattleFull or Sample.MapFeedback;
-        _sceneSelect.AllowReselect = comparison || _sample is Sample.FairyTrial or Sample.MandatoryItem or Sample.MagicFlat or Sample.MagicGrouped or Sample.Smith or Sample.SmithReady;
+        _sceneSelect.AllowReselect = _tab == Tab.Ending || comparison ||
+            _sample is Sample.FairyTrial or Sample.MandatoryItem or Sample.MagicFlat or Sample.MagicGrouped or Sample.Smith or Sample.SmithReady;
         _sceneSelect.Clear();
         for (int i = 0; i < Scenes.Length; i++)
         {
@@ -429,6 +440,10 @@ public partial class DesignPreview : Control
             _sceneSelect.TooltipText += T(
                 "\n按 Enter、H 打开魔法。用 ‹/› 切换平铺与先选法术，每次从同一起点开始。",
                 "\nPress Enter, H for Magic. Use ‹/› to compare Flat and Spell first from the same start.");
+        if (_tab == Tab.Ending && _assetMode == "campaign")
+            _sceneSelect.TooltipText += _sample == Sample.Farewell
+                ? T("\n等女巫说完，画面会自动变白。按 L 切换语言。", "\nWait for the automatic fade to white. Press L to switch languages.")
+                : T("\n上下选择，Enter 确认。Esc 不关闭菜单。重载可重试。", "\nChoose with Up/Down and Enter. Esc keeps this menu open. Reset to repeat.");
         if (_sample == Sample.FairyTrial)
             _sceneSelect.TooltipText += T(
                 "\n按 Enter、F、Enter 攻击。按 Enter 读完成绩。邀请时按 Enter 再挑战，Esc 回码头。重载清空纪录。",
@@ -485,6 +500,7 @@ public partial class DesignPreview : Control
 
     private void PaintToolbar()
     {
+        if (_tab == Tab.Ending && _presentedLanguage != _settings.Language) _host?.TranslateEndingPreview();
         _presentedLanguage = _settings.Language;
         _presentedGraphicsMode = _settings.GraphicsMode;
         _presentedParadigm = _host?.PreviewParadigm ?? _inputParadigm;
@@ -639,10 +655,14 @@ public partial class DesignPreview : Control
 
             var host = Main.Instantiate<GameRoot>();
             host.ConfigurePreview(resolved.Source, _settings,
-                nextSample is Sample.FairyTrial or Sample.Caravan or Sample.Smith or Sample.SmithReady ? NewSavePath() : _save,
-                () => Callable.From(() => SelectScene(0)).CallDeferred());
+                tab == Tab.Ending || nextSample is Sample.FairyTrial or Sample.Caravan or Sample.Smith or Sample.SmithReady ? NewSavePath() : _save,
+                () => Callable.From(() =>
+                {
+                    if (_host == host && !_sceneLoading && IsInsideTree()) SelectScene(0);
+                }).CallDeferred());
             _host = host;
             _game.AddChild(host);
+            if (tab == Tab.Ending) host.StartEndingPreview(nextSample);
             if (nextSample == Sample.MagicGrouped) host.EnableGroupedMagicPreview();
             if (nextSample == Sample.BattleWindow) host.EnableBattleWindowPreview();
             if (_inputParadigm is { } paradigm) host.SetPreviewInputParadigm(paradigm);
@@ -684,7 +704,7 @@ public partial class DesignPreview : Control
         Tab tab, Sample sample, Outcome outcome,
         out (IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError) resolved)
     {
-        if (sample is Sample.Smith or Sample.SmithReady)
+        if (tab == Tab.Ending || sample is Sample.Smith or Sample.SmithReady)
         {
             resolved = default;
             return false;
@@ -743,6 +763,12 @@ public partial class DesignPreview : Control
     private async Task<(IScenarioSource? Source, string AssetMode, string CaravanMode, string? LegacySeed, string? CaravanError)>
         ResolveSceneSourceAsync(Tab tab, Sample sample, Outcome outcome)
     {
+        if (tab == Tab.Ending)
+        {
+            var ending = await _assets.GetEndingSceneAsync(UseCampaignAssets);
+            return (new CachedPreviewScenarioSource(ending), ending is ExplorationReadAccepted ? "campaign" : "unconfigured",
+                "unused", null, null);
+        }
         if (sample is Sample.Smith or Sample.SmithReady)
         {
             var smith = await _assets.GetSmithSceneAsync(UseCampaignAssets, sample == Sample.SmithReady);

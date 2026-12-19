@@ -9,8 +9,9 @@ a right-click returns when the current game page admits Cancel. L switches Chine
 When the registered four-role campaign media selection (`selection.json`) is loaded — the default
 through [`launch_preview.py`](launch_preview.py), or direct launch with `SF2_SHARED_INPUT_ROOT` —
 `DesignPreview` preloads the shared campaign world/sprite/portrait/battle-scene assets once on a
-background thread at startup and reuses that immutable `ScenarioDefinition` across all scene switches
-so switching never re-reads disk or stalls the UI. Preview scenes load **real campaign assets by
+background thread at startup and reuses that immutable `ScenarioDefinition`
+for campaign starts. Returning to title from Battle 00 does a separate production content check.
+Preview scenes load **real campaign assets by
 default** (Title/Witch, Map19 castle portrait dialogue & Yes/No, Map26 HQ Church, Battle01 Granseal
 Tower & Inspect, Granseal Map3 Members / Prepare / Shop / Field / System / Settings, Map26
 Caravan and Map29 Smith). Service scenes (`Church`, `Prepare`, `Shop`, `Caravan`, `Smith`, `Settings`) auto-enter their
@@ -64,6 +65,11 @@ the subpage paths, visual checks and connected-game fallbacks.
 | Dwarven Smith / Dwarven Smith: Pickup | [Order or collect a weapon](#dwarven-smith) in `SmithServiceView` on Map29. Both require registered campaign media. |
 | F8 Battle Inspect | With registered campaign media, opens real Battle01 and auto-enters `BattleInspectionView`. With `--authored-only` or `--authored-package <path>`, uses Practice Yard or the supplied package. |
 | F9 Results (Victory / Defeat / Retreat) | Listed directly as three scenes in the dropdown; uses the fast 1-turn outcome packages so Victory, Defeat and Retreat return routes remain immediately inspectable. |
+| Ending Witch: Farewell / 片尾女巫：告别 | [Read both forms](#ending-previews) on the campaign farewell screen. |
+| Completion: Write Failed / 完成记录：写入失败 | Retry at the white transition or quit. |
+| Completion: Check Record / 完成记录：待检查 | Inspect the empty preview profile before retrying. |
+| Battle 00: Finish / 奖励战：结束菜单 | Return to title or quit after a controlled bonus victory. |
+| Battle 00: No Destination / 奖励战：无存档位置 | Only Quit is available. |
 | F10 System / Settings | Covers the live session with `SystemMenuView`. **Difficulty** follows Settings and shows the journey's current and next choice where applicable. **Settings** opens `SettingsView` directly (`Esc` returns to `SystemMenuView`). |
 
 For a larger F8 roster, append `-- --inspect --authored-package <absolute member-large.json>`
@@ -93,7 +99,7 @@ Each presenter keeps its own layout and content padding.
 Load the checkout's [registered local environment](../../../../docs/operations/local-private-inputs.md)
 and build the adapter in Debug using the [locked SDK workflow](../../../docs/development-and-verification.md#locked-net-workflow).
 Import the project once. Use isolated app-data and temp directories for the child process.
-For the F1 full lifecycle and Caravan, the thin launcher
+For the F1 full lifecycle, Caravan and the ending previews, the thin launcher
 [`launch_preview.py`](launch_preview.py) resolves the registered four-role media selection
 (`selection.json`) through `sf2tool.remake_media_selection`, isolates `APPDATA`/`LOCALAPPDATA`/`TEMP`,
 clears any inherited `SF2_SAVE_ROOT`/`SF2_SAVE_NAMESPACE` so previews never read operator saves or
@@ -117,7 +123,8 @@ Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --mandatory-item`, `-- --churc
 `-- --map-feedback`, `-- --magic-flat`, `-- --magic-grouped`, `-- --gauges`, `-- --fairy-trial`,
 `-- --members`, `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --smith`,
 `-- --smith-ready`, `-- --inspect`, `-- --results`,
-`-- --defeat`, `-- --retreat`, `-- --system`, or `-- --settings` for direct entry. Pass
+`-- --defeat`, `-- --retreat`, `-- --ending-witch`, `-- --completion-failed`, `-- --completion-check`,
+`-- --bonus-terminal`, `-- --bonus-no-destination`, `-- --system`, or `-- --settings` for direct entry. Pass
 `-- --authored-only` to force public authored packages when private media is configured (under
 `--script` probe runs, `DesignPreview` stays on synchronous public authored packages unless
 `-- --campaign-assets` or `SF2_UI_PREVIEW_MODE` opts into registered campaign preloading).
@@ -257,6 +264,43 @@ close-ups off. The [Battle44 clock, victory and Map24 dialogue](../../../docs/ap
 run in one preview session. The invitation follows the result directly. No campaign
 media or player save is required. For the full forest, village and save route see
 [the campaign run](../../../docs/evidence/mid-late-showcase-e2e.md#battle44-fairy-woods).
+
+### Ending previews
+
+Choose one of the five scenes after **Results: Retreat**, or pass its ID to the launcher.
+Use the registered four-role selection with the WitchEnd world, Battle 00, entry media
+and paired catalogs. Without it, **F2** opens the dialogue sample. Relaunch with media
+to try the ending. **L** switches languages. **Reset** or reselect to start fresh.
+
+```powershell
+uv run --locked python remake/game/probes/previews/launch_preview.py --tab ending-witch --lang zh-CN
+```
+
+| Tab ID | Shortest route |
+| --- | --- |
+| `ending-witch` | Wait through black for the old witch (238). The speech runs on timers. Wait for white and the restored witch (239). Enter can reveal typing. Esc cannot skip the farewell. Switch scenes before the long jewel hold. F1 opens the title. Press Enter there for the separate greeting. |
+| `completion-failed` | Press **Enter** to retry. A confirmed write resumes with the restored witch. |
+| `completion-check` | Press **Enter** to inspect. The record is missing. Press **Enter** again to retry and resume. |
+| `bonus-terminal` | Press **Enter** to prepare the title in this host, or **Down, Enter** to quit to the F1 preview. |
+| `bonus-no-destination` | Press **Enter** to quit to F1. There is no return-to-title action. |
+
+Esc leaves both completion and bonus menus open. **Down, Enter** also quits either
+completion menu to F1. The preview window stays open. Returning to title keeps the
+bonus scene selected in the toolbar so **Reset** can replay it.
+
+The [controlled start](DesignPreview.Ending.cs) enters the black Map20 WitchEnd program
+with one active leader. The completion samples advance to white and supply one
+`WriteFailed` or `Uncertain` result. The [host](../../src/Entry/EndingCompletionHost.cs)
+then inspects or creates a real record under a fresh `user://design-preview/<id>` profile.
+This is separate from F1 and ignores inherited save roles. The launcher defaults to a
+fresh system temp directory. Keep any explicit `--run-dir` outside Git for numbered profiles.
+
+The bonus samples advance the same session with simulated draw and completion receipts,
+then use `DebugWinBattle` at first movement to reach the
+[terminal host](../../src/Entry/BonusBattleTerminalHost.cs). No completion write is
+needed for this shortcut. The no-destination sample keeps the preview's explicit file
+instead of a numbered profile. For the connected journey see the
+[bedside visit](../../../docs/evidence/ending-castle-music.md#bedside-to-battle00-in-one-native-session).
 
 ### Bounded geometry and workflow check
 

@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import uuid
 from pathlib import Path
 
@@ -38,6 +39,11 @@ TAB_FLAGS = {
     "results": "--results",
     "defeat": "--defeat",
     "retreat": "--retreat",
+    "ending-witch": "--ending-witch",
+    "completion-failed": "--completion-failed",
+    "completion-check": "--completion-check",
+    "bonus-terminal": "--bonus-terminal",
+    "bonus-no-destination": "--bonus-no-destination",
     "system": "--system",
     "settings": "--settings",
 }
@@ -174,7 +180,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--tab",
-        choices=sorted(TAB_FLAGS),
+        choices=list(TAB_FLAGS),
         help="preview tab/sample to open directly in DesignPreview",
     )
     parser.add_argument(
@@ -219,7 +225,7 @@ def main() -> int:
     parser.add_argument(
         "--run-dir",
         type=Path,
-        help="isolated run directory for appdata/temp/logs (default: local/preview-runs/<id>)",
+        help="isolated run directory for appdata/temp/logs (default: system temp/sf2-preview-<id>)",
     )
     parser.add_argument("--dry-run", action="store_true", help="print resolved launch plan without running")
     parser.add_argument(
@@ -235,11 +241,15 @@ def main() -> int:
     if not godot_bin:
         parser.error("GODOT_BIN is not set; load ./local/private-inputs.ps1 first")
 
-    run_dir = (
-        args.run_dir.resolve()
-        if args.run_dir
-        else (REPO_ROOT / "local" / "preview-runs" / f"preview-{uuid.uuid4().hex[:8]}").resolve()
-    )
+    if args.run_dir:
+        run_dir = args.run_dir.resolve()
+    else:
+        # The numbered profile used at the ending rejects paths inside a checkout.
+        # worktree.ps1 without -RunDirectory points TEMP back into that checkout.
+        temp = Path(tempfile.gettempdir()).resolve()
+        if temp.is_relative_to(REPO_ROOT) and os.environ.get("LOCALAPPDATA"):
+            temp = Path(os.environ["LOCALAPPDATA"]) / "Temp"
+        run_dir = (temp / f"sf2-preview-{uuid.uuid4().hex}").resolve()
     log_file = run_dir / "godot.log"
     env = resolve_environment(args, run_dir)
     input_settings = prepare_native_input_settings(args, run_dir)
