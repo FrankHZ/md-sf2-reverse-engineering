@@ -26,9 +26,11 @@ func card_geometry(card: Dictionary, label: String) -> bool:
                 and (card.nameLines == 1 and card.nameRect.x+card.nameRect.width+12 <= card.roleRect.x+1 if inline
                 else card.roleRect.y >= header_bottom-1),label+": right-aligned role fits beside or below the name at body size"): return false
         header_bottom = maxf(header_bottom,card.roleRect.y+card.roleRect.height)
-    for vital in [card.hp,card.mp]:
+    for kind in ["hp", "mp"]:
+        var vital: Dictionary = card[kind]
+        var height := 44 if kind == "hp" and vital.maximum > 100 else 28
         if not expect(vital.labelFontSize == body_size and vital.fontSize == body_size and vital.image.rect.width >= 220
-                and vital.image.rect.height == 28,label+": vital labels and values use body size"): return false
+                and vital.image.rect.height == height,label+": vital labels and values use body size"): return false
         if not expect(vital.image.rect.x+vital.image.rect.width <= vital.valueRect.x+1 and
                 vital.labelRect.x+vital.labelRect.width <= vital.image.rect.x+1 and
                 vital.valueRect.y <= vital.image.rect.y and vital.valueRect.y+vital.valueRect.height >= vital.image.rect.y+vital.image.rect.height and

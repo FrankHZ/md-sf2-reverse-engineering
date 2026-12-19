@@ -83,6 +83,35 @@ func sample(label: String) -> Dictionary:
 func rect(d: Dictionary) -> Rect2:
     return Rect2(d.x,d.y,d.width,d.height)
 
+func gauge_drawn(g: Dictionary, hp: bool, fraction: float) -> bool:
+    var image: Dictionary = g.image
+    var lower := rect(image.lowerTrack)
+    var upper := rect(image.upperTrack)
+    var base_fill := rect(image.drawnFill)
+    var extra_fill := rect(image.upperFill)
+    var full: float = image.rect.width - 12
+    var layered: bool = hp and g.maximum > 100
+    if not check(image.drawCount > 0 and is_equal_approx(image.drawnFraction, fraction)
+            and image.rect.height == (44 if layered else 28), "Actual gauge draw and height match the vital"): return false
+    var lower_ratio := fraction
+    var upper_ratio := 0.0
+    if layered:
+        var capacity := ceilf(g.maximum / 200.0) * 100
+        lower_ratio = minf(1, g.current / capacity)
+        upper_ratio = maxf(0, (g.current - capacity) / (g.maximum - capacity))
+        var extra: float = full * (g.maximum - capacity) / capacity
+        if not check(lower.is_equal_approx(Rect2(6, 27, full, 13))
+                and upper.is_equal_approx(Rect2(6, 4, extra, 13)), "HP tracks share a capacity scale"): return false
+    else:
+        var width := lerpf(60, full, g.maximum / 100.0) if hp and g.maximum > 0 else full
+        if not check(lower.is_equal_approx(Rect2(6, 6, width, 16)) and upper == Rect2(),
+                "Single HP track grows with capacity and MP keeps full width"): return false
+    var filled := base_fill.size.x + extra_fill.size.x
+    return check(is_equal_approx(filled, (lower.size.x + upper.size.x) * fraction)
+            and base_fill.is_equal_approx(Rect2(lower.position, Vector2(lower.size.x * lower_ratio, lower.size.y)))
+            and extra_fill.is_equal_approx(Rect2(upper.position, Vector2(upper.size.x * upper_ratio, upper.size.y))),
+            "Actual fills match the total ratio and fill lower HP first")
+
 func card(c: Dictionary, s: Dictionary, drawn := false) -> bool:
     if not c.visible: return true
     var body_size := SettingsNav.BODY_SIZE
@@ -99,7 +128,7 @@ func card(c: Dictionary, s: Dictionary, drawn := false) -> bool:
         var fraction: float = 0.0 if g.maximum == 0 else float(g.current)/g.maximum
         if not check(is_equal_approx(g.image.fraction,fraction) and g.text == ("—" if g.maximum == 0 else str(int(g.current))+"/"+str(int(g.maximum))), "Current/max, dash and fill agree"): return false
         if not check(g.image.mounted and g.image.filter == "Nearest" and g.image.frame.ends_with("frame.png") and g.image.track.ends_with("track.png"), "Real image frame/track/fill mounted"): return false
-        if drawn and not check(g.image.drawCount > 0 and is_equal_approx(g.image.drawnFraction,fraction) and is_equal_approx(g.image.drawnFill.width,(g.image.rect.width-12)*fraction), "Actual image draw uses ratio and empty/full width"): return false
+        if drawn and not gauge_drawn(g, pair[0] == "hp", fraction): return false
     if a.hp == 0 and not check("Defeated" in c.role, "Zero HP has a non-color defeated cue"): return false
     if a.hp > 0 and a.hp * 4 <= a.maxHp and not check("Low HP" in c.role, "Low HP has a non-color warning"): return false
     return true
