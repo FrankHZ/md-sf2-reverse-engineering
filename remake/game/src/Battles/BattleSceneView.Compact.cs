@@ -3,6 +3,7 @@ using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Domain.Battles;
 using Sf2.Remake.Domain.Maps;
+using Sf2.Remake.GodotAdapter.Localization;
 using Sf2.Remake.GodotAdapter.UI;
 
 namespace Sf2.Remake.GodotAdapter.Battles;
@@ -39,7 +40,64 @@ internal sealed partial class BattleSceneView
         state.Phase == BattleScenePhase.ResultMessage && HasHpNumber(state) &&
         !state.Critical && !state.IsCurseRecoil;
 
-    private bool AutomaticMessage(BattleSceneState state) => Suppressed(state) || AutomaticResult(state);
+    // Null leaves ownership with the reader. Zero retires a redundant line as
+    // soon as its token permits. Only named battle notices can run on the clock.
+    private double? CompactDuration(BattleSceneState state)
+    {
+        if (!Compact) return null;
+        if (Suppressed(state) || AutomaticResult(state)) return 0;
+        if (IsTimedActionNotice(state)) return 1.2;
+        return state.Phase switch
+        {
+            BattleScenePhase.ActionMessage when state.IsHealingMessage => null,
+            BattleScenePhase.ActionMessage when state.ActionKind == "physical-first" ||
+                state.Item is { CuresPoison: false, Effect: not HealingItemEffect.RestoreMp } => 0,
+            BattleScenePhase.ActionMessage => 0.85,
+            BattleScenePhase.ResultMessage or BattleScenePhase.SilencedCastMessage or
+                BattleScenePhase.PhysicalInactionMessage or BattleScenePhase.CureStunMessage or
+                BattleScenePhase.CureCurseMessage or BattleScenePhase.SlowAgilityMessage or
+                BattleScenePhase.SupportDefenseMessage => 1.2,
+            BattleScenePhase.DeathMessage => state.IsInstantDeath ? 1.2 : 0,
+            BattleScenePhase.ItemDroppedMessage => 0, // The receipt follows on its own token.
+            BattleScenePhase.RewardMessage => 1.1,
+            BattleScenePhase.GrowthMessage => state.GrowthNotice?.Kind switch
+            {
+                BattleGrowthNoticeKind.Level => 1.6,
+                BattleGrowthNoticeKind.Spell => 2,
+                _ => 1,
+            },
+            BattleScenePhase.GoldMessage => 1,
+            _ => null,
+        };
+    }
+
+    private bool AutomaticMessage(BattleSceneState state) => Compact ? CompactDuration(state).HasValue : Suppressed(state);
+
+    private readonly Label _notice = new()
+    {
+        Name = "CompactNotice", Visible = false, MouseFilter = MouseFilterEnum.Ignore,
+        Size = new(StoryTheme.ActionBarMaxWidth, 0),
+        AutoTranslateMode = AutoTranslateModeEnum.Disabled, HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Bottom, AutowrapMode = TextServer.AutowrapMode.WordSmart,
+    };
+
+    private void PresentNotice(BattleSceneState state)
+    {
+        _notice.Text = CompactDuration(state) > 0 ? state.Phase switch
+        {
+            BattleScenePhase.ActionMessage when !state.IsFlameBreath && !state.UsesAttackItem &&
+                state.EquipmentItem is null && (state.Spell?.Spell ?? state.SupportSpell?.Spell ??
+                    state.AttackSpell?.Spell ?? state.SilencedSpell) is { } spell =>
+                $"{DisplayNames.Spell(spell)} {spell.Level}",
+            BattleScenePhase.RewardMessage when _actorCard.ShowsExperienceFor(state.RewardActor) ||
+                _targetCard.ShowsExperienceFor(state.RewardActor) => "",
+            BattleScenePhase.RewardMessage => $"{ActorName(state.RewardActor!.Value)}   EXP +{state.RewardAmount}",
+            _ => Message(state),
+        } : "";
+        _notice.Visible = _notice.Text.Length > 0;
+        _notice.Modulate = state.Phase is BattleScenePhase.RewardMessage or BattleScenePhase.GrowthMessage
+            or BattleScenePhase.GoldMessage ? StoryTheme.Selected : Colors.White;
+    }
 
     private static bool IsTimedActionNotice(BattleSceneState state) => state.Phase is
         BattleScenePhase.SleepMessage or BattleScenePhase.SilenceMessage or
@@ -62,7 +120,8 @@ internal sealed partial class BattleSceneView
             _feedback.Begin(cell, state.Amount, state.ReactionKind == "Recovery", Occupied(cell.Y - 1), Occupied(cell.Y + 1));
         }
         PresentMessage(state);
-        _message.VisibleCharacters = _settings.TextMode == "instant" || !state.RequiresAcknowledgement || AutomaticResult(state) ? -1 : 0;
+        _message.VisibleCharacters = _settings.TextMode == "instant" || !state.RequiresAcknowledgement ||
+            state.Phase == BattleScenePhase.ItemReceivedMessage ? -1 : 0;
         PlayResultSound(state);
     }
 
@@ -72,13 +131,15 @@ internal sealed partial class BattleSceneView
         // numeric result. Cast and other readers still own their timed input.
         if (state.Healing is { LogicalComplete: false, AtTimedInput: false })
             return new AdvanceSimulation(state.Token);
-        if (AutomaticMessage(state))
+        var duration = CompactDuration(state);
+        if (_elapsed < duration) return null;
+        if (state.RequiresAcknowledgement && duration.HasValue)
         {
             _completed = true;
             return new Acknowledge(state.Token);
         }
         if (_feedback.Cell is not null && _elapsed < BattleMapFeedback.Duration) return null;
-        if (state.RequiresAcknowledgement || IsTimedActionNotice(state) && _elapsed < 0.5)
+        if (state.RequiresAcknowledgement)
             return null;
 
         // This phase has no close-up to await. Its token and cue still belong
@@ -116,6 +177,11 @@ internal sealed partial class BattleSceneView
             ArrangeStatus(state);
             return;
         }
+        // A counter or MP transfer can end on the opponent's own card.
+        // Restore the credited participant only once the reward is published.
+        if (Compact && state.Phase is BattleScenePhase.Reward or BattleScenePhase.RewardMessage or
+            BattleScenePhase.GrowthMessage && state.RewardActor is { } recipient && recipient != actor.Actor)
+            target = battle.GetActor(recipient);
         if (Compact && actor.Actor == target?.Actor) target = null;
         if (!Compact && (state.Spell is not null || state.Item is not null || state.FriendlySupport ||
             target?.Faction == actor.Faction))
@@ -133,6 +199,12 @@ internal sealed partial class BattleSceneView
         var ui = PresentationCanvas.UiRect(this);
         var area = PresentationCanvas.MenuArea(ui);
         var reservation = PresentationCanvas.MenuReservation(ui);
+        if (_notice.Visible)
+        {
+            var footer = PresentationCanvas.ActionBarReservation(ui);
+            _notice.Size = new(footer.Size.X, 0);
+            _notice.Position = new(footer.Position.X, footer.Position.Y - _notice.Size.Y - StoryTheme.GameplayInset);
+        }
         Vector2 ClearMenu(Vector2 position, Vector2 size) =>
             new(position.X, PresentationCanvas.ClearMenuTop(new(position, size), reservation));
 

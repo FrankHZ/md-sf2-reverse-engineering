@@ -23,6 +23,7 @@ internal sealed partial class BattleStatusCard : PanelContainer
     private ActorRef? _actor;
     private int? _level;
     internal ActorRef? Actor => _actor;
+    internal bool ShowsExperienceFor(ActorRef? actor) => Visible && _actor == actor && _exp.Visible;
 
     public override void _Ready()
     {

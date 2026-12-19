@@ -17,7 +17,7 @@ public partial class DesignPreview
         Tab.Dialogue => Authored("localization-pilot"),
         Tab.Church => new SampleSource("localization-pilot", StartAtChurch),
         Tab.Inspect => InspectionSource(),
-        Tab.Battle when sample == Sample.MapFeedback => new SampleSource("attack-spells", StartAtMapFeedback),
+        Tab.Battle when sample == Sample.MapFeedback => new SampleSource("attack-spells", StartAtMapFeedbackWithLoot),
         Tab.Battle when sample == Sample.Gauges => new SampleSource("attack-spells", StartAtGauges),
         Tab.Battle => Authored("practice-yard"),
         Tab.Members when sample == Sample.Preparation => new SampleSource("localization-pilot", StartAtPreparation),
@@ -75,6 +75,22 @@ public partial class DesignPreview
         document["items"] = ContentDocument("localization-pilot")["battle"]!["items"]!.DeepClone();
         var guard = document["actors"]!.AsArray().Single(row => (string?)row!["id"] == "guard")!;
         guard["items"]!.AsArray().Add(0);
+    }
+
+    private static void StartAtMapFeedbackWithLoot(JsonNode document)
+    {
+        StartAtMapFeedback(document);
+        // Center drops the guaranteed rare sword on the second round's BLAZE.
+        var center = document["actors"]!.AsArray().Single(row => (string?)row!["id"] == "center")!;
+        center["items"]!.AsArray().Add(61);
+        document["dropItems"] = new JsonArray(new JsonObject { ["id"] = 61, ["name"] = "Achilles Sword", ["rare"] = true });
+        document["start"]!["itemCustody"] = new JsonObject { ["onceFlags"] = new JsonArray(), ["deals"] = new JsonArray() };
+        document["encounters"]![0]!["itemDrops"] = new JsonObject
+        {
+            ["battle"] = 18,
+            ["enemySlots"] = new JsonArray(new JsonObject { ["actor"] = "center", ["slot"] = 128 }),
+            ["rows"] = new JsonArray(new JsonObject { ["battle"] = 18, ["enemySlot"] = 128, ["item"] = 61, ["onceFlag"] = 25 }),
+        };
     }
 
     private static void StartAtGauges(JsonNode document)
