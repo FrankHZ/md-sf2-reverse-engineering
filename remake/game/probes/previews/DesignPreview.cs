@@ -10,7 +10,7 @@ namespace Sf2.Remake.GodotAdapter.Previews;
 public partial class DesignPreview : Control
 {
     private enum Tab { Witch, Dialogue, Church, Battle, Members, Shop, Field, Inspect, Results, System }
-    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Smith, SmithReady, Settings, MapFeedback, Gauges }
+    private enum Sample { Default, DialogueChoice, Preparation, Caravan, Smith, SmithReady, Settings, BattleWindow, BattleFull, MapFeedback, Gauges }
     private enum Outcome { Victory, Defeat, Retreat }
 
     private readonly record struct SceneSpec(
@@ -35,7 +35,9 @@ public partial class DesignPreview : Control
         new("dialogue-choice", Tab.Dialogue, Sample.DialogueChoice, Outcome.Victory, "--dialogue-choice", null, "对白：是／否选择", "Dialogue: Yes / No"),
         new("church", Tab.Church, Sample.Default, Outcome.Victory, "--church", "F3", "教堂服务", "Church Service"),
         new("battle", Tab.Battle, Sample.Default, Outcome.Victory, "--battle", "F4", "战场操作", "Battle"),
-        new("map-feedback", Tab.Battle, Sample.MapFeedback, Outcome.Victory, "--map-feedback", null, "战场：伤害与回复", "Battle: Damage & Recovery"),
+        new("battle-window", Tab.Battle, Sample.BattleWindow, Outcome.Victory, "--battle-window", null, "战场：地图开窗", "Battle: Window"),
+        new("battle-full", Tab.Battle, Sample.BattleFull, Outcome.Victory, "--battle-full", null, "战场：全屏特写", "Battle: Full screen"),
+        new("map-feedback", Tab.Battle, Sample.MapFeedback, Outcome.Victory, "--map-feedback", null, "战场：关闭特写 · 伤害与回复", "Battle: Off · Damage & Recovery"),
         new("gauges", Tab.Battle, Sample.Gauges, Outcome.Victory, "--gauges", null, "战场：生命与经验", "Battle: HP & EXP"),
         new("members", Tab.Members, Sample.Default, Outcome.Victory, "--members", "F5", "队员状态", "Members"),
         new("prepare", Tab.Members, Sample.Preparation, Outcome.Victory, "--prepare", null, "队员整备（装备／交付／道具／魔法）", "Prepare (Equip / Give / Item / Magic)"),
@@ -91,7 +93,7 @@ public partial class DesignPreview : Control
     private int _switchGeneration;
     private Tab _tab;
     private Sample _sample;
-    private bool? _animationsBeforeFeedback;
+    private bool? _animationsBeforeSample;
     private Outcome _outcome;
     private int _sceneIndex;
     private bool _menuOpen;
@@ -302,6 +304,7 @@ public partial class DesignPreview : Control
             graphicsMode = _settings.GraphicsMode,
             frameMode = StoryTheme.ActiveGraphicsMode,
             reducedFlash = _settings.ReducedFlash,
+            battleAnimations = _settings.BattleAnimations,
             caravanMode = _caravanMode,
             targetClient = new { width = _targetClient.X, height = _targetClient.Y },
             hostClient = new { width = window.Size.X, height = window.Size.Y },
@@ -390,7 +393,8 @@ public partial class DesignPreview : Control
     {
         if (_sceneSelect is null) return;
         _suppressSceneEvent = true;
-        _sceneSelect.AllowReselect = _sample is Sample.Smith or Sample.SmithReady;
+        bool comparison = _sample is Sample.BattleWindow or Sample.BattleFull or Sample.MapFeedback;
+        _sceneSelect.AllowReselect = comparison || _sample is Sample.Smith or Sample.SmithReady;
         _sceneSelect.Clear();
         for (int i = 0; i < Scenes.Length; i++)
         {
@@ -407,6 +411,10 @@ public partial class DesignPreview : Control
         _sceneSelect.TooltipText = T(
             $"场景切换（当前素材：{(_assetMode == "campaign" ? "正式战役素材" : "占位/authored")}）{preloadStatus}。可用下拉菜单、‹/› 或 F1–F11 快速切换。",
             $"Scene switcher (active assets: {_assetMode}){preloadStatus}. Use dropdown, ‹/›, or F1–F11.");
+        if (comparison)
+            _sceneSelect.TooltipText += T(
+                "\n对照 BLAZE 2：重载后依次按 Enter、H、↓、Enter、Enter。用 ‹/› 切换并重开。",
+                "\nCompare BLAZE 2 after Reset with Enter, H, ↓, Enter, Enter. Use ‹/› to restart in another mode.");
         _suppressSceneEvent = false;
     }
 
@@ -483,6 +491,13 @@ public partial class DesignPreview : Control
         parent.AddChild(node);
         return node;
     }
+
+    private static bool? SampleAnimations(Sample sample) => sample switch
+    {
+        Sample.BattleWindow or Sample.BattleFull => true,
+        Sample.MapFeedback or Sample.Gauges => false,
+        _ => null,
+    };
 
     private static bool SharedFieldTab(Tab tab, Sample sample) =>
         sample == Sample.Default && tab is Tab.Members or Tab.Shop or Tab.Field;
@@ -587,15 +602,15 @@ public partial class DesignPreview : Control
                 _game.RemoveChild(_host);
                 _host.QueueFree();
             }
-            if (_animationsBeforeFeedback is { } previous)
+            if (_animationsBeforeSample is { } previous)
             {
                 _settings.BattleAnimations = previous;
-                _animationsBeforeFeedback = null;
+                _animationsBeforeSample = null;
             }
-            if (nextSample is Sample.MapFeedback or Sample.Gauges)
+            if (SampleAnimations(nextSample) is { } animations)
             {
-                _animationsBeforeFeedback = _settings.BattleAnimations;
-                _settings.BattleAnimations = false;
+                _animationsBeforeSample = _settings.BattleAnimations;
+                _settings.BattleAnimations = animations;
             }
             _assetMode = resolved.AssetMode;
             _caravanMode = resolved.CaravanMode;
@@ -606,6 +621,7 @@ public partial class DesignPreview : Control
                 () => Callable.From(() => SelectScene(0)).CallDeferred());
             _host = host;
             _game.AddChild(host);
+            if (nextSample == Sample.BattleWindow) host.EnableBattleWindowPreview();
             if (_inputParadigm is { } paradigm) host.SetPreviewInputParadigm(paradigm);
             if (nextSample == Sample.Caravan && resolved.Source is null)
                 host.LoadCaravanPreview(resolved.LegacySeed, resolved.CaravanError);
@@ -668,7 +684,7 @@ public partial class DesignPreview : Control
         }
 
         bool explicitAuthoredPackage = OS.GetCmdlineUserArgs().Contains("--authored-package");
-        if (UseCampaignAssets && !explicitAuthoredPackage && tab is not Tab.Results && sample is not (Sample.MapFeedback or Sample.Gauges))
+        if (UseCampaignAssets && !explicitAuthoredPackage && tab is not Tab.Results && SampleAnimations(sample) is null)
         {
             ScenarioReadResult? cached = null;
             bool ok = tab switch

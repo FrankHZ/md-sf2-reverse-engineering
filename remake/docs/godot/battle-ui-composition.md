@@ -116,6 +116,28 @@ recovery and multi-target presentation. Specific natural enemy actions and physi
 and human review remain **Unknown**. [Playback methods](../verification/battle-ui.md#action-playback-observations)
 · [Playback records](../evidence/development-verification-records.md#production-playback-and-result-observations).
 
+### Battle close-up comparison
+
+**Design Preview only (#3017).** Compare [Window, Full screen and Off](../../game/probes/previews/README.md#battle-close-up-comparison)
+from the same authored start. Switching restarts the sample so each mode gets the same
+participants, positions and seeds. Keep the existing On → full screen and Off → map
+preference in ordinary play. Any change of default or migration needs human review.
+
+**Recommended first layout.** Center the 672×337 frame 32 logical pixels from the top.
+It leaves 32 pixels to either 560-wide card column at 1920×1080 and keeps the combatants
+below the effect. The 640×305 interior shows the complete 256×122 public spell diagram
+at 2.5× logical scale, about half its full-screen width at 1080p. The frame covers 10.9%
+of that canvas and overlaps 19.1% of this small board before cards and reader. A fixed
+location keeps the diagram still as recipients change. It can cover upper cells.
+
+**Layers and return.** The existing clipped scene contains the backdrop, flashes and
+effect with a mouse-transparent theme frame. Keep the board at normal brightness and
+let the same battle UI place cards, reader and input hints at their usual reading sizes.
+The visible board has no decision during playback. The same player, audio calls and
+wait tokens retire the close-up, deliver field events and restore the live turn.
+Off uses [map feedback](#map-feedback-with-animations-off-2510).
+[Bounded check and limits](../verification/battle-ui.md#battle-close-up-comparison).
+
 ### Battle animations setting (#2439)
 
 **Callers / entry.** The [host preference](host-ui.md#battle-animations) is selected when a

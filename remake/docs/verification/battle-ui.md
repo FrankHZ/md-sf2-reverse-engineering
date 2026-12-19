@@ -269,6 +269,29 @@ The [earlier E1-based map visibility script](https://github.com/FrankHZ/md-sf2-r
 and private HEAL comparison belong to the
 [versioned playback records](../evidence/development-verification-records.md#production-playback-and-result-observations).
 
+### Battle close-up comparison
+
+In [Design Preview](../../game/probes/previews/README.md#battle-close-up-comparison)
+cast BLAZE 2 immediately in each mode. Read `ReadSceneObservationJson` at the action
+wait and reactions. Expect board and canvas together in Window, canvas only in Full
+screen and board only in Off. Compare `ReadObservationJson` at Guard's `Movement`
+stage, then press Enter to reach `ActionChoice`. Check that the frame, cards and reader
+retire. Reset during a cast, switch modes and leave with F4 to check preference recovery.
+
+**Confirmed** with reduced motion on the paired route. Wing took 10 and reached zero,
+Center took 9 and retained 2 HP. Mage had 14 MP, 49 EXP and one kill. Gold reached 107.
+Both seeds, inventories, vitals and next input matched. At the Window cast wait, a board
+click left the token unchanged. F10 cover, resize and resume preserved the wait.
+The [frame](../godot/battle-ui-composition.md#battle-close-up-comparison) cleared both
+cards and the 36-pixel body reader in Chinese at 1920×1080 and English at 3560×2089
+and 1600×900 fit. The numbered participants and paired spell markers remained readable.
+
+For the lower-right edge, restart Window and move **↓ ↓ → → →** to (6,4).
+Press **Enter, H, Enter, Enter** for BLAZE 1. Reserve retained 24 HP and Guard took
+control. At 1080p the reader covered Reserve's facing arrow while open. Its number
+and card remained visible. **Unknown** for counters in this layout, campaign art,
+flash intensity and human preference.
+
 ### Battle animation settings
 
 Use the [Debug launcher](debug-port.md#development-default) with `--scenario` and a format-1

@@ -292,6 +292,8 @@ public sealed partial class GameRoot
 
     internal bool PreviewSystemVisible => _systemMenu is { Visible: true };
 
+    internal void EnableBattleWindowPreview() => _battle?.EnableWindowPreview();
+
     internal bool TryReturnFromSettingsToSystemMenu()
     {
         if (_settings is null) return false;

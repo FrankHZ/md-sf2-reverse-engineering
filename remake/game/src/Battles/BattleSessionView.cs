@@ -176,6 +176,8 @@ public sealed partial class BattleSessionView : Control
         if (_feedback?.IsVisibleInTree() == true) _feedback.Arrange(uiSize);
     }
 
+    internal void EnableWindowPreview() => _scene.EnableWindowPreview();
+
     internal void Begin(IScenarioSource source)
     {
         if (_started) throw new InvalidOperationException("A view starts one session only.");
@@ -526,7 +528,7 @@ public sealed partial class BattleSessionView : Control
             _retreat.Present();
             _appearance.Present();
         }
-        _map.Visible = _scene.KeepsBoardVisible;
+        _map.Visible = _scene.WindowedPreview || _scene.KeepsBoardVisible;
         if (_scene.Error is { } error) FailStartup(new(SessionFailureKind.AdapterError, error, "battleScene", "Battle scene playback is unavailable."));
     }
 

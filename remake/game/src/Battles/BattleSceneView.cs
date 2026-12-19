@@ -360,22 +360,6 @@ internal sealed partial class BattleSceneView : Control
         _effectBindings.Clear();
     }
 
-    private void ArrangeCanvas()
-    {
-        var rawViewport = GetViewportRect();
-        var viewport = rawViewport.Size;
-        float scale = MathF.Min(viewport.X / 256, viewport.Y / 224);
-        _canvas.Scale = new(scale, scale); _canvas.Position = (viewport - new Vector2(256, 224) * scale) / 2;
-        // Place captions in the logical UI canvas, aligned with the top of the diagram's artwork band.
-        float uiScale = PresentationCanvas.UiScale(rawViewport);
-        var position = (_canvas.Position + new Vector2(0, 44 * scale + 8)) / uiScale;
-        foreach (var caption in new[] { _aura.Caption, _laser.Caption })
-        {
-            caption.Position = position;
-            caption.Size = new(256 * scale / uiScale, 0);
-        }
-    }
-
     internal SessionCommand? Read(double delta)
     {
         if (_state is not { RequiresAcknowledgement: true } state || Error is not null || _completed ||
@@ -923,7 +907,7 @@ internal sealed partial class BattleSceneView : Control
             step = field.FieldStep, facing = field.FieldFacing, delay = field.FieldDelay } : null,
         elapsed = _elapsed, completed = _completed, animationIndex = _animationIndex, frameIndex = _frameIndex, reactionState = _logicalReaction,
         displayedAlly = _state?.DisplayedAlly?.Value, displayedEnemy = _state?.DisplayedEnemy?.Value,
-        canvas = BattleMapViewport.Rectangle(new Rect2(_canvas.Position, _canvas.Scale * new Vector2(256, 224))),
+        canvas = BattleMapViewport.Rectangle(new Rect2(Position + _canvas.Position, _canvas.Scale * new Vector2(256, 224))),
         allyVisible = _ally.Visible, enemyVisible = _enemy.Visible, backgroundVisible = _background.Visible, groundVisible = _ground.Visible,
         actionKind = _state?.ActionKind, reactionKind = _state?.ReactionKind, supportSpell = _state?.SupportSpell, silencedSpell = _state?.SilencedSpell,
         reactionAmount = _state?.Amount, mapFeedback = _feedback.Observe(),

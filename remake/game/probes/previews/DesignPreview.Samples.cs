@@ -17,7 +17,7 @@ public partial class DesignPreview
         Tab.Dialogue => Authored("localization-pilot"),
         Tab.Church => new SampleSource("localization-pilot", StartAtChurch),
         Tab.Inspect => InspectionSource(),
-        Tab.Battle when sample == Sample.MapFeedback => new SampleSource("attack-spells", StartAtMapFeedbackWithLoot),
+        Tab.Battle when sample is Sample.BattleWindow or Sample.BattleFull or Sample.MapFeedback => new SampleSource("attack-spells", StartAtMapFeedbackWithLoot),
         Tab.Battle when sample == Sample.Gauges => new SampleSource("attack-spells", StartAtGauges),
         Tab.Battle => Authored("practice-yard"),
         Tab.Members when sample == Sample.Preparation => new SampleSource("localization-pilot", StartAtPreparation),
