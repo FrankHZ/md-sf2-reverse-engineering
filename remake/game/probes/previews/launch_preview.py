@@ -25,6 +25,8 @@ TAB_FLAGS = {
     "shop": "--shop",
     "field": "--field",
     "caravan": "--caravan",
+    "smith": "--smith",
+    "smith-ready": "--smith-ready",
     "inspect": "--inspect",
     "results": "--results",
     "defeat": "--defeat",
