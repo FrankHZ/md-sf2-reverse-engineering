@@ -79,7 +79,7 @@ clear and the first action menu were observed. Bowie advanced to (13,29) and
 chose Stay. Horseman hit him for 8 HP before Higins opened the next menu.
 
 **Unknown** for this native case are the F542-held repeat, audible output, uninterrupted
-travel from Battle41, natural Galam victory and save inheritance. Formal selection ends at Battle31 and `MounEntrySkip` retains its own scope.
+travel from Battle41, natural Galam victory and save inheritance. `MounEntrySkip` retains its own scope.
 [Campaign boundary](remaining-campaign-risk-baseline.md)
 
 ### Reproduce the paired world
