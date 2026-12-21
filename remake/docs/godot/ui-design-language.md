@@ -410,8 +410,7 @@ mounts the original ROM `24×24` `caravanMenu`, `depotMenu`, and `itemMenu` icon
 and Adventure Depot) alongside real member portraits. The same shared family layout feeds
 [#2410](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2410) four-spell details.
 The latter's required four-spell capacity does not wait for the separate casting-menu decision.
-Map feedback [#2510](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2510) may proceed
-independently when its battle view/document owners and native execution slot are free.
+Map feedback [#2510](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2510) is paused.
 Unified HP/MP growth/overlay gauges and inline EXP beside Level ([#2369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2369)) live in [`BattleStatusCard`](../../game/src/UI/BattleStatusCard.cs) and [`BattleExperienceGauge`](../../game/src/UI/BattleExperienceGauge.cs).
 Main-gate settles exact ownership before dispatch; one shared path has one writer.
 

@@ -13,7 +13,7 @@ public partial class DesignPreview : Control
     internal enum Sample
     {
         Default, DialogueChoice, MandatoryItem, Preparation, Caravan, Smith, SmithReady, Settings,
-        BattleWindow, BattleFull, MapFeedback, Gauges, FairyTrial, MagicFlat, MagicGrouped,
+        BattleFull, Gauges, FairyTrial, MagicFlat, MagicGrouped,
         Farewell, WriteFailed, Check, Bonus, NoDestination,
     }
     private enum Outcome { Victory, Defeat, Retreat }
@@ -41,9 +41,7 @@ public partial class DesignPreview : Control
         new("mandatory-item", Tab.Dialogue, Sample.MandatoryItem, Outcome.Victory, "--mandatory-item", null, "剧情必得物品：背包已满", "Story Item: Full Packs"),
         new("church", Tab.Church, Sample.Default, Outcome.Victory, "--church", "F3", "教堂服务", "Church Service"),
         new("battle", Tab.Battle, Sample.Default, Outcome.Victory, "--battle", "F4", "战场操作", "Battle"),
-        new("battle-window", Tab.Battle, Sample.BattleWindow, Outcome.Victory, "--battle-window", null, "战场：地图开窗", "Battle: Window"),
         new("battle-full", Tab.Battle, Sample.BattleFull, Outcome.Victory, "--battle-full", null, "战场：全屏特写", "Battle: Full screen"),
-        new("map-feedback", Tab.Battle, Sample.MapFeedback, Outcome.Victory, "--map-feedback", null, "战场：关闭特写 · 伤害与回复", "Battle: Off · Damage & Recovery"),
         new("magic-flat", Tab.Battle, Sample.MagicFlat, Outcome.Victory, "--magic-flat", null, "魔法：平铺", "Magic: Flat"),
         new("magic-grouped", Tab.Battle, Sample.MagicGrouped, Outcome.Victory, "--magic-grouped", null, "魔法：先选法术", "Magic: Spell first"),
         new("gauges", Tab.Battle, Sample.Gauges, Outcome.Victory, "--gauges", null, "战场：生命与经验", "Battle: HP & EXP"),
@@ -107,7 +105,6 @@ public partial class DesignPreview : Control
     private int _switchGeneration;
     private Tab _tab;
     private Sample _sample;
-    private bool? _animationsBeforeSample;
     private Outcome _outcome;
     private int _sceneIndex;
     private bool _menuOpen;
@@ -328,7 +325,6 @@ public partial class DesignPreview : Control
             graphicsMode = _settings.GraphicsMode,
             frameMode = StoryTheme.ActiveGraphicsMode,
             reducedFlash = _settings.ReducedFlash,
-            battleAnimations = _settings.BattleAnimations,
             caravanMode = _caravanMode,
             targetClient = new { width = _targetClient.X, height = _targetClient.Y },
             hostClient = new { width = window.Size.X, height = window.Size.Y },
@@ -417,8 +413,7 @@ public partial class DesignPreview : Control
     {
         if (_sceneSelect is null) return;
         _suppressSceneEvent = true;
-        bool comparison = _sample is Sample.BattleWindow or Sample.BattleFull or Sample.MapFeedback;
-        _sceneSelect.AllowReselect = _tab == Tab.Ending || comparison ||
+        _sceneSelect.AllowReselect = _tab == Tab.Ending || _sample == Sample.BattleFull ||
             _sample is Sample.FairyTrial or Sample.MandatoryItem or Sample.MagicFlat or Sample.MagicGrouped or Sample.Smith or Sample.SmithReady;
         _sceneSelect.Clear();
         for (int i = 0; i < Scenes.Length; i++)
@@ -448,10 +443,10 @@ public partial class DesignPreview : Control
             _sceneSelect.TooltipText += T(
                 "\n按 Enter、F、Enter 攻击。按 Enter 读完成绩。邀请时按 Enter 再挑战，Esc 回码头。重载清空纪录。",
                 "\nAttack with Enter, F, Enter. Dismiss the result with Enter. At the prompt, Enter retries and Esc returns to the quay. Reset clears the record.");
-        if (comparison)
+        if (_sample == Sample.BattleFull)
             _sceneSelect.TooltipText += T(
-                "\n对照 BLAZE 2：重载后依次按 Enter、H、↓、Enter、Enter。用 ‹/› 切换并重开。",
-                "\nCompare BLAZE 2 after Reset with Enter, H, ↓, Enter, Enter. Use ‹/› to restart in another mode.");
+                "\n重载后依次按 Enter、H、↓、Enter、Enter 施放 BLAZE 2。",
+                "\nAfter Reset, press Enter, H, ↓, Enter, Enter to cast BLAZE 2.");
         _suppressSceneEvent = false;
     }
 
@@ -529,13 +524,6 @@ public partial class DesignPreview : Control
         parent.AddChild(node);
         return node;
     }
-
-    private static bool? SampleAnimations(Sample sample) => sample switch
-    {
-        Sample.BattleWindow or Sample.BattleFull => true,
-        Sample.MapFeedback or Sample.Gauges or Sample.FairyTrial or Sample.MagicFlat or Sample.MagicGrouped => false,
-        _ => null,
-    };
 
     private static bool SharedFieldTab(Tab tab, Sample sample) =>
         sample == Sample.Default && tab is Tab.Members or Tab.Shop or Tab.Field;
@@ -640,16 +628,6 @@ public partial class DesignPreview : Control
                 _game.RemoveChild(_host);
                 _host.QueueFree();
             }
-            if (_animationsBeforeSample is { } previous)
-            {
-                _settings.BattleAnimations = previous;
-                _animationsBeforeSample = null;
-            }
-            if (SampleAnimations(nextSample) is { } animations)
-            {
-                _animationsBeforeSample = _settings.BattleAnimations;
-                _settings.BattleAnimations = animations;
-            }
             _assetMode = resolved.AssetMode;
             _caravanMode = resolved.CaravanMode;
 
@@ -664,7 +642,6 @@ public partial class DesignPreview : Control
             _game.AddChild(host);
             if (tab == Tab.Ending) host.StartEndingPreview(nextSample);
             if (nextSample == Sample.MagicGrouped) host.EnableGroupedMagicPreview();
-            if (nextSample == Sample.BattleWindow) host.EnableBattleWindowPreview();
             if (_inputParadigm is { } paradigm) host.SetPreviewInputParadigm(paradigm);
             if (nextSample == Sample.Caravan && resolved.Source is null)
                 host.LoadCaravanPreview(resolved.LegacySeed, resolved.CaravanError);
@@ -728,7 +705,7 @@ public partial class DesignPreview : Control
 
         bool explicitAuthoredPackage = OS.GetCmdlineUserArgs().Contains("--authored-package");
         if (UseCampaignAssets && !explicitAuthoredPackage && tab != Tab.Results &&
-            sample != Sample.MandatoryItem && SampleAnimations(sample) is null)
+            sample != Sample.MandatoryItem && (tab != Tab.Battle || sample == Sample.Default))
         {
             ScenarioReadResult? cached = null;
             bool ok = tab switch

@@ -10,20 +10,15 @@ namespace Sf2.Remake.GodotAdapter.Battles;
 
 internal sealed partial class BattleSceneView
 {
-    private bool _compactAction;
-    private bool Compact => _compactAction && _state is { IsFieldDeath: false, IsAfterTurnNotice: false };
+    // Map feedback (#2510) is paused. All actions use the full-screen presenter.
+    private static bool Compact => false;
     internal bool KeepsBoardVisible => Compact || _state is not { IsFieldDeath: false, IsAfterTurnNotice: false };
 
     private readonly BattleMapFeedback _feedback = new() { Name = "MapFeedback" };
 
-    // Keep compact playback on the participant instead of drifting back to map center
-    // between reactions. The setting is sampled at the start of the action only.
-    private bool UseCompact(BattleSceneState state) =>
-        _state is null || state.Phase == BattleScenePhase.Initialize ? !_settings.BattleAnimations : _compactAction;
-
     internal MapPosition? CompactFocus(BattleSceneState? state)
     {
-        if (state is not { IsFieldDeath: false, IsAfterTurnNotice: false, Target: { } target } || !UseCompact(state))
+        if (state is not { IsFieldDeath: false, IsAfterTurnNotice: false, Target: { } target } || !Compact)
             return null;
         return _feedback.Cell ?? _session.Current.Battle.GetActor(target).Position;
     }

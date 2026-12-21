@@ -51,12 +51,10 @@ the subpage paths, visual checks and connected-game fallbacks.
 | Story Item: Full Packs / 剧情必得物品：背包已满 | [Make room for a story item](#story-item-with-full-packs) in the public `MandatoryItemReceiptView` sample. |
 | F3 Church | With registered campaign media, opens Map26 HQ facing the priest and auto-enters `ChurchServiceView` (with real icons and sprites). With `--authored-only`, enters `practice-church`. |
 | F4 Battle | With registered campaign media, enters real Granseal Tower Battle01 (`map-57`) and auto-skips the opening pan straight to Turn 1 Movement. With `--authored-only`, opens Practice Yard. |
-| Battle: Window / 战场：地图开窗 | [Compare a spell](#battle-close-up-comparison) in a framed window above the live map. |
-| Battle: Full screen / 战场：全屏特写 | Same start with the existing full-screen close-up. |
-| Battle: Off · Damage & Recovery / 战场：关闭特写 · 伤害与回复 | Public [map feedback sample](#battle-damage-and-recovery). Battle animations start Off for this sample. Reset restarts the encounter and leaving it restores the previous preview preference. |
+| Battle: Full screen / 战场：全屏特写 | [Cast BLAZE 2](#full-screen-battle) in a public encounter. |
 | Magic: Flat / 魔法：平铺 | [Compare casting](#magic-comparison) with one row per learned level. |
 | Magic: Spell first / 魔法：先选法术 | Same public battle and production menu with a separate level choice for multi-level spells. |
-| Battle: HP & EXP / 战场：生命与经验 | [Layered health and growth](#battle-hp-and-exp) in an authored battle with compact playback. |
+| Battle: HP & EXP / 战场：生命与经验 | [Layered health and growth](#battle-hp-and-exp) in an authored battle with full-screen playback. |
 | Fairy Woods: Time Trial / 妖精森林：计时试炼 | [Time a short battle and retry](#fairy-woods-time-trial) with the public Battle44 sample. |
 | F5 Members / Prepare | With registered campaign media, opens Granseal Map3 (`Bowie`, `Sarah`, `Chester`) with real portraits and item/spell icons; **Members** opens `PartyStatusView` and **Prepare** auto-opens `FieldActionView` (`Esc` returns to Member). With `--authored-only`, uses `shop-supplies` / `localization-pilot`. |
 | F6 Shop | With registered campaign media, opens Granseal Map3 Item Shop (`(8, 20)` facing the counter) and auto-enters `ShopServiceView` (Sell / Buy / Repair / Deals with real icons). With `--authored-only`, uses `shop-supplies`. |
@@ -119,8 +117,8 @@ $project = (Resolve-Path -LiteralPath 'remake/game').Path
 & $env:GODOT_BIN --path $project --resolution 1600x900 res://probes/previews/DesignPreview.tscn -- --shop --canvas 3560x2089 --lang zh-CN
 ```
 
-Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --mandatory-item`, `-- --church`, `-- --battle`, `-- --battle-window`, `-- --battle-full`,
-`-- --map-feedback`, `-- --magic-flat`, `-- --magic-grouped`, `-- --gauges`, `-- --fairy-trial`,
+Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --mandatory-item`, `-- --church`, `-- --battle`, `-- --battle-full`,
+`-- --magic-flat`, `-- --magic-grouped`, `-- --gauges`, `-- --fairy-trial`,
 `-- --members`, `-- --prepare`, `-- --shop`, `-- --field`, `-- --caravan`, `-- --smith`,
 `-- --smith-ready`, `-- --inspect`, `-- --results`,
 `-- --defeat`, `-- --retreat`, `-- --ending-witch`, `-- --completion-failed`, `-- --completion-check`,
@@ -179,46 +177,16 @@ uv run --locked python remake/game/probes/previews/launch_preview.py --authored-
    Spell first. Advance prompts until Guard moves, then **Enter, H** to inspect both
    unavailable groups. [Expected results](../../../docs/verification/battle-ui.md#magic-comparison).
 
-### Battle close-up comparison
+### Full-screen battle
 
 ```powershell
-uv run --locked python remake/game/probes/previews/launch_preview.py --authored-only --tab battle-window --lang zh-CN
+uv run --locked python remake/game/probes/previews/launch_preview.py --authored-only --tab battle-full --lang zh-CN
 ```
 
-1. From Mage's first turn tap **Enter, H, ↓, Enter, Enter** for BLAZE 2. Use the spell
-   because this public sample has a diagram for magic and no character art for Attack.
-   Watch Wing and Center in turn. Press Enter when prompted until Guard can move.
-2. Click **›** for **Full screen** (`battle-full`), then **›** again for **Off · Damage &
-   Recovery** (`map-feedback`). Repeat the same keys in each. Every switch starts fresh.
-3. **Reset** restarts the current comparison. **F10** covers or resumes playback.
-   **F4** leaves the comparison and restores the previous preview animation preference.
-
-The [three-mode check](../../../docs/verification/battle-ui.md#battle-close-up-comparison)
-also covers a target on the map edge. This route casts immediately, before the Attack
-and Leaf used in the longer route below, so damage and rewards differ.
-
-### Battle damage and recovery
-
-Choose **Battle: Off · Damage & Recovery** in the dropdown, or launch it from the repository root
-with the environment above.
-
-```powershell
-uv run --locked python remake/game/probes/previews/launch_preview.py --authored-only --tab map-feedback --lang zh-CN
-```
-
-The [controlled encounter](../../../docs/verification/battle-ui.md#battle-animation-settings)
-uses the production battle controls and numbered board. Tap each key separately.
-
-1. From Mage's Movement press **Enter, F, Enter**. Watch Center take **−5** and Mage
-   earn **EXP +8**. Wait for Guard's Movement. This sample has no growth rows.
-2. Press **Enter, I, Enter, Right, Enter** to use Practice Leaf on Mage. Look for **+10**
-   and Guard's **EXP +1**. Wait for Mage's Movement.
-3. Press **Enter, H, Down, Enter, Enter** for BLAZE 2 on Center. Wing takes **−9** and
-   Center takes **−8**. Read who receives the **Achilles Sword** and press **Enter** once.
-   Mage earns **EXP +49** and the party gains **14 gold**. The gold notice follows the
-   hit/coin preference. Guard's Movement returns automatically.
-
-**Reset** repeats the same start. **L** switches language. **F10** covers or resumes playback.
+From Mage's first turn press **Enter, H, ↓, Enter, Enter** to cast BLAZE 2.
+The public spell diagram fills the close-up. Watch Wing and Center in turn.
+Press **Enter** at each prompt until Guard can move. **Reset** restarts the encounter.
+**F10** covers or resumes playback and **F4** opens Battle.
 
 ### Battle HP and EXP
 
@@ -229,7 +197,7 @@ uv run --locked python remake/game/probes/previews/launch_preview.py --authored-
 ```
 
 Tap each key separately. **L** switches languages. **Reset** restarts this sample.
-Leaving the sample restores the previous animation preference.
+Press **Enter** to advance the action and reward messages.
 
 1. From Mage (`HP 96/125`, `MP 118/140` Layer-2 ice-teal over azure, inline `EXP 32`) press
    **Enter, F, Enter**. Center falls from `103/140` (Layer-2 gold sliver) to `98/140`.
@@ -237,7 +205,7 @@ Leaving the sample restores the previous animation preference.
    (`HP 58/75`, `MP 28/45`, `EXP 97`).
 2. From Guard press **Enter, I, Enter, Right, Enter**. Check the target changes
    from Guard to Mage, then Mage recovers from `96/125` to `106/125` (crossing back into Layer 2).
-3. Watch the inline gold EXP readout beside Level without pressing Confirm. Guard earns **+10**
+3. Watch the inline gold EXP readout beside Level before confirming the reward. Guard earns **+10**
    from `EXP 97`, highlighting **EXP 107 +10** at level 5, then level 6 and **EXP 7**. Reserve
    takes the next turn at level 40 with **EXP MAX**, Layer-2 `HP 168/190`, and zero `MP —`.
    The sample uses real growth with flat stats.
@@ -252,7 +220,7 @@ uv run --locked python remake/game/probes/previews/launch_preview.py --authored-
 
 1. Watch the round clock start at **00:00**. **F10** pauses it in the system menu.
    Press **Esc** to resume. **L** switches languages.
-2. Press **Enter, F, Enter** to attack the adjacent enemy. Let the result appear.
+2. Press **Enter, F, Enter** to attack the adjacent enemy. Press **Enter** through the battle messages until the result appears.
    The first timed win sets the record. Press **Enter** to read the invitation.
 3. Press **Enter** for Yes. The clock restarts at zero. Wait until the clock passes the
    previous best, then repeat the attack to see both times. Only a faster finish replaces
@@ -262,8 +230,7 @@ uv run --locked python remake/game/probes/previews/launch_preview.py --authored-
 
 The [preview start](DesignPreview.FairyWoods.cs) uses the initialized arena from
 `jaro-victory` with only Leader and one 1 HP enemy, plus Leader's growth data from
-`progression-outcome-victory` for repeated wins. It opens directly in battle with
-close-ups off. The [Battle44 clock, victory and Map24 dialogue](../../../docs/application/fairy-woods.md#timing-and-records)
+`progression-outcome-victory` for repeated wins. It opens directly in battle. The [Battle44 clock, victory and Map24 dialogue](../../../docs/application/fairy-woods.md#timing-and-records)
 run in one preview session. The invitation follows the result directly. No campaign
 media or player save is required. For the full forest, village and save route see
 [the campaign run](../../../docs/evidence/mid-late-showcase-e2e.md#battle44-fairy-woods).

@@ -209,7 +209,7 @@ including at cap. Other supplies can trigger an ordinary threshold after the EXP
 **Remake.** [BattleGrowthItems](../../src/Sf2.Remake.Domain/Gameplay/Sf2/BattleGrowthItems.cs)
 uses the admitted item and the existing level-up, pack removal and reward paths. Only confirmed
 actions publish the changed progress, book, inventory and construction seed. The item scene
-uses the ordinary item sequence and mandatory result messages, including in compact mode.
+uses the ordinary item sequence and mandatory result messages.
 Acknowledgement never reapplies growth. The existing Movement and settled field records
 store the resulting party. No pending item operation is serialized.
 

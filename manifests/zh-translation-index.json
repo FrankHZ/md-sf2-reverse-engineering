@@ -327,8 +327,8 @@
       "source": "docs/design/synthesis/themes/art-and-audio.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/themes/art-and-audio.md",
-      "sourceSha256": "c953fe1f2398d4cde899aaf0e752a40d99d5ddf8e3fa63714bb60a4565232873",
-      "mirrorSha256": "6642658f73fc5c60dfb4c2712eca08ab2e5ada64c54c0678302b631fb56b5aee",
+      "sourceSha256": "6eb543d3e101f3424446b6851f336141c130bf2887cfd229c96ddaa117dd95cf",
+      "mirrorSha256": "e1c6e7da33b71534729c273d616647e7eeedcdf251c099e6a53a1a964014ea01",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-20"
     },
@@ -396,8 +396,8 @@
       "source": "docs/design/synthesis/themes/ui-and-modernization.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/themes/ui-and-modernization.md",
-      "sourceSha256": "b5f61a4273a26fc461b43ddd782433a19aa6ccbe37ea85e8798d8946c48b32fb",
-      "mirrorSha256": "82520c93a9c06f926d5e23dcfd2c676267d6543a93340c98e05f233edce6cb38",
+      "sourceSha256": "d156ee49ef3e98ff230b8798a15f0b7bded4f62ce28a1712a9ade3c6ab02c25e",
+      "mirrorSha256": "d6098d870a4e8ac7948812a1d2a05e83194f78050024e81f36c4344203e223aa",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-20"
     }

@@ -14,8 +14,8 @@ The selected campaign reaches the Map0 north gate after Battle29, with a route s
 Tristan caves. [Campaign coverage](../capability-status.md#campaign-feature-trace) ·
 [Selected campaign and language pair](../application/battle29-mitula-exterior.md#formal-selected-pair)
 
-[Gameplay aids](host-ui.md#gameplay-aids) includes the implemented
-[Battle animations setting](battle-ui-composition.md#battle-animations-setting-2439).
+[Gameplay aids](host-ui.md#gameplay-aids) can soften flashes during
+[full-screen battle actions](battle-ui-composition.md#action-playback).
 The [shared visual language](ui-design-language.md) supplies the reading, layout and input rules.
 Current [dialogue skip](presentation.md#scripted-skip-and-input-handoff),
 [battlefield inspection](battle-ui-composition.md#read-only-inspection-and-the-member-view), and

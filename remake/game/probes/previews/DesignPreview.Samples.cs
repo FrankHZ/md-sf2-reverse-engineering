@@ -18,7 +18,7 @@ public partial class DesignPreview
         Tab.Dialogue => Authored("localization-pilot"),
         Tab.Church => new SampleSource("localization-pilot", StartAtChurch),
         Tab.Inspect => InspectionSource(),
-        Tab.Battle when sample is Sample.BattleWindow or Sample.BattleFull or Sample.MapFeedback => new SampleSource("attack-spells", StartAtMapFeedbackWithLoot),
+        Tab.Battle when sample == Sample.BattleFull => new SampleSource("attack-spells", StartAtSpellBattleWithLoot),
         Tab.Battle when sample is Sample.MagicFlat or Sample.MagicGrouped => new SampleSource("attack-spells", StartAtMagic),
         Tab.Battle when sample == Sample.Gauges => new SampleSource("attack-spells", StartAtGauges),
         Tab.Battle when sample == Sample.FairyTrial => new SampleSource("jaro-victory", StartAtFairyTrial),
@@ -61,7 +61,7 @@ public partial class DesignPreview
         }
     }
 
-    private static void StartAtMapFeedback(JsonNode document)
+    private static void StartAtSpellBattle(JsonNode document)
     {
         // The paired battle UI route starts with adjacent Attack, Leaf and BLAZE 2 targets.
         var placements = document["encounters"]![0]!["placements"]!.AsArray()
@@ -80,9 +80,9 @@ public partial class DesignPreview
         guard["items"]!.AsArray().Add(0);
     }
 
-    private static void StartAtMapFeedbackWithLoot(JsonNode document)
+    private static void StartAtSpellBattleWithLoot(JsonNode document)
     {
-        StartAtMapFeedback(document);
+        StartAtSpellBattle(document);
         // Center drops the guaranteed rare sword on the second round's BLAZE.
         var center = document["actors"]!.AsArray().Single(row => (string?)row!["id"] == "center")!;
         center["items"]!.AsArray().Add(61);
@@ -98,7 +98,7 @@ public partial class DesignPreview
 
     private static void StartAtMagic(JsonNode document)
     {
-        StartAtMapFeedback(document);
+        StartAtSpellBattle(document);
         var actors = document["actors"]!.AsArray().ToDictionary(row => (string)row!["id"]!, row => row!);
         var mage = actors["mage"]["spells"]!.AsArray();
         document["start"]!["actors"]!.AsArray().Single(row => (string?)row!["actor"] == "mage")!["mp"] = 6;
@@ -128,7 +128,7 @@ public partial class DesignPreview
 
     private static void StartAtGauges(JsonNode document)
     {
-        StartAtMapFeedback(document);
+        StartAtSpellBattle(document);
         var actors = document["actors"]!.AsArray().ToDictionary(row => (string)row!["id"]!, row => row!);
         var start = document["start"]!["actors"]!.AsArray().ToDictionary(row => (string)row!["actor"]!, row => row!);
         actors["center"]["maxHp"] = 140;

@@ -16,7 +16,6 @@ internal sealed class InputSettings
     public string ConfirmCancel { get; set; } = "standard";
     public bool RunInBackground { get; set; }
     public bool ReducedFlash { get; set; }
-    public bool BattleAnimations { get; set; } = true;
     public string Language
     {
         get => _language;
@@ -35,9 +34,12 @@ internal sealed class InputSettings
     public bool SuppressBattleHitCoinMessages { get; set; }
     public Dictionary<string, ActionBinding> Bindings { get; set; } = [];
 
-    // Format 1 can still contain this boolean. The setter validates its type on read.
+    // Format 1 can still contain these booleans. Set-only properties enforce their types on read.
     [JsonInclude, JsonPropertyName("largeText")]
     private bool RetiredLargeText { set { } }
+
+    [JsonInclude, JsonPropertyName("battleAnimations")]
+    private bool RetiredBattleAnimations { set { } }
 
     internal static InputSettings Load(string? path)
     {
@@ -86,7 +88,6 @@ internal sealed class InputSettings
             FormatVersion = FormatVersion, ConfirmCancel = ConfirmCancel, ReducedFlash = ReducedFlash,
             Language = Language, GraphicsMode = GraphicsMode, TextMode = TextMode, CharactersPerSecond = CharactersPerSecond,
             ModernGuidance = ModernGuidance, AccelerationMultiplier = AccelerationMultiplier,
-            BattleAnimations = BattleAnimations,
             RunInBackground = RunInBackground,
             MusicVolume = MusicVolume, SystemEffectsVolume = SystemEffectsVolume, BattleEffectsVolume = BattleEffectsVolume,
             ShowDebugDiagnostics = ShowDebugDiagnostics, DebugAutoVictory = DebugAutoVictory,
@@ -100,7 +101,6 @@ internal sealed class InputSettings
     internal void Publish(InputSettings candidate)
     {
         ConfirmCancel = candidate.ConfirmCancel; ReducedFlash = candidate.ReducedFlash;
-        BattleAnimations = candidate.BattleAnimations;
         Language = candidate.Language; TextMode = candidate.TextMode; CharactersPerSecond = candidate.CharactersPerSecond;
         RunInBackground = candidate.RunInBackground;
         MusicVolume = candidate.MusicVolume;

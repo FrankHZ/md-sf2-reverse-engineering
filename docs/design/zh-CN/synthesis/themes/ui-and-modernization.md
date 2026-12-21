@@ -55,7 +55,7 @@
 
 [设置（英文源）](../../../../../remake/docs/godot/host-ui.md#system-menu)各页共用一份草稿。[改键或互换确认与取消（英文源）](../../../../../remake/docs/godot/input-remapping.md)后，要先应用，再按新提示操作。提示会随当前输入设备切换。大窗口里，[菜单相对停靠（英文源）](../../../../../remake/docs/godot/ui-design-language.md#relative-menu-placement-at-high-resolution-2457)让指令靠近游玩区域。[正文和操作提示（英文源）](../../../../../remake/docs/godot/ui-design-language.md#fixed-reading-sizes)分别用 36 和 29 个逻辑单位。
 
-按住加速能缩短部分演出。文字速度和[战斗速度（英文源）](../../../../../remake/docs/godot/host-ui.md#battle-speed)能调节阅读时间。关闭战斗动画可省去特写，直接在战场看结果。默认情况下，切到其他窗口会暂停游戏和音频，切回来能接着玩。要关掉游戏下次再来，记得先保存。
+按住加速能缩短部分演出。文字速度和[战斗速度（英文源）](../../../../../remake/docs/godot/host-ui.md#battle-speed)能调节阅读时间。战斗行动以全屏特写呈现。默认情况下，切到其他窗口会暂停游戏和音频，切回来能接着玩。要关掉游戏下次再来，记得先保存。
 [游玩辅助（英文源）](../../../../../remake/docs/godot/host-ui.md#gameplay-aids) · [音画体验与双画质模式](art-and-audio.md)
 
 <a id="4-当前已实现-vs-提议功能-vs-开放问题"></a>

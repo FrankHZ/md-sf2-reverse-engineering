@@ -40,7 +40,6 @@ internal sealed partial class SettingsView
             case Page.Assist:
                 _draft.RunInBackground = defaults.RunInBackground;
                 _draft.ReducedFlash = defaults.ReducedFlash;
-                _draft.BattleAnimations = defaults.BattleAnimations;
                 _draft.ModernGuidance = defaults.ModernGuidance;
                 _draft.AccelerationMultiplier = defaults.AccelerationMultiplier;
                 break;

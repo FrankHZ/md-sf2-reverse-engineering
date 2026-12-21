@@ -96,7 +96,7 @@ keeps commands near the play area. [Body text and hints](../../../../remake/docs
 use 36 and 29 logical units respectively.
 
 Hold speed shortens eligible playback. Text speed and [Battle Speed](../../../../remake/docs/godot/host-ui.md#battle-speed)
-adjust reading time. Turn off battle animations to see results on the board without close-ups.
+adjust reading time. Battle actions use full-screen close-ups.
 Switching away pauses play and audio by default. Returning to the window resumes the live game.
 To close it and come back later, save first.
 [Gameplay aids](../../../../remake/docs/godot/host-ui.md#gameplay-aids) · [Art and audio](art-and-audio.md)
