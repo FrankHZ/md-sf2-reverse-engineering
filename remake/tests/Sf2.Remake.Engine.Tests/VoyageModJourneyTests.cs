@@ -37,7 +37,9 @@ public sealed class VoyageModJourneyTests
         media = Directory.ResolveLinkTarget(media, true)?.FullName ?? media;
         string Input(string key) => PrivateInputFactAttribute.RequireInput("SF2_PRIVATE_" + key);
         var world = Input("EXPLORATION_CONTENT");
-        var pins = JsonElement.Parse(File.ReadAllBytes(Path.Combine(media, "reviews", Campaign, "pins.json")));
+        const string hd = "campaign-ending-hd-v1";
+        string role = Path.GetFileName(Path.GetDirectoryName(world)) == hd ? hd : Campaign;
+        var pins = JsonElement.Parse(File.ReadAllBytes(Path.Combine(media, "reviews", role, "pins.json")));
         var selection = new FrozenCampaignSelection(world, world, pins.GetProperty("baseSha256").GetString()!,
             Path.Combine(media, "mods", "continuous-voyage-4"), pins.GetProperty("modSha256").GetString()!,
             enabled ? [new("continuous-voyage", 4)] : []);

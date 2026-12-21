@@ -19,6 +19,7 @@ from sf2tool.remake_command_menu import world_dependencies
 from sf2tool.remake_media_selection import (
     DEFAULT_SELECTION,
     VOYAGE_BASE,
+    VOYAGE_HD,
     package_arguments,
     read_selection,
     shared_root,
@@ -83,15 +84,18 @@ def read_pins(document) -> tuple[str, str]:
     return document["baseSha256"].lower(), document["modSha256"].lower()
 
 
-def reviewed_inputs(review: Path | None, files: dict[Path, Path]) -> tuple[str, str]:
+def reviewed_inputs(review: Path | None, files: dict[Path, Path], gameplay: str) -> tuple[str, str]:
     # Only the registered publication supplies authority, including for an offline rebuild.
     media = shared_root() / "media"
-    receipt = relative_file(media, f"reviews/{VOYAGE_BASE}/pins.json")
+    receipt = relative_file(media, f"reviews/{gameplay}/pins.json")
     expected = read_pins(json.loads(receipt.read_bytes(), object_pairs_hook=unique_keys))
     if review is None:
         files[MOD] = relative_file(media, f"mods/{MOD.stem}/{MOD.name}")
         verify_review(files, expected)
         return expected
+
+    if gameplay != VOYAGE_BASE:
+        raise ValueError("the offline review belongs to the epilogue publication")
 
     receipt = relative_file(review, "reviewed-inputs.json")
     pins = json.loads(receipt.read_bytes(), object_pairs_hook=unique_keys)
@@ -140,20 +144,27 @@ def build(args: argparse.Namespace, review: Path | None = None) -> None:
         raise ValueError("candidate name already has retained build logs; choose a new name")
     # Classify the resolved inputs, never the spelling of --selection or its overrides.
     previous = voyage_predecessor()
-    current = previous | {
-        "gameplay": f"media/gameplay/{VOYAGE_BASE}",
-        "display-catalog": "media/display-catalog/campaign-zh-cn-ending-village-v1",
-    }
     selected = dict(
         campaign=args.campaign, entry=args.entry, opening=args.opening, catalog=args.catalog
     )
     root = shared_root()
-    composed = selected == package_arguments(current, root)
+    current = previous | {
+        "display-catalog": "media/display-catalog/campaign-zh-cn-ending-village-v1",
+    }
+    registered_gameplay = next(
+        (
+            role
+            for role in (VOYAGE_HD, VOYAGE_BASE)
+            if selected == package_arguments(current | {"gameplay": f"media/gameplay/{role}"}, root)
+        ),
+        None,
+    )
+    composed = registered_gameplay is not None
     if not composed and (review or selected != package_arguments(previous, root)):
         raise ValueError("select the registered campaign or its complete predecessor")
     content = inputs(**selected)
     files = {Path("content") / name: source for name, source in content.items()}
-    expected = reviewed_inputs(review, files) if composed else None
+    expected = reviewed_inputs(review, files, registered_gameplay) if registered_gameplay else None
     environment = shared_dotnet_environment(os.environ, REPO_ROOT)
     godot = Path(environment.get("GODOT_BIN", ""))
     if not godot.is_absolute() or not godot.is_file():

@@ -66,18 +66,22 @@ internal static partial class CampaignLaunch
 
     private static ((string Base, string Mod)? Pins, string ModRoot) DevelopmentInputs(StartupSelection startup)
     {
-        const string current = "campaign-ending-epilogue-caravan-icons-v1";
+        const string epilogue = "campaign-ending-epilogue-caravan-icons-v1";
+        const string hd = "campaign-ending-hd-v1";
+        const string catalog = "campaign-zh-cn-ending-village-v1";
         string root = Environment.GetEnvironmentVariable("SF2_SHARED_INPUT_ROOT") ?? "";
         if (!Path.IsPathFullyQualified(root)) throw new IOException();
         string media = Path.Combine(Path.GetFullPath(root), "media");
-        bool Matches(string gameplay, string catalog) => PackagedStartup.Readers(Path.Combine(media, "gameplay", gameplay),
+        bool Matches(string gameplay, string display) => PackagedStartup.Readers(Path.Combine(media, "gameplay", gameplay),
             Path.Combine(media, "entry", "witch-v1"), Path.Combine(media, "opening", "hd-staged-v1"),
-            Path.Combine(media, "display-catalog", catalog)).All(pair =>
+            Path.Combine(media, "display-catalog", display)).All(pair =>
                 Path.IsPathFullyQualified(startup[pair.Key]) &&
                 Path.GetFullPath(startup[pair.Key]).Equals(pair.Value, StringComparison.OrdinalIgnoreCase));
 
         if (Matches("campaign-ending-tunnel-v1", "campaign-zh-cn-ending-tunnel-v1")) return (null, "");
-        if (!Matches(current, "campaign-zh-cn-ending-village-v1")) throw new IOException();
+        string current = epilogue;
+        if (Matches(hd, catalog)) current = hd;
+        else if (!Matches(epilogue, catalog)) throw new IOException();
 
         // Resolve only the registered media junction. Mod admission rejects directory aliases below it.
         string canonical = Directory.ResolveLinkTarget(media, true)?.FullName ?? media;
