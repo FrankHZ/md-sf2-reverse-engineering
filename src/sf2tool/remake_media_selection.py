@@ -21,7 +21,7 @@ METADATA = REPO_ROOT / "remake/docs/content/metadata"
 DEFAULT_SELECTION = METADATA / "selection.json"
 ROLES = ("gameplay", "opening", "entry", "display-catalog")
 
-VOYAGE_BASE = "campaign-ending-epilogue-original-v1"
+VOYAGE_BASE = "campaign-ending-epilogue-caravan-icons-v1"
 VOYAGE_ACCEPTED = "a836c6d3ae17c2c47044b336a636d962abe5a68d"
 
 

@@ -66,7 +66,7 @@ def inputs(campaign: Path, entry: Path, opening: Path, catalog: Path) -> dict[Pa
 
 
 WORLD = Path("content/world.json")
-MOD = Path("mods/continuous-voyage-3.json")
+MOD = Path("mods/continuous-voyage-4.json")
 
 
 def read_pins(document) -> tuple[str, str]:
@@ -98,11 +98,11 @@ def reviewed_inputs(review: Path | None, files: dict[Path, Path]) -> tuple[str, 
     if (
         not isinstance(pins, dict)
         or set(pins) != {"accepted", "base", "mod", "version", "baseSha256", "modSha256"}
-        or pins["accepted"] != "1cfdc458a7e529f008b41fad074fea24b9e55b16"
+        or pins["accepted"] != "4392e02584445502ab78719e36c27164b70a55af"
         or pins["base"] != VOYAGE_BASE
         or pins["mod"] != "continuous-voyage"
         or type(pins["version"]) is not int
-        or pins["version"] != 3
+        or pins["version"] != 4
         or read_pins({key: pins[key] for key in ("baseSha256", "modSha256")}) != expected
     ):
         raise ValueError("offline review differs from the registered publication")

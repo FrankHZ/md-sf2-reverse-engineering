@@ -25,7 +25,8 @@ the Godot project resolves from the launcher's checkout. Each run owns its stdou
 Private starts replace inherited media paths with twelve readers resolved from the
 [four roles](../content/metadata/selection.json) under `SF2_SHARED_INPUT_ROOT`.
 For `--entry`, `--opening-act`, `--save` and `--campaign-field`, the registered campaign
-defaults to the original crossing. Append `--mod continuous-voyage@3` for the continuous route.
+defaults to the original crossing. Append `--mod continuous-voyage@4` for the continuous route.
+For prior epilogue saves use the [marked epilogue build](../application/campaign-ending-publication.md#marked-epilogue-build) with its default or `@3`.
 For village saves use the [village build](../application/campaign-ending-publication.md#marked-village-build) with its default or `@2`.
 For marked tunnel saves use the matching older adapter, four roles and original choice (empty or `@1`).
 For an unmarked save use the [complete predecessor](../application/campaign-ending-publication.md#rollback)

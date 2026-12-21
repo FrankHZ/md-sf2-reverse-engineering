@@ -91,7 +91,12 @@ func field_sample(partial := false) -> void:
         if state().fieldMenu.index == 2: break
         await key(KEY_DOWN)
     var adventure: Array = state().fieldMenu.menu.commands
-    check(adventure.size() == 5 and adventure[4].id == "Depot" and not adventure[4].art.mounted, "caption-only Depot")
+    check(adventure.size() == 5 and adventure[4].id == "Depot" and (
+        not adventure[4].art.mounted or (
+            str(adventure[4].art.resource).begins_with("caravan-menu.depot.")
+            and adventure[4].art.variant == "original"
+            and adventure[4].art.width == 24 and adventure[4].art.height == 24)),
+        "Depot uses mounted original caravan art or caption-only fallback")
     commands("field", adventure.slice(0, 4), "field-menu.", partial)
     await key(KEY_ENTER); await key(KEY_ENTER)
     var step: Dictionary = state().partyStatus.preparation

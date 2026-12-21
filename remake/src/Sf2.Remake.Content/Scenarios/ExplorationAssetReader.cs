@@ -71,7 +71,8 @@ internal static class ExplorationAssetReader
     internal static ExplorationVisuals Read(JsonElement row, string? worldDirectory = null)
     {
         ObjectOptional(row, "presentation", ["maps", "sprites", "portraits"], "audio", "churchMenu", "fieldMenu", "identityIcons", "itemMenu", "shopMenu",
-            "hdIdentityIcons", "hdChurchMenu", "hdFieldMenu", "hdItemMenu", "hdShopMenu", "endingKiss", "endingCredits", "endingWitch");
+            "caravanMenu", "depotMenu", "hdIdentityIcons", "hdChurchMenu", "hdFieldMenu", "hdItemMenu", "hdShopMenu",
+            "hdCaravanMenu", "hdDepotMenu", "endingKiss", "endingCredits", "endingWitch");
         var maps = new Dictionary<MapId, ExplorationMapVisual>();
         foreach (var map in Array(row, "maps"))
         {
@@ -188,6 +189,8 @@ internal static class ExplorationAssetReader
         var fieldMenu = Menu(row, "fieldMenu", ["member", "magic", "item", "search"]);
         var itemMenu = Menu(row, "itemMenu", ["use", "give", "equip", "drop"]);
         var shopMenu = Menu(row, "shopMenu", ["buy", "sell", "repair", "deals"]);
+        var caravanMenu = Menu(row, "caravanMenu", ["join", "depot", "item", "purge"]);
+        var depotMenu = Menu(row, "depotMenu", ["look", "deposit", "derive", "drop"]);
         var identityIcons = IdentityIconReader.Read(row);
         return new(new ReadOnlyDictionary<MapId, ExplorationMapVisual>(maps), new ReadOnlyDictionary<int, ExplorationSpriteVisual>(sprites),
             new ReadOnlyDictionary<int, ExplorationPortraitVisual>(portraits), new ReadOnlyDictionary<string, ExplorationAudio>(audio),
@@ -197,7 +200,10 @@ internal static class ExplorationAssetReader
             IdentityIconReader.ReadHd(row, "hdChurchMenu", churchMenu),
             IdentityIconReader.ReadHd(row, "hdFieldMenu", fieldMenu),
             IdentityIconReader.ReadHd(row, "hdItemMenu", itemMenu),
-            IdentityIconReader.ReadHd(row, "hdShopMenu", shopMenu), KissPicture(row), EndingCreditsReader.Read(row, portraits), EndingWitchReader.Read(row));
+            IdentityIconReader.ReadHd(row, "hdShopMenu", shopMenu), KissPicture(row), EndingCreditsReader.Read(row, portraits), EndingWitchReader.Read(row),
+            caravanMenu, depotMenu,
+            IdentityIconReader.ReadHd(row, "hdCaravanMenu", caravanMenu),
+            IdentityIconReader.ReadHd(row, "hdDepotMenu", depotMenu));
     }
 
     internal static IReadOnlyList<ExplorationRaster>? OptionalFrames(JsonElement owner, string field, int count, int width, int height)

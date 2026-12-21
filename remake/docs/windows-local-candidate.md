@@ -8,7 +8,7 @@
 
 1. Open `candidate.json` beside `Sf2Remake.exe`. Record `sourceCommit` and `sourceDirty`.
    The `files` list gives paths and sizes. It does not record role versions or overrides.
-   The [reviewed build](#reviewed-campaign-build) lists `mods/continuous-voyage-3.json`.
+   The [reviewed build](#reviewed-campaign-build) lists `mods/continuous-voyage-4.json`.
    Editing the report cannot authorize a script.
 2. For a clean default export, check `remake/docs/content/metadata/selection.json` at that
    commit. Confirm the actual inputs with the builder if the report is missing, the tree
@@ -65,7 +65,7 @@ directory. This assumes trusted local binaries and immutable installed roles. Th
 
 For offline comparison, pass the absolute epilogue review directory to `--reviewed-campaign`.
 Use the tracked roles without overrides. The review supplies `reviewed-inputs.json` and
-`mods/continuous-voyage-3.json`. Its identities must match the registered pins and the
+`mods/continuous-voyage-4.json`. Its identities must match the registered pins and the
 [reviewed revision](evidence/epilogue-publication.md#independent-readback). The selected
 world and catalog stay together. For the earlier #2979 pair use the
 [matching builder](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/37be10d84c8438038b01035553841c2229f74a0e/remake/docs/windows-local-candidate.md#reviewed-campaign-build).
@@ -85,7 +85,7 @@ as described below. From the unpacked folder, start one process at a time.
 
 ```powershell
 & .\Sf2Remake.exe                                  # Original route
-& .\Sf2Remake.exe -- --mod continuous-voyage@3     # Continuous route
+& .\Sf2Remake.exe -- --mod continuous-voyage@4     # Continuous route
 ```
 
 Restart without `--mod` to clear the choice. The empty list ignores the Mod file and has its own

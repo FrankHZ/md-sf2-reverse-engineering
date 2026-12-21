@@ -15,7 +15,7 @@ internal sealed partial class FieldMenuView : Control
     private readonly FieldServiceMenu _menu = new(
         ("field-menu", "Member", "field-menu.member"), ("field-menu", "Magic", "field-menu.magic"),
         ("field-menu", "Item", "field-menu.item"), ("field-menu", "Search", "field-menu.search"),
-        ("adventure-depot", "Depot", "caravan.depot")) { UseMenuArea = true };
+        ("caravan-menu", "Depot", "caravan.depot")) { UseMenuArea = true };
     private readonly ColorRect _shade = UiPrimitives.Shade(StoryTheme.ShadeGameplay);
     private readonly MenuInteraction _interaction = new();
     private GameInput _input = null!;
@@ -48,7 +48,11 @@ internal sealed partial class FieldMenuView : Control
         if (!_configured || !ReferenceEquals(_visuals, visuals))
         {
             _configured = true; _visuals = visuals; AssetError = null;
-            try { _menu.Configure("field-menu", visuals?.FieldMenu, visuals?.HdFieldMenu); }
+            try
+            {
+                _menu.Configure("field-menu", visuals?.FieldMenu, visuals?.HdFieldMenu);
+                _menu.Configure("caravan-menu", visuals?.CaravanMenu, visuals?.HdCaravanMenu);
+            }
             catch (Exception error) when (error is InvalidOperationException or ArgumentException) { AssetError = error.Message; }
         }
         _interaction.ReleaseIfNeutral(); if (!input.GameplayHeld) _requiresRelease = false;
