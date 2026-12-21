@@ -2,7 +2,11 @@
 
 The [registered campaign](campaign-ending-publication.md#resolved-content) defaults to the original crossing. Only `--mod continuous-voyage@3` selects the continuous voyage from the ordinary Map44 captain through one authored sea map to the populated Map14 hold. The [marked tunnel build](campaign-ending-publication.md#marked-tunnel-build) used @1. The earlier `voyage-v2` and `kiwi-v1` names below refer to historical gameplay packages. Already exported installations and running sessions keep their own content. The arrival correction was independently accepted in #2431. The uninterrupted presentation requirement applies to the middle sea passage. [Modernizing campaign content](../architecture.md#modernizing-campaign-content)
 
-[Issue #2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406) remains open for pacing and composition. The technical observations below do not establish player acceptance.
+Further visual redesign of this optional crossing is [on hold](../../../README.md#project-goals).
+[Issue #2406](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2406) retains the pacing and composition feedback.
+For questions about the original departure, earthquake timing or camera target, check the USA
+source or an original observation. The observations below describe the adaptation and leave
+player acceptance open.
 
 ## Map and story
 

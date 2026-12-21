@@ -1,10 +1,12 @@
 # L0 · 重制愿景
 
-阿喀琉斯之剑（Achilles Sword）放在后备队员的行囊里，就足以让 Rohde 向你提出同行的建议。可要是一直把剑放在那里，鲍伊（Bowie）的普通攻击就伤不了塔罗斯（Taros）。**打开宝箱以后很久，还能从同一件宝物上发现新用处。这是重制想保留的乐趣。**
+阿喀琉斯之剑（Achilles Sword）放在其他队员的行囊里，就足以让 Rohde 向你提出同行的建议。可要是一直把剑放在那里，鲍伊（Bowie）的普通攻击就伤不了塔罗斯（Taros）。**打开宝箱以后很久，还能从同一件宝物上发现新用处。这是重制想保留的乐趣。**
 
 在 Ribble，站对位置，面朝那棵树使用 Wooden Panel，通道就会打开。剑还在宝箱里，得有人腾出一个空位才能带走。Rohde 第一次找这把剑时，军团里谁带着都行。你可以拒绝他的提议。答应了，他就会同行，队伍也有机会挑战塔罗斯。
 
 到了战场上，只有亲自装备这把剑的鲍伊才能用普通攻击伤到塔罗斯。谁来替他开路？他往前走多远，队友还照应得上？首次取胜后，队伍得到车队（Caravan）。等你亲自登车，镇上解开的一道谜，终于换来了一种新的旅行方式。[塔罗斯与车队](synthesis/themes/story-progression.md#完整示例taros-与-caravan) · [怎样保护鲍伊](synthesis/analyses/battle-design-analysis-pilot.md#taros保护能对首领造成伤害的角色)
+
+[项目（英文源）](../../../README.md#project-goals)以研究原版设计为主。重制版让我们能把这些规则放在一起验证。先让另一名队员带着剑去见 Rohde，再比较鲍伊装备这把剑前后的攻击结果，就能发现还原时有没有漏掉条件。判断原版究竟怎么做，仍要查原版证据。
 
 ## 保真与现代化
 
@@ -20,6 +22,10 @@
 
 ## 待定的产品选择
 
-远程使用城镇服务还在提议阶段，是否开放这条捷径仍为**未知**。扩大引导或美术覆盖、确定发布范围或主动调整平衡，也需要各自决定。含原版私有素材的内容仅限本地使用，公开版本需要项目自制或已取得相应授权的素材。[远程城镇服务提议（英文源）](../../../remake/docs/godot/modernization-design.md#local-services-and-battle-overview-1543) · [美术方向（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1699) · [素材与分发（英文源）](../../../remake/docs/content/profiles-and-trust.md#redistribution)
+远程使用城镇服务还在提议阶段，是否开放这条捷径仍为**未知**。扩大引导范围、确定发布范围或主动调整平衡，也需要各自决定。
+
+新增高清美术、扩充调色盘和另建 AI 美术呈现层暂缓。[现有画质选项](synthesis/themes/art-and-audio.md)保留，继续改善界面可读性、操作和反馈。
+
+含原版私有素材的内容仅限本地使用，公开版本需要项目自制或已取得相应授权的素材。[远程城镇服务提议（英文源）](../../../remake/docs/godot/modernization-design.md#local-services-and-battle-overview-1543) · [高清美术范围（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1699) · [素材与分发（英文源）](../../../remake/docs/content/profiles-and-trust.md#redistribution)
 
 [设计地图](design-map.md)通往各项玩法与具体规则。[冒险范围（英文源）](../../../remake/docs/application/remaining-campaign-risk-baseline.md)与[当前重制支持范围（英文源）](../../../remake/docs/capability-status.md)记录哪些部分已经可以游玩。

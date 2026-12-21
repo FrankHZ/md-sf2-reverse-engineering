@@ -1,6 +1,10 @@
 # Pre-voyage HD rollout
 
-[Issue #2172](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2172) defines the
+**Expansion paused.** The [project scope](../../../README.md#project-goals) retains the existing
+HD sets, their fallback behavior and the ability to reproduce them. The procedures below describe
+the pre-voyage work and its limits. They do not schedule additional artwork or palette production.
+
+[Issue #2172](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2172) defined the
 production plan for [#2171](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2171).
 **High rigor** applies because production spans several resource families, three content entry
 points and a fixed world admission limit. The accepted visual reference is Map3 L1. Keep the

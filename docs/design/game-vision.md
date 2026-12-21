@@ -1,6 +1,6 @@
 # L0 · Remake Vision
 
-The Achilles Sword can sit in a reserve member's pack and still prompt an offer from Rohde.
+The Achilles Sword can sit in another party member's pack and still prompt an offer from Rohde.
 Leave it there and Bowie cannot hurt Taros with an ordinary attack. **The remake aims to keep
 that pleasure of discovery alive long after you open the chest.**
 
@@ -14,6 +14,11 @@ Achilles Sword equipped can damage Taros with an ordinary attack. Who will clear
 him? How far can he advance and still get help? The first victory brings the Caravan. Once
 you board it, the reward for solving a puzzle in town is a new way to travel.
 [Taros and the Caravan](synthesis/themes/story-progression.md#worked-example-taros-and-the-caravan) · [Supporting Bowie](synthesis/analyses/battle-design-analysis-pilot.md)
+
+The [research project](../../README.md#project-goals) uses the remake to test how these rules fit
+together. Try talking to Rohde while another member carries the sword, then compare Bowie's attacks
+with and without it equipped. The original evidence decides which rule we document. Playing the
+reconstruction helps us notice missing conditions.
 
 ## Fidelity and modernization
 
@@ -54,8 +59,12 @@ adds no gameplay time, so the random sequence can differ from the original.
 ## Open product decisions
 
 Accessing town services remotely is a proposal. Whether to offer that shortcut remains **Unknown**.
-Broader guidance, wider art coverage, release scope and any intentional rebalance need their own
-decisions. Private content is for local use. A public build requires project-authored or suitably licensed assets. [Proposed town access](../../remake/docs/godot/modernization-design.md#local-services-and-battle-overview-1543) · [Art direction](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1699) · [Content and redistribution](../../remake/docs/content/profiles-and-trust.md#redistribution)
+Broader guidance, release scope and any intentional rebalance need their own decisions.
+New HD artwork, palette expansion and a separate AI-led presentation layer are on hold.
+Existing [graphics options](synthesis/themes/art-and-audio.md) remain available. Work on legibility,
+input and feedback continues.
+
+Private content is for local use. A public build requires project-authored or suitably licensed assets. [Proposed town access](../../remake/docs/godot/modernization-design.md#local-services-and-battle-overview-1543) · [HD scope](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1699) · [Content and redistribution](../../remake/docs/content/profiles-and-trust.md#redistribution)
 
 The [design map](design-map.md) leads from the vision to individual rules. The [campaign agreement](../../remake/docs/application/remaining-campaign-risk-baseline.md)
 and [capability status](../../remake/docs/capability-status.md) describe which parts of the journey the current remake supports.

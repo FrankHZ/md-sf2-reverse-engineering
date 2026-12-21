@@ -4,6 +4,10 @@ Sarah has moved next to a wounded Jaha. His name is on the target card and **HEA
 costs 3 MP. **Has she spent those points yet?** In the remake, you can still change the target,
 try another tile or put the battle aside. Each takes you back a different distance.
 
+The [project scope](../../../../README.md#project-goals) keeps interface work active while art
+modernization is paused. For this choice, the player should be able to identify the target, see the
+cost and tell whether backing out will spend MP.
+
 <a id="1-design-direction-and-current-playable-scope"></a>
 <a id="battle-actions-targeting-undo-and-free-inspection"></a>
 

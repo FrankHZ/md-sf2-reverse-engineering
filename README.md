@@ -1,8 +1,9 @@
 # Shining Force II Reverse Engineering & Remake
 
-This repository studies the USA Mega Drive/Genesis release of **Shining Force II**, turns observed
-original behavior into reproducible research and implementation-neutral contracts, and uses those
-contracts as the basis for an independently maintained remake.
+The primary goal is to understand and explain the design of the USA Mega Drive/Genesis release
+of **Shining Force II**. We publish reproducible research and a bilingual guide to the game's
+rules and design. The playable remake implements those rules so we can test our interpretation,
+find omissions and show how the original design works.
 
 The repository is the durable project record. It must be possible to resume work without an old chat
 or an external memory store. Findings, open questions, reproduction commands, design boundaries, and
@@ -78,15 +79,32 @@ follows the same three encounters.
 
 ## Project Goals
 
-The project is building a repeatable path from private original input to independently maintained
-outputs:
+Start with a question about the game. For example, why can carrying the Achilles Sword advance
+the story while an ordinary attack still fails against Taros? Follow the
+[design example](./docs/design/game-vision.md) to the rules, check their original evidence,
+then compare what happens when Bowie equips the sword. A discrepancy is a reason to check both
+the evidence and the implementation. Only original sources and observations can establish
+original behavior.
+
+The work follows a repeatable path from private inputs to public explanations and a playable implementation.
 
 1. identify, split, and rebuild the original ROM reproducibly;
 2. document code, data formats, state machines, and runtime behavior with provenance;
 3. export canonical structured data under explicit schemas;
 4. reconstruct implementation-neutral game-design rules from accepted evidence;
 5. compare admitted remake behavior against controlled original references;
-6. distinguish original fidelity from intentional modernization.
+6. document deliberate departures and unresolved questions alongside comparisons.
+
+**Current scope.** Prioritize gaps in original evidence, the accuracy of the rules, readable
+[English](./docs/README.md#design) and [Chinese](./docs/README.zh-CN.md) explanations, and
+reproducible comparisons. Maintain the [remake](./remake/README.md) for faithful play and
+verification, including legible interfaces and reliable controls on current devices.
+
+Art modernization is on hold. This covers expanding [HD artwork](./remake/docs/content/hd-rollout.md)
+and palettes, a new AI-led presentation layer, and further visual adaptation of the
+[continuous voyage](./remake/docs/application/continuous-voyage-design.md). Keep existing assets,
+Original/HD selection and fallback, and the optional crossing. Work on original timing, framing
+and gameplay cues remains in scope. Resuming these initiatives requires a separate project decision.
 
 This is not an emulator project, a pre-patched ROM distribution, or a collection of one-off ROM
 experiments. ROM hacks, community patches, and editors may be comparative research inputs, but they

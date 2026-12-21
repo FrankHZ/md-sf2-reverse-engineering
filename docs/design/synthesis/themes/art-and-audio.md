@@ -28,6 +28,9 @@ audible and result sounds still follow Battle effects.
 
 ## What should change when you switch to HD?
 
+The [current scope](../../../../README.md#project-goals) preserves both graphics modes.
+New HD artwork and palette expansion are on hold. Missing HD coverage still falls back to Original.
+
 Look at the same figures on the same squares. **Original** and **HD** choose the density
 of available artwork. Window size determines how much screen space the game uses. Menus,
 gauges and English or Chinese text have their own layout. A denser sprite has the same
@@ -83,9 +86,10 @@ speech sounds while a syllable already playing can finish.
 ## Can you tell where the voyage ends?
 
 The same test works for a story scene. Even if you skip the dialogue, you should be able to
-see why everyone goes ashore. The remake joins the middle of the crossing from Grans to
+see why everyone goes ashore. The campaign defaults to the original crossing.
+The optional `continuous-voyage@3` Mod joins the middle of the crossing from Grans to
 Parmecia into one continuous passage, keeping the dock departure and the transition to
-the damaged ship's hold. In [two HD runs](../../../../remake/docs/application/continuous-voyage-design.md),
+the damaged ship's hold. The following observations concern the adaptation. In [two HD runs](../../../../remake/docs/application/continuous-voyage-design.md),
 one read normally and one using Cancel, the bow reached land before the view changed.
 The coast was still empty where New Granseal would later stand.
 
