@@ -231,13 +231,16 @@ uv run --locked python remake/game/probes/previews/launch_preview.py --authored-
 Tap each key separately. **L** switches languages. **Reset** restarts this sample.
 Leaving the sample restores the previous animation preference.
 
-1. From Mage press **Enter, F, Enter**. Center falls from 103 to 98 HP.
-   Mage earns **+1** and moves from 32 to 33 EXP. Wait for Guard's Movement.
+1. From Mage (`HP 96/125`, `MP 118/140` Layer-2 ice-teal over azure, inline `EXP 32`) press
+   **Enter, F, Enter**. Center falls from `103/140` (Layer-2 gold sliver) to `98/140`.
+   Mage earns **+1** and moves from `EXP 32` to `EXP 33`. Wait for Guard's Movement
+   (`HP 58/75`, `MP 28/45`, `EXP 97`).
 2. From Guard press **Enter, I, Enter, Right, Enter**. Check the target changes
-   from Guard to Mage, then Mage recovers from 96 to 106 HP.
-3. Watch the gold row without pressing Confirm. Guard earns **+10** from 97 EXP.
-   Read **107/100** at level 5, then level 6 and **7/100**. Reserve takes the next
-   turn at level 40 with **MAX**. The sample uses real growth with flat stats.
+   from Guard to Mage, then Mage recovers from `96/125` to `106/125` (crossing back into Layer 2).
+3. Watch the inline gold EXP readout beside Level without pressing Confirm. Guard earns **+10**
+   from `EXP 97`, highlighting **EXP 107 +10** at level 5, then level 6 and **EXP 7**. Reserve
+   takes the next turn at level 40 with **EXP MAX**, Layer-2 `HP 168/190`, and zero `MP —`.
+   The sample uses real growth with flat stats.
 
 ### Fairy Woods time trial
 
