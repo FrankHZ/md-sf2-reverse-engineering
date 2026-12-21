@@ -123,6 +123,91 @@ exited 0 and Jobs drained.
 ObjectDB exit warnings reported two instances each for both village processes
 and the Nazca cold visit, eight for Prism. Cause **Unknown**.
 
+## Battle42 Galam opening
+
+[Native check #3117](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3117)
+for [#2810](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2810).
+Suggested caption — “From a prepared tower party, one step north starts Galam’s
+battle. A Horseman hits Bowie for 8 HP and control passes to Higins.”
+Keep the [separate Zeon start](#zeon) distinct. This run ends in round 1.
+
+### Tower setup
+
+Use `4392e02584445502ab78719e36c27164b70a55af` and the
+[current roles and pins](../application/campaign-ending-publication.md#resolved-content),
+original crossing, empty Mods. Reuse the [tower party](../application/ending-granseal-return.md#one-party-from-the-tower-through-credits)
+on this epilogue world. The [Zeon shortcut](../../tools/mid_late_showcase_routes.py)
+already holds F542 and skips Galam.
+
+1. In a disposable tracked-source copy, expose just `Joined`, `Active` and
+   `Tower` from [InheritedEndingJourneyTests](../../tests/Sf2.Remake.Engine.Tests/Ending/InheritedEndingJourneyTests.cs)
+   in a temporary Content helper with a public `Tower` method. Use a Debug-only
+   [Title mount](../../game/probes/PreVoyageLocalizationObservation.cs) in a
+   partial GameRoot. Require an empty session, the epilogue base and zero Mods.
+   Read `NewGameSource(123, 456)` once and pass its definition and `Tower(world)`
+   through `LocalizationObservationSource` to `BeginSource`. Retain
+   [controlled Normal 0](../application/enemy-difficulty.md#when-a-choice-takes-effect)
+   (LegacyNormal). These are reader seeds. First Movement reported
+   1538654331 / 1191182792.
+2. Follow the [locked Debug build and import](../development-and-verification.md#locked-net-workflow)
+   in that copy. Adapt the [short-case launcher](../../tools/mid_late_showcase_journey.py)
+   to this one Title mount. Use a fresh profile, zh-CN, instant text, Original
+   graphics, battle animations on, reduced flash off, 1920×1080, background
+   clock and Dummy audio. Skip only the title intro. Verify
+   [v2 identity](../verification/debug-port.md#verify-the-operating-connection)
+   before input. This is a temporary observation driver, with no shipped start
+   or save slot.
+3. Check Map60 (8,52) Up, Map56 refuge, F999/F442/F443 set,
+   F492/F542/F543 clear. Of 21 joined, deploy 0, 2, 3, 4, 5, 7, 8, 9, 10,
+   11, 13 and 19. Keep all Tower overrides including 1,778 gold, Bowie’s
+   63 HP / 2 MP and boosted stats, fallen Sarah, Peter’s extra item 67,
+   reserve Lemon at 1 HP with item 113, drop bit 18, deal 97 ×1 and depot
+   word 0 ×2. Earlier travel, growth and supplies are prepared.
+
+### North to first contact
+
+**Confirmed** in one hidden-desktop Godot 4.7.2 Mono Debug process (SDK
+10.0.405, CoreCLR 10.0.16). PID 13588 matched the copy, deployed adapter
+MVID `7bc512e2-54e8-4307-b8c0-e2ffa1320789` and launch with all twelve readers.
+Use these cuts and ordinary inputs after admission.
+
+1. **Stairs to the gate.** Press Up once. Confirm each of 3088–3105.
+   All 18 had visible panels, portraits and fully revealed zh-CN text without
+   fallback. Hold through 3094 for the stair party. At 3095 Galam names
+   莱蒙. The logical camera changed from (8,29) to (8,13), with native draw
+   origins (72,642) and (72,309). The second draw placed Galam (128, sprite
+   164) at (13,18) and Elis (129, sprite 204) at (13,15) in view.
+2. **Lightning and reveal.** Keep the pause after 3105. The
+   [script](../application/battle42-galam.md#from-the-stairway-to-the-first-action)
+   requests 30 ticks of white flash then 20 ticks of waiting. Native samples
+   showed quake offsets ±3, four white opacity rises to 1 with returns to 0,
+   completed FlashWhite, TickWait, fade out, BattleLoad and fade in.
+   SessionAudio reported MUSIC_WITCH playing (TimerB C1), command 118
+   starting SFX_INTRO_LIGHTNING_TIMER_C2 (C1 requested, C2 played), then
+   MUSIC_FINAL_BATTLE playing on the board.
+3. **First menu.** F492 was set on Map59, 28×38, with 12 deployed allies,
+   15 placed enemies and four dormant. Terrain reported textured Galam
+   and Blue Shaman sprites. The separate neutral Elis node was textured,
+   visible in the tree at (13,15) and rotated −90° as the camera moved.
+   Bowie had recovered to 80 HP / 8 MP, Lemon to 72 HP and Sarah remained
+   down. Confirm at (13,32) opened the visible Main action menu. Back out.
+4. **Contact and return.** Up three times to (13,29), Confirm, Stay.
+   Let enemy turns play. Horseman (enemy-18, queue index 16) attacked from
+   (12,27). The close-up showed the physical action, reaction and result.
+   Confirm the two reading stops. Bowie went from 80 to 72 HP with 8 MP,
+   Horseman stayed at 67 HP. At index 17 Higins (ally-19) had Movement at
+   (11,34). Confirm opened visible Main / ActionChoice in the same session.
+   Stop there. No assisted victory or in-session edits.
+
+The first temporary helper extraction missed a method signature before build.
+After correcting it, restore, build and import exited 0. During route discovery
+a fourth Up was rejected (`movement-range`). The preview stayed at (13,29)
+and the same turn continued with Confirm and Stay. Back and System → Quit
+after the final menu exited 0 with an empty Job and released listener.
+Godot warned of four leaked ObjectDB instances at exit. Cause **Unknown**.
+These are live state, draw, node and player receipts. Audible output, pixel
+fidelity, exact timing, uninterrupted travel and natural victory remain unverified.
+
 ## Battle44 Fairy Woods
 
 [Timed trial #3087](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3087)
