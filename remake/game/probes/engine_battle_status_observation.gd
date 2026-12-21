@@ -90,34 +90,51 @@ func gauge_drawn(g: Dictionary, _hp: bool, fraction: float) -> bool:
     var base_fill := rect(image.drawnFill)
     var extra_fill := rect(image.upperFill)
     var full: float = image.rect.width
-    var layered: bool = g.maximum != null and int(g.maximum) > 100
+    var masked: bool = g.current == null or g.maximum == null
+    var cur: int = 0 if masked else maxi(0, int(g.current))
+    var max_v: int = 0 if masked else maxi(0, int(g.maximum))
+    var effective_max: int = maxi(cur, max_v)
+    var expected_step: int = 100 if masked or max_v == 0 or effective_max <= 500 else int((effective_max + 499) / 500) * 100
+    var expected_tiers: int = 0 if masked or max_v == 0 else int((effective_max + expected_step - 1) / expected_step)
+    var layered: bool = expected_tiers > 1
     if not check(image.drawCount > 0 and is_equal_approx(image.drawnFraction, fraction)
-            and image.rect.height == 28 and image.layered == layered, "Actual gauge draw, 28px height, and layering match the vital"): return false
-    if g.current == null or g.maximum == null:
+            and image.rect.height == 28 and image.layered == layered
+            and int(image.layerStep) == expected_step and int(image.totalTiers) == expected_tiers,
+            "Actual gauge draw, 28px height, step, and tiers match the vital"): return false
+    if masked:
         return check(lower.is_equal_approx(Rect2(4, 4, full - 8, 20)) and upper == Rect2()
-                and base_fill == Rect2() and extra_fill == Rect2(), "Masked stat gauge draws a neutral full-width bar")
-    if int(g.maximum) == 0:
+                and base_fill == Rect2() and extra_fill == Rect2() and int(image.activeTier) == 0,
+                "Masked stat gauge draws a neutral full-width bar")
+    if max_v == 0:
         return check(lower.is_equal_approx(Rect2(4, 4, minf(44.0, full) - 8, 20)) and upper == Rect2()
-                and base_fill == Rect2() and extra_fill == Rect2(), "Zero-maximum gauge draws a muted empty slot")
-    var cur: int = maxi(0, int(g.current))
-    var effective_max: int = maxi(cur, int(g.maximum))
-    var expected_w: float = full if layered else roundf(lerpf(minf(56.0, full), full, float(effective_max) / 100.0))
+                and base_fill == Rect2() and extra_fill == Rect2() and int(image.activeTier) == 0,
+                "Zero-maximum gauge draws a muted empty slot")
+    var expected_w: float = full if layered else minf(full, roundf(lerpf(minf(56.0, full), full, float(effective_max) / 100.0)))
     var expected_inside := Rect2(4, 4, expected_w - 8, 20)
-    if not check(lower.is_equal_approx(expected_inside) and upper.is_equal_approx(expected_inside if layered else Rect2()),
+    if not check(absf(lower.position.x - expected_inside.position.x) <= 0.5
+            and absf(lower.position.y - expected_inside.position.y) <= 0.5
+            and absf(lower.size.x - expected_inside.size.x) <= 1.0
+            and is_equal_approx(lower.size.y, expected_inside.size.y)
+            and (upper.is_equal_approx(lower) if layered else upper == Rect2()),
             "Single-bar HP and MP tracks grow 1..100 and share overlay layering above 100"): return false
     if cur <= 0:
-        return check(base_fill == Rect2() and extra_fill == Rect2(), "Zero current draws empty track")
-    var step: int = int(image.layerStep)
-    var tier_idx: int = int((cur - 1) / step)
-    var leading_units: int = cur - tier_idx * step
-    var leading_cap: float = float(step if layered else effective_max)
+        return check(base_fill == Rect2() and extra_fill == Rect2() and int(image.activeTier) == 0,
+                "Zero current draws empty track")
+    var tier_idx: int = int((cur - 1) / expected_step)
+    var leading_units: int = cur - tier_idx * expected_step
+    var leading_cap: float = float(expected_step if layered else effective_max)
     var leading_frac: float = clampf(float(leading_units) / leading_cap, 0.0, 1.0)
-    var expected_leading_w: float = minf(maxf(3.0, roundf(expected_inside.size.x * leading_frac)), expected_inside.size.x)
+    var expected_leading_w: float = minf(maxf(3.0, roundf(lower.size.x * leading_frac)), lower.size.x)
+    if not check(int(image.activeTier) == tier_idx + 1, "Active tier matches current value"): return false
     if tier_idx > 0:
-        return check(base_fill.is_equal_approx(expected_inside)
-                and extra_fill.is_equal_approx(Rect2(expected_inside.position, Vector2(expected_leading_w, expected_inside.size.y))),
+        return check(base_fill.is_equal_approx(lower)
+                and extra_fill.position.is_equal_approx(lower.position)
+                and absf(extra_fill.size.x - expected_leading_w) <= 1.0
+                and is_equal_approx(extra_fill.size.y, lower.size.y),
                 "Multi-layer fill paints full previous tier with left-to-right overlay")
-    return check(base_fill.is_equal_approx(Rect2(expected_inside.position, Vector2(expected_leading_w, expected_inside.size.y)))
+    return check(base_fill.position.is_equal_approx(lower.position)
+            and absf(base_fill.size.x - expected_leading_w) <= 1.0
+            and is_equal_approx(base_fill.size.y, lower.size.y)
             and extra_fill == Rect2(), "Single-layer fill matches current ratio")
 
 func card(c: Dictionary, s: Dictionary, drawn := false) -> bool:

@@ -4,7 +4,7 @@ using Sf2.Remake.GodotAdapter.Battles;
 namespace Sf2.Remake.GodotAdapter.UI;
 
 // Compact inline EXP readout placed beside Level on the status card header,
-// with a 3px gold micro-underline expressing 0-100 level-up progress without adding a card row.
+// with a 6px framed gold micro-progress bar expressing 0-100 level-up progress without adding a card row.
 internal sealed partial class BattleExperienceGauge : VBoxContainer
 {
     private static readonly Color CaptionColor = new("c5d8f8");

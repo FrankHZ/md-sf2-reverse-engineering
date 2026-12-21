@@ -21,7 +21,7 @@ func card_geometry(card: Dictionary, label: String) -> bool:
     if card.roleVisible:
         var level := ("等级 %d" if TranslationServer.get_locale().begins_with("zh") else "Level %d") % int(card.level)
         var inline: bool = abs(card.roleRect.y-card.nameRect.y)<1
-        var header_right: float = (card.metaRect.x+card.metaRect.width) if card.exp.visible else (card.roleRect.x+card.roleRect.width)
+        var header_right: float = (card.exp.rect.x+card.exp.rect.width) if card.exp.visible else (card.roleRect.x+card.roleRect.width)
         if not expect(card.roleFontSize == body_size and level in card.role and within(card.roleRect,card.rect)
                 and abs(header_right-card.rect.x-card.rect.width+18)<1
                 and (card.nameLines == 1 and card.nameRect.x+card.nameRect.width+12 <= card.roleRect.x+1 if inline

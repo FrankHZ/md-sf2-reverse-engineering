@@ -334,7 +334,7 @@ internal sealed partial class BattleGaugeImage : Control
 
         float fullW = Size.X;
         float h = Size.Y;
-        if (fullW <= 8f || h <= 6f) return;
+        if (fullW <= 10f || h <= 8f) return;
 
         // Unknown / hidden enemy stat (?/?): neutral solid bar without leaking capacity or tier hints.
         if (!_current.HasValue || !_maximum.HasValue)
@@ -363,7 +363,7 @@ internal sealed partial class BattleGaugeImage : Control
 
         float barW = layered
             ? fullW
-            : Mathf.Floor(Mathf.Lerp(Mathf.Min(MinTrackWidth, fullW), fullW, effectiveMax / (float)BaseLayer) + 0.5f);
+            : Mathf.Min(fullW, Mathf.Floor(Mathf.Lerp(Mathf.Min(MinTrackWidth, fullW), fullW, effectiveMax / (float)BaseLayer) + 0.5f));
         _lowerTrack = DrawBarFrame(new Rect2(0, 0, barW, h), _hp ? HpEmpty : MpEmpty, muted: false);
         var inside = _lowerTrack;
         if (layered) _upperTrack = inside;
