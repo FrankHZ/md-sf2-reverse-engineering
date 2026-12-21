@@ -153,7 +153,8 @@ func run() -> void:
     await inspect_page("recovery")
     await key(KEY_ENTER)
     check_files(false)
-    if not await open_continue(): finish(); return
+    if not await wait_slots("continue-slots"): finish(); return
+    check(slots().selected == 0, "Cancel returns to the first slot")
     await key(KEY_ENTER)
     if not await wait_slots("recover-backup"): finish(); return
     await key(KEY_DOWN); await key(KEY_ENTER)

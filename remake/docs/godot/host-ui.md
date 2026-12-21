@@ -101,7 +101,7 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
 
 [EnemyTargetingHost](../../game/src/Entry/EnemyTargetingHost.cs) uses the same
 `SaveSlotView` choices in [New Game](presentation.md#difficulty) and System.
-The four buttons are Normal, Hard, Super and Ouch. Up/Down or pointer movement changes
+The four buttons are Normal, Hard, Ouch and Super. Up/Down or pointer movement changes
 focus and the explanation above the buttons. The selected label stays on the draft.
 Confirm or a completed click chooses. For **Normal (legacy)** or **Focused (test)**,
 System shows the stored label. The picker focuses Normal without marking a row.
@@ -600,8 +600,8 @@ and [battle Options Quit](../application/battle-save-and-continue.md#empty-groun
 - **Regions & fields.** The backup identity, primary failure detail, translation notice
   when applicable, separate Cancel and Recover Backup actions and mapped footer.
 - **Actions.** Read overflow with Left/Right or wheel, select an action with Up/Down and
-  activate with Confirm or pointer. Cancel starts selected. At the Witch it restores the
-  numbered row. In-game Load and Inspect return to their callers.
+  activate with Confirm or pointer. Cancel starts selected and restores the same page and
+  numbered row in Witch Continue and in-game Load. Inspect returns to its caller.
   Recover Backup preflights restoration and explicitly repairs the primary from
   the backup before attaching the saved session.
 - **States.** Cancel preserves both files. Successful recovery retains the backup bytes.

@@ -156,8 +156,8 @@ You can start a new journey here while the party is standing still between event
 | --- | --- |
 | Normal | Enemies use varied tactics. Some prefer nearby targets. |
 | Hard | More enemies try to finish off a target or attack the same one again. Attack stays at Normal. |
-| Super | Enemies favor finishing blows, heavy hits and repeat targets. Their base Attack gets an extra boost before equipment. |
-| Ouch | Enemies choose targets as on Super, with Normal's base Attack. |
+| Ouch | Enemies favor finishing blows, heavy hits and repeat targets. Base Attack is the same as on Normal. |
+| Super | Enemies pick targets as on Ouch. Before equipment, base Attack rises by another 25%, rounded down. |
 
 In combat, leave inspection and return to your unit's starting tile first. Choose a level
 in **Game Menu → Difficulty**, check **Next battle**, then select **Apply**. **This battle**

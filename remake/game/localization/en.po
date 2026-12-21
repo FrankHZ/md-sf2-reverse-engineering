@@ -1555,10 +1555,10 @@ msgid "system.strategy-hard-help"
 msgstr "More enemies go for a finishing blow or pursue their last target. Attack is the same as on Normal."
 
 msgid "system.strategy-super-help"
-msgstr "Enemies favor finishing blows, heavy hits and repeat targets. They get an extra boost to base Attack before equipment."
+msgstr "Enemies pick targets as on Ouch. Before equipment, base Attack rises by another 25%, rounded down."
 
 msgid "system.strategy-ouch-help"
-msgstr "Enemies pick targets as on Super. Their base Attack is the same as on Normal."
+msgstr "Enemies favor finishing blows, heavy hits and repeat targets. Base Attack is the same as on Normal."
 
 msgid "system.strategy-attack"
 msgstr "Enemy Attack is too high for Super with this content. Choose another difficulty."

@@ -31,6 +31,7 @@ internal sealed partial class StoryDialoguePanel : Control
         StretchMode = TextureRect.StretchModeEnum.Scale, TextureFilter = TextureFilterEnum.Nearest,
         MouseFilter = MouseFilterEnum.Ignore };
     internal Rect2? LayoutRegion { get; init; }
+    internal bool TopAligned { get; init; }
     internal bool JourneyChoices { get; init; }
     private bool _placed, _top, _portrait, _right;
     private float _portraitY, _readThrough;
@@ -96,7 +97,7 @@ internal sealed partial class StoryDialoguePanel : Control
             _top = _subject.HasArea() && bottom.Intersects(_subject.Grow(16)) && !top.Intersects(_subject.Grow(16));
             _placed = true;
         }
-        Position = region.Position + new Vector2((viewport.X - width) / 2, _top ? inset : viewport.Y - bottomInset - height);
+        Position = region.Position + new Vector2((viewport.X - width) / 2, TopAligned || _top ? inset : viewport.Y - bottomInset - height);
         _frame.Size = Size;
         float bodyX = _portrait && !_right ? padX + portraitColumn : padX;
         _speaker.Position = new(bodyX, padY);

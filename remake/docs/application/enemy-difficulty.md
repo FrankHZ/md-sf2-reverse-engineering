@@ -8,7 +8,7 @@ entry points and in System. [Short trial and live results](../verification/host.
 
 **High rigor** because a changed score can shift later random draws and a bad restore can
 strand the next automatic turn. Preserve existing journeys first. Offer exactly **Normal**
-(default), **Hard**, **Super**, **Ouch** at New Game and in System. Keep Focused for tests
+(default), **Hard**, **Ouch**, **Super** at New Game and in System. Keep Focused for tests
 and readback only. Preserve player control, formations, rewards and the next-battle boundary. No global
 preference, difficulty flags, Debug shortcut, extra switch or new AI commands.
 
@@ -268,8 +268,8 @@ Localize the same meanings in English and Simplified Chinese.
 | --- | --- |
 | Normal | Enemies use varied tactics. Some prefer nearby targets. |
 | Hard | More enemies favor a finishing blow or their last target. Attack stays the same as Normal. |
-| Super | Enemies favor finishing blows, heavy hits and repeat targets. Their base Attack gets a second boost before equipment. |
-| Ouch | Same targeting as Super, with Normal's base Attack. |
+| Ouch | Enemies favor finishing blows, heavy hits and repeat targets. Base Attack is the same as on Normal. |
+| Super | Enemies pick targets as on Ouch. Before equipment, base Attack rises by another 25%, rounded down. |
 
 * Witch and replacement setup reset to Normal. Keep slot → keyboard name → picker →
   final Start with name, slot, choice and overwrite warning. Back retraces those steps

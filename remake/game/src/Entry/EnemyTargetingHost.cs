@@ -8,7 +8,7 @@ public sealed partial class GameRoot
 {
     private void ShowTargetingPicker(EnemyTargeting selected, Action back, Action<EnemyTargeting> choose)
     {
-        EnemyTargeting[] rows = [EnemyTargeting.UsaNormal, EnemyTargeting.Hard, EnemyTargeting.Super, EnemyTargeting.Ouch];
+        EnemyTargeting[] rows = [EnemyTargeting.UsaNormal, EnemyTargeting.Hard, EnemyTargeting.Ouch, EnemyTargeting.Super];
         string Row(EnemyTargeting value) => value == selected
             ? GameText.Get("system.strategy-selected", GameText.Strategy(value)) : GameText.Strategy(value);
 

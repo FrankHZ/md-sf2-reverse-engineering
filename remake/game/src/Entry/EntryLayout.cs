@@ -6,5 +6,5 @@ namespace Sf2.Remake.GodotAdapter.Entry;
 internal static class EntryLayout
 {
     internal static readonly Rect2 Window = new(1216, 64, 640, 884);
-    internal static readonly Rect2 Greeting = new(1216, 64, 640, 440);
+    internal static readonly Rect2 Greeting = new(1216, 92, 640, 396);
 }

@@ -13,6 +13,7 @@ public sealed partial class GameRoot
 
     private IScenarioSource RestoreSource()
     {
+        if (_preview?.RestoreSource is { } previewRestore) return previewRestore;
         string[] paths = [Selected("SF2_PRIVATE_EXPLORATION_CONTENT"), Selected("SF2_PRIVATE_BATTLE01_DATA"),
             Selected("SF2_PRIVATE_BATTLE01_SCENE"), Selected("SF2_PRIVATE_BATTLE01_TERRAIN"), Selected("SF2_PRIVATE_STATIC_DATA"),
             Selected("SF2_PRIVATE_ENEMY_DATA"), Selected("SF2_PRIVATE_ENEMY_GOLD"), Selected("SF2_PRIVATE_BATTLE_SCENE_CONTENT")];

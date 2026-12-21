@@ -74,9 +74,9 @@ public partial class DesignPreview : Control
         new("3560x2089", new(3560, 2089), new(3560, 2089), "画布：3560×2089 近4K", "Canvas: 3560×2089 near-4K"),
     ];
 
-    private static readonly int[] GransealFlags = [0, 1, 2, 32, 33, 34, 609];
-    private static readonly int[] Map26Flags = [0, 1, 2, 7, 32, 33, 34, 212, 522, 776, 777, 778, 779, 780];
-    private static readonly int[] Map19DialogueFlags = [0, 1, 2, 32, 33, 34, 605];
+    internal static readonly int[] GransealFlags = [0, 1, 2, 32, 33, 34, 609];
+    internal static readonly int[] Map26Flags = [0, 1, 2, 7, 32, 33, 34, 212, 522, 776, 777, 778, 779, 780];
+    internal static readonly int[] Map19DialogueFlags = [0, 1, 2, 32, 33, 34, 605];
     private static readonly int[] Battle01Flags = [0, 1, 2, 32, 33, 34, 401, 451];
 
     private readonly SubViewport _game = new()
@@ -148,7 +148,7 @@ public partial class DesignPreview : Control
         // Preload campaign world/sprites/portraits/battle-scenes once on a background thread at startup
         // so scene switches reuse the immutable ScenarioDefinition without UI-thread disk/JSON stalls.
         if (UseCampaignAssets && !args.Contains("--authored-package"))
-            _assets.StartCampaignPreload(_caravanStartPath);
+            _assets.StartCampaignPreload();
 
         AddChild(_game);
         _picture = Place(this, new TextureRect
@@ -175,6 +175,8 @@ public partial class DesignPreview : Control
         }
         SelectScene(initial);
     }
+
+    public override void _ExitTree() => _assets.CleanupMockSaves();
 
     private static string? ArgValue(string[] args, string flag)
     {
@@ -631,13 +633,18 @@ public partial class DesignPreview : Control
             _assetMode = resolved.AssetMode;
             _caravanMode = resolved.CaravanMode;
 
+            bool singleFileSave = tab == Tab.Ending || nextSample is Sample.FairyTrial or Sample.Smith or Sample.SmithReady;
+            var mockStore = !singleFileSave && resolved.AssetMode == "campaign" ? _assets.PreviewSaveStore : null;
+            var restoreSource = mockStore is not null ? _assets.CreateCampaignRestoreSource() : null;
             var host = Main.Instantiate<GameRoot>();
             host.ConfigurePreview(resolved.Source, _settings,
-                tab == Tab.Ending || nextSample is Sample.FairyTrial or Sample.Caravan or Sample.Smith or Sample.SmithReady ? NewSavePath() : _save,
+                singleFileSave ? NewSavePath() : _save,
                 () => Callable.From(() =>
                 {
                     if (_host == host && !_sceneLoading && IsInsideTree()) SelectScene(0);
-                }).CallDeferred());
+                }).CallDeferred(),
+                restoreSource: restoreSource,
+                previewSaveStore: mockStore);
             _host = host;
             _game.AddChild(host);
             if (tab == Tab.Ending) host.StartEndingPreview(nextSample);

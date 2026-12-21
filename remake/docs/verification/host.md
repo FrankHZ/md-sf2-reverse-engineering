@@ -508,7 +508,7 @@ For a hands-on trial from the checkout root use a fresh pair of directories.
 
 1. Skip the opening with E. Press Enter at Title, then E to reach the Witch menu.
    Choose New Game, a slot and a name. Enter opens **Difficulty** with Normal selected.
-   Down twice highlights Super. Confirm, then confirm Back to review the draft.
+   Up wraps to Super. Confirm, then confirm Back to review the draft.
    Confirm again, then Down, Enter starts and saves. In the second process Continue
    that slot. At free movement press Escape. Settings starts selected and the next
    row shows **Next battle** Super. A replacement New Game starts on Normal again.
@@ -520,7 +520,7 @@ For a hands-on trial from the checkout root use a fresh pair of directories.
    refuge, Map40 (14,13), facing 0, speed 32 and the slot 7 flags. In the fixture only,
    use a copy of the initial party policy with `EnemyTargeting.Focused` (1). Write
    `CaptureFieldSnapshot` as a v11 `FieldSnapshotRecord` via `OpeningSaveJson.WriteRecord`.
-   Continue, open Difficulty and check that no row is marked. Up wraps from Normal
+   Continue, open Difficulty and check that no row is marked. Down twice moves from Normal
    to Ouch. Confirm, Down and Apply. Resume and step north. Check Ouch in Battle01.
 3. Load the original slot. Repeat the proposal but Back twice to cancel. Step north.
    At Movement check Focused (test) for both values. Choose Hard and Apply. Save

@@ -124,6 +124,8 @@ public sealed partial class GameRoot
 
     private LocalSaveStore Store(Func<SaveRecord, string?> validate)
     {
+        if (_previewSaveStore is { } previewStore)
+            return new(previewStore.Root, previewStore.Namespace, _startup.StorageBoundary, validate);
         if (_outputFile is not null) return new(_outputFile, validate);
         if (SeedOnly) throw new ArgumentException("save-seed-read-only");
         return new(Selected("SF2_SAVE_ROOT"), Selected("SF2_SAVE_NAMESPACE"),
@@ -139,7 +141,12 @@ public sealed partial class GameRoot
             var admission = new Lazy<ScenarioReadResult>(source.Read);
             var store = Store(record => admission.Value is ExplorationReadAccepted admitted
                 ? ValidateRecord(admitted.Definition, record) : "save-content-required");
-            var pending = Task.Run(store.HasContinuablePrimary);
+            bool waitForPreview = _previewSaveStore is not null;
+            var pending = Task.Run(() =>
+            {
+                if (waitForPreview) _ = admission.Value;
+                return store.HasContinuablePrimary();
+            });
             _ = pending.ContinueWith(task => { _ = task.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
             return pending;
         }
@@ -523,19 +530,19 @@ public sealed partial class GameRoot
                 return;
             }
             var store = Store(admitted.Definition);
-            // Witch details return to history. In-game Load and inspection keep their own callers.
-            Action back = _entry is not null && !inspect
-                ? () => ShowContinue(false, witch, returning: true) : CloseSavePanel;
+            Action returnToHistory = inspect ? CloseSavePanel : () => ShowContinue(false, witch, returning: true);
+            Action back = _entry is not null ? returnToHistory : CloseSavePanel;
             int? target = inspect ? _historySlot ?? _pendingInspections.Values.First() : null;
             await ShowHistory(store, admitted.Definition, "continue-slots", GameText.Get("save.choose"),
-                (slot, seen) => ContinueSlot(slot, seen, store, admitted.Definition, witch, back), CloseSavePanel,
+                (slot, seen) => ContinueSlot(slot, seen, store, admitted.Definition, witch, back, returnToHistory), CloseSavePanel,
                 inspectSlot: target, review: !returning);
         }
         catch (ArgumentException error) { SaveError(error.Message); }
         catch (OperationCanceledException) { }
     }
 
-    private async void ContinueSlot(int slot, SlotRead seen, LocalSaveStore store, ScenarioDefinition definition, SessionEntryView? witch, Action back)
+    private async void ContinueSlot(int slot, SlotRead seen, LocalSaveStore store, ScenarioDefinition definition,
+        SessionEntryView? witch, Action back, Action returnToHistory)
     {
         try
         {
@@ -551,10 +558,10 @@ public sealed partial class GameRoot
             if (read.Primary is { } primary) { RestoreRecord(primary, definition, witch: witch); return; }
             if (read.Backup is { } backup && read.CanRecover)
             {
-                _slots!.Cancel = back;
+                _slots!.Cancel = returnToHistory;
                 _slots.ShowChoices("recover-backup", GameText.Get("save.recovery-record", Label(slot,
                     new(read.Previous, new(null, null)), definition)),
-                    (GameText.Get("entry.cancel"), back), (GameText.Get("entry.recover"), () =>
+                    (GameText.Get("entry.cancel"), returnToHistory), (GameText.Get("entry.recover"), () =>
                         RestoreRecord(backup, definition, () => PublishSlot(store, slot, () => store.Recover(slot, read)), witch)));
                 _slots.ShowDetail(GameText.Get("save.details", read.Error ?? GameText.Get("slot.primary-missing")));
                 return;
