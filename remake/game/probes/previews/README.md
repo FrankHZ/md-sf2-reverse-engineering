@@ -95,9 +95,15 @@ Each presenter keeps its own layout and content padding.
 ## Run from the repository root
 
 Load the checkout's [registered local environment](../../../../docs/operations/local-private-inputs.md)
-and build the adapter in Debug using the [locked SDK workflow](../../../docs/development-and-verification.md#locked-net-workflow).
-Import the project once. Use isolated app-data and temp directories for the child process.
-For the F1 full lifecycle, Caravan and the ending previews, the thin launcher
+and follow the [locked SDK workflow](../../../docs/development-and-verification.md#locked-net-workflow)
+for the initial Debug build and Godot import.
+
+Before starting Godot, the launcher runs an incremental Debug build from this checkout
+with locked NuGet dependencies. MSBuild recompiles changed projects and restores missing
+DLLs. A build failure stops the launch. `--dry-run` skips the build. Direct Godot launches
+still require a manual Debug build after code changes.
+
+For the F1 full lifecycle, Caravan and the ending previews, the launcher
 [`launch_preview.py`](launch_preview.py) resolves the registered four-role media selection
 (`selection.json`) through `sf2tool.remake_media_selection`, isolates `APPDATA`/`LOCALAPPDATA`/`TEMP`,
 clears any inherited `SF2_SAVE_ROOT`/`SF2_SAVE_NAMESPACE` so previews never read operator saves or

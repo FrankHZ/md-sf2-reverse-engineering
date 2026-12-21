@@ -63,13 +63,12 @@ def canvas_dimensions(value: str) -> str:
 
 def resolve_environment(args: argparse.Namespace, run_dir: Path) -> dict[str, str]:
     env = os.environ.copy()
-    # Keep previews and native-main geometry checks isolated from any operator save/preferences namespace.
+    # Keep both preview modes isolated from operator saves and preferences.
     env.pop("SF2_SAVE_ROOT", None)
     env.pop("SF2_SAVE_NAMESPACE", None)
     if not args.authored_only and (
         args.selection or args.shared_root or env.get("SF2_SHARED_INPUT_ROOT")
     ):
-        sys.path.insert(0, str(REPO_ROOT / "src"))
         from sf2tool.remake_media_selection import (
             DEFAULT_SELECTION,
             debug_environment,
@@ -174,6 +173,26 @@ def build_command(
     return command
 
 
+def build_preview(env: dict[str, str]) -> int:
+    # MSBuild tracks project references, changed source lists and missing outputs.
+    from sf2tool.dotnet_environment import shared_dotnet_environment
+
+    build_env = shared_dotnet_environment(env, REPO_ROOT)
+    command = [
+        build_env["DOTNET_BIN"],
+        "build",
+        "game/Sf2.Remake.Godot.csproj",
+        "--configuration",
+        "Debug",
+        "-p:RestoreLockedMode=true",
+        "--disable-build-servers",
+        "-m:1",
+        "--verbosity",
+        "quiet",
+    ]
+    return subprocess.run(command, cwd=REPO_ROOT / "remake", env=build_env, check=False).returncode
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -184,7 +203,8 @@ def main() -> int:
     parser.add_argument(
         "--canvas",
         type=canvas_dimensions,
-        help="production canvas preset or WIDTHxHEIGHT within 1600x900..7680x4320 (e.g. 1600x900, 1920x1080, 3560x2089)",
+        help="production canvas preset or WIDTHxHEIGHT within 1600x900..7680x4320 "
+        "(e.g. 1600x900, 1920x1080, 3560x2089)",
     )
     parser.add_argument("--lang", choices=("zh-CN", "en"), help="initial preview UI language")
     parser.add_argument(
@@ -207,7 +227,7 @@ def main() -> int:
     )
     parser.add_argument("--audio", action="store_true", help="enable real audio output")
     parser.add_argument("--headless", action="store_true", help="run Godot with --headless")
-    parser.add_argument("--script", help="run a Godot probe script instead of opening the interactive scene")
+    parser.add_argument("--script", help="run a Godot probe in place of the interactive scene")
     parser.add_argument("--probe-mode", help="value for SF2_UI_PREVIEW_MODE when running a probe")
     parser.add_argument(
         "--strict-layout",
@@ -225,7 +245,9 @@ def main() -> int:
         type=Path,
         help="isolated run directory for appdata/temp/logs (default: system temp/sf2-preview-<id>)",
     )
-    parser.add_argument("--dry-run", action="store_true", help="print resolved launch plan without running")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="print the launch plan without building or running"
+    )
     parser.add_argument(
         "extra_args",
         nargs=argparse.REMAINDER,
@@ -248,6 +270,7 @@ def main() -> int:
         if temp.is_relative_to(REPO_ROOT) and os.environ.get("LOCALAPPDATA"):
             temp = Path(os.environ["LOCALAPPDATA"]) / "Temp"
         run_dir = (temp / f"sf2-preview-{uuid.uuid4().hex}").resolve()
+    sys.path.insert(0, str(REPO_ROOT / "src"))
     log_file = run_dir / "godot.log"
     env = resolve_environment(args, run_dir)
     input_settings = prepare_native_input_settings(args, run_dir)
@@ -270,6 +293,14 @@ def main() -> int:
             },
         )
         return 0
+
+    try:
+        status = build_preview(env)
+    except (OSError, ValueError) as error:
+        parser.error(f"Cannot build the preview: {error}")
+    if status:
+        print("Preview build failed. Godot was not started.", file=sys.stderr)
+        return status
 
     completed = subprocess.run(command, env=env, cwd=REPO_ROOT, check=False)
     return completed.returncode
