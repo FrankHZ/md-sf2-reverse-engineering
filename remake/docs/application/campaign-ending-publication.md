@@ -455,6 +455,13 @@ travel from Moun, native Continue and arbitrary historical save compatibility re
 
 ## Rollback
 
+For a prior epilogue save, use its installation or rebuild at
+`4392e02584445502ab78719e36c27164b70a55af` with its selection, inventory and
+[complete registered set](#marked-epilogue-build) in fresh output. Use a disposable
+copy of its profile first, with no option or `--mod continuous-voyage@3` as saved.
+The Caravan-icon epilogue build rejects prior `@3` / `campaign-ending-epilogue-original-v1`
+saves even on the default route. Preserve each build and profile for switching back.
+
 For a village save, use its installation or rebuild at
 `1cfdc458a7e529f008b41fad074fea24b9e55b16` with its selection, inventory and
 [complete registered set](#marked-village-build) in fresh output. Use a disposable

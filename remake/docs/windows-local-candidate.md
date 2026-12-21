@@ -43,7 +43,7 @@ uv run --locked python -m sf2tool.remake_windows_package `
   commit, dirty status, template/editor versions, file inventory, and build time.
 - **Selection:** The registered campaign is the default. For the unmarked build pass
   `--selection` with the [complete predecessor](application/campaign-ending-publication.md#rollback).
-  For older marked builds use their own tools and roles with the village @2 or tunnel @1 script.
+  For older marked builds use their own tools and roles with the prior epilogue @3, village @2 or tunnel @1 script.
   Role arguments must resolve to one of those complete sets under the configured root.
   Mixed roles, arbitrary copies and alternate trust roots fail before export.
 - **Prerequisites & disk budget:** Requires the [pinned .NET SDK](development-and-verification.md#locked-net-workflow),
@@ -66,7 +66,8 @@ directory. This assumes trusted local binaries and immutable installed roles. Th
 For offline comparison, pass the absolute epilogue review directory to `--reviewed-campaign`.
 Use the tracked roles without overrides. The review supplies `reviewed-inputs.json` and
 `mods/continuous-voyage-4.json`. Its identities must match the registered pins and the
-[reviewed revision](evidence/epilogue-publication.md#independent-readback). The selected
+accepted predecessor revision (`4392e02584445502ab78719e36c27164b70a55af`; compare the prior `@3`
+[epilogue readback](evidence/epilogue-publication.md#independent-readback)). The selected
 world and catalog stay together. For the earlier #2979 pair use the
 [matching builder](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/37be10d84c8438038b01035553841c2229f74a0e/remake/docs/windows-local-candidate.md#reviewed-campaign-build).
 

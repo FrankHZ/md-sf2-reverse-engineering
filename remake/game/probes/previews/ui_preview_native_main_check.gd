@@ -72,7 +72,7 @@ static func run(probe: SceneTree) -> void:
         if reservation.has_area() and page_rect.intersects(reservation):
             probe.layout_findings.append({
                 "tag": "native-main-caravan-%dx%d" % [target.x, target.y],
-                "panel": "CaravanRootPage",
+                "panel": "CaravanRootMenu",
                 "panelRect": probe.box(page_rect),
                 "menuReservation": probe.box(reservation),
                 "intersection": probe.box(page_rect.intersection(reservation)),
