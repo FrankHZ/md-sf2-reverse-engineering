@@ -93,7 +93,15 @@ def world_rows(world: dict, relative: str, consumer: str):
             (f"{document}.portraits[{portrait_id}]"),
         )
 
-    menus = ("identityIcons", "fieldMenu", "churchMenu", "itemMenu", "shopMenu")
+    menus = (
+        "identityIcons",
+        "fieldMenu",
+        "churchMenu",
+        "itemMenu",
+        "shopMenu",
+        "caravanMenu",
+        "depotMenu",
+    )
     for menu in menus:
         hd = presentation.get("hd" + menu[0].upper() + menu[1:], {})
         for key in presentation.get(menu, {}):

@@ -50,6 +50,8 @@ def menu_assets(
         "item": "tiles_BattleFieldMenu",
         "battlefield": "tiles_ChurchMenu",
         "shop": "tiles_CaravanMenu",
+        "caravan": "tiles_DepotMenu",
+        "depot": "tiles_YesNoPrompt",
     }.get(menu, "tiles_ShopMenu")
     source_path = (
         MAIN_MENU_PATH if main_menu else Path(f"data/graphics/tech/menus/{menu}menutiles.bin")
@@ -119,8 +121,8 @@ def menu_assets(
             raise ValueError(f"{menu}-menu slot mapping drift")
         payload = compressed
     else:
-        if menu in ("item", "battlefield", "shop"):
-            entry = {"item": 12, "battlefield": 16, "shop": 24}[menu]
+        if menu in ("item", "battlefield", "shop", "caravan", "depot"):
+            entry = {"item": 12, "battlefield": 16, "shop": 24, "caravan": 28, "depot": 32}[menu]
             pointer_entry = source.addresses["pt_tiles_Menu"] + entry
             if (
                 int.from_bytes(source.rom[pointer_entry : pointer_entry + 4], "big")
@@ -137,14 +139,17 @@ def menu_assets(
         "item": (("use", "give", "equip", "drop"), (0, 1, 2, 3)),
         "shop": (("buy", "sell", "repair", "deals"), (0, 1, 2, 3)),
         "battlefield": (("member", "map", "speed", "quit"), (0, 1, 2, 3)),
+        "caravan": (("join", "depot", "item", "purge"), (0, 1, 2, 3)),
+        "depot": (("look", "deposit", "derive", "drop"), (0, 1, 2, 3)),
     }[menu]
-    if menu in ("shop", "battlefield"):
+    if menu in ("shop", "battlefield", "caravan", "depot"):
         # Read the pinned ROM string table; modern consumer order is not source evidence.
         table = source.addresses[f"pt_{menu.title()}MenuNames"]
+        rom_expected = {"deposit": "depos."}
         for index, name in enumerate(names):
             pointer = int.from_bytes(source.rom[table + index * 4 : table + index * 4 + 4], "big")
             end = source.rom.index(0, pointer)
-            if source.rom[pointer:end].decode("ascii").lower() != name:
+            if source.rom[pointer:end].decode("ascii").lower() != rom_expected.get(name, name):
                 raise ValueError(f"{menu}-menu name/slot drift")
     for index, name in zip(indices, names, strict=True):
         for frame, state in enumerate(("normal", "selected")):
@@ -302,6 +307,7 @@ def prepare_church(
     identity_icons: bool = False,
     item_menu: bool = False,
     shop_battlefield: bool = False,
+    caravan_depot: bool = False,
     target_cursor: bool = False,
 ) -> None:
     """Publish once, including every declared encounter when selecting all menus."""
@@ -313,13 +319,23 @@ def prepare_church(
         raise ValueError("item-menu requires all menus")
     if target_cursor and menu != "all":
         raise ValueError("target-cursor requires all menus")
-    menus = ("field", "church", "command") if menu == "all" else (menu,)
+    menus = (
+        ("field", "church", "command")
+        if menu == "all"
+        else ("caravan", "depot")
+        if menu == "caravan-depot"
+        else (menu,)
+    )
     if item_menu:
         menus += ("item",)
     if shop_battlefield:
         if menu != "all":
             raise ValueError("shop-battlefield requires all menus")
         menus += ("shop", "battlefield")
+    if caravan_depot:
+        if menu != "all":
+            raise ValueError("caravan-depot requires all menus")
+        menus += ("caravan", "depot")
     assets = {name: menu_assets(rom, upstream, listing, rom_assets, name) for name in menus}
     icons = None
     cursor = None
@@ -392,7 +408,7 @@ def prepare_church(
     write_json(out_dir / "world.json", document)
     provenance = (
         assets[menu][1]
-        if menu != "all"
+        if menu not in ("all", "caravan-depot")
         else {"menus": {name: asset[1] for name, asset in assets.items()}}
     )
     if icons:
@@ -419,7 +435,9 @@ def main() -> None:
     parser.add_argument(
         "--identity-icons", action="store_true", help="Add bounded item/spell art with --menu all"
     )
-    parser.add_argument("--menu", choices=("church", "field", "all"), default="church")
+    parser.add_argument(
+        "--menu", choices=("church", "field", "caravan-depot", "all"), default="church"
+    )
     parser.add_argument(
         "--item-menu", action="store_true", help="Add source Use/Give/Equip/Drop art to a world"
     )
@@ -427,6 +445,11 @@ def main() -> None:
         "--shop-battlefield",
         action="store_true",
         help="Add source shop and empty-ground options art with --menu all",
+    )
+    parser.add_argument(
+        "--caravan-depot",
+        action="store_true",
+        help="Add source caravan and depot menu art with --menu all",
     )
     parser.add_argument(
         "--target-cursor",
@@ -438,6 +461,8 @@ def main() -> None:
         parser.error("--target-cursor requires --menu all")
     if args.shop_battlefield and args.menu != "all":
         parser.error("--shop-battlefield requires --menu all")
+    if args.caravan_depot and args.menu != "all":
+        parser.error("--caravan-depot requires --menu all")
     if args.item_menu and args.menu != "all":
         parser.error("--item-menu requires --menu all")
     if args.identity_icons and args.menu != "all":
@@ -448,7 +473,7 @@ def main() -> None:
     elif (args.world is None) == (args.scene is None):
         parser.error("select either --world or --scene; both require --menu all")
     elif args.world is None and args.menu != "church":
-        parser.error("--menu field requires --world")
+        parser.error(f"--menu {args.menu} requires --world")
     if args.world is not None:
         prepare_church(
             args.rom,
@@ -462,6 +487,7 @@ def main() -> None:
             args.identity_icons,
             args.item_menu,
             args.shop_battlefield,
+            args.caravan_depot,
             args.target_cursor,
         )
     else:

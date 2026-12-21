@@ -22,17 +22,26 @@ Keep the registered junction and immutable directories below it.
 
 | Role | Relative directory | Debug paths | Windows files |
 | --- | --- | ---: | ---: |
-| gameplay | `gameplay/campaign-ending-epilogue-original-v1` | 8 | 258 |
+| gameplay | `gameplay/campaign-ending-epilogue-caravan-icons-v1` | 8 | 258 |
 | display-catalog | `display-catalog/campaign-zh-cn-ending-village-v1` | 1 | 1 |
 | opening | `opening/hd-staged-v1` | 1 | 13 |
 | entry | `entry/witch-v1` | 2 | 14 |
 
-The original crossing is the default. Only `--mod continuous-voyage@3` enables the script at
-`mods/continuous-voyage-3/continuous-voyage-3.json`. Both choices require the independent
-`reviews/campaign-ending-epilogue-original-v1/pins.json`. The [Windows builder](../windows-local-candidate.md#reviewed-campaign-build)
+The original crossing is the default. Only `--mod continuous-voyage@4` enables the script at
+`mods/continuous-voyage-4/continuous-voyage-4.json`. Both choices require the independent
+`reviews/campaign-ending-epilogue-caravan-icons-v1/pins.json`. Compared with the prior epilogue
+package, `world.json` adds only the original USA ROM `24×24` dual-frame `caravanMenu` and
+`depotMenu` rasters (+51,484 B); all other 258 gameplay files are byte-identical. The [Windows builder](../windows-local-candidate.md#reviewed-campaign-build)
 embeds those two pins and stages the script beside the four roles. The Debug reader checks
 all twelve paths. Restore the complete matching set after a mismatch. Never derive authority
 from installed files or change a save's declared composition.
+
+### Marked epilogue build
+
+Keep [the prior epilogue selection](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/4392e02584445502ab78719e36c27164b70a55af/remake/docs/content/metadata/selection.json)
+with `gameplay/campaign-ending-epilogue-original-v1`, the same catalog, opening and entry,
+`reviews/campaign-ending-epilogue-original-v1/pins.json` and
+`mods/continuous-voyage-3/continuous-voyage-3.json` for rollback.
 
 ### Marked village build
 
@@ -445,6 +454,13 @@ travel from Moun, native Continue and arbitrary historical save compatibility re
 **Unknown**. The [castle, music and Search limits](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/06cbee21c90059eb801e762ec64fa389f8bef69f/remake/docs/application/campaign-ending-publication.md#evidence-limits) still apply.
 
 ## Rollback
+
+For a prior epilogue save, use its installation or rebuild at
+`4392e02584445502ab78719e36c27164b70a55af` with its selection, inventory and
+[complete registered set](#marked-epilogue-build) in fresh output. Use a disposable
+copy of its profile first, with no option or `--mod continuous-voyage@3` as saved.
+The Caravan-icon epilogue build rejects prior `@3` / `campaign-ending-epilogue-original-v1`
+saves even on the default route. Preserve each build and profile for switching back.
 
 For a village save, use its installation or rebuild at
 `1cfdc458a7e529f008b41fad074fea24b9e55b16` with its selection, inventory and

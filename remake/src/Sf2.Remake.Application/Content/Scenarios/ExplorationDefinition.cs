@@ -139,7 +139,11 @@ public sealed record ExplorationVisuals(IReadOnlyDictionary<MapId, ExplorationMa
     IReadOnlyDictionary<string, ExplorationRaster>? HdFieldMenu = null,
     IReadOnlyDictionary<string, ExplorationRaster>? HdItemMenu = null,
     IReadOnlyDictionary<string, ExplorationRaster>? HdShopMenu = null,
-    EndingKissPicture? EndingKiss = null, EndingCreditsDefinition? EndingCredits = null, EndingWitchDefinition? EndingWitch = null);
+    EndingKissPicture? EndingKiss = null, EndingCreditsDefinition? EndingCredits = null, EndingWitchDefinition? EndingWitch = null,
+    IReadOnlyDictionary<string, ExplorationRaster>? CaravanMenu = null,
+    IReadOnlyDictionary<string, ExplorationRaster>? DepotMenu = null,
+    IReadOnlyDictionary<string, ExplorationRaster>? HdCaravanMenu = null,
+    IReadOnlyDictionary<string, ExplorationRaster>? HdDepotMenu = null);
 public enum ExplorationEventKind { Step, Interact, Warp, SourceZone, UseItem }
 public sealed record ExplorationEvent(ExplorationEventKind Kind, int? X, int? Y,
     EntityRef? Entity, ProgramLocation? Program, MapId? DestinationMap = null,

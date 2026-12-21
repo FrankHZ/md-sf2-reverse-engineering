@@ -87,7 +87,7 @@ speech sounds while a syllable already playing can finish.
 
 The same test works for a story scene. Even if you skip the dialogue, you should be able to
 see why everyone goes ashore. The campaign defaults to the original crossing.
-The optional `continuous-voyage@3` Mod joins the middle of the crossing from Grans to
+The optional `continuous-voyage@4` Mod joins the middle of the crossing from Grans to
 Parmecia into one continuous passage, keeping the dock departure and the transition to
 the damaged ship's hold. The following observations concern the adaptation. In [two HD runs](../../../../remake/docs/application/continuous-voyage-design.md),
 one read normally and one using Cancel, the bow reached land before the view changed.

@@ -11,7 +11,7 @@ The [public harbor example](#try-the-public-harbor-example) is available through
 The [registered campaign](../application/campaign-ending-publication.md#resolved-content)
 uses the [reviewed epilogue world and script](../evidence/epilogue-publication.md).
 Private Debug and the [default Windows export](../windows-local-candidate.md#reviewed-campaign-build)
-freeze the original route or one explicit `--mod continuous-voyage@3` before preparation.
+freeze the original route or one explicit `--mod continuous-voyage@4` before preparation.
 [Save identity and slot protection](#which-campaign-can-open-a-save) apply to both.
 Public distribution remains outside this scope.
 
