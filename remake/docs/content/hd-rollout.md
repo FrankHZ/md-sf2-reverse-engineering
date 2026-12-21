@@ -830,3 +830,53 @@ states. The native field and Battle06 pilot readbacks matched 24 independent RGB
 comparisons against the prepared atlas and replacement stream, including the static-center
 shoreline at (33,49). The return through the southern shrine mounted fresh terrain.
 The serial pilot bank took 2.43 seconds. Use the same limits for the eight-map run.
+
+## Full-campaign image intake and HD binding (#3125 and #3126)
+
+The current selection remains the published authority until independent review of the new
+gameplay role. The candidate retains Original as the preference default and preserves all
+previously selected HD art. The offline census, Content admission and native projection are
+separate acceptance boundaries. Counts use the selected role at `ffd4a06e`.
+
+| Boundary | Measured |
+| --- | --- |
+| Offline battle handoff | 45 scene documents and 46,214 scene/raster bindings. The scenery index covers 306 bindings from 55 prepared PNGs. The 22,615 missing HD bindings are the union of the two handoff indexes after subtracting already-HD bindings. |
+| Static terrain intake | 78 map banks with 20,377 center rasters and 42,994 context rasters. The candidate adds the 58 banks missing from the active gameplay world. |
+| Other mounted changes | 65 direction groups, six portraits and 106 UI states. The 130 changed animation blocks are in Map0, Map1, Map15 and Map29. Each previous HD block matched nearest 4×, its phase had no context entries and the replacement preserves the source alpha and opaque-black masks. Original phase data and timing compare equal. |
+| Candidate Content reader | 45 scene definitions and 78 HD terrain maps. After the existing shared appearance donor merge, all 61,540 scene/key bindings include both densities. This total includes donor references and is larger than the count of entries stored in scene JSON. |
+
+All of these are binding or raster records. Repeated PNG payloads, terrain neighborhoods
+sharing a context raster and repeated semantic keys across scenes prevent treating the counts
+as distinct images. HD candidates derived as comparisons for existing HD entries, the
+separate opening role and the six entry layers leave the accepted bindings intact. Static
+terrain retains the L1 treatment. It can alter opaque RGB at dither transitions and place
+an alpha contour within the original-pixel edge. It is different from the exact nearest
+alpha and opaque-black masks used for transparent sprites, battle rasters and the four
+conservative animation refinements. Map0, Map1 and Map29 gain the static HD banks required
+to reach their existing dynamic HD selector. The remaining scene palette banks retain
+indexed Original fallback for unsupported palette transitions.
+
+A scene fits in the existing 8 MiB JSON limit when the added entries fit inline. A larger
+scene can name its own exact sibling using `hdRasterFile`, for example
+`battle-scenes.hd.json` for `battle-scenes.json`. The sibling is a regular JSON file
+of at most 8 MiB with `encounter` and a nonempty `hdRasters` object. Admission checks
+the scene identity, the original keys, duplicate keys across both banks and the same raster
+size/identity rules as inline. The combined bank still uses the existing complete-group
+fallbacks. The delivery closure copies declared siblings and the public projection reads
+the combined keys. The candidate uses twenty siblings. Battle36 uses 7,268,578 bytes
+inline and 3,094,883 bytes in its sibling. The full four-role closure is 838,316,416 bytes.
+The Content reader admitted the candidate under a 2 GiB process-group limit. Its retained
+managed heap after aggregation and collection measured 871 MiB on the review host.
+
+Battle36's first ordinary full-screen exchanges in the existing controlled run bind
+`background24` to both wrap segments and `ground24` independently. Content admission
+reads 512×192 and 192×64 HD textures against 256×96 and 96×32 Original textures. Native
+acceptance checks both modes, visible bindings, Nearest sampling and the same 128×48 and
+48×16 logical rectangles. The Prism Laser deliberately hides these layers during its own
+projection. The two tactical Kraken head poses now use a complete HD group if present.
+Its Original path still samples the admitted 96×96 pose into a 48×48 logical sprite.
+
+The indexed Nazca composite and the ending Kiss, Witch, credits glyphs and credits portraits
+still use their dedicated projection paths. Their palette, partial reveal, fade, geometry or
+wrapping depend on the existing indexed inputs. These are explicit limits of image binding,
+along with program-drawn effects and licensed fonts that operate at either preference.

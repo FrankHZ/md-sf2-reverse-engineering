@@ -9,6 +9,8 @@ namespace Sf2.Remake.Content.Scenarios;
 
 internal static class BattleSceneContentReader
 {
+    internal const int MaxDocumentBytes = 8 * 1024 * 1024;
+
     private static void ValidateFlameGroup(Dictionary<string, ExplorationRaster> rasters, string prefix,
         (string Name, int Width, int Height)[] expected)
     {
@@ -26,7 +28,7 @@ internal static class BattleSceneContentReader
         try
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-            Require(stream.Length is > 0 and <= 8 * 1024 * 1024, "document-size", "battleScenes");
+            Require(stream.Length is > 0 and <= MaxDocumentBytes, "document-size", "battleScenes");
             bytes = new byte[(int)stream.Length]; stream.ReadExactly(bytes);
         }
         catch (IOException) { throw new AdmissionIssue(new(Sf2.Remake.Application.Runtime.SessionFailureKind.ContentError,
@@ -37,13 +39,13 @@ internal static class BattleSceneContentReader
         var root = document.RootElement;
         ObjectOptional(root, "battleScenes",
             ["version", "encounter", "background", "ground", "actors", "rasters", "texts", "memberNames", "healing", "fieldDeath"],
-            "terrainScenes", "hdRasters", "enemyBackground");
+            "terrainScenes", "hdRasters", "enemyBackground", "hdRasterFile");
         _ = Number(root, "version", 1, 1);
         Require(Text(root, "encounter") == "battle-" + definitions.Encounter.Battle.Id, "scene-encounter", "battleScenes.encounter");
         var rasters = new Dictionary<string, ExplorationRaster>(StringComparer.Ordinal);
         foreach (var row in root.GetProperty("rasters").EnumerateObject())
             Require(rasters.TryAdd(row.Name, ExplorationAssetReader.Raster(row.Value)), "scene-duplicate-resource", "battleScenes.rasters");
-        var hdRasters = ReadHdRasters(root, rasters);
+        var hdRasters = BattleSceneHdRasterReader.Read(path, root, rasters);
         ExplorationAssetReader.BattlefieldMenu(rasters);
         var cursorKeys = rasters.Keys.Where(key => key.StartsWith("battle-cursor.", StringComparison.Ordinal)).ToArray();
         Require(cursorKeys.Length == 0 || cursorKeys.Length == 1 &&
@@ -327,31 +329,6 @@ internal static class BattleSceneContentReader
             hdRasters, enemyBackground);
     }
 
-    private static IReadOnlyDictionary<string, ExplorationRaster>? ReadHdRasters(JsonElement root,
-        IReadOnlyDictionary<string, ExplorationRaster> originals)
-    {
-        if (!root.TryGetProperty("hdRasters", out var bank)) return null;
-        const string field = "battleScenes.hdRasters";
-        Require(bank.ValueKind == JsonValueKind.Object, "object-required", field);
-        var variants = new Dictionary<string, ExplorationRaster>(StringComparer.Ordinal);
-        foreach (var row in bank.EnumerateObject())
-        {
-            Require(originals.TryGetValue(row.Name, out var original), "scene-hd-original", field);
-            var variant = ExplorationAssetReader.Raster(row.Value);
-            int factor = variant.Width / original!.Width;
-            bool ui = row.Name.StartsWith("identity-icon.", StringComparison.Ordinal) ||
-                row.Name.StartsWith("command-menu.", StringComparison.Ordinal) ||
-                row.Name.StartsWith("battlefield-menu.", StringComparison.Ordinal) ||
-                row.Name.StartsWith("battle-cursor.", StringComparison.Ordinal);
-            Require(ui ? IdentityIconReader.IsHdShape(original, variant) :
-                factor is 2 or 4 && variant.Width == original.Width * factor && variant.Height == original.Height * factor,
-                "scene-hd-raster-shape", field);
-            Require(variants.TryAdd(row.Name, variant), "scene-duplicate-resource", field);
-        }
-        return variants.AsReadOnly();
-    }
-
-    // Pinned EnemyBattlesprites sprite and palette pairs.
     private static (int, int) Body(string code) => code switch
         { "KRAKEN_HEAD" => (44, 0), "KRAKEN_ARM" => (33, 0), "KRAKEN_LEG" => (8, 0),
             "KING" => (46, 1), "QUEEN" => (37, 2), "BISHOP" => (42, 0),

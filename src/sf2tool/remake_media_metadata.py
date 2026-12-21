@@ -11,6 +11,7 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
+from sf2tool.remake_command_menu import battle_hd_sibling
 from sf2tool.remake_media_selection import (
     DEFAULT_SELECTION,
     METADATA,
@@ -142,11 +143,19 @@ def audio_rows(presentation: dict, relative: str, consumer: str, field: str):
 def scene_rows(campaign: Path, relative: str, names: list[str]):
     bindings = defaultdict(list)
     for name in names:
-        scene = read_json(campaign / token(name))
+        path = campaign / token(name)
+        scene = read_json(path)
         encounter = token(scene["encounter"])
         yield "battle-scene", encounter, "index", encounter, f"{relative}/{name}"
         originals = scene["rasters"]
         hd = scene.get("hdRasters", {})
+        bank = battle_hd_sibling(path, scene)
+        if bank is not None:
+            supplement = read_json(bank)
+            extra = supplement["hdRasters"]
+            if supplement["encounter"] != encounter or not extra or extra.keys() & hd.keys():
+                raise ValueError("invalid battle HD supplement")
+            hd = hd | extra
         if hd.keys() - originals.keys():
             raise ValueError("HD battle raster lacks an original selector")
         groups = (

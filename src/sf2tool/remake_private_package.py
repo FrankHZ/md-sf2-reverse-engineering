@@ -20,7 +20,7 @@ from sf2tool.remake_asset_build import ACCEPTED_UPSTREAM_COMMIT
 from sf2tool.remake_attack_spell_mount import mount_attack_spells
 from sf2tool.remake_authored_audio import is_authored_defeat
 from sf2tool.remake_battle_scene_content import compose, sprite_layout
-from sf2tool.remake_command_menu import world_dependencies, write_json
+from sf2tool.remake_command_menu import battle_hd_sibling, world_dependencies, write_json
 from sf2tool.remake_equipment_assets import bind_equipment_members, mount_equipment_appearances
 from sf2tool.remake_exploration_content import _selected_growth, checked_canonical, map_compiler
 from sf2tool.remake_exploration_maps import compile_maps
@@ -85,6 +85,11 @@ def package_files(world: Path, scene: Path, entry: Path, opening_inputs: Path) -
         Path("main-scenes.json"): scene,
         Path("entry/entry.json"): entry,
     }
+    bank = battle_hd_sibling(scene, read_json(scene))
+    if bank is not None:
+        if scene.name != "main-scenes.json":
+            raise ValueError("a main scene with an HD bank must retain its filename")
+        extras[Path(bank.name)] = bank
     entry_document = read_json(entry)
     for group, suffix in (("resources", ".png"), ("hdResources", ".hd.png")):
         for resource in entry_document.get(group, []):
