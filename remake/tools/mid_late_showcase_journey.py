@@ -67,13 +67,10 @@ func run() -> void:
         var request := FileAccess.get_file_as_string(marker)
         if request == previous: continue
         previous = request
-        var victory := request.ends_with(" victory")
-        if not victory and not request.ends_with(" battle-animations"): continue
-        if settings().focus != ("debug" if victory else "assist"): continue
+        if not request.ends_with(" victory") or settings().focus != "debug": continue
         await key(KEY_ENTER)
         await key(KEY_DOWN)
-        if not victory: await key(KEY_DOWN)
-        if settings().get("focus") != ("victory" if victory else "battle-animations"):
+        if settings().get("focus") != "victory":
             push_error("unexpected setting")
             continue
         await key(KEY_RIGHT)
@@ -82,7 +79,7 @@ func run() -> void:
 """
 
 
-def launch(run, first, compact):
+def launch(run, first):
     import debug_desktop
 
     sys.path.insert(0, str(ROOT / "src"))
@@ -125,7 +122,6 @@ def launch(run, first, compact):
                     "runInBackground": True,
                     "textMode": "instant",
                     "graphicsMode": "original",
-                    "battleAnimations": not compact,
                 }
             ),
             encoding="utf-8",
@@ -322,12 +318,12 @@ def settings(client):
     return wait(client, "settings", lambda s: s.get("page") == "Root", "Settings")
 
 
-def toggle(client, work, key, expected):
-    option = "DebugAutoVictory" if key == "victory" else "BattleAnimations"
+def toggle_victory(client, work, expected):
+    option = "DebugAutoVictory"
     first = settings(client)
     require(not first["readOnly"] and first["applied"][option] != expected, f"initial {option}")
-    select(client, "settings", "focus", "debug" if key == "victory" else "assist")
-    (work / "setting").write_text(f"{time.time_ns()} {key}", encoding="ascii")
+    select(client, "settings", "focus", "debug")
+    (work / "setting").write_text(f"{time.time_ns()} victory", encoding="ascii")
     wait(
         client,
         "settings",
@@ -403,7 +399,7 @@ def assist(client, work, number):
     )
     client.request("battle back")
     wait(client, "state", movement, "base")
-    toggle(client, work, "victory", True)
+    toggle_victory(client, work, True)
     state = settle_field(client, f"Battle{number} outcome", timeout=360)
     require(
         state.get("canWaitAtInput")
@@ -412,7 +408,7 @@ def assist(client, work, number):
         "victory return",
     )
     wait(client, "state", lambda s: s.get("settledFieldEntry"), "settled return")
-    toggle(client, work, "victory", False)
+    toggle_victory(client, work, False)
     mark(
         client,
         "field",
@@ -570,7 +566,7 @@ def language(client, value):
 
     before = inherited(observe(client, "state"))
     applied = settings(client)["applied"]
-    require(not applied["DebugAutoVictory"] and not applied["BattleAnimations"], "preferences")
+    require(not applied["DebugAutoVictory"], "preferences")
     change_display(client, "Language", value, 0)
     client.request("menu back")
     state = wait(client, "state", lambda s: s["guidance"]["visible"], "guidance")
@@ -588,7 +584,6 @@ def holds(state, item):
 
 
 def nazca(client, work):
-    toggle(client, work, "battle-animations", False)
     directions(client, "l")
     state = assist(client, work, 34)
     require(holds(state, 113) and field_tile(state) == (28, 29), "Sky Orb")
@@ -680,7 +675,6 @@ def continue_case(client, work, logs, case):
         resume(client, 1, logs / "landing.json")
         require(directions(client, "lldddlllll")["map"] == "map-23", "village")
         record_village(client)
-        toggle(client, work, "battle-animations", False)
         village_exit(client)
         language(client, "en")
         language(client, "zh-CN")
@@ -768,7 +762,6 @@ def play_field(client, work, case):
     elif case == "sword":
         sword(client)
     elif case == "zeon":
-        toggle(client, work, "battle-animations", False)
         directions(client, "u")
         state = assist(client, work, 43)
         require(state["map"] == "map-3" and field_tile(state) == (56, 3), "Granseal")
@@ -828,14 +821,11 @@ def main():
     parser.add_argument("action", choices=["first", "cold", "play"])
     parser.add_argument("case", choices=STARTS)
     parser.add_argument("--module", help="expected Debug adapter PE MVID for client actions")
-    parser.add_argument("--compact", action="store_true", help="Prism with battle animations off")
     args = parser.parse_args()
-    if args.compact and args.case != "prism":
-        parser.error("--compact is for prism only")
     if args.action in ("first", "cold"):
         if args.action == "cold":
             require(args.case in {"village", "nazca"}, "case has no checkpoint")
-        return launch(args.run, args.case if args.action == "first" else None, args.compact)
+        return launch(args.run, args.case if args.action == "first" else None)
     require(bool(args.module), "play needs --module from the deployed adapter PE")
     work = scratch(args.case) / args.run.name
     expected = Identity(
@@ -856,7 +846,7 @@ def main():
         if args.case == "prism":
             from mid_late_showcase_prism import prism
 
-            prism(client, args.compact)
+            prism(client, compact=False)
             return
         initial = STARTS[args.case]["start"]
         state = wait(

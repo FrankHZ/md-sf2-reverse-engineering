@@ -255,16 +255,15 @@ timing when close, resize and return overlap remains **Unknown** beyond the
 ### Gameplay aids
 
 - **Callers / entry.** Select Gameplay aids in Settings.
-- **Regions & fields.** Reduced flash, Modern guidance, Battle animations, Hold speed and
+- **Regions & fields.** Reduced flash, Modern guidance, Hold speed and
   Run in background. Hold speed shows its draft multiplier and the installed Accelerate binding
   in details. Help shows the installed multiplier.
-- **Actions.** Toggle the four switches and cycle Hold speed through 1.5×, 2×, 2.5× and 3×.
-  Reset this page stages defaults for these five values. Back restores the category row.
+- **Actions.** Toggle the three switches and cycle Hold speed through 1.5×, 2×, 2.5× and 3×.
+  Reset this page stages defaults for these four values. Back restores the category row.
   Apply on the root publishes the changes for their eligible consumers.
 - **States.** Reduced flash affects supported flashes and cues. Modern guidance applies in the
   field. Hold speed applies to eligible automatic opening, exploration and battle.
-  Format 1 files lacking `accelerationMultiplier` load as 1.5×, also the reset value. The
-  two playback switches have separate admission rules below.
+  Format 1 files lacking `accelerationMultiplier` load as 1.5×, also the reset value.
 - **Status & evidence.** Implemented. **Confirmed** for bounded preference paths and
   [Hold speed](../verification/host.md#hold-speed-preference-2168). Subjective speed and
   readability comfort remain **Unknown**.
@@ -282,10 +281,11 @@ See [debug completion](../verification/debug-port.md#wire-contract-version-2) an
 
 #### Battle animations
 
-Gameplay aids stages action-scene playback for the next action. Defaults and older preferences
-without the value select On. The [battle presenter](battle-ui-composition.md#battle-animations-setting-2439)
-owns playback and board feedback. **Confirmed** in separate Off-restart HEAL and DISPEL
-witnesses. See [battle-animation preference result](../evidence/host-verification-records.md#battle-animation-preference-2439).
+[Action close-ups](battle-ui-composition.md#action-playback) always use the full screen.
+Format 1 accepts a legacy boolean `battleAnimations` in ordinary preferences and read-only
+`--input-settings` overrides. Neither value changes playback. Loading and Cancel leave the
+file intact. Apply writes current settings without this key.
+[Compatibility checks](../verification/battle-ui.md#full-screen-battle-playback)
 
 ### Controls
 

@@ -487,9 +487,7 @@ reports target list, displayed recipient, HP/amount, elapsed time and actual dra
 ## Authored Prism laser
 
 [Battle36](../evidence/mid-late-showcase-e2e.md#battle36-prism-flowers) uses this
-project-drawn close-up with the campaign's names and damage messages. With animations
-off, the same action announces the laser and projects each amount on its target's cell
-through ordinary compact feedback. Both modes require the selected scene and the
+project-drawn close-up with the campaign's names and damage messages. The selected scene and the
 current private encounter to agree on `battle-36`. Other private encounters stay
 unsupported. Authored scenarios without private content retain their existing path.
 

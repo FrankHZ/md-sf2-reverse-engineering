@@ -124,8 +124,7 @@ public sealed partial class BattleSessionView : Control
     internal void PrepareGraphics(InputSettings candidate)
     {
         _map.PrepareTerrain(candidate.GraphicsMode);
-        if (candidate.BattleAnimations || !_scene.KeepsBoardVisible)
-            _scene.PrepareGraphics(candidate.GraphicsMode, _mapScenes);
+        _scene.PrepareGraphics(candidate.GraphicsMode, _mapScenes);
     }
 
     internal void RefreshSettingsProjection()
@@ -176,8 +175,6 @@ public sealed partial class BattleSessionView : Control
         if (_feedback?.IsVisibleInTree() == true) _feedback.Arrange(uiSize);
     }
 
-    internal void EnableWindowPreview() => _scene.EnableWindowPreview();
-
     internal void Begin(IScenarioSource source)
     {
         if (_started) throw new InvalidOperationException("A view starts one session only.");
@@ -209,8 +206,7 @@ public sealed partial class BattleSessionView : Control
         {
             try
             {
-                if (_input.Settings.BattleAnimations)
-                    _scene.PrepareGraphics(_input.Settings.GraphicsMode, session.Definition.ScenesFor(result.Snapshot.Battle.Definition));
+                _scene.PrepareGraphics(_input.Settings.GraphicsMode, session.Definition.ScenesFor(result.Snapshot.Battle.Definition));
                 _map.Build(result.Snapshot.Battle, session.Definition, _input.Settings.GraphicsMode);
                 _menu.ConfigureAssets(session.ActiveBattleScenes, session.Definition, _input.Settings);
                 _inspection.ConfigureIcons(_menu.Icons, session.Definition);
@@ -528,7 +524,7 @@ public sealed partial class BattleSessionView : Control
             _retreat.Present();
             _appearance.Present();
         }
-        _map.Visible = _scene.WindowedPreview || _scene.KeepsBoardVisible;
+        _map.Visible = _scene.KeepsBoardVisible;
         if (_scene.Error is { } error) FailStartup(new(SessionFailureKind.AdapterError, error, "battleScene", "Battle scene playback is unavailable."));
     }
 

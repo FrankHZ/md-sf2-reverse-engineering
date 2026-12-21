@@ -72,19 +72,23 @@ func _run() -> void:
             if mark != phase:
                 phase = mark
                 _read("battle:" + mark)
+                if scene.phase in ["ActionMessage", "Reaction", "RewardMessage"]:
+                    var projection: Dictionary = JSON.parse_string(view.call("ReadSceneObservationJson"))
+                    _check(not scene.compact and scene.closeUpCanvasVisible and not projection.boardVisible and
+                        scene.mapFeedback == null and scene.compactNotice == null and
+                        (is_equal_approx(scene.canvas.height, state.viewport.height) or
+                         is_equal_approx(scene.canvas.width, state.viewport.width)),
+                        "Full-screen playback hides the board and map feedback at " + scene.phase)
             if scene.phase == "RewardMessage":
                 seen_reward = true
                 _check(state.actors[0].level == 1 and state.actors[0].exp == (106 if authored else 148),
                     "EXP credits once before growth, while level stays1")
                 var award := 7 if authored else 49
-                if scene.compact:
-                    var card: Dictionary = scene.actorCard
-                    _check(card.actor == "leader" and card.visible and card.exp.visible and
-                        card.exp.gain == "+" + str(award) and card.exp.text == str(99 + award) + "/100" and
-                        scene.message.is_empty() and scene.compactNotice == null and not scene.messagePanel.visible,
-                        "Leader's EXP row alone shows the selected award and credited total")
-                else:
-                    _check(scene.message.contains(str(award)), "Actual reward label contains selected award")
+                var card: Dictionary = scene.actorCard
+                _check(card.actor == "leader" and card.visible and card.exp.visible and
+                    card.exp.gain == "+" + str(award) and card.exp.text == str(99 + award) + "/100",
+                    "Leader's EXP row shows the selected award and credited total")
+                _check(scene.message.contains(str(award)), "Actual reward label contains selected award")
                 _check(state.mainSeed == (147919412 if authored else 3529183796), "Growth awaits the post-reaction live seed")
             if scene.phase == "GrowthMessage":
                 seen_growth = true

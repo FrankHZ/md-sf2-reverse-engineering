@@ -1,6 +1,6 @@
 # L2 · 音画体验与双画质模式
 
-卡辛（Kazin）选了**烈焰（BLAZE）1**。先是菜单确认声，接着响起施法声和命中声。关掉音乐、换回原版画质，甚至省去战斗特写，**还能看出谁施了法、打中了谁、花了多少 MP 吗？**
+卡辛（Kazin）选了**烈焰（BLAZE）1**。先是菜单确认声，接着响起施法声和命中声。关掉音乐、换回原版画质，**还能看出谁施了法、打中了谁、花了多少 MP 吗？**
 
 <a id="1-画面气质与已接受的现代化改进"></a>
 
@@ -10,8 +10,8 @@
 
 在一次[Battle06 实测（英文源）](../../../../../remake/docs/godot/audio.md#volume-boundary-observations)中，音乐音量为 0%，卡辛的 MP 从 **17 降到 15**，敌人的 HP 从 **16 降到 10**。这 6 点伤害只对应当时那一次施法。下次看见同样的火焰，伤害未必相同。
 
-嫌画面太亮，可以打开**减少闪烁**，减弱部分闪光，行动节奏照旧。想一直看着战场，可以关闭**战斗动画**。从下一次行动起，角色卡和结果文字留在战场上，没静音的话还能听见战场音乐，结算时的声音仍由战斗音效控制。
-[战斗动画设置（英文源）](../../../../../remake/docs/godot/battle-ui-composition.md#battle-animations-setting-2439) · [法术演出（英文源）](../../../../../remake/docs/godot/spell-presentation.md)
+嫌画面太亮，可以打开**减少闪烁**，减弱部分闪光，行动节奏照旧。全屏特写中仍能看到参战角色的状态卡和结果文字。
+[行动演出（英文源）](../../../../../remake/docs/godot/battle-ui-composition.md#action-playback) · [法术演出（英文源）](../../../../../remake/docs/godot/spell-presentation.md)
 
 <a id="2-原版与高清模式分辨率素材密度与逐组回退"></a>
 <a id="3-代表性例子当前体验与实际边界"></a>
@@ -29,7 +29,7 @@
 - [标题与女巫界面（英文源）](../../../../../remake/docs/content/hd-rollout.md#entry-layers-2179)共用六层画面，包括女巫眨眼和说话的表情。只要少一层高清图，六层就全部用原版。
 - [大地图（英文源）](../../../../../remake/docs/content/hd-rollout.md)上的地形和人物立绘能各自切换。渡海前能看见高清水面，到了别处，也可能在原版地形上看见高清立绘。暴风雨片头缺少高清图的部分同样沿用原版。
 
-**没看见火焰，又是另一回事。** 打开战斗动画使用 Shining Ball，也只会做出使用道具的动作，不叠加烈焰特效。药草（Medical Herb）、Blizzard、Fairy Powder 和妖精之泪（Fairy Tear）也只演出道具动作。敌人的吐息则要看具体法术。[Battle27 的 Wyvern（英文源）](../../../../../remake/docs/application/battle27-tristan-approach.md)已有施放 FLAME 1 的实测，敌方 SNOW 1–3 仍不可用。切换画质无法补上这些行动。[法术与道具演出（英文源）](../../../../../remake/docs/godot/spell-presentation.md)
+**没看见火焰，又是另一回事。** 使用 Shining Ball 时只会做出使用道具的动作，不叠加烈焰特效。药草（Medical Herb）、Blizzard、Fairy Powder 和妖精之泪（Fairy Tear）也只演出道具动作。敌人的吐息则要看具体法术。[Battle27 的 Wyvern（英文源）](../../../../../remake/docs/application/battle27-tristan-approach.md)已有施放 FLAME 1 的实测，敌方 SNOW 1–3 仍不可用。切换画质无法补上这些行动。[法术与道具演出（英文源）](../../../../../remake/docs/godot/spell-presentation.md)
 
 <a id="4-三路音量静音行为与仅音效录制"></a>
 

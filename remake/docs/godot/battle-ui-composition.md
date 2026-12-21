@@ -116,81 +116,12 @@ recovery and multi-target presentation. Specific natural enemy actions and physi
 and human review remain **Unknown**. [Playback methods](../verification/battle-ui.md#action-playback-observations)
 · [Playback records](../evidence/development-verification-records.md#production-playback-and-result-observations).
 
-### Battle close-up comparison
-
-**Design Preview only (#3017).** Compare [Window, Full screen and Off](../../game/probes/previews/README.md#battle-close-up-comparison)
-from the same authored start. Switching restarts the sample so each mode gets the same
-participants, positions and seeds. Keep the existing On → full screen and Off → map
-preference in ordinary play. Any change of default or migration needs human review.
-
-**Recommended first layout.** Center the 672×337 frame 32 logical pixels from the top.
-It leaves 32 pixels to either 560-wide card column at 1920×1080 and keeps the combatants
-below the effect. The 640×305 interior shows the complete 256×122 public spell diagram
-at 2.5× logical scale, about half its full-screen width at 1080p. The frame covers 10.9%
-of that canvas and overlaps 19.1% of this small board before cards and reader. A fixed
-location keeps the diagram still as recipients change. It can cover upper cells.
-
-**Layers and return.** The existing clipped scene contains the backdrop, flashes and
-effect with a mouse-transparent theme frame. Keep the board at normal brightness and
-let the same battle UI place cards, reader and input hints at their usual reading sizes.
-The visible board has no decision during playback. The same player, audio calls and
-wait tokens retire the close-up, deliver field events and restore the live turn.
-Off uses [map feedback](#map-feedback-with-animations-off-2510).
-[Bounded check and limits](../verification/battle-ui.md#battle-close-up-comparison).
-
-### Battle animations setting (#2439)
-
-**Callers / entry.** The [host preference](host-ui.md#battle-animations) is selected when a
-new action starts. The same selection lasts through target switches, chained strikes,
-counters and the scene's return.
-
-**Regions & fields.** With Battle animations Off, the battlefield, live participant cards
-and any required reader stay visible. The action skips close-up art, slides and music transitions.
-Battlefield music continues and result sounds use the battle-effects bus.
-
-**Actions.** Apply or cancel the setting through the [host](host-ui.md#settings-applied-during-battle).
-During playback use the eligible inputs below. Finite notices keep their reading time.
-Board movement, field death, after-turn delivery and story keep their own owners.
-
-**Status & evidence.** Implemented. **Confirmed**, bounded paired actions, cold preference,
-connected outcome, counter, timed healing and status. [Animation setting method](../verification/battle-ui.md#battle-animation-settings)
-· [Results and failures](../evidence/development-verification-records.md#battle-animation-setting-observations-2439).
-
-### Map feedback with animations Off (#2510)
-
-**Compact playback.** Keep the combatants in view. On each HP reaction, the affected
-unit gets a short pair of inward marks and a dark-outlined, body-size number. Warm `−12`
-means damage and cool `+8` means HP recovery. Hold close to the unit, lift slightly and fade
-over 0.7 seconds total at normal speed. Reduced Flash holds the marks and number steady.
-No screen flash, actor movement or new audio. One result at a time costs a little time on
-area spells but keeps adjacent targets, repeated strikes and counters unambiguous.
-
-Use the first presentation of each compact `Reaction` token, after
-[`ApplyReaction`](../../src/Sf2.Remake.Application/Runtime/Battles/BattleSceneContinuation.cs).
-Read the current recipient's battle cell and the result reader's `Amount` there. A lethal hit
-keeps the reported damage, healing uses the capped recovery, and a numeric zero stays zero.
-Keep the cell through knockout. Reproject it with the camera in the scaled battle UI, leave
-room for the cards and Menu, and move the number below or beside a crowded unit.
-A short line points back to a cell under Menu. The native Label handles text and scaling.
-The two small drawn marks need the projected cell edges, independent of the label width.
-Host cover freezes the beat. Reflow and repeated presentation cannot start another beat.
-
-| Delivery | Reading and input |
-| --- | --- |
-| Ordinary attack, restorative item, HP result and knockout | Let the map number and participant cards tell the story. Finish the reaction before retiring its numeric line. Speed can suppress eligible text independently of the mark. |
-| Timed HEAL | Keep the cast reader and fresh Wait/Confirm. Run the recovery work on its existing clock and acknowledge the numeric result at the first eligible input or logical completion. |
-| Distinct actions and effects | Briefly show spell and level, counter or second strike. Explain critical hits, recoil, status, misses, ineffective results, MP changes and instant death. Keep equipment wear on its reader. |
-| EXP and growth | Hold the [credited card](#readable-battle-status-cards) for 1.1 seconds at normal speed. Without its growth row, show the recipient and signed EXP instead. Only after the reward acknowledgement can the new level and remainder appear. Show the new level for 1.6 seconds, each stat for one second and a learned spell for two seconds. |
-| Gold | At GoldMessage show the delivered amount for one second unless Speed suppresses hit/coin text. Neither path asks for input. |
-| Special drop | Retire the drop line. At ItemReceivedMessage show the item and recipient together immediately and keep one Confirm with normal overflow handling. Only a successful [inventory receipt](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemyItemDropRules.cs) has this pair of tokens. Full packs have no scene receipt for Deals or discard. |
-
-A noninteractive native label above the action bar shows timed notices. The scene clock owns
-their duration and the current token owns each acknowledgement or presentation completion.
-Pausing and reprojecting preserve elapsed time. Manual operations, choices and story retain
-their readers. The hit/coin preference and compact delivery are separate decisions.
-
-Keep close-ups and their default unchanged. Use the [paired controlled routes](../verification/battle-ui.md#battle-animation-settings)
-for order, pause, placement, return and equal gameplay outcomes. Cadence and appearance await player review.
+The game and [Design Preview](../../game/probes/previews/README.md#full-screen-battle)
+use the same full-screen layout. Center the 256×224 canvas and scale it uniformly to fit
+the viewport. Keep the reader and cards in logical UI coordinates. Map feedback (#2510)
+and windowed playback (#3017) are paused.
+[Legacy preference handling](host-ui.md#battle-animations) ·
+[Full-screen checks](../verification/battle-ui.md#full-screen-battle-playback)
 
 ### Authored fallback reading sizes (#2457)
 
@@ -819,8 +750,7 @@ set a 100-point threshold and level limits of 40 for class IDs below 12 and 99 o
 during Reward, RewardMessage and GrowthMessage. Credit can publish a total above 100 before
 growth; keep the micro-bar full and highlighted in gold until the session publishes the new
 level and residual EXP. Changes are immediate in both motion modes. The readout adds no timer,
-input or wait. The [compact scene](#map-feedback-with-animations-off-2510) owns the reward
-interval when animations are Off. Close-ups retain their reader.
+input or wait. The close-up retains its reward reader.
 [Replay the sample](../../game/probes/previews/README.md#battle-hp-and-exp) for visual review.
 
 Use the [fixed reading roles](ui-design-language.md#fixed-reading-sizes) and

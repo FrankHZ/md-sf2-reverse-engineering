@@ -181,7 +181,7 @@ install changes, including resets. Cancel from the root discards the draft.
 - In **Gameplay aids**, **Modern guidance** is on by default. It shows your goal and next
   step during supported exploration through the last choice in Granseal. The panel disappears
   during the ending sequence and bonus battle. Pickup glints share this setting.
-  The same category offers Reduced flash, Battle animations, Hold speed, and Run in background.
+  The same category offers Reduced flash, Hold speed, and Run in background.
   Background playback defaults to Off, so leaving the window pauses play and audio.
   [Gameplay aids](godot/host-ui.md#gameplay-aids) ·
   [Guidance coverage](godot/objective-guidance.md#actual-coverage-and-precision)

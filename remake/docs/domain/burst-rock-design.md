@@ -188,16 +188,14 @@ through the death message. Actor self-removal uses its own cue and skips normal 
 At the end of the prefix (after any wear notice) or a pass, advance into the next explosion
 message, even if it has no targets. Only the last pass falls through to root settlement.
 
-`BattleSceneView` consumes these properties in both full and compact modes, identifies the
-current rock by name, displays a distinct authored explosion cue in full view, and advances
-compact presentation through its existing board/message policy. Use localized semantic text
+`BattleSceneView` identifies the current rock by name and displays a distinct authored
+explosion cue in the full-screen close-up. Use localized semantic text
 for explosion, damage and death and bind the corresponding source message roles when private
 text is available. Show the actor before removal and each victim on its own side. Support an
 empty pass without indexing a target. `BattleSessionView` continues submitting revision-bound
 `Acknowledge` for messages and matching `CompletePresentation` for timed animation, target
 transitions and End. A stale token or gameplay command during a wait leaves the current step
 and all committed HP, inventory, RNG and deaths intact. [Scene view](../../game/src/Battles/BattleSceneView.cs) ·
-[Compact mode](../../game/src/Battles/BattleSceneView.Compact.cs) ·
 [Input and delivery](../../game/src/Battles/BattleSessionView.cs)
 
 ## Implementation ownership

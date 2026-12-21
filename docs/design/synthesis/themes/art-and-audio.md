@@ -1,7 +1,7 @@
 # L2 · Art, Audio, and Original/HD Experience
 
 Kazin chooses **BLAZE 1**. You hear the menu click, then the spell and the hit.
-If you turn off the music, switch to Original artwork or skip the close-up altogether,
+If you turn off the music and switch to Original artwork,
 **how can you still tell who cast the spell, who took the hit and what it cost?**
 
 <a id="1-visual-identity-and-accepted-modernizations"></a>
@@ -17,10 +17,8 @@ In one [Battle06 example](../../../../remake/docs/godot/audio.md#volume-boundary
 belong to that particular cast. The flame alone cannot tell you how much damage to expect.
 
 To soften bright effects, **Reduced flash** dampens supported flashes while preserving the
-action's timing. To stay on the board, turn **Battle animations** off. Starting with the
-next action, the cards and result reader stay in view, the battlefield music continues if
-audible and result sounds still follow Battle effects.
-[Battle animation controls](../../../../remake/docs/godot/battle-ui-composition.md#battle-animations-setting-2439) ·
+action's timing. The full-screen close-up keeps the participant cards and result text in view.
+[Action playback](../../../../remake/docs/godot/battle-ui-composition.md#action-playback) ·
 [Spell presentation](../../../../remake/docs/godot/spell-presentation.md)
 
 <a id="2-original-vs-hd-mode-resolution-density-and-graceful-fallback"></a>
@@ -52,7 +50,7 @@ The same principle explains two very different views outside battle.
   terrain elsewhere. The opening storm also uses Original where optional HD art is absent.
 
 **A missing flame is a different question.** Use a Shining Ball and you get the item gesture
-without the BLAZE overlay, even with animations on. Medical Herb, Blizzard, Fairy Powder and
+without the BLAZE overlay. Medical Herb, Blizzard, Fairy Powder and
 Fairy Tear also deliberately use the item gesture alone. Enemy breath depends on the spell.
 [Battle27's Wyvern](../../../../remake/docs/application/battle27-tristan-approach.md) has shown FLAME 1 in
 play. Enemy SNOW 1–3 remain unavailable. Changing graphics mode cannot add those actions.
