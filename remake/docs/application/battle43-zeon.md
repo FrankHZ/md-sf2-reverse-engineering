@@ -14,6 +14,16 @@ members, Peter's Force Sword, 61 gold, depot, deals, drop bit 18 and tower refug
 [Galam session](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs) ·
 [Original return](../../../docs/research/chapters/final-confrontations-ending/battle42-outcomes-and-zeon-admission.md#return-loop-and-conditional-battle43-handoff)
 
+**Confirmed** in the [native tower run](../evidence/mid-late-showcase-e2e.md#galam-to-zeon).
+This party started with F443 held and 1,778 gold. One Debug win on Bowie's
+first Galam turn led through 41 Chinese panels and his nod. The return and battle
+load both faded out with no field reveal between them. The field retained
+music at the warp. SessionAudio switched from MUSIC_ZEON_ATTACK to
+MUSIC_FINAL_BATTLE on battle entry. Both field palette values stayed black
+while the battle view drew terrain and textured actors. F493 was set and
+Confirm at (13,16) opened the first visible action menu. This did not test
+[suspend at the handoff](../verification/battle-save.md).
+
 With F493 already held, a local stairway entry skips both empty hooks, keeps F443
 and reaches the same menu. With F543 held, the session selects 43 and consumes
 F443 before installing the completed setup's battle layout. With F542 held the
@@ -27,7 +37,7 @@ ActionChoice. With both unlocks held, Galam still wins the scan.
 ExplorationLoop's comparison. An authored session preserves a visible CURRENT pair
 and reloads the map's own base on the next rebuild. The battle load uses its bound
 field and encounter presentation. **Unknown:** physical 64-color output, native
-timing, neutral visibility and the rendered handoff.
+timing and visibility of neutral Elis on the Battle43 board.
 [Display state](../../src/Sf2.Remake.Application/Runtime/Exploration/ScenePaletteRunner.cs) ·
 [Battle viewport](../../game/src/Battles/BattleMapViewport.cs)
 
@@ -137,11 +147,11 @@ production definition for Arch Demon (141) casts BOLT 3 through ordinary AI, spe
 20 MP and damages both allies two tiles apart. Both results precede the next ally's
 action menu. The spell has power 25, range 1–3 and radius 2. [Session cases](../../tests/Sf2.Remake.Engine.Tests/Battle43ContentTests.cs)
 
-**Unknown:** Natural victory, save continuation and native presentation
+**Unknown:** Natural victory and native laser presentation
 remain open. The private laser renderer retains
 `prism-private-presentation-unsupported`. Original DEMON message 276 and its graphics/audio
-remain open. The [ending candidate](ending-granseal-return.md) starts at the managed return described below. Formal
-selection ends at Battle31, and `MounEntrySkip` retains its separate scope.
+remain open. The [ending candidate](ending-granseal-return.md) starts at the managed return described below.
+`MounEntrySkip` retains its separate scope.
 [Campaign boundary](remaining-campaign-risk-baseline.md) · [Galam's return](battle42-galam.md#galams-outcome-and-the-map59-return)
 
 ## Zeon's aftermath and ending admission

@@ -134,7 +134,7 @@ Keep the [separate Zeon start](#zeon) distinct. This run ends in round 1.
 ### Tower setup
 
 Use `4392e02584445502ab78719e36c27164b70a55af` and the
-[current roles and pins](../application/campaign-ending-publication.md#resolved-content),
+[roles and pins at that revision](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/4392e02584445502ab78719e36c27164b70a55af/remake/docs/application/campaign-ending-publication.md#resolved-content),
 original crossing, empty Mods. Reuse the [tower party](../application/ending-granseal-return.md#one-party-from-the-tower-through-credits)
 on this epilogue world. The [Zeon shortcut](../../tools/mid_late_showcase_routes.py)
 already holds F542 and skips Galam.
@@ -207,6 +207,92 @@ after the final menu exited 0 with an empty Job and released listener.
 Godot warned of four leaked ObjectDB instances at exit. Cause **Unknown**.
 These are live state, draw, node and player receipts. Audible output, pixel
 fidelity, exact timing, uninterrupted travel and natural victory remain unverified.
+
+## Galam to Zeon
+
+[Native check #3118](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3118)
+for [#2810](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2810).
+Suggested caption — “Prepared tower party. One Debug victory over Galam.
+The story carries the party into Zeon’s first action menu.”
+Use a fresh take from the tower, separate from the [opening](#battle42-galam-opening).
+The [Granseal return](#zeon) starts with Galam already cleared
+and uses a separate Debug victory over Zeon.
+
+### Reproduce the handoff
+
+Use the [Tower setup](#tower-setup) at `792c9fdbba3bb175c0baa3ccd512684ad3f53e63`.
+Both runs used `campaign-ending-epilogue-original-v1`, before the
+[Caravan icon update](../application/campaign-ending-publication.md#marked-epilogue-build).
+Keep the same four roles
+and reviewed pins, original crossing, empty Mods, reader seeds 123 / 456,
+Legacy Normal 0, zh-CN, instant text and battle animations on. Use a fresh
+profile and process. From Map60 (8,52) Up, F999/F442/F443 held and
+F492/F542/F543 clear, walk north once and confirm 3088–3105. On Map59,
+F492 set, Bowie opened Main from (13,32) in round 1 at queue index 0
+(seeds 1538654331 / 1191182792).
+
+Back to Movement. Use the [short-case Settings toggle](../../tools/mid_late_showcase_journey.py)
+once for Debug auto-victory. In the temporary Title driver, listen for
+`SessionResultObserved` on submit. On the first `debug-battle-victory`,
+immediately clear only the live `_input.Settings.DebugAutoVictory` in
+the temporary GameRoot. Discard the profile after review. Waiting for field
+control to disable it would risk winning the next battle. Three callbacks
+reported the same session, revision 4223 and sequence 4219. Only the first
+disarmed the setting. One distinct assisted win, no flag edits or second mount.
+
+### Filming cues and observations
+
+**Confirmed** in one hidden-desktop Godot 4.7.2 Mono Debug process
+(SDK 10.0.405, CoreCLR 10.0.16). The v2 hello matched PID 20132, the
+fresh adapter MVID `9bd8d9eb-e0a6-4543-ac02-9a6c35b645d5` and verified
+launch for all twelve readers.
+
+1. **Elis and the floor.** Confirm each visible panel with `story confirm`.
+   Hold on Elis at 3115 (sprite 216), then follow her south to (13,16)
+   by 3123. At 3130 the draw origin had moved from (72,309) to (72,69).
+   Watch 3131–3134 for the rupture. Comparing the live 7×4 layout at (10,3)
+   against Map59 column 12 gave source rows 39, 44, 49 and 54 in order.
+   Native terrain draws continued and quake offsets reached magnitude 4.
+2. **Zeon.** Keep the pause after 3134. The first white flash reached
+   opacity 1. The camera drew a visible textured sprite 251 for entity 130.
+   By 3135 Zeon was speaking at (13,6) with his portrait visible.
+   SessionAudio reported three battlefield-death starts (116/BD), Demon
+   Breath (117/BD) and lightning (118/C2). MUSIC_FINAL_BATTLE (36/CD)
+   faded out and MUSIC_ZEON_ATTACK (7/CA) started. Keep the next lightning
+   and second full white flash after 3138.
+3. **Last nod and dark transition.** All 41 panels (3106–3146) showed
+   portraits and fully revealed zh-CN text without fallback. After 3146
+   Bowie's visible nod used a lowered texture at elapsed tick 14 and the
+   normal texture again at 33. Let the scene run without input. F443 was
+   already set at the tower and stayed set through the final flag write.
+   Join 0, clear F442 and set F542 preceded the return fade. The Map59
+   anchor was (13,32). The initializer cleared BASE and queued Map59 (13,34)
+   Up. The field retained music and selected Battle43. Both FadeOut completions
+   led into BattleLoad and FadeIn without an intervening field reveal. Field
+   brightness was 0 during the second fade and load, then rose through 0.89.
+   At revision 13704 SessionAudio stopped MUSIC_ZEON_ATTACK and started
+   MUSIC_FINAL_BATTLE, still playing at the menu.
+4. **First Zeon input.** F493 joined F443/F492/F542/F999 with F543 clear.
+   The field BASE and CURRENT remained black. The visible 28×38 board and
+   its canvas ancestors had white modulation. BackgroundLow reported 9,576
+   draws. All 16 enemies were placed and initialized. Zeon had 500 HP at
+   (13,6), outside the initial viewport. Bowie and Demon Master (enemy-10)
+   were in view with valid textures. At round 1, index 0, Bowie had 80 HP /
+   8 MP at (13,16). Confirm opened visible Main / ActionChoice with Attack,
+   Magic, Item and Stay. Stop here.
+
+The same session kept 21 joined, the same 12 active, all ally inventory
+words including Peter’s 67 and Lemon’s 113, 1,778 gold, drop bit 18, deal
+97 ×1, depot word 0 ×2 and Map56 refuge. Sarah stayed down. This checks
+the [connected entry](../application/battle43-zeon.md#from-galams-victory-to-zeons-first-action)
+with prepared supplies. No save attempt, Zeon victory, natural win or continuous
+campaign. Draw and audio-player evidence with Dummy audio leaves pixel fidelity,
+audibility and hardware timing unverified.
+
+The temporary observer first failed to compile (CS1061 on the internal
+program collection). Reading `Definition.Exploration.Programs` fixed it.
+Locked restore, corrected build and import exited 0. Back and System → Quit
+exited 0 with an empty Job, released listener and empty native stderr.
 
 ## Battle44 Fairy Woods
 
