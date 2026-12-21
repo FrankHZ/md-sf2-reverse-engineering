@@ -1,6 +1,6 @@
 # L0 · Remake Vision
 
-The Achilles Sword can sit in a reserve member's pack and still prompt an offer from Rohde.
+The Achilles Sword can sit in another party member's pack and still prompt an offer from Rohde.
 Leave it there and Bowie cannot hurt Taros with an ordinary attack. **The remake aims to keep
 that pleasure of discovery alive long after you open the chest.**
 
@@ -16,7 +16,7 @@ you board it, the reward for solving a puzzle in town is a new way to travel.
 [Taros and the Caravan](synthesis/themes/story-progression.md#worked-example-taros-and-the-caravan) · [Supporting Bowie](synthesis/analyses/battle-design-analysis-pilot.md)
 
 The [research project](../../README.md#project-goals) uses the remake to test how these rules fit
-together. Try talking to Rohde with the sword in a reserve pack, then compare Bowie's attacks
+together. Try talking to Rohde while another member carries the sword, then compare Bowie's attacks
 with and without it equipped. The original evidence decides which rule we document. Playing the
 reconstruction helps us notice missing conditions.
 
