@@ -2,6 +2,8 @@
 
 从[设计地图](design/zh-CN/design-map.md)按层级阅读。英文是规范源，中文维护 L0–L2 愿景、玩法总览、系统专题与章节总览；L3 机制规则、段级详解、原版研究、源码与 ROM 机制、配置记录、实现和验收均直链主仓英文规范源。参阅[英文文档索引](README.md)和[设计与支撑范围（英文源）](design/documentation-roadmap.md#design-and-support-scope)。
 
+[项目目标（英文）](../README.md#project-goals)以研究原版设计为主。想看一条规则怎样从原版证据走到可玩的重制版，可以从[鲍伊与塔罗斯](design/zh-CN/game-vision.md)读起，沿链接追查规则依据，再核对[重制版实测范围（英文）](../remake/docs/capability-status.md)。
+
 ## L0 愿景
 
 [重制愿景](design/zh-CN/game-vision.md)说明核心体验、保真边界、已接受的现代化及待定的产品选择。

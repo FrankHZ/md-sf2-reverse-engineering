@@ -4,7 +4,13 @@
 > - **Current runtime selection & per-resource lookup:** [selection.json](metadata/selection.json) · [current-media.tsv](metadata/current-media.tsv)
 > - **Unique specialist owners:** [Asset Inventory](asset-inventory.md) · [Asset Pipeline Workflow](asset-pipeline-workflow.md) · [Presentation Assets](presentation-assets.md) · [HD Rollout](hd-rollout.md) · [Music Command Inventory](music-command-inventory.md) · [Audio Delivery](../godot/audio.md) · [Battle Scenes](../godot/battle-scenes.md) · [Spell Presentation](../godot/spell-presentation.md) · [Local Private Inputs](../../../docs/operations/local-private-inputs.md#single-volume-local-layout)
 
-This guide is the task-oriented entry point for asset maintainers: **find what is selected -> judge edit scope -> check family specifications and coverage -> run a supported producer into scratch -> validate and request publication**.
+Use this guide to trace a selected asset to its source, reproduce an existing selection or correct
+a verified presentation defect. Check the relevant family specification before running a producer
+in scratch. Validate the result before requesting publication.
+
+Under the [project scope](../../../README.md#project-goals), new HD coverage, palette expansion
+and AI art pilots are paused. Preserve existing producers, selections and fallbacks. An original
+frame that fails to display still warrants investigation.
 
 > **Evidence and rights boundary:** Keep five states strictly separate—**Prepared** (in `media/retail-preparation/v1` or `sources/product-assets`), **Bound/Selected** (in `selection.json` / `current-media.tsv`), **Consumer-supported** (C# reader/presenter), **Native-observed** (controlled runtime check), and **Human-accepted** (visual/listening approval, still **Unknown** unless explicitly recorded). Source-derived Original and HD media are **private** with no public redistribution right; never commit local absolute paths, ROMs, extracted/derived image or audio payloads, real saves, or keys. Public project-authored assets ([battle gauges](../../game/assets/ui/battle-status/README.md)) and licensed fonts follow their own [distribution terms](presentation-assets.md#product-design-and-distribution-limit).
 

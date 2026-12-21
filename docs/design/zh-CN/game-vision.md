@@ -6,6 +6,8 @@
 
 到了战场上，只有亲自装备这把剑的鲍伊才能用普通攻击伤到塔罗斯。谁来替他开路？他往前走多远，队友还照应得上？首次取胜后，队伍得到车队（Caravan）。等你亲自登车，镇上解开的一道谜，终于换来了一种新的旅行方式。[塔罗斯与车队](synthesis/themes/story-progression.md#完整示例taros-与-caravan) · [怎样保护鲍伊](synthesis/analyses/battle-design-analysis-pilot.md#taros保护能对首领造成伤害的角色)
 
+[项目（英文源）](../../../README.md#project-goals)以研究原版设计为主。重制版让我们能把这些规则放在一起验证。先让后备队员带着剑去见 Rohde，再比较鲍伊装备这把剑前后的攻击结果，就能发现还原时有没有漏掉条件。判断原版究竟怎么做，仍要查原版证据。
+
 ## 保真与现代化
 
 谁能行动、要付什么代价、失手会怎样、结束后在哪里继续，都以美国零售版为参照。重制要让你看得清鲍伊装备了什么、上前有哪些路可走。何时让他冲上去，仍由你拿主意。[玩法总览](synthesis/gameplay-overview.md)从一次更短的出行讲起，看看队伍沿途要做哪些选择。
@@ -20,6 +22,10 @@
 
 ## 待定的产品选择
 
-远程使用城镇服务还在提议阶段，是否开放这条捷径仍为**未知**。扩大引导或美术覆盖、确定发布范围或主动调整平衡，也需要各自决定。含原版私有素材的内容仅限本地使用，公开版本需要项目自制或已取得相应授权的素材。[远程城镇服务提议（英文源）](../../../remake/docs/godot/modernization-design.md#local-services-and-battle-overview-1543) · [美术方向（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1699) · [素材与分发（英文源）](../../../remake/docs/content/profiles-and-trust.md#redistribution)
+远程使用城镇服务还在提议阶段，是否开放这条捷径仍为**未知**。扩大引导范围、确定发布范围或主动调整平衡，也需要各自决定。
+
+新增高清美术、扩充调色盘和另建 AI 美术呈现层暂缓。[现有画质选项](synthesis/themes/art-and-audio.md)保留，继续改善界面可读性、操作和反馈。
+
+含原版私有素材的内容仅限本地使用，公开版本需要项目自制或已取得相应授权的素材。[远程城镇服务提议（英文源）](../../../remake/docs/godot/modernization-design.md#local-services-and-battle-overview-1543) · [高清美术范围（英文源）](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1699) · [素材与分发（英文源）](../../../remake/docs/content/profiles-and-trust.md#redistribution)
 
 [设计地图](design-map.md)通往各项玩法与具体规则。[冒险范围（英文源）](../../../remake/docs/application/remaining-campaign-risk-baseline.md)与[当前重制支持范围（英文源）](../../../remake/docs/capability-status.md)记录哪些部分已经可以游玩。

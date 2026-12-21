@@ -7,6 +7,10 @@ readings stay labeled), **Remake docs** own implemented capability and playabili
 Operations** govern current engineering practice. Bounded private-local acceptance grants no public
 asset redistribution rights; live status and counters stay at their owning documents and CLI commands.
 
+The [project goals](../README.md#project-goals) put research first. To trace one example,
+start with [Bowie and Taros](design/game-vision.md), follow the rule back to its evidence,
+then check the [remake’s tested scope](../remake/docs/capability-status.md).
+
 ## Choose a Reading Route
 
 | Read to… | Follow… |

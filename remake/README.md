@@ -1,8 +1,14 @@
 # SF2 Remake
 
-The remake uses reverse-engineered behavior and implementation-neutral contracts to build a modern
-tactical engine. Godot hosts presentation and input; ordinary gameplay belongs to the C# engine.
-Original research, runtime implementation, and reference verification have separate authority.
+The remake is a playable reconstruction of the USA game's design. It serves the
+[research project](../README.md#project-goals) by making rules, story transitions and their
+consequences observable. Godot hosts presentation and input. The C# engine runs gameplay.
+Compare results against independently established original evidence and label deliberate differences.
+
+Prioritize missing behavior, reproducible comparisons and usable controls. Keep existing
+[Original/HD choices](./docs/content/hd-rollout.md) working while art modernization is paused.
+Use the original crossing for fidelity checks and identify the
+[optional continuous voyage](./docs/application/continuous-voyage-design.md) when testing the adaptation.
 
 ## Current Status
 
