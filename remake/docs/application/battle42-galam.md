@@ -71,8 +71,15 @@ Both managed starts read neutral Elis with completed flag 542. The menu snapshot
 contain the clear and held flag respectively. The adapter creates a neutral sprite
 from that definition and sets its visibility from the live flag in `Present`. That
 last step is supported by the [viewport source](../../game/src/Battles/BattleMapViewport.cs).
-**Unknown:** Native visibility, audio and presentation, uninterrupted travel from
-Battle41, natural Galam victory and save inheritance remain open. Formal selection ends at Battle31 and `MounEntrySkip` retains its own scope.
+
+**Confirmed** in a separate [native first entry](../evidence/mid-late-showcase-e2e.md#battle42-galam-opening)
+with the prepared tower party. The draw moved from the stairs to Galam and Elis.
+All 18 Chinese panels, lightning playback, white pulses, neutral Elis with F542
+clear and the first action menu were observed. Bowie advanced to (13,29) and
+chose Stay. Horseman hit him for 8 HP before Higins opened the next menu.
+
+**Unknown** for this native case are the F542-held repeat, audible output, uninterrupted
+travel from Battle41, natural Galam victory and save inheritance. Formal selection ends at Battle31 and `MounEntrySkip` retains its own scope.
 [Campaign boundary](remaining-campaign-risk-baseline.md)
 
 ### Reproduce the paired world
