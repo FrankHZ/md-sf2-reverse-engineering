@@ -313,7 +313,7 @@ def inventory(
     for key in fixture("ui-graphics-decode")["table"]:
         if key.startswith("tiles_"):
             add("ui-tiles", key, key, "ui-graphics-decode-v1.json")
-    for menu in ("fieldMenu", "churchMenu", "itemMenu", "shopMenu"):
+    for menu in ("fieldMenu", "churchMenu", "itemMenu", "shopMenu", "caravanMenu", "depotMenu"):
         for key in presentation.get(menu, {}):
             add("ui-mounted", f"{menu}.{key}", menu, "selected world", "present")
     for key in fixture("special-screen-graphics-decode")["table"]:

@@ -404,10 +404,11 @@ docking layout before accepting later mouse-dependent changes. The bounded
 missing viewport/geometry and Caravan entry support where needed; it is not a gate for unrelated fixes.
 
 [#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551) established the
-corner-entry vs centered content workspace layout within the logical UI area. Its shared family
-layout feeds [#2501](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2501) Caravan
-icons and [#2410](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2410) four-spell
-details.
+corner-entry vs centered content workspace layout within the logical UI area. [#2501](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2501)
+mounts the original ROM `24×24` `caravanMenu`, `depotMenu`, and `itemMenu` icons through shared
+`FieldServiceMenu` panels (right-corner Caravan root, centered single-column Depot/Item submenus,
+and Adventure Depot) alongside real member portraits. The same shared family layout feeds
+[#2410](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2410) four-spell details.
 The latter's required four-spell capacity does not wait for the separate casting-menu decision.
 Map feedback [#2510](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2510) may proceed
 independently when its battle view/document owners and native execution slot are free.

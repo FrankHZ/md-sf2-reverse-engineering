@@ -65,12 +65,14 @@ static func run(probe: SceneTree) -> void:
         var world_geom: Dictionary = s.worldGeometry
         probe.check(int(world_geom.cellSize) == 96 and Vector2(world_geom.cachedViewport.width, world_geom.cachedViewport.height).is_equal_approx(vp.size),
             "Native Main world retains 96px cells and full native viewport at " + str(actual_client))
-        var page_rect: Rect2 = probe.dict_rect(s.caravan.page.rect)
+        var page_rect: Rect2 = probe.dict_rect(s.caravan.menu.rect)
+        probe.check(s.caravan.menu.commands.size() == 4 and s.caravan.menu.commands.all(func(c): return c.art.mounted),
+            "Native Main Caravan root mounts all 4 original icons at " + str(actual_client))
         probe.check(page_rect.has_area() and ui_vp.grow(1.0).encloses(page_rect), "Native Main Caravan panel inside logical UI viewport at " + str(actual_client))
         if reservation.has_area() and page_rect.intersects(reservation):
             probe.layout_findings.append({
                 "tag": "native-main-caravan-%dx%d" % [target.x, target.y],
-                "panel": "CaravanRootPage",
+                "panel": "CaravanRootMenu",
                 "panelRect": probe.box(page_rect),
                 "menuReservation": probe.box(reservation),
                 "intersection": probe.box(page_rect.intersection(reservation)),

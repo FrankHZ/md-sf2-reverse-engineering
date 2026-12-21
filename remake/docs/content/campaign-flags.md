@@ -11,7 +11,7 @@ kept independent. [Late flag details](campaign-flags-late-campaign.md#late-yeel-
 
 The [current release](../application/campaign-ending-publication.md#resolved-content) includes
 the Magic Tunnel and Dwarven Village. It defaults to the original crossing and offers
-`--mod continuous-voyage@3`. Check [save compatibility](../application/remaining-campaign-risk-baseline.md#campaign-saves-and-rollback)
+`--mod continuous-voyage@4`. Check [save compatibility](../application/remaining-campaign-risk-baseline.md#campaign-saves-and-rollback)
 before loading an earlier record. The [base selection](../../content/private/pre-voyage-opening.json)
 and chapter producers supply different segments. See the [feature trace](../capability-status.md#campaign-feature-trace)
 for native observations. Continuous natural play across the chapters remains **Unknown**.

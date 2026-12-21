@@ -23,6 +23,7 @@ internal sealed partial class FieldServiceMenu : Panel
     internal Rect2? ProtectedSubject { get; set; }
     internal bool UseMenuArea { get; init; }
     internal bool CenteredWorkspace { get; init; }
+    internal bool SingleColumnWorkspace { get; init; }
     internal FieldServiceMenu(string owner, params (string Id, string Key)[] commands)
         : this(commands.Select(command => (owner, command.Id, command.Key)).ToArray()) { }
     internal FieldServiceMenu(params (string Owner, string Id, string Key)[] commands)
@@ -68,7 +69,10 @@ internal sealed partial class FieldServiceMenu : Panel
         {
             var layout = ServiceWorkspaceLayout.Compute(this);
             float padX = 24f, padY = 20f;
-            float width = layout.Left.Size.X, inner = MathF.Max(1f, width - padX * 2f);
+            float width = SingleColumnWorkspace
+                ? MathF.Min(ServiceWorkspaceLayout.MaxSingleWidth, layout.Area.Size.X - 2f * StoryTheme.GameplayInset)
+                : layout.Left.Size.X;
+            float inner = MathF.Max(1f, width - padX * 2f);
             _title.CustomMaximumSize = new(inner, -1);
             _title.Position = new(padX, padY);
             _title.Size = new(inner, 0);
@@ -85,7 +89,7 @@ internal sealed partial class FieldServiceMenu : Panel
                 _notes.CustomMinimumSize = new(inner - 16f, 0);
                 _notes.CustomMaximumSize = new(inner - 16f, -1);
                 _reason.Size = new(inner - 16f, 0);
-                float maxNoteH = MathF.Max(64f, layout.Left.Size.Y - top - padY);
+                float maxNoteH = MathF.Max(64f, (SingleColumnWorkspace ? MathF.Min(700f, layout.BandHeight) : layout.Left.Size.Y) - top - padY);
                 float height = MathF.Min(_notes.GetCombinedMinimumSize().Y, maxNoteH);
                 _reading.Position = new(padX, top);
                 _reading.Size = new(inner, height);
@@ -97,9 +101,11 @@ internal sealed partial class FieldServiceMenu : Panel
                 _reading.Size = Vector2.Zero;
             }
             float contentHeight = top + (_reason.Visible ? _reading.Size.Y : 0f) + padY;
-            var (fittedLeft, _) = layout.TwoColumnFitted(contentHeight, ServiceWorkspaceLayout.PackHeight);
-            Position = fittedLeft.Position;
-            Size = fittedLeft.Size;
+            Rect2 placed = SingleColumnWorkspace
+                ? layout.SingleCentered(contentHeight)
+                : layout.TwoColumnFitted(contentHeight, ServiceWorkspaceLayout.PackHeight).Left;
+            Position = placed.Position;
+            Size = placed.Size;
             return;
         }
 
@@ -140,7 +146,7 @@ internal sealed partial class FieldServiceMenu : Panel
     internal bool ReadingOverflow => _reading.Visible && _notes.GetCombinedMinimumSize().Y > _reading.Size.Y + 1;
     internal void Suspend() { foreach (var icon in _icons) icon.StopFocusEmphasis(); }
     public override void _Process(double delta) { if (IsVisibleInTree()) { Arrange(); foreach (var icon in _icons) icon.AdvanceFocus(delta); } }
-    internal object Observe() => new { visible = IsVisibleInTree(), centered = CenteredWorkspace, rect = Rect(this), title = _title.Text, list = _list.Observe(),
+    internal object Observe() => new { visible = IsVisibleInTree(), centered = CenteredWorkspace, singleColumn = SingleColumnWorkspace, rect = Rect(this), title = _title.Text, list = _list.Observe(),
         titleRect = Rect(_title),
         reason = _reason.Text, readingRect = Rect(_reading), readingHeight = _notes.GetCombinedMinimumSize().Y, scroll = _reading.ScrollVertical,
         commands = _icons.Select((icon, i) => new { id = icon.Identity, selected = icon.Selected, enabled = icon.Available, rect = BattleMapViewport.Rectangle(RowRect(i)), art = icon.ObserveArt() }) };

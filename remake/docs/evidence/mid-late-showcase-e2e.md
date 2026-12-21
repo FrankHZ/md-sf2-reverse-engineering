@@ -134,7 +134,7 @@ Keep the [separate Zeon start](#zeon) distinct. This run ends in round 1.
 ### Tower setup
 
 Use `4392e02584445502ab78719e36c27164b70a55af` and the
-[current roles and pins](../application/campaign-ending-publication.md#resolved-content),
+[roles and pins at that revision](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/4392e02584445502ab78719e36c27164b70a55af/remake/docs/application/campaign-ending-publication.md#resolved-content),
 original crossing, empty Mods. Reuse the [tower party](../application/ending-granseal-return.md#one-party-from-the-tower-through-credits)
 on this epilogue world. The [Zeon shortcut](../../tools/mid_late_showcase_routes.py)
 already holds F542 and skips Galam.
@@ -221,7 +221,9 @@ and uses a separate Debug victory over Zeon.
 ### Reproduce the handoff
 
 Use the [Tower setup](#tower-setup) at `792c9fdbba3bb175c0baa3ccd512684ad3f53e63`.
-Only documentation changed since the opening check. Keep the same four roles
+Both runs used `campaign-ending-epilogue-original-v1`, before the
+[Caravan icon update](../application/campaign-ending-publication.md#marked-epilogue-build).
+Keep the same four roles
 and reviewed pins, original crossing, empty Mods, reader seeds 123 / 456,
 Legacy Normal 0, zh-CN, instant text and battle animations on. Use a fresh
 profile and process. From Map60 (8,52) Up, F999/F442/F443 held and

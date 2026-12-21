@@ -94,15 +94,19 @@ It uses the enclosing list's focus, scroll, Confirm/click and Cancel/right-click
   steps up one selection. Dismissing a receipt never undoes a transfer. Restore phase focus,
   clamped after removals. Depot Back → Adventure on Depot → walking on the next Back.
   In the real service Depot Back still returns to Caravan. Require fresh input at each handoff.
-- **Adapter.** [FieldMenuView](../../game/src/Exploration/FieldMenuView.cs) gives Depot a
-  separate caption group. The first four commands retain their mounted art.
-  [CaravanServiceView](../../game/src/Exploration/CaravanServiceView.Depot.cs) filters actions
-  by caller. [PresentFieldMenu](../../game/src/Exploration/ExplorationSessionView.Menu.cs)
+- **Adapter.** [FieldMenuView](../../game/src/Exploration/FieldMenuView.cs) mounts the original
+  `caravan-menu.depot` (`24×24`, 3×) art on Depot when `caravanMenu` is supplied (falling back to
+  caption-only on older worlds without `caravanMenu`), matching the first four commands.
+  [CaravanServiceView](../../game/src/Exploration/CaravanServiceView.cs) uses shared
+  `FieldServiceMenu` panels for Caravan root (`caravanMenu`, right-corner docked), Depot actions
+  (`depotMenu`, centered single-column workspace, filtered to Look/Deposit/Derive from Adventure),
+  and Caravan Item actions (`itemMenu`, centered single-column workspace), while member selection
+  retains real member portraits. [PresentFieldMenu](../../game/src/Exploration/ExplorationSessionView.Menu.cs)
   hides Adventure during the direct wait and restores it on return. Field time, host Menu and
   Save stay blocked. A failed open leaves Adventure focused.
 - **Status & evidence.** Implemented. [Bounded English and Simplified Chinese observations](../verification/field-programs.md#adventure-depot)
-  cover feedback and return. Visual refinement, dedicated command art and a full graphics
-  and text preference matrix remain outside this check.
+  cover feedback and return, and `ui_preview_geometry_observation.gd` verifies mounted original ROM
+  `caravanMenu` / `depotMenu` / `itemMenu` icons and Adventure Depot art across 1600×900..3560×2089.
 
 ## Field Search
 

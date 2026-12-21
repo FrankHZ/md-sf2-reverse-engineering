@@ -85,7 +85,8 @@ func commands(menu: Dictionary, label: String, centered := true) -> void:
         var bar := action_bar_obs()
         var bar_rect := Rect2(bar.rect.x, bar.rect.y, bar.rect.width, bar.rect.height)
         var menu_rect := Rect2(menu.rect.x, menu.rect.y, menu.rect.width, menu.rect.height)
-        var expected_x := inset_x + (area_w - minf(1440.0, area_w - 64.0)) / 2.0
+        var max_w := 840.0 if menu.get("singleColumn", false) else 1440.0
+        var expected_x := floorf(inset_x + area_w / 2.0 - minf(max_w, area_w - 64.0) / 2.0)
         check(is_equal_approx(float(menu.rect.x), expected_x) and not menu_rect.intersects(bar_rect),
             label + " centered workspace region")
     else:
@@ -98,7 +99,8 @@ func commands(menu: Dictionary, label: String, centered := true) -> void:
         y = row.rect.y
         check(row.labelRect.x - row.rect.x == 108, label + " fixed caption column")
         if menu.commands[index].id == "Depot":
-            check(not row.art.mounted, label + " caption-only Depot")
+            if row.art.mounted:
+                check(str(row.art.resource).begins_with("caravan-menu.depot."), label + " mounted Depot caravan art")
         elif OS.get_environment("SF2_FIELD_UI_ART") == "1": check(row.art.mounted, label + " required original command art")
         if row.art.mounted: check(row.art.scale == 3 and row.art.width == 24 and row.art.height == 24, label + " original source art at3x")
 
@@ -684,7 +686,11 @@ func caravan_page(label: String, expected_phase: int, four_slots: bool = false, 
     check(open, label + " reaches real Caravan phase " + str(expected_phase))
     if not open: return false
     var before := failures.size()
-    choices(entry.page, label)
+    if expected_phase in [0, 5, 14]:
+        check(entry.menu != null and entry.menu.visible, label + " command menu visible")
+        if entry.menu != null: commands(entry.menu, label)
+    else:
+        choices(entry.page, label)
     if four_slots: check(entry.pack.visible and entry.pack.rows.size() == 4, label + " four-slot pack")
     if item_showcase: check(not entry.pack.visible and entry.page.description.visible, label + " non-redundant item showcase")
     type_sample("CaravanService", label)
@@ -733,7 +739,7 @@ func map26_typography() -> void:
     if not await open_service("CaravanWait"): return
     var entered := state()
     if not caravan_page("Caravan root", 0): return
-    await click_client_row(entered.caravan.page.rows[0].rect)
+    await click_client_row(entered.caravan.menu.list.rows[0].rect)
     if not caravan_page("Join from reserve", 1, true): return
     await press(back_key)
     if not caravan_page("Back to Caravan from Join", 0): return

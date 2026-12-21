@@ -14,6 +14,14 @@ internal sealed partial class CaravanServiceView : Control
 {
     private readonly FieldChoicePanel _page = new();
     private readonly FieldPackPanel _pack = new();
+    private readonly FieldServiceMenu _rootMenu = new("caravan-menu", ("Join", "caravan.join"), ("Depot", "caravan.depot"),
+        ("Item", "caravan.item"), ("Purge", "caravan.purge")) { Name = "CaravanMenu", UseMenuArea = true };
+    private readonly FieldServiceMenu _depotMenu = new("depot-menu", ("Look", "depot.look"), ("Deposit", "depot.deposit"),
+        ("Derive", "depot.derive"), ("Drop", "depot.drop")) { Name = "DepotMenu", UseMenuArea = true, CenteredWorkspace = true, SingleColumnWorkspace = true };
+    private readonly FieldServiceMenu _adventureDepotMenu = new("depot-menu", ("Look", "depot.look"), ("Deposit", "depot.deposit"),
+        ("Derive", "depot.derive")) { Name = "AdventureDepotMenu", UseMenuArea = true, CenteredWorkspace = true, SingleColumnWorkspace = true };
+    private readonly FieldServiceMenu _itemMenu = new("item-menu", ("Use", "prepare.use"), ("Give", "prepare.give"),
+        ("Equip", "prepare.equip"), ("Drop", "prepare.drop")) { Name = "CaravanItemMenu", UseMenuArea = true, CenteredWorkspace = true, SingleColumnWorkspace = true };
     private readonly IdentityIcons _icons = new();
     private readonly MenuInteraction _interaction = new();
     private readonly Dictionary<CaravanPhase, int> _focus = [];
@@ -27,8 +35,15 @@ internal sealed partial class CaravanServiceView : Control
     private ushort? _focusedDepotWord;
     private bool _release = true;
     private string _title = "";
-    private string? _language, _error;
+    private string? _language, _error, _assetError;
     private object? _assetSource;
+    private FieldServiceMenu? ActiveCommandMenu => _wait?.Phase switch
+    {
+        CaravanPhase.Menu => _rootMenu,
+        CaravanPhase.DepotMenu => _wait.FromAdventure ? _adventureDepotMenu : _depotMenu,
+        CaravanPhase.ItemMenu => _itemMenu,
+        _ => null,
+    };
     internal bool DescriptionCanScroll => Visible && _page.Visible && _page.DescriptionCanScroll;
 
     public override void _Ready()
@@ -39,7 +54,12 @@ internal sealed partial class CaravanServiceView : Control
         AddChild(UiPrimitives.Shade(StoryTheme.ShadeGameplay));
         AddChild(_page);
         AddChild(_pack);
-        _page.InvalidatePointer = _pack.InvalidatePointer = _interaction.Cancel;
+        AddChild(_rootMenu);
+        AddChild(_depotMenu);
+        AddChild(_adventureDepotMenu);
+        AddChild(_itemMenu);
+        _page.InvalidatePointer = _pack.InvalidatePointer = _rootMenu.InvalidatePointer =
+            _depotMenu.InvalidatePointer = _adventureDepotMenu.InvalidatePointer = _itemMenu.InvalidatePointer = _interaction.Cancel;
         Hide();
     }
 
@@ -58,9 +78,21 @@ internal sealed partial class CaravanServiceView : Control
 
         if (!ReferenceEquals(_assetSource, session.Definition))
         {
-            var visuals = session.Definition.Exploration?.Visuals;
-            _icons.Configure(visuals?.IdentityIcons, visuals?.HdIdentityIcons);
             _assetSource = session.Definition;
+            _assetError = null;
+            var visuals = session.Definition.Exploration?.Visuals;
+            try
+            {
+                _rootMenu.Configure(visuals?.CaravanMenu, visuals?.HdCaravanMenu);
+                _depotMenu.Configure(visuals?.DepotMenu, visuals?.HdDepotMenu);
+                _adventureDepotMenu.Configure(visuals?.DepotMenu, visuals?.HdDepotMenu);
+                _itemMenu.Configure(visuals?.ItemMenu, visuals?.HdItemMenu);
+                _icons.Configure(visuals?.IdentityIcons, visuals?.HdIdentityIcons);
+            }
+            catch (InvalidOperationException error)
+            {
+                _assetError = error.Message;
+            }
         }
 
         _icons.Preferences = input.Settings;
@@ -98,11 +130,17 @@ internal sealed partial class CaravanServiceView : Control
             _release = false;
         }
         _index = Math.Clamp(_index, 0, Math.Max(0, _options.Count - 1));
-        if (wait.Phase == CaravanPhase.Menu)
+        var activeMenu = ActiveCommandMenu;
+        _rootMenu.Visible = ReferenceEquals(activeMenu, _rootMenu);
+        _depotMenu.Visible = ReferenceEquals(activeMenu, _depotMenu);
+        _adventureDepotMenu.Visible = ReferenceEquals(activeMenu, _adventureDepotMenu);
+        _itemMenu.Visible = ReferenceEquals(activeMenu, _itemMenu);
+        _page.Visible = activeMenu is null;
+        if (activeMenu is not null)
         {
-            // Keep Caravan root as a lightweight corner entry menu (consistent with Shop/Church, with #2501 service icons).
-            _page.Present(_title + (_error is null ? "" : "\n" + _error),
-                _options.Select(row => (row.Text, row.Command is ChooseCaravan choice ? ServiceIcon(choice.Action) : null, row.Available)).ToArray(), _icons, _index);
+            string reason = _assetError is not null ? GameText.Get("caravan.failed") : _error ?? "";
+            activeMenu.Present(input, _index, _title, reason,
+                _options.Select(row => _assetError is null && row.Available).ToArray());
             _pack.Visible = false;
             return;
         }
@@ -163,7 +201,6 @@ internal sealed partial class CaravanServiceView : Control
             row.Text,
             row.Command switch
             {
-                ChooseCaravan choice => ServiceIcon(choice.Action),
                 SelectCaravanMember when row.Member is { } memberRow => MemberIcon(memberRow),
                 SelectDepotItem item => IdentityIcons.Item(item.Expected.Word),
                 SelectDepotSlot slot => IdentityIcons.Item(slot.ExpectedWord),
@@ -253,12 +290,22 @@ internal sealed partial class CaravanServiceView : Control
     {
         _release = true;
         _interaction.Suspend();
+        _rootMenu.Suspend();
+        _depotMenu.Suspend();
+        _adventureDepotMenu.Suspend();
+        _itemMenu.Suspend();
     }
 
     private CaravanCommand Back() => _wait!.Phase is CaravanPhase.Result or CaravanPhase.DepotResult or CaravanPhase.DepotLook or CaravanPhase.ItemResult ? new ContinueCaravan(_wait.Token) : new BackCaravan(_wait.Token);
 
     private void Choose(CaravanCommand command)
     {
+        if (_assetError is not null && command is not (BackCaravan or ContinueCaravan))
+        {
+            _release = true;
+            _interaction.Suspend();
+            return;
+        }
         _focus[_wait!.Phase] = _index;
         if (_wait.Phase == CaravanPhase.DepotIndex && _options[_index].Command is SelectDepotItem selected)
             _focusedDepotWord = selected.Expected.Word;
@@ -297,6 +344,11 @@ internal sealed partial class CaravanServiceView : Control
         else if (action is GameAction.Left or GameAction.Right)
         {
             int step = action == GameAction.Left ? -112 : 112;
+            if (ActiveCommandMenu is { } activeMenu)
+            {
+                activeMenu.Wheel(step);
+                return;
+            }
             _page.Read(step);
             if (_pack.Visible && !(_page.Visible && _page.DescriptionCanScroll))
             {
@@ -318,11 +370,12 @@ internal sealed partial class CaravanServiceView : Control
     internal void HandlePointer(InputEvent input)
     {
         if (_wait is null || input is not InputEventMouse mouse) return;
-        int hit = _page.Hit(mouse.Position);
+        var activeMenu = ActiveCommandMenu;
+        int hit = activeMenu is not null ? activeMenu.Hit(mouse.Position) : _page.Hit(mouse.Position);
         _interaction.HandleListPointer(
             input,
             hit,
-            hit >= 0 ? _page.RowRect(hit) : default,
+            hit >= 0 ? (activeMenu is not null ? activeMenu.RowRect(hit) : _page.RowRect(hit)) : default,
             GetGlobalRect(),
             _wait.Token,
             _release,
@@ -331,7 +384,8 @@ internal sealed partial class CaravanServiceView : Control
             onBack: () => Choose(Back()),
             onWheel: (pos, step) =>
             {
-                if (_pack.Visible && _pack.GetGlobalRect().HasPoint(pos)) _pack.Wheel(step);
+                if (activeMenu is not null) activeMenu.Wheel(step);
+                else if (_pack.Visible && _pack.GetGlobalRect().HasPoint(pos)) _pack.Wheel(step);
                 else _page.Wheel(pos, step);
             });
     }
@@ -353,6 +407,8 @@ internal sealed partial class CaravanServiceView : Control
         revision = _revision,
         title = _title,
         error = _error,
+        assetError = _assetError,
+        menu = ActiveCommandMenu?.Observe(),
         page = _page.Observe(),
         pack = _pack.Observe(),
         requiresRelease = _release

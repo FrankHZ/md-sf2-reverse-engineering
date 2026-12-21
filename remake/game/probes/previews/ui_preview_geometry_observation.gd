@@ -15,6 +15,7 @@ const SHOP_PHASE_RESULT := 5
 const CARAVAN_PHASE_MENU := 0
 const CARAVAN_PHASE_MEMBER := 1
 const CARAVAN_PHASE_RESULT := 4
+const CARAVAN_PHASE_DEPOT_MENU := 5
 const CARAVAN_PHASE_ITEM_MENU := 14
 const CANVASES := [
     {"id": "1600x900", "target": Vector2i(1600, 900), "internal": Vector2i(1920, 1080)},
@@ -443,6 +444,10 @@ func test_shop_preview() -> void:
                 "Members -> Field shared-session switch opens FieldMenu", 360):
                 check(demo.get_node("ProductionViewport/GameRoot").get_instance_id() == shop_host_id,
                     "Members -> Field reused the same live GameRoot session")
+                var field_cmds: Array = state().fieldMenu.menu.commands
+                check(field_cmds.size() == 5 and field_cmds[4].id == "Depot" and field_cmds[4].art.mounted and str(field_cmds[4].art.resource).begins_with("caravan-menu.depot.") and field_cmds[4].art.width == 24 and field_cmds[4].art.height == 24 and field_cmds[4].art.scale == 3,
+                    "Adventure menu mounts real 24x24 original ROM icon on Depot row")
+                capture_still("field-menu-zh-1920x1080")
             # Switching from PartyMenuOpen (FieldMenu / Members) -> System Menu must show SystemMenuView
             demo.call("SelectSceneById", "system")
             if await wait_until(func():
@@ -592,10 +597,19 @@ func test_caravan_preview() -> void:
         for preset in CANVASES:
             await switch_canvas(preset)
             var s := state()
-            var page_rect := dict_rect(s.caravan.page.rect)
-            check(s.caravan.page.get("centered", false) == false, "Caravan root stays corner-docked (%s-%s)" % [lang, preset.id])
+            var root_menu: Dictionary = s.caravan.menu
+            var menu_rect := dict_rect(root_menu.rect)
+            check(root_menu.visible and root_menu.get("centered", false) == false,
+                "Caravan root stays corner-docked FieldServiceMenu (%s-%s)" % [lang, preset.id])
+            var root_cmds: Array = root_menu.commands
+            var root_icons_ok := root_cmds.size() == 4
+            for c in root_cmds:
+                if not (c.art.mounted and str(c.art.resource).begins_with("caravan-menu.") and c.art.width == 24 and c.art.height == 24 and c.art.scale == 3):
+                    root_icons_ok = false
+            check(root_icons_ok,
+                "Caravan root mounts all 4 original 24x24 ROM icons (%s-%s)" % [lang, preset.id])
             measure_surface("caravan-root-%s-%s" % [lang, preset.id], "CaravanService", preset.internal,
-                [{"name": "CaravanRootPage", "rect": page_rect}])
+                [{"name": "CaravanRootMenu", "rect": menu_rect}])
             if lang == "zh-CN" and preset.id in ["1920x1080", "3560x2089"]:
                 capture_still("caravan-root-%s-%s" % [lang, preset.id])
 
@@ -610,18 +624,46 @@ func test_caravan_preview() -> void:
             if win_img.save_png(bar_path) == OK:
                 stills.append(bar_path)
 
-    # Verify nested Back (Item -> root restores focus index 2) and real Join transfer (Peter from reserve -> active!)
+    # Verify Depot submenu mounts all 4 original 24x24 ROM icons in centered single-column FieldServiceMenu,
+    # then verify nested Back (Item -> root restores focus index 2) and real Join transfer (Peter from reserve -> active!)
     await set_language("zh-CN")
-    await switch_canvas(CANVASES[2])
+    await switch_canvas(CANVASES[1])
     var before_join := state()
     var flags_before: Array = before_join.flags.duplicate()
     var active_before: int = before_join.partyLists.Active.size()
     await press_key(KEY_DOWN, 4) # Depot (1)
+    await press_key(KEY_ENTER, 6) # Open Depot submenu
+    check(caravan_phase(state()) == CARAVAN_PHASE_DEPOT_MENU, "Caravan Depot submenu opened at 1920x1080")
+    var depot_menu: Dictionary = state().caravan.menu
+    check(depot_menu.visible and depot_menu.get("centered", false) == true and depot_menu.get("singleColumn", false) == true,
+        "Caravan Depot submenu uses centered single-column FieldServiceMenu")
+    var depot_icons_ok: bool = depot_menu.commands.size() == 4
+    for c in depot_menu.commands:
+        if not (c.art.mounted and str(c.art.resource).begins_with("depot-menu.") and c.art.width == 24 and c.art.height == 24 and c.art.scale == 3):
+            depot_icons_ok = false
+    check(depot_icons_ok, "Caravan Depot submenu mounts all 4 original 24x24 ROM icons")
+    measure_surface("caravan-depot-1920x1080", "CaravanService", CANVASES[1].internal,
+        [{"name": "CaravanDepotMenu", "rect": dict_rect(depot_menu.rect)}])
+    capture_still("caravan-depot-zh-1920x1080")
+    await press_key(KEY_ESCAPE, 6)
+    check(caravan_phase(state()) == CARAVAN_PHASE_MENU and int(state().caravan.index) == 1,
+        "Back from Depot restores Caravan root focus on Depot (index 1)")
+    await switch_canvas(CANVASES[2])
     await press_key(KEY_DOWN, 4) # Item (2)
     await press_key(KEY_ENTER, 6) # Open Item submenu
     check(caravan_phase(state()) == CARAVAN_PHASE_ITEM_MENU, "Caravan Item submenu opened at 3560x2089")
     await switch_canvas(CANVASES[1])
     check(caravan_phase(state()) == CARAVAN_PHASE_ITEM_MENU, "Caravan Item submenu preserved across live resize to 1920x1080")
+    var item_menu: Dictionary = state().caravan.menu
+    var item_icons_ok: bool = item_menu.commands.size() == 4
+    for c in item_menu.commands:
+        if not (c.art.mounted and str(c.art.resource).begins_with("item-menu.")):
+            item_icons_ok = false
+    check(item_menu.visible and item_menu.get("centered", false) == true and item_menu.get("singleColumn", false) == true and item_icons_ok,
+        "Caravan Item submenu mounts all 4 item-menu icons in centered single-column FieldServiceMenu")
+    measure_surface("caravan-item-1920x1080", "CaravanService", CANVASES[1].internal,
+        [{"name": "CaravanItemMenu", "rect": dict_rect(item_menu.rect)}])
+    capture_still("caravan-item-zh-1920x1080")
     await press_key(KEY_ESCAPE, 6)
     check(caravan_phase(state()) == CARAVAN_PHASE_MENU and int(state().caravan.index) == 2,
         "Nested Back restores Caravan root focus on Item (index 2)")
