@@ -38,7 +38,6 @@ internal sealed partial class PreviewAssetPreloader
 {
     private readonly ConcurrentDictionary<string, Task<ScenarioReadResult>> _authoredCache = new(StringComparer.Ordinal);
     private Task<ScenarioReadResult>? _campaignBaseTask;
-    private string? _campaignBaseStartPath;
     private Task<ScenarioReadResult>? _customCaravanTask;
     private string? _customCaravanPath;
 
@@ -46,27 +45,24 @@ internal sealed partial class PreviewAssetPreloader
     internal bool CampaignLoading => _campaignBaseTask is { IsCompleted: false };
     internal int CampaignReadCount { get; private set; }
 
-    internal void StartCampaignPreload(string? explicitCaravanStart)
+    internal void StartCampaignPreload()
     {
         if (_campaignBaseTask is not null || !GameRoot.HasRegisteredCampaignRoles()) return;
-        string defaultCaravan = ProjectSettings.GlobalizePath("res://probes/previews/caravan-map26-start.json");
-        string startPath = string.IsNullOrWhiteSpace(explicitCaravanStart)
-            ? (System.Environment.GetEnvironmentVariable("SF2_CARAVAN_PREVIEW_START") is { Length: > 0 } envStart
-                ? envStart
-                : defaultCaravan)
-            : explicitCaravanStart;
-        if (!Path.IsPathFullyQualified(startPath) || !File.Exists(startPath)) return;
-
-        _campaignBaseStartPath = startPath;
+        EnsureMockSaveStorePath();
         CampaignReadCount++;
-        var reader = GameRoot.CreateCampaignReader(startPath);
-        _campaignBaseTask = Task.Run(reader.Read);
+        var reader = GameRoot.CreateCampaignNewGameReader();
+        _campaignBaseTask = Task.Run(() =>
+        {
+            var result = reader.Read();
+            if (result is ExplorationReadAccepted accepted) SeedMockSaves(accepted);
+            return result;
+        });
     }
 
     internal async Task<ScenarioReadResult?> GetCampaignSceneAsync(
         string mapId, int x, int y, byte facing, int[] flags)
     {
-        StartCampaignPreload(null);
+        StartCampaignPreload();
         if (_campaignBaseTask is null) return null;
         var baseResult = await _campaignBaseTask;
         if (baseResult is not ExplorationReadAccepted accepted) return baseResult;
@@ -87,15 +83,15 @@ internal sealed partial class PreviewAssetPreloader
 
         if (GameRoot.HasRegisteredCampaignRoles())
         {
+            if (IsDefaultCaravanStart(startPath))
+            {
+                StartCampaignPreload();
+                if (_campaignBaseTask is not null && await _campaignBaseTask is ExplorationReadAccepted accepted)
+                    return (DeriveCaravanStart(accepted), "campaign-selection", null, null);
+            }
             if (!Path.IsPathFullyQualified(startPath) || !File.Exists(startPath))
                 return (null, "missing-start", null, $"Caravan preview start file not found: {startPath}");
 
-            StartCampaignPreload(startPath);
-            if (_campaignBaseTask is not null &&
-                string.Equals(_campaignBaseStartPath, startPath, StringComparison.OrdinalIgnoreCase))
-            {
-                return (await _campaignBaseTask, "campaign-selection", null, null);
-            }
             if (_customCaravanTask is null || !string.Equals(_customCaravanPath, startPath, StringComparison.OrdinalIgnoreCase))
             {
                 _customCaravanPath = startPath;
@@ -143,17 +139,28 @@ internal sealed partial class PreviewAssetPreloader
         }
         if (GameRoot.HasRegisteredCampaignRoles() &&
             _campaignBaseTask is { IsCompletedSuccessfully: true } &&
-            string.Equals(_campaignBaseStartPath, startPath, StringComparison.OrdinalIgnoreCase))
+            IsDefaultCaravanStart(startPath) &&
+            _campaignBaseTask.Result is ExplorationReadAccepted accepted)
         {
-            resolved = (_campaignBaseTask.Result, "campaign-selection", null, null);
+            resolved = (DeriveCaravanStart(accepted), "campaign-selection", null, null);
             return true;
         }
         return false;
     }
 
+    private static bool IsDefaultCaravanStart(string? startPath) =>
+        string.IsNullOrWhiteSpace(startPath) ||
+        string.Equals(Path.GetFullPath(startPath),
+            Path.GetFullPath(ProjectSettings.GlobalizePath("res://probes/previews/caravan-map26-start.json")),
+            StringComparison.OrdinalIgnoreCase);
+
+    private static ExplorationReadAccepted DeriveCaravanStart(ExplorationReadAccepted baseAccepted) =>
+        DeriveCampaignStart(baseAccepted, "map-26", 11, 36, 1, Previews.DesignPreview.Map26Flags,
+            textSettings: new(3, 0, 0));
+
     private static ExplorationReadAccepted DeriveCampaignStart(
         ExplorationReadAccepted baseAccepted, string mapName, int x, int y, byte facing, int[] flags,
-        BattleStartInput? carried = null)
+        BattleStartInput? carried = null, ExplorationTextSettings? textSettings = null)
     {
         var definition = baseAccepted.Definition;
         var exploration = definition.Exploration!;
@@ -174,9 +181,9 @@ internal sealed partial class PreviewAssetPreloader
             flags,
             party,
             display: display,
-            textSettings: baseAccepted.Start.TextSettings,
+            textSettings: textSettings ?? baseAccepted.Start.TextSettings,
             stepCounter: 0,
-            egressMap: mapId);
+            egressMap: mapName == "map-19" ? new MapId("map-3") : mapId);
         return new ExplorationReadAccepted(definition, start);
     }
 }
@@ -213,6 +220,19 @@ public sealed partial class GameRoot
         CampaignPreviewRoles.All(role =>
             System.Environment.GetEnvironmentVariable(role) is { Length: > 0 } path &&
             Path.IsPathFullyQualified(path) && File.Exists(path));
+
+    internal static IScenarioSource CreateCampaignNewGameReader() =>
+        new OpeningNewGameReader(
+            EnvRequired("SF2_PRIVATE_EXPLORATION_CONTENT"),
+            EnvRequired("SF2_PRIVATE_BATTLE01_DATA"),
+            EnvRequired("SF2_PRIVATE_BATTLE01_SCENE"),
+            EnvRequired("SF2_PRIVATE_BATTLE01_TERRAIN"),
+            EnvRequired("SF2_PRIVATE_STATIC_DATA"),
+            EnvRequired("SF2_PRIVATE_ENEMY_DATA"),
+            EnvRequired("SF2_PRIVATE_ENEMY_GOLD"),
+            123,
+            456,
+            EnvOptional("SF2_PRIVATE_BATTLE_SCENE_CONTENT"));
 
     internal static IScenarioSource CreateCampaignReader(string startPath) =>
         PrivateExplorationReader.CampaignStart(
@@ -350,7 +370,7 @@ public sealed partial class GameRoot
                 if (_settings is not null) return true;
                 if (_systemMenu is null)
                 {
-                    OpenPreviewSystemMenu();
+                    AdvancePreviewEntry(PreviewEntry.System);
                     return false;
                 }
                 if (_systemMenu.Visible)

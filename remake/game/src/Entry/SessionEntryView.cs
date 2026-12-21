@@ -25,6 +25,7 @@ public sealed partial class SessionEntryView : Control
     private Button _read = null!;
     private Label _hint = null!;
     private ScrollContainer _actionScroll = null!;
+    private VBoxContainer _actions = null!;
     private readonly List<Button> _buttons = [];
     private readonly MenuInteraction _interaction = new();
     private GameInput? _input;
@@ -50,17 +51,17 @@ public sealed partial class SessionEntryView : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); Theme = StoryTheme.CreateEntry(journey: true);
         _backdrop = new EntryBackdrop { Name = "EntryBackdrop" }; AddChild(_backdrop);
         _backdrop.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _dialogue = new StoryDialoguePanel { Name = "EntryDialogue", LayoutRegion = EntryLayout.Greeting }; AddChild(_dialogue);
+        _dialogue = new StoryDialoguePanel { Name = "EntryDialogue", LayoutRegion = EntryLayout.Greeting, TopAligned = true }; AddChild(_dialogue);
         _start = new Button { Name = "Start", Text = GameText.Get("entry.press-start"), Position = new(640, 900), Size = new(640, 72), FocusMode = FocusModeEnum.None };
         _start.Pressed += Advance; AddChild(_start); StoryTheme.Select(_start, true);
-        _actionScroll = new ScrollContainer { Name = "EntryActions", Position = new(1216, 548), Size = new(640, 340),
+        _actionScroll = new ScrollContainer { Name = "EntryActions", Position = new(EntryLayout.Window.Position.X, EntryLayout.Greeting.Position.Y + 224), Size = new(EntryLayout.Window.Size.X, 360),
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         AddChild(_actionScroll);
-        var actions = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        actions.AddThemeConstantOverride("separation", 12); _actionScroll.AddChild(actions);
+        _actions = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _actions.AddThemeConstantOverride("separation", 16); _actionScroll.AddChild(_actions);
         _read = new Button { Name = "ReadDialogue", Text = GameText.Get("entry.continue"), CustomMinimumSize = new(0, 76),
             FocusMode = FocusModeEnum.None, Visible = false };
-        _read.Pressed += () => { if (Reading) Advance(); else ReadMenu(); }; actions.AddChild(_read);
+        _read.Pressed += () => { if (Reading) Advance(); else ReadMenu(); }; _actions.AddChild(_read);
         StoryTheme.EntryChoice(_read); StoryTheme.Select(_read, true);
         _hint = new Label { Name = "EntryHint", Position = new(1216, 900), Size = new(640, 160),
             HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -74,7 +75,7 @@ public sealed partial class SessionEntryView : Control
             var button = new Button { Name = names[index], Text = GameText.Get(keys[index]),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new(0, 76), FocusMode = FocusModeEnum.None, Visible = false };
             button.Pressed += () => Activate(selected);
-            actions.AddChild(button); StoryTheme.EntryChoice(button); _buttons.Add(button);
+            _actions.AddChild(button); StoryTheme.EntryChoice(button); _buttons.Add(button);
         }
         RefreshHint();
         string operation = "load title/Witch presentation (SF2_PRIVATE_ENTRY_CONTENT)";
@@ -289,8 +290,16 @@ public sealed partial class SessionEntryView : Control
         _hint.Visible = _page != -1 && _hint.Text.Length > 0;
         _hint.Size = new(EntryLayout.Window.Size.X, 0);
         float hintHeight = _hint.Visible ? _hint.GetMinimumSize().Y : 0;
-        _hint.Position = new(EntryLayout.Window.Position.X, EntryLayout.Window.End.Y - hintHeight);
-        _actionScroll.Size = new(640, _hint.Position.Y - 24 - _actionScroll.Position.Y);
+        float actionsTop = _dialogue.Visible && _dialogue.Size.Y > 0
+            ? _dialogue.Position.Y + _dialogue.Size.Y + 24f
+            : EntryLayout.Greeting.Position.Y;
+        float maxActionsHeight = MathF.Max(76f, EntryLayout.Window.End.Y - (_hint.Visible ? hintHeight + 24f : 0f) - actionsTop);
+        float contentHeight = _actions.GetCombinedMinimumSize().Y;
+        float actionsHeight = contentHeight > 0 ? MathF.Min(contentHeight, maxActionsHeight) : maxActionsHeight;
+        _actionScroll.Position = new(EntryLayout.Window.Position.X, actionsTop);
+        _actionScroll.Size = new(EntryLayout.Window.Size.X, MathF.Max(76f, actionsHeight));
+        _hint.Position = new(EntryLayout.Window.Position.X,
+            MathF.Min(EntryLayout.Window.End.Y - hintHeight, _actionScroll.Position.Y + _actionScroll.Size.Y + 28f));
     }
 
     internal ActionHintSpec ReadActionHintSpec()

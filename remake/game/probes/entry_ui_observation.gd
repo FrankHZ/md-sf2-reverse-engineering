@@ -214,9 +214,8 @@ func recover() -> void:
     capture("recover-backup"); form_geometry("SlotWindow")
     check(slot_state().selected == 0,"backup confirmation defaults to Cancel")
     await press(KEY_ESCAPE)
-    check(host.find_child("SaveSlotView",true,false) == null,"backup Cancel restores entry")
-    await press(KEY_DOWN); await press(KEY_ENTER)
     if not await wait_slots("continue-slots"): return
+    check(slot_state().selected == 0, "backup Cancel restores the selected slot")
     await press(KEY_ENTER)
     if not await wait_slots("recover-backup"): return
     await press(KEY_DOWN); await press(KEY_ENTER)

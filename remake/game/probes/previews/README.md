@@ -46,7 +46,7 @@ the subpage paths, visual checks and connected-game fallbacks.
 
 | Scene (dropdown / key) | Production entry and default assets |
 | --- | --- |
-| F1 Title & Witch | `SessionEntryView` at the actual title with registered entry/opening media. Start opens the Witch greeting and menu. New Game, name, Difficulty, final Start and Continue use the actual entry host and one isolated preview file. |
+| F1 Title & Witch | `SessionEntryView` at the actual title with registered entry/opening media. Start opens the Witch greeting and menu. New Game, name, Difficulty, final Start and Continue use the actual entry host and isolated preview slots. |
 | F2 Dialogue: Reading / Yes & No | With registered campaign media, opens Map19 facing Astral (`entity-140`) with real portrait and localized text; **Yes / No** advances straight to the real portrait `ChoiceWait`. With `--authored-only`, uses `localization-pilot`. |
 | Story Item: Full Packs / 剧情必得物品：背包已满 | [Make room for a story item](#story-item-with-full-packs) in the public `MandatoryItemReceiptView` sample. |
 | F3 Church | With registered campaign media, opens Map26 HQ facing the priest and auto-enters `ChurchServiceView` (with real icons and sprites). With `--authored-only`, enters `practice-church`. |
@@ -95,9 +95,15 @@ Each presenter keeps its own layout and content padding.
 ## Run from the repository root
 
 Load the checkout's [registered local environment](../../../../docs/operations/local-private-inputs.md)
-and build the adapter in Debug using the [locked SDK workflow](../../../docs/development-and-verification.md#locked-net-workflow).
-Import the project once. Use isolated app-data and temp directories for the child process.
-For the F1 full lifecycle, Caravan and the ending previews, the thin launcher
+and follow the [locked SDK workflow](../../../docs/development-and-verification.md#locked-net-workflow)
+for the initial Debug build and Godot import.
+
+Before starting Godot, the launcher runs an incremental Debug build from this checkout
+with locked NuGet dependencies. MSBuild recompiles changed projects and restores missing
+DLLs. A build failure stops the launch. `--dry-run` skips the build. Direct Godot launches
+still require a manual Debug build after code changes.
+
+For the F1 full lifecycle, Caravan and the ending previews, the launcher
 [`launch_preview.py`](launch_preview.py) resolves the registered four-role media selection
 (`selection.json`) through `sf2tool.remake_media_selection`, isolates `APPDATA`/`LOCALAPPDATA`/`TEMP`,
 clears any inherited `SF2_SAVE_ROOT`/`SF2_SAVE_NAMESPACE` so previews never read operator saves or
@@ -131,8 +137,12 @@ Pass `-- --dialogue`, `-- --dialogue-choice`, `-- --mandatory-item`, `-- --churc
 initial UI language, and `-- --caravan-start <path>` overrides the tracked Map26 start. For localized F2 script text without private media, set
 `SF2_DISPLAY_CATALOG` to the absolute path of
 [`localization-pilot.zh-CN.json`](../../../content/authored/localization-pilot.zh-CN.json) in the
-launching process. L switches the UI language. F1 uses one explicit save file in a
-fresh `user://design-preview` directory. The preview keeps preferences in memory. The public export excludes `probes/`.
+launching process. L switches the UI language. With campaign media, F1 and the
+System sample share eight temporary slots in a fresh directory under `user://design-preview`.
+From Load or Continue, move right to slot 7. Its damaged primary has a valid backup.
+Cancel returns to slot 7. From there, Left reaches slot 6 and Down reaches slot 8.
+Closing the preview removes its temporary directory, including saves made during the session.
+The preview keeps preferences in memory. The public export excludes `probes/`.
 
 ### Story item with full packs
 

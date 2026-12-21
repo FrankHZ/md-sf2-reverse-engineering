@@ -102,6 +102,6 @@ internal sealed partial class PreviewAssetPreloader
                 var wait => new AdvanceSimulation(wait?.Token),
             });
         }
-        throw new InvalidOperationException($"Smith preview stalled at {session.Current.Story.Wait?.GetType().Name}.");
+        throw new InvalidOperationException($"Preview stalled at {session.Current.Story.Wait?.GetType().Name}.");
     }
 }

@@ -1555,10 +1555,10 @@ msgid "system.strategy-hard-help"
 msgstr "更多敌人会优先击倒对手，或追击上次的目标。攻击力与普通相同。"
 
 msgid "system.strategy-super-help"
-msgstr "敌人偏向能击倒或重创的目标，也会追击上次的目标。计算装备加成前，敌人的基础攻击力会额外提升。"
+msgstr "敌人的选敌方式与残酷相同。计算装备加成前，基础攻击力再提高 25%（向下取整）。"
 
 msgid "system.strategy-ouch-help"
-msgstr "敌人的选敌方式与超级相同，基础攻击力与普通相同。"
+msgstr "敌人偏向能击倒或重创的目标，也会追击上次的目标。基础攻击力与普通相同。"
 
 msgid "system.strategy-attack"
 msgstr "当前内容中的敌人攻击力过高，无法使用超级难度。请选择其他难度。"

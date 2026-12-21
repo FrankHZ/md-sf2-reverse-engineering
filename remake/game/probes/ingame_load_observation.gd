@@ -104,8 +104,9 @@ func run() -> void:
     check(slots().selected == 0, "backup recovery defaults Cancel")
     await key(KEY_ENTER)
     check(slot_bytes(2) == "{".to_utf8_buffer() and gameplay() == before, "recovery Cancel preserves storage and old session")
-    if not await load_history(): finish(); return
-    await choose("2")
+    if not await wait_slots("continue-slots"): finish(); return
+    check(slots().selected == 1, "recovery Cancel returns to slot 2")
+    await key(KEY_ENTER)
     if not await wait_slots("recover-backup"): finish(); return
     await key(KEY_DOWN)
     var old_field := find("ExplorationSessionView")

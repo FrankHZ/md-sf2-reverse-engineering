@@ -104,20 +104,20 @@ func entry_copy() -> void:
     check(control("NameEntryView") != null and "7" in control("NameError").text,"Invalid name retains editor and seven-character limit")
     await type_name("Ada"); await press(KEY_ENTER)
     if not await wait_slots("enemy-targeting"): return
-    var choices := ["普通（已选）", "困难", "超级", "残酷"] if chinese else ["Normal (selected)", "Hard", "Super", "Ouch"]
+    var choices := ["普通（已选）", "困难", "残酷", "超级"] if chinese else ["Normal (selected)", "Hard", "Ouch", "Super"]
     check(slot_state().choices == choices and slot_state().selected == 0, "Four difficulties, Normal selected")
-    for fragment in (["附近", "攻击力与普通相同", "额外提升", "与超级相同"] if chinese else ["nearby", "same as on Normal", "extra boost", "as on Super"]):
+    for fragment in (["附近", "攻击力与普通相同", "重创", "与残酷相同"] if chinese else ["nearby", "same as on Normal", "heavy hits", "as on Ouch"]):
         check(fragment in slot_state().message and slot_state().choices == choices, "Explain focus without changing the draft")
         await press(KEY_DOWN)
     check(slot_state().selected == 0, "Difficulty wraps to Normal")
-    await press(KEY_DOWN); await press(KEY_DOWN); await press(KEY_ENTER)
+    await press(KEY_UP); await press(KEY_ENTER)
     if not await wait_slots("confirm-new-game"): return
     var confirmation := slot_state()
     observe("final confirmation",confirmation.message)
     check(confirmation.selected == 0 and ("超级" if chinese else "Super") in confirmation.message and "Ada" in confirmation.message and "1" in confirmation.message and
         ("备份" if chinese else "backup") in confirmation.message and ("未保存" if chinese else "Unsaved") in confirmation.message,"Initial save names slot, backup and lost progress; Back is selected")
     await press(KEY_ENTER); await frames()
-    check(slot_state().state == "enemy-targeting" and slot_state().selected == 2, "Super draft retained")
+    check(slot_state().state == "enemy-targeting" and slot_state().selected == 3, "Super draft retained")
     await press(KEY_ESCAPE)
     check(control("NameInput").text == "Ada","Back retains the name without writing")
 

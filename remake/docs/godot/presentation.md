@@ -279,7 +279,7 @@ client of **1600×900**:
 ### Difficulty
 
 After naming, the [shared picker](host-ui.md#difficulty) occupies the Witch column.
-Normal starts selected, followed by Hard, Super and Ouch. Focus changes the explanation.
+Normal starts selected, followed by Hard, Ouch and Super. Focus changes the explanation.
 Back returns to naming. Confirm opens Final Start without writing the slot. The picker remembers the draft until setup ends.
 
 ### Final Start

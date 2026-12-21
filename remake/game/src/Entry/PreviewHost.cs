@@ -10,14 +10,17 @@ internal enum PreviewEntry { Party, Shop, FieldMenu, Inspection, Outcome, System
 
 public sealed partial class GameRoot
 {
-    private (IScenarioSource? Source, InputSettings Settings, Action ToTitle)? _preview;
+    private (IScenarioSource? Source, InputSettings Settings, Action ToTitle, IScenarioSource? RestoreSource)? _preview;
+    private (string Root, string Namespace)? _previewSaveStore;
 
-    // The preview owns the viewport and a fresh, explicit output file. Normal entry and
-    // persistence keep their existing owners and never consult the player's save namespace.
-    internal void ConfigurePreview(IScenarioSource? source, InputSettings settings, string saveOutput, Action toTitle)
+    // The preview owns the viewport and a fresh, explicit output file or isolated preview save store.
+    // Normal entry and persistence keep their existing owners and never consult the player's save namespace.
+    internal void ConfigurePreview(IScenarioSource? source, InputSettings settings, string saveOutput, Action toTitle,
+        IScenarioSource? restoreSource = null, (string Root, string Namespace)? previewSaveStore = null)
     {
-        _preview = (source, settings, toTitle);
-        _outputFile = saveOutput;
+        _preview = (source, settings, toTitle, restoreSource);
+        _outputFile = previewSaveStore is null ? saveOutput : null;
+        _previewSaveStore = previewSaveStore;
     }
 
     internal InputSettings? PreviewSettings => _input?.Settings;
@@ -65,7 +68,21 @@ public sealed partial class GameRoot
         if (_input.GameplayHeld || !GetWindow().HasFocus()) return false;
         if (entry == PreviewEntry.Inspection)
             return _battle is not null && (_battle.StartupError is not null || _battle.EnterInspection());
-        if (entry == PreviewEntry.System) return OpenPreviewSystemMenu();
+        if (entry == PreviewEntry.System)
+        {
+            if (_exploration is { } systemField && systemField.IsVisibleInTree())
+            {
+                if (systemField.PartyMenuOpen)
+                {
+                    systemField.HandleAction(GameAction.Cancel);
+                    return false;
+                }
+                if (!systemField.CanOpenHostMenu || !_session.Current.HasSettledFieldEntry ||
+                    _session.QueryFieldSnapshot().Error is "field-visit-action-pending" or "field-visit-sprite-pending")
+                    return false;
+            }
+            return OpenPreviewSystemMenu();
+        }
         if (_entry is not null || _settings is not null || _slots is not null || _systemMenu is not null) return true;
         if (_exploration is not { } field || !field.IsVisibleInTree()) return true;
         if (_session.Current.Story.Wait is ShopWait)
