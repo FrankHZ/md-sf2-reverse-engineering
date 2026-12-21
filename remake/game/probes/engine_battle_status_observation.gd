@@ -83,34 +83,42 @@ func sample(label: String) -> Dictionary:
 func rect(d: Dictionary) -> Rect2:
     return Rect2(d.x,d.y,d.width,d.height)
 
-func gauge_drawn(g: Dictionary, hp: bool, fraction: float) -> bool:
+func gauge_drawn(g: Dictionary, _hp: bool, fraction: float) -> bool:
     var image: Dictionary = g.image
     var lower := rect(image.lowerTrack)
     var upper := rect(image.upperTrack)
     var base_fill := rect(image.drawnFill)
     var extra_fill := rect(image.upperFill)
-    var full: float = image.rect.width - 12
-    var layered: bool = hp and g.maximum > 100
+    var full: float = image.rect.width
+    var layered: bool = g.maximum != null and int(g.maximum) > 100
     if not check(image.drawCount > 0 and is_equal_approx(image.drawnFraction, fraction)
-            and image.rect.height == (44 if layered else 28), "Actual gauge draw and height match the vital"): return false
-    var lower_ratio := fraction
-    var upper_ratio := 0.0
-    if layered:
-        var capacity := ceilf(g.maximum / 200.0) * 100
-        lower_ratio = minf(1, g.current / capacity)
-        upper_ratio = maxf(0, (g.current - capacity) / (g.maximum - capacity))
-        var extra: float = full * (g.maximum - capacity) / capacity
-        if not check(lower.is_equal_approx(Rect2(6, 27, full, 13))
-                and upper.is_equal_approx(Rect2(6, 4, extra, 13)), "HP tracks share a capacity scale"): return false
-    else:
-        var width := lerpf(60, full, g.maximum / 100.0) if hp and g.maximum > 0 else full
-        if not check(lower.is_equal_approx(Rect2(6, 6, width, 16)) and upper == Rect2(),
-                "Single HP track grows with capacity and MP keeps full width"): return false
-    var filled := base_fill.size.x + extra_fill.size.x
-    return check(is_equal_approx(filled, (lower.size.x + upper.size.x) * fraction)
-            and base_fill.is_equal_approx(Rect2(lower.position, Vector2(lower.size.x * lower_ratio, lower.size.y)))
-            and extra_fill.is_equal_approx(Rect2(upper.position, Vector2(upper.size.x * upper_ratio, upper.size.y))),
-            "Actual fills match the total ratio and fill lower HP first")
+            and image.rect.height == 28 and image.layered == layered, "Actual gauge draw, 28px height, and layering match the vital"): return false
+    if g.current == null or g.maximum == null:
+        return check(lower.is_equal_approx(Rect2(4, 4, full - 8, 20)) and upper == Rect2()
+                and base_fill == Rect2() and extra_fill == Rect2(), "Masked stat gauge draws a neutral full-width bar")
+    if int(g.maximum) == 0:
+        return check(lower.is_equal_approx(Rect2(4, 4, minf(44.0, full) - 8, 20)) and upper == Rect2()
+                and base_fill == Rect2() and extra_fill == Rect2(), "Zero-maximum gauge draws a muted empty slot")
+    var cur: int = maxi(0, int(g.current))
+    var effective_max: int = maxi(cur, int(g.maximum))
+    var expected_w: float = full if layered else roundf(lerpf(minf(56.0, full), full, float(effective_max) / 100.0))
+    var expected_inside := Rect2(4, 4, expected_w - 8, 20)
+    if not check(lower.is_equal_approx(expected_inside) and upper.is_equal_approx(expected_inside if layered else Rect2()),
+            "Single-bar HP and MP tracks grow 1..100 and share overlay layering above 100"): return false
+    if cur <= 0:
+        return check(base_fill == Rect2() and extra_fill == Rect2(), "Zero current draws empty track")
+    var step: int = int(image.layerStep)
+    var tier_idx: int = int((cur - 1) / step)
+    var leading_units: int = cur - tier_idx * step
+    var leading_cap: float = float(step if layered else effective_max)
+    var leading_frac: float = clampf(float(leading_units) / leading_cap, 0.0, 1.0)
+    var expected_leading_w: float = minf(maxf(3.0, roundf(expected_inside.size.x * leading_frac)), expected_inside.size.x)
+    if tier_idx > 0:
+        return check(base_fill.is_equal_approx(expected_inside)
+                and extra_fill.is_equal_approx(Rect2(expected_inside.position, Vector2(expected_leading_w, expected_inside.size.y))),
+                "Multi-layer fill paints full previous tier with left-to-right overlay")
+    return check(base_fill.is_equal_approx(Rect2(expected_inside.position, Vector2(expected_leading_w, expected_inside.size.y)))
+            and extra_fill == Rect2(), "Single-layer fill matches current ratio")
 
 func card(c: Dictionary, s: Dictionary, drawn := false) -> bool:
     if not c.visible: return true
@@ -127,7 +135,7 @@ func card(c: Dictionary, s: Dictionary, drawn := false) -> bool:
         if not check(g.current == a[pair[0]] and g.maximum == a[pair[1]], "Card follows current authoritative " + pair[0]): return false
         var fraction: float = 0.0 if g.maximum == 0 else float(g.current)/g.maximum
         if not check(is_equal_approx(g.image.fraction,fraction) and g.text == ("—" if g.maximum == 0 else str(int(g.current))+"/"+str(int(g.maximum))), "Current/max, dash and fill agree"): return false
-        if not check(g.image.mounted and g.image.filter == "Nearest" and g.image.frame.ends_with("frame.png") and g.image.track.ends_with("track.png"), "Real image frame/track/fill mounted"): return false
+        if not check(g.image.mounted and g.image.filter == "Nearest", "Procedural nearest-filtered gauge mounted"): return false
         if drawn and not gauge_drawn(g, pair[0] == "hp", fraction): return false
     if a.hp == 0 and not check("Defeated" in c.role, "Zero HP has a non-color defeated cue"): return false
     if a.hp > 0 and a.hp * 4 <= a.maxHp and not check("Low HP" in c.role, "Low HP has a non-color warning"): return false

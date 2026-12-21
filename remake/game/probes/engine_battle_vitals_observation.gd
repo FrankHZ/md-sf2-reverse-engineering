@@ -21,14 +21,19 @@ func card_geometry(card: Dictionary, label: String) -> bool:
     if card.roleVisible:
         var level := ("等级 %d" if TranslationServer.get_locale().begins_with("zh") else "Level %d") % int(card.level)
         var inline: bool = abs(card.roleRect.y-card.nameRect.y)<1
+        var header_right: float = (card.metaRect.x+card.metaRect.width) if card.exp.visible else (card.roleRect.x+card.roleRect.width)
         if not expect(card.roleFontSize == body_size and level in card.role and within(card.roleRect,card.rect)
-                and abs(card.roleRect.x+card.roleRect.width-card.rect.x-card.rect.width+18)<1
+                and abs(header_right-card.rect.x-card.rect.width+18)<1
                 and (card.nameLines == 1 and card.nameRect.x+card.nameRect.width+12 <= card.roleRect.x+1 if inline
                 else card.roleRect.y >= header_bottom-1),label+": right-aligned role fits beside or below the name at body size"): return false
         header_bottom = maxf(header_bottom,card.roleRect.y+card.roleRect.height)
+        if card.exp.visible:
+            if not expect(within(card.exp.rect,card.rect) and card.roleRect.x+card.roleRect.width <= card.exp.rect.x+1,
+                    label+": inline EXP sits cleanly to the right of role"): return false
+            header_bottom = maxf(header_bottom,card.exp.rect.y+card.exp.rect.height)
     for kind in ["hp", "mp"]:
         var vital: Dictionary = card[kind]
-        var height := 44 if kind == "hp" and vital.maximum > 100 else 28
+        var height := 28
         if not expect(vital.labelFontSize == body_size and vital.fontSize == body_size and vital.image.rect.width >= 220
                 and vital.image.rect.height == height,label+": vital labels and values use body size"): return false
         if not expect(vital.image.rect.x+vital.image.rect.width <= vital.valueRect.x+1 and

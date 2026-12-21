@@ -795,25 +795,32 @@ width, so exactly 100 fills one whole layer. [Column data](https://github.com/Sh
 uses yellow over red, green over yellow, blue over green, then black entries. This is static
 evidence for the layout, with no claim about which totals occur in play.
 
-**First playable design.** A fixed-length meter hides early capacity growth. Length alone
-runs out of space at high HP. Within the existing value column the HP track grows from a
-readable minimum to full width at 100. Above 100 a separate upper track shows the extra
-capacity. Damage empties it first and healing refills the lower track first. Both tracks
-use the same scale. Above 200 each full track represents the smallest multiple of 100 that
-can accommodate half the maximum, keeping the card to two tracks. Exact numbers stay visible.
-MP retains its single proportional track so it can be read independently of HP growth.
-Unavailable readings give no proportional or layer hints. Acting and inspection retain their
-query disclosure, including private stats at or above 100. Direct target and scene cards also
-mask those enemy stats. Full details and field sheets keep their existing layout.
+**Unified single-bar design (#2369).** Both **HP** and **MP** share one fixed `28px`
+single-bar gauge (`2px` antique-gold rim matching the `36px` `HP`/`MP` cap height, optically
+centered with a `+6px` top margin offset to compensate for Noto Sans CJK top leading, and pure
+flat solid fills). Within `1–100`, the track grows smoothly from a readable `56px` floor to
+full width at `100`; zero-maximum readings (`—`) show a narrower `44px` muted empty slot.
+Above `100`, the gauge stays at full single-bar width and overlays each completed layer from
+left to right in a distinct solid color (100-point tiers up to `500`, scaling in 100-point
+steps above `500` to stay within five tiers): **HP** runs dark crimson empty track → emerald
+(`≤25%` coral-red low-HP warning on Layer 1) → gold → cyan → amethyst → pearl; **MP** runs
+deep indigo empty track → azure → ice-teal → violet → gold → pearl. Exact numbers stay
+visible. Unavailable enemy readings (`?/?`) draw a full-width neutral muted track without
+leaking capacity or tier hints. Acting and inspection retain their query disclosure, including
+private stats at or above 100. Direct target and scene cards also mask those enemy stats. Full
+details and field sheets keep their existing layout.
 
-The thinner gold **EXP** row needs an ally with a growth class, level and known EXP.
-[Growth rules](../../../docs/design/contracts/party/level-up.md) set a 100-point threshold and
-level limits of 40 for class IDs below 12 and 99 otherwise. **MAX** replaces progress at the
-limit. The signed gain belongs only to the credited unit during Reward, RewardMessage and
-GrowthMessage. Credit can publish a total above 100 before growth. Keep the bar full and
-show that total until the session publishes the new level and residual EXP. Changes are
-immediate in both motion modes. The row adds no timer, input or wait. The [compact scene](#map-feedback-with-animations-off-2510)
-owns the reward interval when animations are Off. Close-ups retain their reader.
+**Inline EXP beside Level.** EXP is placed compactly to the right of `Class · Level` inside
+the card header (returning the card to three rows) whenever an ally has a growth class, level
+and known EXP, paired with a crisp `6px` framed gold micro-progress bar underneath (`EXP 32`,
+`EXP 107 +10`, or `EXP MAX`). [Growth rules](../../../docs/design/contracts/party/level-up.md)
+set a 100-point threshold and level limits of 40 for class IDs below 12 and 99 otherwise.
+**MAX** replaces progress at the limit. The signed gain belongs only to the credited unit
+during Reward, RewardMessage and GrowthMessage. Credit can publish a total above 100 before
+growth; keep the micro-bar full and highlighted in gold until the session publishes the new
+level and residual EXP. Changes are immediate in both motion modes. The readout adds no timer,
+input or wait. The [compact scene](#map-feedback-with-animations-off-2510) owns the reward
+interval when animations are Off. Close-ups retain their reader.
 [Replay the sample](../../game/probes/previews/README.md#battle-hp-and-exp) for visual review.
 
 Use the [fixed reading roles](ui-design-language.md#fixed-reading-sizes) and

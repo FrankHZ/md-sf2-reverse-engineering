@@ -101,7 +101,7 @@ Earlier A/B measurements apply to their recorded builds before
 | Grouped actions | System Menu, numbered slots, settings choices, help pagination, window recovery and preview tabs use royal sapphire `123274` with a calm `2f579e` cobalt edge inside the enclosing panel, illuminating to `1a428e` + 2px `e8be4e` gold when selected. | List and menu rows have no separate hover-only highlight (`hover` matches `normal` and selected states); moving the pointer directly updates the single illuminated gold selected state (`#2786`). Custom battle and service lists share the same unified selection rule. |
 | Selected and available | `ffe68f`, plus `›`/`▸`, `e8be4e` outline or original selected raster | Exactly one current choice per input owner. Pointer hover is not command submission. |
 | Unavailable | `7b92b8`, explicit unavailable wording and actual reason | Focus may still mark an inspectable disabled option; never recolor it as available. Do not fade the whole panel and its explanation. |
-| Health, danger and error | Keep current HP/MP gauges and numeric values; explicit Low HP, Defeated or failure wording | Do not use gold for damage/error. Color supplements the existing text/icon meaning; no new palette or status authority. |
+| Health, danger and error | Unified `28px` flat-solid HP/MP gauges (`1–100` growth + `>100` threshold color overlay, HP emerald/gold/cyan/amethyst/pearl with `≤25%` coral-red low-HP warning; MP azure/ice-teal/violet/gold/pearl) + inline framed gold `EXP` micro-bar beside Level (`#2369`); explicit Low HP, Defeated or failure wording | Do not use gold for damage/error. Color supplements the existing text/icon meaning; no new palette or status authority. |
 
 Keep ordinary panel content margins at least the existing 14px horizontal/12px vertical; use 24px
 between text groups or reading and action areas, 12px between related rows, and 32px at gameplay
@@ -411,7 +411,7 @@ details.
 The latter's required four-spell capacity does not wait for the separate casting-menu decision.
 Map feedback [#2510](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2510) may proceed
 independently when its battle view/document owners and native execution slot are free.
-Layered HP [#2369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2369) remains lower priority.
+Unified HP/MP growth/overlay gauges and inline EXP beside Level ([#2369](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2369)) live in [`BattleStatusCard`](../../game/src/UI/BattleStatusCard.cs) and [`BattleExperienceGauge`](../../game/src/UI/BattleExperienceGauge.cs).
 Main-gate settles exact ownership before dispatch; one shared path has one writer.
 
 ### Specification and evidence ownership

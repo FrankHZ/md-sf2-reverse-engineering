@@ -135,12 +135,18 @@ public partial class DesignPreview
         start["center"]["hp"] = 103;
         actors["mage"]["maxHp"] = 125;
         start["mage"]["hp"] = 96;
+        actors["mage"]["maxMp"] = 140;
+        start["mage"]["mp"] = 118;
         start["mage"]["exp"] = 32;
         // A priest earns recovery EXP, leaving a visible remainder after leveling.
         actors["guard"]["classRule"] = "unpromoted-priest";
+        actors["guard"]["maxHp"] = 75;
+        start["guard"]["hp"] = 58;
+        actors["guard"]["maxMp"] = 45;
+        start["guard"]["mp"] = 28;
         start["guard"]["exp"] = 97;
 
-        // The third player turn shows a capped ally without changing the first two commands.
+        // The third player turn shows a capped ally with Layer-2 HP and zero MP without changing the first two commands.
         var reserve = document["encounters"]![0]!["placements"]!.AsArray()
             .Single(row => (string?)row!["actor"] == "reserve")!;
         reserve["faction"] = "ally";
@@ -148,6 +154,10 @@ public partial class DesignPreview
         reserve["control"] = "player";
         reserve["aiStrategy"] = null;
         actors["reserve"]["level"] = 40;
+        actors["reserve"]["maxHp"] = 190;
+        start["reserve"]["hp"] = 168;
+        actors["reserve"]["maxMp"] = 0;
+        start["reserve"]["mp"] = 0;
         actors["reserve"]["agility"] = 18;
 
         JsonNode Growth(string id, int classId)
