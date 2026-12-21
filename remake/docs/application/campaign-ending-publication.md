@@ -22,19 +22,24 @@ Keep the registered junction and immutable directories below it.
 
 | Role | Relative directory | Debug paths | Windows files |
 | --- | --- | ---: | ---: |
-| gameplay | `gameplay/campaign-ending-epilogue-caravan-icons-v1` | 8 | 258 |
+| gameplay | `gameplay/campaign-ending-hd-v1` | 8 | 336 |
 | display-catalog | `display-catalog/campaign-zh-cn-ending-village-v1` | 1 | 1 |
 | opening | `opening/hd-staged-v1` | 1 | 13 |
 | entry | `entry/witch-v1` | 2 | 14 |
 
 The original crossing is the default. Only `--mod continuous-voyage@4` enables the script at
 `mods/continuous-voyage-4/continuous-voyage-4.json`. Both choices require the independent
-`reviews/campaign-ending-epilogue-caravan-icons-v1/pins.json`. Compared with the prior epilogue
-package, `world.json` adds only the original USA ROM `24×24` dual-frame `caravanMenu` and
-`depotMenu` rasters (+51,484 B); all other 258 gameplay files are byte-identical. The [Windows builder](../windows-local-candidate.md#reviewed-campaign-build)
-embeds those two pins and stages the script beside the four roles. The Debug reader checks
-all twelve paths. Restore the complete matching set after a mismatch. Never derive authority
-from installed files or change a save's declared composition.
+`reviews/campaign-ending-hd-v1/pins.json`. The physical gameplay role adds HD bindings
+and retains the logical save identity `campaign-ending-epilogue-caravan-icons-v1` with
+the same Mod bytes and the same world rules. The [Windows builder](../windows-local-candidate.md#reviewed-campaign-build)
+embeds the independent pins and stages the Mod beside the four roles. The Debug reader
+checks all twelve paths. Restore the complete matching set after a mismatch.
+
+For the Original/HD predecessor use the [matching role set at `ffd4a06e`](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/ffd4a06eedbfd0f5341e2d8b83f1ae16f81ea8ac/remake/docs/content/metadata/selection.json)
+and `reviews/campaign-ending-epilogue-caravan-icons-v1/pins.json`. This retained role introduced
+the USA ROM Caravan and Depot icons. Both releases accept their own reviewed world pin and
+the same official `@4` script. The [image intake](../content/hd-rollout.md#full-campaign-image-intake-and-hd-binding-3125-and-3126)
+describes the content compatibility checks and remaining presentation limits.
 
 ### Marked epilogue build
 

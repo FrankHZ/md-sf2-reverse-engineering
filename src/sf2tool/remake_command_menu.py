@@ -241,6 +241,19 @@ def write_json(path: Path, document: dict) -> None:
         json.dump(document, stream, ensure_ascii=False)
 
 
+def battle_hd_sibling(scene: Path, document: dict) -> Path | None:
+    """Resolve the optional regular HD bank beside its referring scene."""
+    if "hdRasterFile" not in document:
+        return None
+    name = document["hdRasterFile"]
+    if name != scene.stem + ".hd.json":
+        raise ValueError("battle HD bank must be the scene's named JSON sibling")
+    path = scene.with_name(name)
+    if path.is_symlink() or path.is_junction() or not path.is_file():
+        raise ValueError("battle HD bank must be an existing regular file")
+    return path
+
+
 def world_dependencies(document: dict, world: Path) -> set[str]:
     """Validate the declared world-relative inputs of an existing publication."""
     world_document = document.get("world", document)
@@ -292,6 +305,18 @@ def world_dependencies(document: dict, world: Path) -> set[str]:
             raise ValueError("world dependency escapes input package")
         if not (source_root / path).is_file():
             raise ValueError(f"world dependency missing: {relative}")
+    for row in document.get("encounters", []):
+        name = row.get("battleScenes")
+        if name is None:
+            continue
+        scene = source_root / name
+        bank = battle_hd_sibling(scene, json.loads(scene.read_bytes()))
+        if bank is not None:
+            relative = bank.relative_to(source_root).as_posix()
+            if Path(relative) in selected:
+                raise ValueError("duplicate battle HD dependency")
+            selected.add(Path(relative))
+            dependencies.add(relative)
     return dependencies
 
 

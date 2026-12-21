@@ -63,8 +63,8 @@ Only the disposable adapter build embeds the pins. Keep its source, logs and ZIP
 The relocated executable needs no registration, Git checkout, candidate inputs or former gameplay
 directory. This assumes trusted local binaries and immutable installed roles. There is no signing.
 
-For offline comparison, pass the absolute epilogue review directory to `--reviewed-campaign`.
-Use the tracked roles without overrides. The review supplies `reviewed-inputs.json` and
+For offline epilogue comparison, use the [pre-HD builder and tracked roles](https://github.com/FrankHZ/md-sf2-reverse-engineering/tree/ffd4a06eedbfd0f5341e2d8b83f1ae16f81ea8ac/remake).
+Pass the absolute epilogue review directory to `--reviewed-campaign` with those roles. The review supplies `reviewed-inputs.json` and
 `mods/continuous-voyage-4.json`. Its identities must match the registered pins and the
 accepted predecessor revision (`4392e02584445502ab78719e36c27164b70a55af`; compare the prior `@3`
 [epilogue readback](evidence/epilogue-publication.md#independent-readback)). The selected

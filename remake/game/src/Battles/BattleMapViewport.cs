@@ -30,6 +30,7 @@ internal sealed partial class BattleMapViewport : Control
     private readonly Dictionary<ImageTexture, object> _resourceSelectors = [];
     // UpdateSpecialSprite alternates 16 and 15 animation counts, one per two VInts.
     private const int KrakenHeadSprite = 254;
+    private static readonly string[] KrakenHeadFrames = ["field-kraken-head/frame0", "field-kraken-head/frame1"];
     private const int TarosSprite = 255;
     private static bool SpecialSprite(int id) => id is KrakenHeadSprite or TarosSprite;
     private Sprite2D? _specialSprite;
@@ -486,19 +487,20 @@ internal sealed partial class BattleMapViewport : Control
     private ImageTexture Texture(int sprite, int direction, int walkingFrame = 0)
     {
         if (SpecialSprite(sprite)) direction = 0; // Both special poses are direction-independent.
-        var exit = sprite == 63 ? _sceneContent!.FieldDeath!.ExitFrames : null;
-        var variant = sprite is 63 or KrakenHeadSprite ? null : _visuals?.Sprites[sprite].HdDirections;
-        bool hd = _hd && (exit is not null ? BattleSceneRaster.HasHdGroup(_sceneContent!, exit) : variant is not null);
+        var frames = sprite == KrakenHeadSprite ? KrakenHeadFrames
+            : sprite == 63 ? _sceneContent!.FieldDeath!.ExitFrames : null;
+        var variant = frames is null ? _visuals?.Sprites[sprite].HdDirections : null;
+        bool hd = _hd && (frames is not null ? BattleSceneRaster.HasHdGroup(_sceneContent!, frames) : variant is not null);
         var key = (sprite, direction, walkingFrame, hd);
         if (_textures.TryGetValue(key, out var texture)) return texture;
-        var raster = sprite == KrakenHeadSprite ? _sceneContent!.Rasters["field-kraken-head/frame" + walkingFrame]
-            : exit is not null ? (hd ? _sceneContent!.HdRasters! : _sceneContent!.Rasters)[exit[direction]]
+        string? resource = frames?[sprite == KrakenHeadSprite ? walkingFrame : direction];
+        var raster = resource is not null ? (hd ? _sceneContent!.HdRasters! : _sceneContent!.Rasters)[resource]
             : (hd ? variant! : _visuals!.Sprites[sprite].Directions)[direction];
         using var sheet = ExplorationRasterImages.Open(raster);
         // Death and idle poses use frame0; movement consumes both admitted halves.
         if (sprite == KrakenHeadSprite)
         {
-            sheet.Resize(48, 48, Image.Interpolation.Nearest);
+            if (!hd) sheet.Resize(48, 48, Image.Interpolation.Nearest);
             texture = ImageTexture.CreateFromImage(sheet);
         }
         else
@@ -509,7 +511,7 @@ internal sealed partial class BattleMapViewport : Control
         }
         _textures[key] = texture;
         _resourceSelectors[texture] = new { sprite, direction, frame = walkingFrame, hd,
-            raster = sprite == KrakenHeadSprite ? "field-kraken-head/frame" + walkingFrame : exit?[direction] };
+            raster = resource };
         return texture;
     }
 
