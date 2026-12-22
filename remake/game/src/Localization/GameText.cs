@@ -25,7 +25,7 @@ internal static partial class GameText
         ["settings.reset-page-detail"] = "Only this page is reset. Return to Settings to Apply or Cancel.",
         ["settings.reset-staged"] = "Reset staged; installed controls remain active.",
         ["settings.reset-controls-detail"] = "Bindings and confirm/cancel only. Apply or Cancel in Settings.",
-        ["settings.reset-battle-detail"] = "Battle speed and hit/coin messages only. Confirm applies; Cancel discards.",
+        ["settings.reset-battle-detail"] = "Only battle speed and hit/coin messages reset. Choose Apply to save or Cancel to discard.",
         ["settings.audio"] = "Audio",
         ["settings.music-volume"] = "Music  {0}%",
         ["settings.system-effects-volume"] = "System & exploration effects  {0}%",

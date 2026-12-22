@@ -4102,7 +4102,7 @@ msgid "settings.reset-controls-detail"
 msgstr "仅重置全部绑定和确认/取消习惯。返回设置主页应用或取消。"
 
 msgid "settings.reset-battle-detail"
-msgstr "仅重置战斗速度和命中/金币提示。确认后应用，取消则放弃。"
+msgstr "仅重置战斗速度和命中/金币提示。选择“应用”保存，取消则放弃。"
 
 msgid "guidance.explore-rain-tristan"
 msgstr "探索雨后的特里斯坦。"

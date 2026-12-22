@@ -4102,7 +4102,7 @@ msgid "settings.reset-controls-detail"
 msgstr "Bindings and confirm/cancel only. Apply or Cancel in Settings."
 
 msgid "settings.reset-battle-detail"
-msgstr "Battle speed and hit/coin messages only. Confirm applies; Cancel discards."
+msgstr "Only battle speed and hit/coin messages reset. Choose Apply to save or Cancel to discard."
 
 msgid "guidance.explore-rain-tristan"
 msgstr "Explore Tristan after the rain."

@@ -47,7 +47,7 @@ internal sealed partial class SettingsView : Control
         _column = new VBoxContainer { Theme = StoryTheme.CreateEntry(journey: true, groupedRows: true), SizeFlagsHorizontal = SizeFlags.ExpandFill }; _scroll.AddChild(_column);
         _column.AddThemeConstantOverride("separation", 8);
         // Fix the details area so its text and scroll range cannot move the choices or footer.
-        var detailsPane = new VBoxContainer { CustomMinimumSize = new(0, 200) };
+        var detailsPane = new VBoxContainer { CustomMinimumSize = new(0, BattleOnly ? 240 : 200) };
         layout.AddChild(detailsPane);
         _details = UiPrimitives.ReadingScroll("SettingsDetails");
         detailsPane.AddChild(_details);
@@ -76,7 +76,7 @@ internal sealed partial class SettingsView : Control
     private void Arrange()
     {
         SuspendPointer();
-        _shell.FitCentered(Size, maxWidth: 960f, maxHeight: 860f);
+        _shell.FitCentered(Size, maxWidth: 960f, maxHeight: BattleOnly ? 640f : 860f);
     }
 
     internal void SuspendPointer() => _interaction.Suspend();
@@ -108,7 +108,8 @@ internal sealed partial class SettingsView : Control
         Page.Controls => [new("convention", T("ui.settings.confirm", T(_draft.ConfirmCancel == "standard" ? "ui.settings.standard" : "ui.settings.swapped")), ReadOnly),
             new("edit", S("edit"), ReadOnly), new("help", T("ui.settings.help"))],
         Page.Battle => [new("battle-speed", T("battle.speed.value", _draft.BattleSpeed?.ToString() ?? T("battle.speed.custom", _draft.CharactersPerSecond)), ReadOnly),
-            new("messages", T("battle.speed.messages", Toggle(!_draft.SuppressBattleHitCoinMessages)), ReadOnly)],
+            new("messages", T("battle.speed.messages", Toggle(!_draft.SuppressBattleHitCoinMessages)), ReadOnly),
+            new("apply", T("ui.settings.apply"), ReadOnly, Footer: true)],
         _ => EditorRows()
     };
 
@@ -204,12 +205,23 @@ internal sealed partial class SettingsView : Control
         }
         var id = Focused?.Id;
         List<ActionHintItem> items = [new(Input.VerticalMoveBadge(), GameText.Get("actionbar.select"))];
-        if (id is not null && IsValue(id))
-            items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.adjust")));
-        items.Add(new(Input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
+        if (!BattleOnly)
+        {
+            if (id is not null && IsValue(id))
+                items.Add(new(Input.HorizontalMoveBadge(), T("actionbar.adjust")));
+            items.Add(new(Input.ConfirmBadge(), T("actionbar.confirm")));
+        }
+        else if (!ReadOnly)
+        {
+            if (id is not null && IsValue(id))
+                items.Add(new(Input.UsingMouseHints ? Input.ConfirmBadge() : Input.HorizontalMoveBadge(), T("actionbar.adjust")));
+            string apply = id == "reset-page" ? Input.ActionBadge(GameAction.Attack) : Input.ConfirmBadge(allowMouse: id == "apply");
+            items.Add(new(apply, T("ui.settings.apply")));
+        }
         if (_details.GetVScrollBar().Visible)
             items.Add(new(Input.ActionBadge(GameAction.Target), GameText.Get("actionbar.scroll-details")));
-        var back = new ActionBarButtonSpec(Input.CancelBadge(), GameText.Get("actionbar.back"),
+        string backLabel = BattleOnly ? T(ReadOnly ? "ui.settings.close" : "ui.settings.cancel") : T("actionbar.back");
+        var back = new ActionBarButtonSpec(Input.CancelBadge(), backLabel,
             Visible: true, Enabled: true, OnPressed: Back);
         return new(true, items, SecondaryAction: back);
     }
