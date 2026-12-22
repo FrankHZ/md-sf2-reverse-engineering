@@ -76,9 +76,14 @@ admission and the shared graphics preference select complete Original/HD groups.
 
 Close-up bodies use the selected appearance and palette's complete frame group. Weapons use
 their own complete group. The chosen ground and repeating backdrop bind independently, with the
-same texture used for both copies of the backdrop. Every sprite uses the Original raster's
-logical extent. A native 96×96 ally frame and a 192×192 ally frame retain their respective scale
-rules when a denser texture is selected. Position, mirror and weapon order still follow the
+same texture used for both copies of the backdrop. The Original background and ground may
+be native (256×96 and 96×32) or stored at twice that density (512×192 and 192×64).
+Both formats draw at the native footprint in either graphics mode. The two backdrop
+segments remain adjacent at a 256-pixel repeat interval during scene motion. Only the
+backdrop sprites are clipped to the centered 256×224 logical scene canvas. The ground
+and actors use their existing layers and positions outside that clip.
+A native 96×96 ally frame and a 192×192 ally frame retain their respective scale rules
+when a denser texture is selected. Position, mirror and weapon order still follow the
 active scene frame. The tactical field exit uses the three scene-owned direction strips as one
 group and crops the selected half at the selected density.
 

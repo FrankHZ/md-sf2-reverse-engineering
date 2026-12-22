@@ -37,6 +37,7 @@ internal sealed partial class BattleSceneView : Control
     private readonly Control _overlay = new() { Name = "SceneUi", MouseFilter = MouseFilterEnum.Ignore };
     private void SyncOverlay() => _overlay.Visible = IsVisibleInTree();
     private ColorRect _sceneBlack = null!;
+    private static readonly Vector2 CanvasSize = new(256, 224);
     private Sprite2D _background = null!, _backgroundWrap = null!, _ground = null!, _ally = null!, _enemy = null!, _weapon = null!;
     private Label _message = null!;
     private string _messageFallback = "";
@@ -94,8 +95,13 @@ internal sealed partial class BattleSceneView : Control
         _sceneBlack = new ColorRect { Color = Colors.Black, MouseFilter = MouseFilterEnum.Ignore };
         _sceneBlack.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect); AddChild(_sceneBlack);
         _canvas = new Node2D { Name = "SceneCanvas", TextureFilter = TextureFilterEnum.Nearest }; AddChild(_canvas);
-        _background = Sprite("Background", new(0, 56));
-        _backgroundWrap = Sprite("BackgroundWrap", new(256, 56));
+        var backdropClip = new Control
+        {
+            Name = "BackdropClip", Size = CanvasSize, ClipContents = true, MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _canvas.AddChild(backdropClip);
+        _background = Sprite("Background", new(0, 56), backdropClip);
+        _backgroundWrap = Sprite("BackgroundWrap", new(256, 56), backdropClip);
         _enemy = Sprite("Enemy", new(16, 48));
         _ground = Sprite("Ground", new(136, 140));
         _ally = Sprite("Ally", new(136, 64)); _ally.ZIndex = 2;
@@ -275,7 +281,7 @@ internal sealed partial class BattleSceneView : Control
                 if (content.Encounter != battle.Definition.Encounter || (ally is not null && !content.TryAllyVisual(ally, out _allyVisual)) ||
                     (enemy is not null && !content.Enemies.TryGetValue(enemy.Actor, out _enemyVisual))) throw new InvalidOperationException("battle-scene-actor-unavailable");
                 var (background, ground) = content.SelectBackdrop(ally, enemy);
-                Bind(_background, background); Bind(_backgroundWrap, background); Bind(_ground, ground);
+                BindScenery(background, ground);
                 _allyFrame = _enemyFrame = 0;
                 byte? weapon = ally is null ? null : BattleEquipment.EquippedWeaponItem(ally);
                 _hasWeapon = weapon.HasValue;
@@ -363,8 +369,8 @@ internal sealed partial class BattleSceneView : Control
     {
         var rawViewport = GetViewportRect();
         var viewport = rawViewport.Size;
-        float scale = MathF.Min(viewport.X / 256, viewport.Y / 224);
-        _canvas.Scale = new(scale, scale); _canvas.Position = (viewport - new Vector2(256, 224) * scale) / 2;
+        float scale = MathF.Min(viewport.X / CanvasSize.X, viewport.Y / CanvasSize.Y);
+        _canvas.Scale = new(scale, scale); _canvas.Position = (viewport - CanvasSize * scale) / 2;
         // Place captions in the logical UI canvas, aligned with the top of the diagram's artwork band.
         float uiScale = PresentationCanvas.UiScale(rawViewport);
         var position = (_canvas.Position + new Vector2(0, 44 * scale + 8)) / uiScale;
@@ -876,8 +882,8 @@ internal sealed partial class BattleSceneView : Control
         // layer 2 precedes it (in front). Keep that per-frame distinction.
         _weapon.ZIndex = frame.Layer == 2 ? 3 : 1;
     }
-    private Sprite2D Sprite(string name, Vector2 position)
-    { var node = new Sprite2D { Name = name, Position = position, Centered = false }; _canvas.AddChild(node); return node; }
+    private Sprite2D Sprite(string name, Vector2 position, Node? parent = null)
+    { var node = new Sprite2D { Name = name, Position = position, Centered = false }; (parent ?? _canvas).AddChild(node); return node; }
     private void PresentMessage(BattleSceneState state)
     {
         if (Compact) PresentNotice(state);
@@ -922,7 +928,7 @@ internal sealed partial class BattleSceneView : Control
             step = field.FieldStep, facing = field.FieldFacing, delay = field.FieldDelay } : null,
         elapsed = _elapsed, completed = _completed, animationIndex = _animationIndex, frameIndex = _frameIndex, reactionState = _logicalReaction,
         displayedAlly = _state?.DisplayedAlly?.Value, displayedEnemy = _state?.DisplayedEnemy?.Value,
-        canvas = BattleMapViewport.Rectangle(new Rect2(_canvas.Position, _canvas.Scale * new Vector2(256, 224))),
+        canvas = BattleMapViewport.Rectangle(new Rect2(_canvas.Position, _canvas.Scale * CanvasSize)),
         allyVisible = _ally.Visible, enemyVisible = _enemy.Visible, backgroundVisible = _background.Visible, groundVisible = _ground.Visible,
         actionKind = _state?.ActionKind, reactionKind = _state?.ReactionKind, supportSpell = _state?.SupportSpell, silencedSpell = _state?.SilencedSpell,
         reactionAmount = _state?.Amount, mapFeedback = _feedback.Observe(),

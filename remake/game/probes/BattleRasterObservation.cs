@@ -29,7 +29,7 @@ public partial class BattleRasterObservation : Node
             }
             else
             {
-                Observe();
+                Observe(OS.GetCmdlineUserArgs().Contains("--native-scenery"));
                 GD.Print("BATTLE-RASTER-OBSERVATION PASS");
             }
             GetTree().Quit();
@@ -37,7 +37,7 @@ public partial class BattleRasterObservation : Node
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
     }
 
-    private void Observe()
+    private void Observe(bool nativeScenery)
     {
         var path = ProjectSettings.GlobalizePath("res://../content/authored/early-ranged.json");
         var authored = (ScenarioReadAccepted)new AuthoredScenarioPackageReader(path).Read();
@@ -56,8 +56,9 @@ public partial class BattleRasterObservation : Node
         Add("foe/strike", 192, 192);
         Add("weapon/idle", 64, 64, 4);
         Add("weapon/strike", 128, 128, 2);
-        Add("backdrop", 512, 128, 2);
-        Add("ground", 240, 48, 2);
+        int sceneryDensity = nativeScenery ? 1 : 2;
+        Add("backdrop", 256 * sceneryDensity, 96 * sceneryDensity, 2);
+        Add("ground", 96 * sceneryDensity, 32 * sceneryDensity, 2);
         string[] exits = ["exit/down", "exit/side", "exit/up"];
         foreach (string exit in exits) Add(exit, 48, 24, 4);
 
@@ -102,8 +103,9 @@ public partial class BattleRasterObservation : Node
         var ally = view.GetNode<Sprite2D>("SceneCanvas/Ally");
         var foe = view.GetNode<Sprite2D>("SceneCanvas/Enemy");
         var weapon = view.GetNode<Sprite2D>("SceneCanvas/Weapon");
-        var background = view.GetNode<Sprite2D>("SceneCanvas/Background");
-        var wrap = view.GetNode<Sprite2D>("SceneCanvas/BackgroundWrap");
+        var clip = view.GetNode<Control>("SceneCanvas/BackdropClip");
+        var background = clip.GetNode<Sprite2D>("Background");
+        var wrap = clip.GetNode<Sprite2D>("BackgroundWrap");
         var ground = view.GetNode<Sprite2D>("SceneCanvas/Ground");
         var originalTexture = ally.Texture;
         var action = session.Current.BattleScene;
@@ -118,9 +120,14 @@ public partial class BattleRasterObservation : Node
             Expect(ally, 96, 96, hd ? 4 : 1, "native-size ally footprint");
             Expect(foe, 96, 96, 2, "incomplete enemy group falls back as a whole");
             Expect(weapon, 64, 64, hd ? 4 : 1, "native-size weapon footprint");
-            Expect(background, 256, 64, hd ? 4 : 2, "scenery footprint");
-            Expect(ground, 120, 24, hd ? 4 : 2, "ground footprint");
-            Check(background.Texture == wrap.Texture && wrap.Position.X - background.Position.X == 256, "scenery wrap");
+            Expect(background, 256, 96, sceneryDensity * (hd ? 2 : 1), "scenery footprint");
+            Expect(ground, 96, 32, sceneryDensity * (hd ? 2 : 1), "ground footprint");
+            Rect2 first = background.Transform * background.GetRect();
+            Rect2 repeat = wrap.Transform * wrap.GetRect();
+            Check(background.Texture == wrap.Texture && first.End.X == repeat.Position.X &&
+                first.Position.Y == repeat.Position.Y && first.Size == repeat.Size, "adjacent scenery rectangles");
+            Check(clip.ClipContents && clip.Size == new Vector2(256, 224) && clip.Position == Vector2.Zero &&
+                ground.GetParent() == clip.GetParent(), "clip confines only the backdrop to the logical canvas");
             Check(ReferenceEquals(session.Current.BattleScene, action), "mode publish leaves the wait token and state");
         }
         owner.RemoveChild(view);

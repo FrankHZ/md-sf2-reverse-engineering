@@ -124,7 +124,19 @@ internal sealed partial class BattleSceneView
         return index => Resolve(bindings[index], _settings.GraphicsMode == "hd");
     }
 
-    private void Bind(Sprite2D node, string key, bool groupHasHd = true, float originalScale = 0.5f)
+    private void BindScenery(string background, string ground)
+    {
+        // The authored canvas uses native scenery dimensions. Earlier packages
+        // already doubled their Original rasters before mounting them.
+        var rasters = Content!.Rasters;
+        float backgroundScale = rasters[background] is { Width: 256, Height: 96 } ? 1 : 0.5f;
+        float groundScale = rasters[ground] is { Width: 96, Height: 32 } ? 1 : 0.5f;
+        Bind(_background, background, true, backgroundScale);
+        Bind(_backgroundWrap, background, true, backgroundScale);
+        Bind(_ground, ground, true, groundScale);
+    }
+
+    private void Bind(Sprite2D node, string key, bool groupHasHd, float originalScale = 0.5f)
     {
         var binding = Raster(key, groupHasHd, originalScale);
         Resolve(binding, _settings.GraphicsMode == "hd").Bind(node);

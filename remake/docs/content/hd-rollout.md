@@ -870,10 +870,16 @@ managed heap after aggregation and collection measured 871 MiB on the review hos
 
 Battle36's first ordinary full-screen exchanges in the existing controlled run bind
 `background24` to both wrap segments and `ground24` independently. Content admission
-reads 512×192 and 192×64 HD textures against 256×96 and 96×32 Original textures. Native
-acceptance checks both modes, visible bindings, Nearest sampling and the same 128×48 and
-48×16 logical rectangles. The Prism Laser deliberately hides these layers during its own
-projection. The two tactical Kraken head poses now use a complete HD group if present.
+reads 512×192 and 192×64 HD textures against 256×96 and 96×32 Original textures.
+The first acceptance compared equally undersized rectangles in both modes. It missed
+the 128-pixel logical seam gap, half-size ground and unclipped duplicate at the right
+edge of the centered canvas at 1920×1080. The correction restores each background
+segment to 256×96 and the ground to 96×32 in either mode. The background pair is clipped
+to the existing logical canvas. Earlier double-density scenery keeps those same
+rectangles. The native check reads both transformed Sprite2D rectangles and the effective
+clip during entrance and at rest. At 1920×1080 the backdrop spans the centered canvas with
+equal side margins of about 343 pixels. The Prism Laser still hides both backdrop sprites
+and the ground during its projection. The two tactical Kraken head poses now use a complete HD group if present.
 Its Original path still samples the admitted 96×96 pose into a 48×48 logical sprite.
 
 
