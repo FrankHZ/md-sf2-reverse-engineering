@@ -1,4 +1,5 @@
 using Godot;
+using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime.Battles;
 
 namespace Sf2.Remake.GodotAdapter.Battles;
@@ -20,45 +21,44 @@ internal sealed partial class BattleSceneView
     {
         _atlas.Present(state); _dao.Present(state); _apollo.Present(state); _neptun.Present(state); _enemy.Material = null;
     }
+
+    private readonly record struct SummonGroup(string[] Resources, string Failure)
+    {
+        internal bool Available(BattleSceneDefinition content)
+        {
+            int available = Resources.Count(content.Rasters.ContainsKey);
+            if (available != 0 && available != Resources.Length)
+                throw new InvalidOperationException(Failure);
+            return available != 0;
+        }
+    }
+
+    private static readonly SummonGroup DaoGroup = new(DaoEffectView.Resources, "dao-original-group-incomplete");
+    private static readonly SummonGroup ApolloGroup = new(ApolloEffectView.Resources, "apollo-original-group-incomplete");
+    private static readonly SummonGroup NeptunGroup = new(NeptunEffectView.Resources, "neptun-original-group-incomplete");
+    private static readonly SummonGroup AtlasGroup = new(AtlasEffectView.Resources, "atlas-original-group-incomplete");
+
     private bool PreparedSummon(BattleSceneState state) => PreparedAtlas(state) || PreparedDao(state) || PreparedApollo(state) || PreparedNeptun(state);
-    private bool PreparedAtlas(BattleSceneState state)
-    {
-        if (state.AttackAnimationSelector is not (20 or 52) || state.IsSilencedCast || Content is not { } content)
-            return false;
-        int available = AtlasEffectView.Resources.Count(content.Rasters.ContainsKey);
-        if (available != 0 && available != AtlasEffectView.Resources.Length)
-            throw new InvalidOperationException("atlas-original-group-incomplete");
-        return available != 0;
-    }
-    private bool PreparedNeptun(BattleSceneState state)
-    {
-        if (state.AttackAnimationSelector is not (19 or 51) || state.IsSilencedCast || Content is not { } content)
-            return false;
-        int available = NeptunEffectView.Resources.Count(content.Rasters.ContainsKey);
-        if (available != 0 && available != NeptunEffectView.Resources.Length)
-            throw new InvalidOperationException("neptun-original-group-incomplete");
-        return available != 0;
-    }
-    private bool PreparedApollo(BattleSceneState state)
-    {
-        if (state.AttackAnimationSelector is not (18 or 50) || state.IsSilencedCast || Content is not { } content)
-            return false;
-        int available = ApolloEffectView.Resources.Count(content.Rasters.ContainsKey);
-        if (available != 0 && available != ApolloEffectView.Resources.Length)
-            throw new InvalidOperationException("apollo-original-group-incomplete");
-        return available != 0;
-    }
+    private bool PreparedAtlas(BattleSceneState state) => state.AttackAnimationSelector is 20 or 52 &&
+        !state.IsSilencedCast && Content is { } content && AtlasGroup.Available(content);
+    private bool PreparedNeptun(BattleSceneState state) => state.AttackAnimationSelector is 19 or 51 &&
+        !state.IsSilencedCast && Content is { } content && NeptunGroup.Available(content);
+    private bool PreparedApollo(BattleSceneState state) => state.AttackAnimationSelector is 18 or 50 &&
+        !state.IsSilencedCast && Content is { } content && ApolloGroup.Available(content);
+    private bool PreparedDao(BattleSceneState state) => state.AttackAnimationSelector is 17 or 49 &&
+        !state.IsSilencedCast && Content is { } content && DaoGroup.Available(content);
+
     private void BeginSummon(BattleSceneState state, double trigger)
     {
         BeginDao(state, trigger);
         if (PreparedAtlas(state))
-            _atlas.Begin(Frames(AtlasEffectView.Resources), trigger,
+            _atlas.Begin(Frames(AtlasGroup.Resources), trigger,
                 (state.AttackAnimationSelector!.Value >> 5) + 1, _settings.ReducedFlash);
         if (PreparedNeptun(state))
-            _neptun.Begin(Frames(NeptunEffectView.Resources), trigger,
+            _neptun.Begin(Frames(NeptunGroup.Resources), trigger,
                 (state.AttackAnimationSelector!.Value >> 5) + 1, _settings.ReducedFlash);
         if (PreparedApollo(state))
-            _apollo.Begin(Frames(ApolloEffectView.Resources), trigger,
+            _apollo.Begin(Frames(ApolloGroup.Resources), trigger,
                 (state.AttackAnimationSelector!.Value >> 5) + 1, _settings.ReducedFlash);
     }
     private void AdvanceSummons(double delta)
@@ -118,19 +118,10 @@ internal sealed partial class BattleSceneView
             }
             """ }
     };
-    private bool PreparedDao(BattleSceneState state)
-    {
-        if (state.AttackAnimationSelector is not (17 or 49) || state.IsSilencedCast || Content is not { } content)
-            return false;
-        int available = DaoEffectView.Resources.Count(content.Rasters.ContainsKey);
-        if (available != 0 && available != DaoEffectView.Resources.Length)
-            throw new InvalidOperationException("dao-original-group-incomplete");
-        return available != 0;
-    }
     private void BeginDao(BattleSceneState state, double trigger)
     {
         if (PreparedDao(state))
-            _dao.Begin(Frames(DaoEffectView.Resources), trigger,
+            _dao.Begin(Frames(DaoGroup.Resources), trigger,
                 (state.AttackAnimationSelector!.Value >> 5) + 1, _settings.ReducedFlash);
     }
     private void ProjectDao()

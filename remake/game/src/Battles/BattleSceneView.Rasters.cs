@@ -79,6 +79,8 @@ internal sealed partial class BattleSceneView
             KiwiBreathEffect.Resources, AquaEffect.RankOneResources, AquaEffect.RankTwoResources, FreezeEffect.Resources, BoltEffect.Resources, DesoulEffectView.Resources,
             BlastEffect.RankOneResources, BlastEffect.RankTwoResources, BlastEffect.Resources, BreathResources, PhoenixWaveView.Resources, DetoxEffectView.Resources, DebuffEffectView.Resources })
             if (keys.All(content.Rasters.ContainsKey)) Group(keys);
+        foreach (var summon in new[] { DaoGroup, ApolloGroup, NeptunGroup, AtlasGroup })
+            if (summon.Available(content)) Group(summon.Resources);
         return selected;
     }
 
