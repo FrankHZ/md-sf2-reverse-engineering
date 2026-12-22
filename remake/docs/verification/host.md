@@ -845,8 +845,9 @@ Use the Windows Debug [Design Preview](../../game/probes/previews/DesignPreview.
 with the registered four roles and no Mods on a hidden desktop. Give it fresh isolated
 AppData, TEMP and saves per case. Set `SF2_HOST_UI_CASE` as below and `SF2_HOST_UI_OUTPUT`
 to a new absolute JSON file in the run directory above AppData. Launch with
-`--resolution 1600x900 --audio-driver Dummy --max-fps 60 --script res://probes/ingame_load_observation.gd -- --lang en`.
-The [observer](../../game/probes/ingame_load_observation.gd) holds a mock primary open
+`--resolution 1600x900 --audio-driver Dummy --max-fps 60 --script res://probes/ingame_load_observation.gd -- --campaign-assets --lang en`.
+Script mode needs the campaign opt-in to seed mock slots. For blocked writes the
+[observer](../../game/probes/ingame_load_observation.gd) holds a mock primary open
 for reading during replacement, then releases it at `save-uncertain`.
 
 - `inspect` compares ordinary Load with Inspect on Map3. Leave 8 and 1 pending. Inspect 1 and turn
@@ -856,7 +857,17 @@ for reading during replacement, then releases it at `save-uncertain`.
   to the NPC and use Menu → Quit. Inspect must allow review, refuse replacement and
   release Quit without advancing the dialogue.
 - `inspect-witch` blocks recovery of 7 from Witch Continue. Inspect and load 2 without a
-  discard prompt. Check the original files and inspect process diagnostics separately.
+  discard prompt. Check Map19 and byte-identical originals.
+- `inspect-witch-success` recovers 7 directly. `inspect-witch-retry` blocks 7 twice,
+  inspecting it after each failure, then recovers it. Both must reach Map26 and
+  replace only the primary with the exact backup bytes.
+
+For each blocked Witch recovery, check that orphan nodes do not increase and the Witch
+still has no session. Capture stdout and stderr through exit. Use `--verbose` before
+`--script` to identify orphan names. Check for CanvasItem, texture, font, ObjectDB
+and off-tree path errors independently of the JSON report and exit code. A rejected
+field restore can free the battle view before it enters the tree, so the view creates
+its auxiliary HUD and icons in `_Ready()`.
 
 ### Trial progress
 

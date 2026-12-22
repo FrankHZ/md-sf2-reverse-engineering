@@ -9,7 +9,7 @@ func run() -> void:
             await frames(8)
         finish()
         return
-    if case_name in ["inspect", "inspect-witch"]:
+    if case_name in ["inspect", "inspect-witch", "inspect-witch-retry", "inspect-witch-success"]:
         await inspect_load()
         finish()
         return
@@ -204,12 +204,12 @@ func inspect_load() -> void:
     if not require(parent.simplify_path().begins_with(output.get_base_dir().simplify_path() + "/")
             and mocks.size() == 1 and mocks[0].begins_with("mock-"), "one isolated mock profile"): return
     storage = parent.path_join(mocks[0]).path_join("sf2-opening")
-    var original := history()
-    if case_name == "inspect-witch":
-        await inspect_witch(demo)
+    var expected := history()
+    if case_name.begins_with("inspect-witch"):
+        await inspect_witch(demo, expected)
     else:
-        await inspect_field(demo, original)
-    check(history() == original, "all mock primaries and backups preserved")
+        await inspect_field(demo, expected)
+    check(history() == expected, "all mock primaries and backups match expected bytes")
     demo.queue_free()
     await frames(8)
 
@@ -292,22 +292,42 @@ func inspect_busy() -> void:
     await key(KEY_ESCAPE)
     await key(KEY_ESCAPE)
 
-func inspect_witch(demo: Control) -> void:
+func inspect_witch(demo: Control, expected: Dictionary) -> void:
     demo.call("SelectSceneById", "witch")
     await frames(8)
     host = demo.get_node("ProductionViewport/GameRoot")
     if not await open_continue() or not await second_page("continue-slots"): return
-    await key(KEY_ENTER)
-    if not await wait_slots("recover-backup") or not await blocked_replace(7): return
-    await key(KEY_ENTER)
-    if not await wait_slots("continue-slots"): return
-    check(gameplay().sessionId == null, "Witch inspection has no live session")
-    await key(KEY_LEFT)
-    if not await wait_slots("continue-slots") or not await choose(numbered(2)): return
+    var blocked := 0 if case_name == "inspect-witch-success" else (2 if case_name == "inspect-witch-retry" else 1)
+    for attempt in range(blocked):
+        await key(KEY_ENTER)
+        if not await wait_slots("recover-backup"): return
+        var before := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+        if not await blocked_replace(7): return
+        var after := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+        samples.append({"label": "blocked", "attempt": attempt + 1, "orphansBefore": before, "orphansAfter": after})
+        check(after <= before, "blocked recovery leaves no additional orphan nodes")
+        if not require(gameplay().sessionId == null and history() == expected, "failure preserves Witch and all files"): return
+        await key(KEY_ENTER)
+        if not await wait_slots("continue-slots"): return
+        if not require(gameplay().sessionId == null and numbered(7) in slots().choices[int(slots().selected)],
+                "Witch inspection returns to slot 7 without a live session"): return
+    if case_name == "inspect-witch":
+        await key(KEY_LEFT)
+        if not await wait_slots("continue-slots") or not await choose(numbered(2)): return
+    else:
+        await key(KEY_ENTER)
+        if not await wait_slots("recover-backup"): return
+        if not require(slots().selected == 0, "recovery defaults to Cancel"): return
+        await key(KEY_DOWN)
+        await key(KEY_ENTER)
+        expected["slot7.json"] = expected["slot7.bak"]
     for i in range(600):
         if find("ExplorationSessionView") != null or slots().get("state") == "confirm-load": break
+        if observation(find("SessionEntryView"), "ReadEntryObservationJson").get("stage") == "continue-dialogue":
+            await key(KEY_ENTER)
         await process_frame
-    check(state().get("map") == "map-19", "no discard prompt without a live session")
+    var target := "map-19" if case_name == "inspect-witch" else "map-26"
+    check(state().get("map") == target and gameplay().sessionId != null, "Witch loads " + target + " without a discard prompt")
 
 # Windows, isolated numbered records at player Movement. No elapsed-time assumption.
 func progress_prompts(dirty: bool) -> bool:

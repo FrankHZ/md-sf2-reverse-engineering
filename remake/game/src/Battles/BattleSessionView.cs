@@ -64,9 +64,10 @@ public sealed partial class BattleSessionView : Control
     private BattleCommandMenu _menu = null!;
     private BattleDefinition? _mapDefinition;
     private BattleSceneDefinition? _mapScenes;
-    private readonly UI.StoryDialoguePanel _hud = new() { Name = "AuxiliaryHud" };
-    private readonly UI.IdentityIcon _equipmentIcon = new() { Name = "EquipmentIcon" };
-    private readonly UI.IdentityIcon _transactionIcon = new() { Name = "TransactionIcon" }, _returnIcon = new() { Name = "ReturnIcon" };
+    private UI.StoryDialoguePanel _hud = null!;
+    private UI.IdentityIcon _equipmentIcon = null!;
+    private UI.IdentityIcon _transactionIcon = null!;
+    private UI.IdentityIcon _returnIcon = null!;
     private Rect2 _hudSubject;
     private BattleSceneView _scene = null!;
     private BattleRetreatView _retreat = null!;
@@ -94,7 +95,12 @@ public sealed partial class BattleSessionView : Control
         };
         AddChild(_map);
         var ui = UI.PresentationCanvas.Mount(this, "BattleUi", UI.PresentationCanvas.Battle);
-        ui.AddChild(_hud); _hud.AddChild(_equipmentIcon); _hud.AddChild(_transactionIcon); _hud.AddChild(_returnIcon); _hud.Choices.Hide();
+        // A rejected field restore can free this view before it ever enters the tree.
+        _hud = new UI.StoryDialoguePanel { Name = "AuxiliaryHud" }; ui.AddChild(_hud);
+        _equipmentIcon = new UI.IdentityIcon { Name = "EquipmentIcon" }; _hud.AddChild(_equipmentIcon);
+        _transactionIcon = new UI.IdentityIcon { Name = "TransactionIcon" }; _hud.AddChild(_transactionIcon);
+        _returnIcon = new UI.IdentityIcon { Name = "ReturnIcon" }; _hud.AddChild(_returnIcon);
+        _hud.Choices.Hide();
         _menu = new BattleCommandMenu { Name = "CommandMenu" };
         ui.AddChild(_menu);
         _scene = new BattleSceneView { Name = "BattleScene", PresentationRoot = ui, Map = _map }; AddChild(_scene);
