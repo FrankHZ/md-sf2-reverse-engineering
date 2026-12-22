@@ -35,7 +35,7 @@ with `OversamplingOverride`), horizontal-capped `MenuArea`, and `SystemMenuEntry
 `PictureBounds` and `InputTransform`, and keeps the internal canvas size visible in the toolbar.
 
 Embedded canvas scaling and pointer translation do **not** replace native `Main.tscn` checks for
-OS DPI (`192`/200%), non-zero window origin, real OS mouse picking ([#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)),
+OS DPI (`192`/200%), non-zero window origin, real OS mouse picking (historical scope in [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)),
 or native window recovery. Use the `native-main` probe mode or ordinary `Main.tscn` for those
 checks. Fixed `36`/`29` reading roles remain locked; do not reintroduce a third text-size toggle.
 
@@ -58,7 +58,7 @@ the subpage paths, visual checks and connected-game fallbacks.
 | Fairy Woods: Time Trial / 妖精森林：计时试炼 | [Time a short battle and retry](#fairy-woods-time-trial) with the public Battle44 sample. |
 | F5 Members / Prepare | With registered campaign media, opens Granseal Map3 (`Bowie`, `Sarah`, `Chester`) with real portraits and item/spell icons; **Members** opens `PartyStatusView` and **Prepare** auto-opens `FieldActionView` (`Esc` returns to Member). With `--authored-only`, uses `shop-supplies` / `localization-pilot`. |
 | F6 Shop | With registered campaign media, opens Granseal Map3 Item Shop (`(8, 20)` facing the counter) and auto-enters `ShopServiceView` (Sell / Buy / Repair / Deals with real icons). With `--authored-only`, uses `shop-supplies`. |
-| F7 Field & Adventure | With registered campaign media, opens Granseal Map3 `FieldMenuView` (`Talk / Magic / Item / Search`). With `--authored-only`, opens the `shop-supplies` field sign sample. |
+| F7 Field & Adventure | With registered campaign media, opens Granseal Map3 `FieldMenuView` with **Party / Magic / Item / Search / Depot**. With `--authored-only`, Adventure opens in `shop-supplies` with a sign for Search. |
 | F11 Caravan | Top-level scene in the dropdown: loads Map26 from registered `selection.json` + [`caravan-map26-start.json`](caravan-map26-start.json) and auto-enters `CaravanServiceView` (`Esc` exits back to Map26). See [Caravan sample](#caravan-sample). |
 | Dwarven Smith / Dwarven Smith: Pickup | [Order or collect a weapon](#dwarven-smith) in `SmithServiceView` on Map29. Both require registered campaign media. |
 | F8 Battle Inspect | With registered campaign media, opens real Battle01 and auto-enters `BattleInspectionView`. With `--authored-only` or `--authored-package <path>`, uses Practice Yard or the supplied package. |
@@ -75,12 +75,14 @@ using the [14-member recipe](../../../docs/godot/battle-ui-composition.md#reprod
 Review the production Member pages at 1600×900 and 1920×1080.
 Use the [dedicated preview visual review rules](../../../docs/development-and-verification.md#dedicated-ui-preview-visual-review) for necessary local stills.
 
-Switch directly among F5 Supplies, F6 and F7 to keep the same live party and inventories.
-Selecting Preparation starts a fresh sample. F6 or F7 from Preparation starts a fresh
-Supplies session, and F5 then opens Member in that session. F6 opens the shop automatically
-while the party faces the merchant. If the party has walked elsewhere, face the merchant again
-or press F6 again for a fresh sample. Re-select the current tab to restart its sample. F10 toggles
-the eligible live host menu.
+Switch directly among F5 Members, F6 Shop and F7 Field & Adventure to keep the same live
+party and inventories. Prepare has its own sample. F6 or F7 from Prepare starts a fresh field
+session. F6 opens the shop when facing the merchant. If the party has walked away, face the
+merchant again or use **Reset** in Shop.
+
+**Reset** restarts the displayed sample. Choosing the same dropdown row again restarts only
+Story Item, Full screen, both Magic samples, Fairy Woods, both Smith samples and the ending
+group (including Battle 00). F10 toggles System over an eligible live session.
 Close an input-owning field page before opening it. The [preview gaps](../../../docs/godot/ui-scene-review.md#preview-gaps-and-targeted-follow-ups)
 cover remaining connected campaign variants.
 
@@ -140,7 +142,9 @@ initial UI language, and `-- --caravan-start <path>` overrides the tracked Map26
 launching process. L switches the UI language. With campaign media, F1 and the
 System sample share eight temporary slots in a fresh directory under `user://design-preview`.
 From Load or Continue, move right to slot 7. Its damaged primary has a valid backup.
-Cancel returns to slot 7. From there, Left reaches slot 6 and Down reaches slot 8.
+Cancel on the recovery prompt returns to slot 7 on page 2. From there, Left reaches slot 6
+and Down reaches slot 8. Back from history returns to the Witch for Continue or the System
+Load row for in-game Load.
 Closing the preview removes its temporary directory, including saves made during the session.
 The preview keeps preferences in memory. The public export excludes `probes/`.
 
@@ -290,39 +294,50 @@ instead of a numbered profile. For the connected journey see the
 ### Bounded geometry and workflow check
 
 Run [`ui_preview_geometry_observation.gd`](ui_preview_geometry_observation.gd) in a native Godot
-window (never `--headless` when verifying rendered text bounds and focus) to verify Shop, Member,
-Prepare and Caravan across `1600×900` fit, `1920×1080` and `3560×2089` in Simplified Chinese and
+window (never `--headless` when verifying rendered text bounds and focus) to verify the Shop,
+Member and Caravan roots across `1600×900` fit, `1920×1080` and `3560×2089` in Simplified Chinese and
 English, including live resize while open, dynamic preview pointer hit, nested Back focus
 preservation, real Shop Buy / Prepare Give / Caravan Join, fixed `36`/`29` roles, glyph clipping,
-and viewport/Menu-reservation geometry:
+and viewport/Menu-reservation geometry. The separate Prepare sample measures the Chinese
+actions page at `3560×2089` before returning to Member.
+
+Use registered campaign media. A cold preload may take several seconds. The probe checks the
+requested scene, loaded campaign and visible view before interacting. The report separates
+load timeouts and rejected starts from layout findings. In `saveLoadChecks`, compare both
+languages for F10 over Shop (both actions disabled, one busy reason) and the settled System
+sample (both enabled, no save refusal). Other menu notices can appear independently.
+Use Right to read the full notice when the menu scrolls.
+
+Set `$operatorRoot` as in the [locked workflow](../../../docs/development-and-verification.md#locked-net-workflow).
+Choose a fresh attempt for each run.
 
 ```powershell
-. ./local/private-inputs.ps1
-$env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = 'false'
-uv run --locked python remake/game/probes/previews/launch_preview.py `
+$run = Join-Path $operatorRoot 'local/runs/ui-preview/geometry-1'
+& ./src/sf2tool/worktree.ps1 -RunDirectory $run
+& uv run --locked python remake/game/probes/previews/launch_preview.py `
   --script res://probes/previews/ui_preview_geometry_observation.gd `
-  --probe-mode preview `
-  --run-dir local/preview-check/run-preview `
-  --report local/preview-check/preview-geometry-report.json
+  --probe-mode preview --strict-layout `
+  --run-dir (Join-Path $run 'profile') `
+  --report (Join-Path $run 'report.json')
 ```
 
 No screenshots are captured by default. For dedicated production UI demo visual review only, add
-`--still-dir local/preview-check/stills` (strictly ignored worktree-local output; never commit or
-publish stills containing private media). Add `--strict-layout` to promote any `layoutFindings`
-into hard exit-1 failures (baseline passes with `0` findings under decoupled UI scaling).
+`--still-dir (Join-Path $run 'stills')`. Keep stills private and outside Git. The
+`--strict-layout` option makes any `layoutFindings` fail the run.
 
 To check real OS client size, DPI, non-zero window origin, `finalTransform` and centered `Menu`
-placement on native `Main.tscn` (keeping [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)
-separate from `DesignPreview`'s embedded transform), run `native-main` mode with
+placement on native `Main.tscn`, run `native-main` mode with
 [`caravan-map26-start.json`](caravan-map26-start.json):
 
 ```powershell
+$run = Join-Path $operatorRoot 'local/runs/ui-preview/native-1'
+& ./src/sf2tool/worktree.ps1 -RunDirectory $run
 $caravanStart = (Resolve-Path -LiteralPath 'remake/game/probes/previews/caravan-map26-start.json').Path
 uv run --locked python remake/game/probes/previews/launch_preview.py `
   --script res://probes/previews/ui_preview_geometry_observation.gd `
   --probe-mode native-main `
-  --run-dir local/preview-check/run-native-main `
-  --report local/preview-check/native-main-report.json `
+  --run-dir (Join-Path $run 'profile') `
+  --report (Join-Path $run 'report.json') `
   -- --private-campaign-start $caravanStart
 ```
 

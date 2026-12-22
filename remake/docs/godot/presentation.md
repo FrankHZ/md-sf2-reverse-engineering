@@ -242,7 +242,8 @@ client of **1600×900**:
   Continue prompt goes directly to history.
 - **Actions.** Use the reader to reach history, then select an admitted primary or explicitly
   [recover a backup](host-ui.md#recover-backup). Confirm through the remaining reading before the
-  saved journey mounts. History Back or recovery Cancel returns to the Witch.
+  saved journey mounts. Cancel on the backup recovery prompt restores the selected numbered
+  row on its history page. Back from history returns to the Witch.
 - **States.** A cancelled, empty, incompatible, damaged-unrecovered or externally changed record
   stays on its cancel or refusal route. The recognition and farewell require a prepared journey.
 - **Status & evidence.** Implemented. **Confirmed** for bounded ordinary Continue and direct

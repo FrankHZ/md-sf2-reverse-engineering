@@ -57,10 +57,11 @@ internal sealed partial class FieldGuidanceView : Control
         // Keep the same preferred edge across root-menu toggles; avoid its actual arranged bounds.
         var area = PresentationCanvas.MenuArea(ui);
         float margin = StoryTheme.GameplayInset, top = StoryTheme.BelowMenu;
+        float bottom = area.End.Y - StoryTheme.AboveActionBar - _panel.Size.Y;
         var corners = new[] { new Vector2(area.Position.X + margin, area.Position.Y + top),
-            new Vector2(area.Position.X + margin, area.End.Y - _panel.Size.Y - top),
+            new Vector2(area.Position.X + margin, bottom),
             new Vector2(area.End.X - _panel.Size.X - margin, area.Position.Y + top),
-            new Vector2(area.End.X - _panel.Size.X - margin, area.End.Y - _panel.Size.Y - top) };
+            new Vector2(area.End.X - _panel.Size.X - margin, bottom) };
         foreach (var corner in corners)
         {
             var rect = new Rect2(corner, _panel.Size);

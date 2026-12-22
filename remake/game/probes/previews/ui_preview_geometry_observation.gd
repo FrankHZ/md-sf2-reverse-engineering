@@ -4,6 +4,7 @@ extends SceneTree
 # for #2716 across Shop, Member, Prepare and Caravan in DesignPreview (and native Main check).
 
 const NativeMainCheck := preload("res://probes/previews/ui_preview_native_main_check.gd")
+const CAMPAIGN_LOAD_TIMEOUT_MS := 45_000
 const BODY_SIZE := 36
 const HINT_SIZE := 29
 const SHOP_PHASE_MENU := 0
@@ -30,6 +31,7 @@ var strict_layout := OS.get_environment("SF2_UI_PREVIEW_STRICT_LAYOUT") == "1"
 var failures: Array[String] = []
 var layout_findings: Array[Dictionary] = []
 var samples: Array = []
+var save_load_checks: Array[Dictionary] = []
 var stills: Array = []
 var demo: Control = null
 var host: Node = null
@@ -152,33 +154,43 @@ func click_preview_point(ui_point: Vector2) -> void:
     await frames(4)
 
 
-func wait_until(pred: Callable, label: String, max_frames: int = 360) -> bool:
-    for _i in range(max_frames):
+# Keep the shared probe's original 60 Hz interaction budgets independent of render rate.
+func wait_until(pred: Callable, label: String, ticks_at_60_hz: int = 360) -> bool:
+    var deadline := Time.get_ticks_msec() + roundi(ticks_at_60_hz * 1000.0 / 60.0)
+    while Time.get_ticks_msec() < deadline:
         if pred.call():
             return true
         await process_frame
-    check(false, "timeout waiting for " + label)
-    return false
+    return check(false, "timeout waiting for " + label)
 
 
-func refresh_nodes() -> bool:
-    if not await wait_until(func():
-        return not preview_meta().get("sceneLoading", false) and demo.get_node_or_null("ProductionViewport/GameRoot") != null,
-        "GameRoot mounted", 1200):
-        return false
-    if not await wait_until(func():
-        if preview_meta().get("sceneLoading", false):
-            return false
-        var g := demo.get_node_or_null("ProductionViewport/GameRoot")
-        if g == null or not is_instance_valid(g):
-            return false
-        var found := g.find_child("ExplorationSessionView", true, false)
-        return found != null and is_instance_valid(found) and found.is_visible_in_tree(),
-        "ExplorationSessionView mounted", 600):
-        return false
-    host = demo.get_node("ProductionViewport/GameRoot")
-    view = host.find_child("ExplorationSessionView", true, false)
-    return true
+func select_campaign_scene(id: String, surface := "ExplorationSessionView") -> bool:
+    var started := Time.get_ticks_msec()
+    demo.call("SelectSceneById", id)
+    # The previous host stays mounted during the asynchronous campaign read.
+    var meta := preview_meta()
+    var deadline := started + CAMPAIGN_LOAD_TIMEOUT_MS
+    while meta.sceneLoading and Time.get_ticks_msec() < deadline:
+        await process_frame
+        meta = preview_meta()
+    host = demo.get_node_or_null("ProductionViewport/GameRoot")
+    var status := "%s after %d ms (scene=%s loading=%s ready=%s reads=%d assets=%s host=%s)" % [
+        id, Time.get_ticks_msec() - started, meta.underlyingSceneId, meta.sceneLoading,
+        meta.campaignPreloadReady, int(meta.campaignReadCount), meta.assetMode, host != null]
+    if Time.get_ticks_msec() >= deadline:
+        return check(false, "timeout loading " + status)
+    if not meta.campaignPreloadReady or meta.underlyingSceneId != id or meta.assetMode != "campaign" or host == null:
+        return check(false, "campaign load failed for " + status)
+    print("Campaign scene mounted: ", status)
+    var entry := host.find_child("SessionEntryView", true, false)
+    if entry != null:
+        var result: Dictionary = JSON.parse_string(entry.call("ReadEntryObservationJson"))
+        if result.failure != null:
+            return check(false, "session start failed (%s) for %s" % [result.failure.Code, status])
+    return await wait_until(func():
+        view = host.find_child(surface, true, false)
+        return view != null and view.is_node_ready() and view.is_visible_in_tree(),
+        "%s in %s" % [surface, id], 720)
 
 
 func check_labels(surface: Node, label_prefix: String) -> Dictionary:
@@ -316,10 +328,51 @@ func switch_canvas(preset: Dictionary) -> void:
     await frames(8)
 
 
-func test_shop_preview() -> void:
-    demo.call("SelectSceneById", "shop")
-    if not await refresh_nodes():
+func check_save_load(shop_open: bool) -> void:
+    var menu := host.find_child("SystemMenuView", true, false)
+    if not check(menu != null and menu.is_visible_in_tree(), "System Menu visible during Save/Load check"):
         return
+    var save := menu.find_child("SystemSave", true, false) as Button
+    var load_button := menu.find_child("SystemLoad", true, false) as Button
+    var notice := menu.find_child("SystemMenuNotice", true, false) as Label
+    var reading := menu.find_child("SystemMenuReading", true, false) as ScrollContainer
+    if not check(reading != null, "System Menu reading area mounted"):
+        return
+    # The English busy reason wraps below the initial scroll viewport.
+    if shop_open and reading.get_v_scroll_bar().visible:
+        await press_key(KEY_RIGHT)
+        await press_key(KEY_RIGHT)
+    var persistence: Dictionary = JSON.parse_string(host.call("ReadPersistenceObservationJson"))
+    var context := "Shop F10" if shop_open else "settled field"
+    var expected_error = "field-snapshot-busy" if shop_open else null
+    check(persistence.availability.Allowed == (not shop_open) and persistence.availability.Error == expected_error,
+        "%s save offer expected %s, got %s" % [context, expected_error, persistence.availability.Error])
+    if not check(save != null and load_button != null and notice != null, context + " Save/Load controls mounted"):
+        return
+    check(save.is_visible_in_tree() and load_button.is_visible_in_tree() and
+        save.disabled == shop_open and load_button.disabled == shop_open,
+        "%s Save/Load disabled=%s/%s" % [context, save.disabled, load_button.disabled])
+    var busy := tr("save.error.busy")
+    var expected := tr("system.save-load-notice").format([busy])
+    var other := [tr("system.settings-reason"), tr("system.new-reason"), tr("system.settings-new-reason"), tr("system.no-pad")]
+    var reasons: Array[String] = []
+    for line in notice.text.split("\n", false):
+        if not other.has(line):
+            reasons.append(line)
+    check(not busy in save.text and not busy in load_button.text and
+        notice.is_visible_in_tree() == (not notice.text.is_empty()) and
+        (reasons == [expected] if shop_open else reasons.is_empty()),
+        "%s expected %d Save/Load refusals, got %s" % [context, int(shop_open), reasons])
+    if notice.is_visible_in_tree():
+        check(reading.get_global_rect().grow(1).encloses(notice.get_global_rect()) and
+            notice.get_line_count() == notice.get_visible_line_count() and (shop_open or notice.get_line_count() <= 2),
+            context + " System Menu notice fits")
+    save_load_checks.append({"caller": context, "language": preview_meta().language,
+        "error": persistence.availability.Error, "saveDisabled": save.disabled,
+        "loadDisabled": load_button.disabled, "noticeVisible": notice.is_visible_in_tree(), "reasons": reasons.size()})
+
+
+func test_shop_preview() -> void:
     if not await wait_until(func(): return state().get("shop", {}).get("visible", false), "Shop menu open", 600):
         return
     var meta := preview_meta()
@@ -423,6 +476,10 @@ func test_shop_preview() -> void:
             check(overlay_meta.sceneId == "system" and overlay_meta.underlyingSceneId == "shop",
                 "F10 overlay displays system while preserving underlying shop (%s / %s)" % [
                     str(overlay_meta.sceneId), str(overlay_meta.underlyingSceneId)])
+            await check_save_load(true)
+            await set_language("en")
+            await check_save_load(true)
+            await set_language("zh-CN")
             await press_key(KEY_ESCAPE, 6)
             await wait_until(func(): return not preview_meta().get("systemMenuVisible", false), "Esc closes F10 overlay", 240)
             check(preview_meta().sceneId == "shop",
@@ -449,23 +506,14 @@ func test_shop_preview() -> void:
                     "Adventure menu mounts real 24x24 original ROM icon on Depot row")
                 capture_still("field-menu-zh-1920x1080")
             # Switching from PartyMenuOpen (FieldMenu / Members) -> System Menu must show SystemMenuView
-            demo.call("SelectSceneById", "system")
-            if await wait_until(func():
-                if preview_meta().get("sceneLoading", false): return false
-                var g := demo.get_node_or_null("ProductionViewport/GameRoot")
-                if g == null or not is_instance_valid(g): return false
-                var sm := g.find_child("SystemMenuView", true, false)
-                return sm != null and is_instance_valid(sm) and sm.is_visible_in_tree(),
-                "FieldMenu -> System Menu opens visible SystemMenuView", 480):
+            if await select_campaign_scene("system", "SystemMenuView"):
                 check(preview_meta().sceneId == "system" and preview_meta().sample == "Default",
                     "FieldMenu -> System Menu synced toolbar state (%s / %s)" % [
                         str(preview_meta().sceneId), str(preview_meta().sample)])
-                var sm_host := demo.get_node("ProductionViewport/GameRoot")
-                var sm_window := sm_host.find_child("SystemMenuWindow", true, false) as Control
-                var sm_reading := sm_host.find_child("SystemMenuReading", true, false) as ScrollContainer
-                var sm_notice := sm_host.find_child("SystemMenuNotice", true, false) as Label
-                var sm_bar := sm_host.find_child("ActionHintBar", true, false) as Control
-                check(sm_host.find_child("SystemMenuHint", true, false) == null,
+                var sm_window := host.find_child("SystemMenuWindow", true, false) as Control
+                var sm_reading := host.find_child("SystemMenuReading", true, false) as ScrollContainer
+                var sm_bar := host.find_child("ActionHintBar", true, false) as Control
+                check(host.find_child("SystemMenuHint", true, false) == null,
                     "System Menu retired internal SystemMenuHint")
                 check(sm_window != null and is_equal_approx(sm_window.size.x, 960.0) and sm_window.size.y <= 880.0,
                     "SystemMenuWindow uses 960px width and content-fitted height (got %s)" % str(sm_window.size if sm_window != null else Vector2.ZERO))
@@ -473,15 +521,16 @@ func test_shop_preview() -> void:
                     "Normal System Menu fits without a scrollbar")
                 check(sm_bar != null and sm_bar.is_visible_in_tree() and sm_window != null and not sm_window.get_global_rect().intersects(sm_bar.get_global_rect()),
                     "System Menu takes over ActionHintBar without overlapping modal window")
-                check(sm_notice != null and sm_notice.is_visible_in_tree() and sm_notice.get_line_count() <= 2,
-                    "Deduplicated preview Save/Load notice stays concise (%s)" % str(sm_notice.text if sm_notice != null else ""))
+                await check_save_load(false)
                 capture_still("system-menu-zh-1920x1080")
+                await set_language("en")
+                await check_save_load(false)
+                await set_language("zh-CN")
 
 
 func test_member_and_prepare_preview() -> void:
     # Prepare scene auto-opens FieldActions directly; Esc returns cleanly to Member.
-    demo.call("SelectSceneById", "prepare")
-    if not await refresh_nodes():
+    if not await select_campaign_scene("prepare"):
         return
     if not await wait_until(func(): return state().get("partyStatus", {}).get("preparation", {}).get("visible", false), "Prepare auto-opened", 600):
         return
@@ -582,8 +631,7 @@ func test_member_and_prepare_preview() -> void:
 
 func test_caravan_preview() -> void:
     # Caravan scene auto-enters CaravanServiceView directly on Map26!
-    demo.call("SelectSceneById", "caravan")
-    if not await refresh_nodes():
+    if not await select_campaign_scene("caravan"):
         return
     if not await wait_until(func(): return state().get("caravan", {}).get("visible", false), "CaravanService auto-opened", 600):
         return
@@ -739,8 +787,7 @@ func test_other_campaign_scenes() -> void:
     await switch_canvas(CANVASES[1])
 
     # Real Map19 castle portrait Yes/No choice
-    demo.call("SelectSceneById", "dialogue-choice")
-    if await refresh_nodes():
+    if await select_campaign_scene("dialogue-choice"):
         if await wait_until(func(): return state().get("wait") == "ChoiceWait", "Real Map19 dialogue ChoiceWait", 600):
             var s := state()
             check(preview_meta().assetMode == "campaign" and s.get("portraitWindow") == "OpenPortraitWindow",
@@ -748,8 +795,7 @@ func test_other_campaign_scenes() -> void:
             capture_still("dialogue-choice-zh-1920x1080")
 
     # Real Map26 HQ Church auto-opened (also verify 21:9 ultrawide horizontal safe-zone capping!)
-    demo.call("SelectSceneById", "church")
-    if await refresh_nodes():
+    if await select_campaign_scene("church"):
         if await wait_until(func(): return state().get("church", {}).get("visible", false), "Real Map26 Church auto-opened", 600):
             check(preview_meta().assetMode == "campaign" and state().map == "map-26", "Church mounts real Map26 HQ priest")
             capture_still("church-zh-1920x1080")
@@ -760,17 +806,12 @@ func test_other_campaign_scenes() -> void:
             await switch_canvas(CANVASES[1])
 
     # Real Battle01 Granseal Tower (via map-57, auto-skips opening pan to Turn 1 Movement)
-    demo.call("SelectSceneById", "battle")
-    if await wait_until(func():
-        if preview_meta().get("sceneLoading", false): return false
-        var g := demo.get_node_or_null("ProductionViewport/GameRoot")
-        if g == null or not is_instance_valid(g): return false
-        var bv := g.find_child("BattleSessionView", true, false)
-        if bv == null or not is_instance_valid(bv) or not bv.is_visible_in_tree(): return false
-        var bs: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
-        return bs.get("menu", {}).get("visible", false), "Real Battle01 Turn 1 Movement ready", 720):
+    if not await select_campaign_scene("battle", "BattleSessionView"):
+        return
+    if await wait_until(func(): return state().get("menu", {}).get("visible", false),
+        "Real Battle01 Turn 1 Movement ready", 720):
         await frames(8)
-        var bv := demo.get_node("ProductionViewport/GameRoot").find_child("BattleSessionView", true, false)
+        var bv := view
         var bstate: Dictionary = JSON.parse_string(bv.call("ReadObservationJson"))
         check(preview_meta().assetMode == "campaign" and bstate.get("failure") == null,
             "Battle mounts real Battle01 Turn 1 cleanly (failure=%s)" % str(bstate.get("failure")))
@@ -822,13 +863,7 @@ func test_other_campaign_scenes() -> void:
         await switch_canvas(CANVASES[1])
 
     # Settings auto-opened from System Menu, then return via System Menu (same path as ‹ / dropdown)
-    demo.call("SelectSceneById", "settings")
-    if await wait_until(func():
-        if preview_meta().get("sceneLoading", false): return false
-        var g := demo.get_node_or_null("ProductionViewport/GameRoot")
-        if g == null or not is_instance_valid(g): return false
-        var sv := g.find_child("SettingsView", true, false)
-        return sv != null and is_instance_valid(sv) and sv.is_visible_in_tree(), "Settings auto-opened", 480):
+    if await select_campaign_scene("settings", "SettingsView"):
         var settings_meta := preview_meta()
         check(settings_meta.sceneId == "settings", "Settings scene reachable directly from dropdown")
         # #2786: verify unified hover-to-select (slow 1px-step glide at 3560x2089, no split hover highlight,
@@ -919,11 +954,11 @@ func run() -> void:
         demo = load("res://probes/previews/DesignPreview.tscn").instantiate()
         root.add_child(demo)
         root.grab_focus()
-        await frames(10)
-        await test_shop_preview()
-        await test_member_and_prepare_preview()
-        await test_caravan_preview()
-        await test_other_campaign_scenes()
+        if await select_campaign_scene("shop"):
+            await test_shop_preview()
+            await test_member_and_prepare_preview()
+            await test_caravan_preview()
+            await test_other_campaign_scenes()
         demo.queue_free()
         await frames(4)
 
@@ -935,6 +970,7 @@ func run() -> void:
         "failures": failures,
         "layoutFindingCount": layout_findings.size(),
         "layoutFindings": layout_findings,
+        "saveLoadChecks": save_load_checks,
         "sampleCount": samples.size(),
         "samples": samples,
         "stills": stills,
