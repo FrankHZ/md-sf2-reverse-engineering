@@ -987,7 +987,7 @@ msgid "mandatory.choose-item"
 msgstr "选择道具"
 
 msgid "mandatory.confirm-discard"
-msgstr "要丢弃第 {0} 格的{1}吗？"
+msgstr "第 {0} 格\n{1}\n要丢弃吗？"
 
 msgid "mandatory.protected"
 msgstr "这件道具受保护，无法丢弃。请选择其他道具。"

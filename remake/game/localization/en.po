@@ -987,7 +987,7 @@ msgid "mandatory.choose-item"
 msgstr "Choose item"
 
 msgid "mandatory.confirm-discard"
-msgstr "Discard {1} from slot {0}?"
+msgstr "Slot {0}\n{1}\nDiscard it?"
 
 msgid "mandatory.protected"
 msgstr "This item is protected. Choose another item."
