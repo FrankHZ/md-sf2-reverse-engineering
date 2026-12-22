@@ -84,7 +84,14 @@ Unrelated Apply preserves sparse inheritance. Reset stages current defaults; onl
 | Battle Inspection and details | Returns one inspection layer | Same inspection-owned Cancel |
 | System Menu, slots, replacement entry, Settings and its children | Returns the active host page; root Menu closes | Existing Cancel, including swap |
 
-The bottom-bar `SystemMenuEntry` button inside [`ActionHintBar`](../../game/src/UI/ActionHintBar.cs) retains the persistent pointer cover/admission behavior, including viewing unavailable actions during story or a battle decision (`#2787`). Keyboard/pad Menu follows the table; it does not bypass a child to cover it. Naming and binding capture retain their dedicated input owners.
+The bottom-bar `SystemMenuEntry` button inside [`ActionHintBar`](../../game/src/UI/ActionHintBar.cs)
+keeps its pointer behavior, including viewing unavailable actions during story or a battle decision
+(`#2787`). [GameRoot](../../game/src/GameRoot.cs) shows the installed Menu keycap and hover hint only when
+[gameplay routing](../../game/src/Entry/GameRoot.InputRouting.cs) admits the shortcut at the field
+or battle base. Pending field entry consumes Menu as a cancellation. In dialogue, choices, services,
+battle commands, targets and inspection, the button keeps its title and existing pointer behavior
+without advertising a shortcut. This applies to all alternatives, including Menu-only bindings.
+Naming and binding capture retain their dedicated input owners.
 There is no raw global Escape shortcut. A retired Escape stops operating Menu; if it remains Cancel,
 it continues that action. Direction holds, Wait, Accelerate, the host Apply drain, field/inspection
 release barriers and focus handling remain on their existing owners. Resolve chooses one action
@@ -97,15 +104,20 @@ with a disposable `issue2287-*` namespace and no screenshots. **Confirmed:** fre
 defaults, explicit old Menu, custom Menu/Cancel, swapped defaults and occupied Escape/Start load
 with matching hints and byte-identical preferences. Field Menu opens/closes with Escape/Start;
 Settings returns one layer while held. The default case edits Menu to F6 through capture/review/Apply,
-checks persisted explicit bindings and the now Cancel-only Escape. Synthetic focus signals retain
-the held opener until release. Connected Battle01 uses the offered Medical Herb target without
+checks persisted explicit bindings and the now Cancel-only Escape. Synthetic focus loss releases
+mapped holds. After focus returns, an echo and release leave Menu open until a fresh press.
+Connected Battle01 uses the offered Medical Herb target without
 committing it, returns through Items/Main/Movement and inspection, then admits a fresh host opener.
 NPC text consumes its own Cancel while Menu-only Start neither covers nor acknowledges it.
 A Galam shop child returns through service Cancel with held Escape and Start, never opening host Menu.
 
-Use the shared SDK/Godot, worktree-local build/import state and package selections from
-[host sample setup](host-ui.md#sample-setup-and-reset), selecting accepted `derived/issue2293/flame-v1`
-for world/scenes and the unchanged opening2252/witch2255/catalog2266 packages. Build Debug with
+On the Map19 choice, Start leaves the question open, clicking Menu covers it and Resume
+restores the same answer. Escape then answers No. The multi-binding case checks shared Escape
+and Start alongside the first Menu key and a separate Adventure key.
+
+Use the [controlled build](../development-and-verification.md#locked-net-workflow) and
+[registered campaign selection](../../game/probes/previews/README.md) for world, scenes and entry.
+Build Debug with
 `UseSharedCompilation=false` / `nodeReuse:false`; `uv run sf2 verify adapter` is the compilation gate.
 Create a fresh external disposable namespace for each case. Set `SF2_HOST_UI_OUTPUT` to an ignored
 absolute JSON path, `SF2_HOST_UI_CASE` to the case below, `SF2_HOST_UI_START` to the initial file,
@@ -116,8 +128,9 @@ and leave `SF2_HOST_UI_STILLS` empty. Run from the repository root:
     --script res://probes/system_menu_input_observation.gd --log-file "$run/godot.log"
 ```
 
-Use the [in-game Load initial-field recipe](host-ui.md#in-game-load-observation-2286) at Map3 (32,13),
-or its Map57 Battle01 start for `battle`, and Map3 (28,13) for `story`. For `service`, use the
+Use the [in-game Load initial-field recipe](../verification/host.md#in-game-load-cases) at Map3 (32,13),
+or its Map57 Battle01 start for `battle`, and Map3 (28,13) for `story`. For `choice`, use Map19 (16,6),
+facing1, speed32, flags0/1/2/32/33/34/605 and instant text. For `service`, use the
 [accepted Galam start](field-and-shop.md#verification-boundary-and-remaining-gaps): Map16 (35,26),
 facing1, speed32, flags0/1/2/32/33/34/663. These are initial detached
 admissions, never live state edits. Except `default`, create a format-1 preferences file with `language`.
@@ -125,9 +138,10 @@ admissions, never live state edits. Except `default`, create a format-1 preferen
 | Case | Additional starting preferences |
 | --- | --- |
 | `default` | No file; includes live F6 remap and synthetic focus-signal check |
-| `old-default`, `battle`, `story`, `service` | No explicit bindings |
+| `old-default`, `battle`, `story`, `choice`, `service` | No explicit bindings |
 | `legacy` | `menu: {keys:[F10], buttons:[], axes:[RightX+]}` |
 | `custom` | Menu F6/Start; Cancel Q,X/East |
+| `multi` | Menu keys F6,Escape, button Start, axis RightX- and Cancel keys Escape,Q,X, buttons East,Start |
 | `swapped` | `confirmCancel: swapped` |
 | `occupied` | Confirm Escape,Enter/South; Cancel Q,X/East; Equipment E/Start |
 

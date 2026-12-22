@@ -101,19 +101,14 @@ public sealed partial class ExplorationSessionView
         if (_fieldMenu is not null) _fieldMenu.ReadBarEntry = readEntry;
     }
 
-    internal UI.ActionHintSpec ReadActionHintSpec(Action showSystemMenu, bool menuEnabled)
+    internal UI.ActionHintSpec ReadActionHintSpec(UI.ActionBarButtonSpec menu)
     {
         if (_session is null || _input is null || !IsVisibleInTree() || EndingOwnsView)
-            return new(false, [], MenuAction: new("", "", false, false, null));
-        if (PresentationFailure is not null)
-            return new(true, [], MenuAction: new(_input.MenuBadge(), Localization.GameText.Get("system.entry"),
-                Visible: true, Enabled: menuEnabled, OnPressed: showSystemMenu));
-        if (NativeMembers is not null)
-            return new(false, [], MenuAction: new(_input.MenuBadge(), Localization.GameText.Get("system.entry"), false, false, null));
+            return new(false, []);
+        if (PresentationFailure is not null) return new(true, [], MenuAction: menu);
+        if (NativeMembers is not null) return new(false, []);
 
         var current = _session.Current;
-        var menu = new UI.ActionBarButtonSpec(_input.MenuBadge(), Localization.GameText.Get("system.entry"),
-            Visible: true, Enabled: menuEnabled, OnPressed: showSystemMenu);
         List<UI.ActionHintItem> items = [];
         string? notice = null;
         UI.ActionBarButtonSpec? secondary = null;
@@ -126,7 +121,7 @@ public sealed partial class ExplorationSessionView
             {
                 secondary = new UI.ActionBarButtonSpec(_input.CancelBadge(), Localization.GameText.Get("actionbar.back"),
                     Visible: true, Enabled: true, OnPressed: () => HandleAction(GameAction.Cancel));
-                menu = new(_input.MenuBadge(), Localization.GameText.Get("system.entry"), Visible: false, Enabled: false, OnPressed: null);
+                menu = menu with { Visible = false, Enabled = false, OnPressed = null };
             }
             else
             {
