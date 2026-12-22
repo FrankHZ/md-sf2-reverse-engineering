@@ -839,6 +839,25 @@ top-right Menu for refusal, and compare the restored battle snapshot at the save
 For story, face and Talk to the NPC and use the visible Menu to cover the reader. Confirm
 the Load reason and release before resuming text.
 
+### Inspect after an uncertain write
+
+Use the Windows Debug [Design Preview](../../game/probes/previews/DesignPreview.tscn)
+with the registered four roles and no Mods on a hidden desktop. Give it fresh isolated
+AppData, TEMP and saves per case. Set `SF2_HOST_UI_CASE` as below and `SF2_HOST_UI_OUTPUT`
+to a new absolute JSON file in the run directory above AppData. Launch with
+`--resolution 1600x900 --audio-driver Dummy --max-fps 60 --script res://probes/ingame_load_observation.gd -- --lang en`.
+The [observer](../../game/probes/ingame_load_observation.gd) holds a mock primary open
+for reading during replacement, then releases it at `save-uncertain`.
+
+- `inspect` compares ordinary Load with Inspect on Map3. Leave 8 and 1 pending. Inspect 1 and turn
+  the page. Choosing 8 must still require its own inspection. Check default Cancel on
+  recoverable 7 and valid 2, then explicit Load of 2 to Map19 against session, revision,
+  progress and the original primary and backup bytes. Leave another write pending, talk
+  to the NPC and use Menu → Quit. Inspect must allow review, refuse replacement and
+  release Quit without advancing the dialogue.
+- `inspect-witch` blocks recovery of 7 from Witch Continue. Inspect and load 2 without a
+  discard prompt. Check the original files and inspect process diagnostics separately.
+
 ### Historical Load driver and fixture
 
 The script below preserves the #2286 case inputs. The pinned driver expects the earlier

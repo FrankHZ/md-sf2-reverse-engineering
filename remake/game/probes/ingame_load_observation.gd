@@ -2,6 +2,10 @@ extends "res://probes/numbered_save_review.gd"
 
 # Disposable production-host inputs only. No session setters, screenshots or player files.
 func run() -> void:
+    if case_name in ["inspect", "inspect-witch"]:
+        await inspect_load()
+        finish()
+        return
     var space := OS.get_environment("SF2_SAVE_NAMESPACE")
     storage = OS.get_environment("SF2_SAVE_ROOT").path_join(space).path_join("sf2-opening")
     if output.is_empty() or not space.begins_with("issue2286-") or space.get_file() != space \
@@ -161,6 +165,142 @@ func write_bytes(name_: String, bytes: PackedByteArray) -> void:
 func gameplay() -> Dictionary:
     var persistence := observation(host, "ReadPersistenceObservationJson")
     return {"sessionId": persistence.sessionId, "revision": persistence.revision, "progress": persistence.progress}
+
+# Windows blocks replacement while the disposable preview primary is open for reading.
+func blocked_replace(slot: int) -> bool:
+    var lock := FileAccess.open(storage.path_join("slot%d.json" % slot), FileAccess.READ)
+    if not require(lock != null, "opened mock primary"): return false
+    await key(KEY_DOWN)
+    await key(KEY_ENTER)
+    var uncertain := await wait_slots("save-uncertain")
+    lock.close()
+    return uncertain
+
+func uncertain_save(slot: int) -> bool:
+    await choose_system_action("Save")
+    if not await wait_slots("save-slots"): return false
+    if slot == 8 and not await second_page("save-slots"): return false
+    if not await choose(numbered(slot)) or not await wait_slots("confirm-save"): return false
+    return await blocked_replace(slot)
+
+func inspect_load() -> void:
+    if not require(OS.get_name() == "Windows" and output.is_absolute_path(), "Windows preview and disposable report required"): return
+    root.size = Vector2i(1600, 900)
+    var demo := load("res://probes/previews/DesignPreview.tscn").instantiate() as Control
+    root.add_child(demo)
+    root.grab_focus()
+    for i in range(1800):
+        if observation(demo, "ReadPreviewObservationJson").campaignPreloadReady: break
+        await process_frame
+    var parent := ProjectSettings.globalize_path("user://design-preview")
+    var mocks := DirAccess.get_directories_at(parent)
+    if not require(parent.simplify_path().begins_with(output.get_base_dir().simplify_path() + "/")
+            and mocks.size() == 1 and mocks[0].begins_with("mock-"), "one isolated mock profile"): return
+    storage = parent.path_join(mocks[0]).path_join("sf2-opening")
+    var original := history()
+    if case_name == "inspect-witch":
+        await inspect_witch(demo)
+    else:
+        await inspect_field(demo, original)
+    check(history() == original, "all mock primaries and backups preserved")
+    demo.queue_free()
+    await frames(8)
+
+func inspect_field(demo: Control, original: Dictionary) -> void:
+    demo.call("SelectSceneById", "system")
+    for i in range(600):
+        await process_frame
+        host = demo.get_node_or_null("ProductionViewport/GameRoot")
+        if host != null and selected_menu() != "": break
+    if not require(host != null and selected_menu() != "", "System menu ready"): return
+    var before := gameplay()
+    if not require(before.progress != null and state().map == "map-3", "settled field"): return
+    await choose_system_action("Load")
+    if not await wait_slots("confirm-load"): return
+    var warning := slots()
+    check(warning.selected == 0 and warning.choices[0] in ["Cancel", "取消"], "ordinary Load defaults to Cancel")
+    await key(KEY_ENTER)
+    check(gameplay() == before and selected_menu() == "Load", "ordinary Cancel preserves progress")
+
+    if not await uncertain_save(8): return
+    await key(KEY_ESCAPE)
+    if not await uncertain_save(1): return
+    await key(KEY_ENTER)
+    if not await wait_slots("continue-slots") or not await second_page("continue-slots"): return
+    if not await choose(numbered(8)) or not await wait_slots("save-uncertain"): return
+    await key(KEY_ENTER)
+    if not await wait_slots("continue-slots"): return
+    check(numbered(8) in slots().choices[int(slots().selected)], "explicit inspection targets pending slot on page two")
+    if not await choose(numbered(7)): return
+    if not require(slots() == warning, "recoverable backup also requires discard consent"): return
+    await key(KEY_ENTER)
+    check(gameplay() == before and history() == original, "Cancel preserves live progress and both files")
+    for cancel in [true, false]:
+        if not await uncertain_save(1): return
+        await key(KEY_ENTER)
+        if not await wait_slots("continue-slots") or not await choose(numbered(2)): return
+        sample("inspect-load")
+        if not require(slots() == warning and gameplay() == before, "Inspect cannot silently replace Map3"): return
+        if cancel:
+            await key(KEY_ENTER)
+            check(selected_menu() == "Save" and gameplay() == before and history() == original,
+                "default Cancel returns to Save without discarding progress")
+    await key(KEY_DOWN)
+    await key(KEY_ENTER)
+    if not await replacement(before.sessionId): return
+    check(state().map == "map-19" and history() == original, "explicit Load mounts slot 2 without writes")
+    await inspect_busy()
+
+func inspect_busy() -> void:
+    for i in range(600):
+        if state().get("canWaitAtInput", false) and gameplay().progress != null: break
+        await process_frame
+    await key(KEY_ESCAPE)
+    sample("map19-save")
+    if not require(selected_menu() != "" and not (find("SystemSave") as Button).disabled, "Map19 Save available"): return
+    if not await uncertain_save(1): return
+    await key(KEY_ESCAPE)
+    await key(KEY_ESCAPE)
+    await key(KEY_ENTER)
+    for i in range(180):
+        if state().get("canWaitForText", false): break
+        await process_frame
+    var menu := find("SystemMenuEntry") as Button
+    sample("map19-talk")
+    if not require(state().get("canWaitForText", false) and menu.is_visible_in_tree() and not menu.disabled, "busy Menu"): return
+    menu.pressed.emit()
+    await frames()
+    if not require((find("SystemLoad") as Button).disabled, "ordinary Load unavailable"): return
+    var before := gameplay()
+    await choose_system_action("Quit")
+    if not await wait_slots("save-uncertain"): return
+    await key(KEY_ENTER)
+    if not await wait_slots("continue-slots") or not await choose(numbered(2)): return
+    sample("busy-inspect")
+    if not require(slots().get("state") == "error" and gameplay() == before, "busy inspection refuses Load"): return
+    await key(KEY_ESCAPE)
+    await choose_system_action("Quit")
+    check(slots().get("state") == "confirm-quit" and gameplay() == before and state().canWaitForText,
+        "review releases Quit without advancing dialogue")
+    await key(KEY_ESCAPE)
+    await key(KEY_ESCAPE)
+
+func inspect_witch(demo: Control) -> void:
+    demo.call("SelectSceneById", "witch")
+    await frames(8)
+    host = demo.get_node("ProductionViewport/GameRoot")
+    if not await open_continue() or not await second_page("continue-slots"): return
+    await key(KEY_ENTER)
+    if not await wait_slots("recover-backup") or not await blocked_replace(7): return
+    await key(KEY_ENTER)
+    if not await wait_slots("continue-slots"): return
+    check(gameplay().sessionId == null, "Witch inspection has no live session")
+    await key(KEY_LEFT)
+    if not await wait_slots("continue-slots") or not await choose(numbered(2)): return
+    for i in range(600):
+        if find("ExplorationSessionView") != null or slots().get("state") == "confirm-load": break
+        await process_frame
+    check(state().get("map") == "map-19", "no discard prompt without a live session")
 
 func battle_load() -> void:
     var story_checked := false
