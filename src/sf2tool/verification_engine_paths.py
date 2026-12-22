@@ -232,7 +232,9 @@ def public_partitions_for_path(path: str) -> tuple[str, ...]:
     if path.startswith("remake/diagnostics/input-quit/"):
         # Standalone incident reduction, verified directly under its own workflow.
         return ()
-    if path.startswith(("remake/tests/Sf2.Remake.Engine.Tests/", "remake/reference/inputs/")):
+    if path == "remake/tests/Shared/PrivateInputFactAttribute.cs" or path.startswith(
+        ("remake/tests/Sf2.Remake.Engine.Tests/", "remake/reference/inputs/")
+    ):
         return ("engine-unit",)
     if path.startswith("remake/tests/"):
         return ()  # Retired projects do not run the old solution.
