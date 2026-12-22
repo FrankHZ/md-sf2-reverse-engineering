@@ -65,7 +65,7 @@ public sealed partial class GameRoot
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 if (!Owns()) return;
                 RemoveSavePanel();
-                _savedSession = null; _savedRevision = -1; _endingWrite = null;
+                _savedProgress = null; _endingWrite = null;
                 _battleSaveCaller = false; _fieldEntryFailure = null;
                 ReleaseSession(); GameText.ClearWorld();
                 _openingPointerBarrier = true;

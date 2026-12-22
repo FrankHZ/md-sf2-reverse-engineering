@@ -924,12 +924,16 @@ Do not duplicate the filesystem transaction in a battle-specific store.
 | Existing v1 field/new-game save, including absent names | Continue through unchanged v1 semantics; do not reinterpret it as a battle or rewrite on read. Scene-free new field saves stay v1; populated scene writes use protected field-v3. |
 | Old executable sees v2 primary | It rejects the unsupported record; supported new code can still read the prior v1 backup. The existing reader deserializes v1 before checking version, so a differently shaped v2 can report `save-malformed` and expose old backup recovery instead of `save-version`. Do not use that old recovery to overwrite v2 during rollback. Preserve user-owned bytes locally before operator-directed rollback; no automatic downgrade. New version dispatch must classify unsupported versions before typed payload parsing. |
 
-Overwrite consent remains explicit, including replacing a field save with a battle save. Mark saved
-session/revision only after verified publication; after mounting Continue mark the new session's
-revision, not the serialized old identity. If capture succeeds but host mount fails, report the
-mount failure separately from the disk result. Repeated Continue restores the same progress; it
-must not append rewards, charges or new save sequences merely by reading. No game-state rollback
-is performed when Cancel closes a save UI.
+Overwrite consent remains explicit, including replacing a field save with a battle save. After
+verified publication or a successful Continue mount, the host remembers the live session ID,
+decision revision and nullable [Fairy Woods step count](fairy-woods.md#timing-and-records).
+A single serviced step changes the next snapshot even within the same displayed second and decision.
+Zero starts a timed attempt. An absent clock stays absent on older Battle44 saves and other battles.
+[Load and Inspect](../verification/host.md#trial-progress) check save eligibility first, then use
+the same comparison as Quit. Cancel and failed writes leave the last saved values intact.
+If capture succeeds but host mount fails, report the mount failure separately from the disk result.
+Repeated Continue restores the same progress without appending rewards, charges or new save
+sequences. Cancel closes the save UI without rolling back game state.
 
 ## Minimum implementation acceptance
 

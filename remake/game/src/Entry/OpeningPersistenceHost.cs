@@ -18,8 +18,7 @@ public sealed partial class GameRoot
     private CampaignIdentity? CurrentCampaign => CampaignSelection?.Identity;
     private const string CompositionMismatch = "save-composition-mismatch";
     private SaveSlotView? _slots;
-    private Guid? _savedSession;
-    private long _savedRevision = -1;
+    private SaveProgress? _savedProgress;
     // Store() creates a new validator for each admission. The primary path survives it.
     private readonly Dictionary<string, int> _pendingInspections = new(
         OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
@@ -30,6 +29,17 @@ public sealed partial class GameRoot
     private string? _seedFile, _outputFile;
     private bool SeedOnly => _seedFile is not null && _outputFile is null;
     private sealed record HostSaveOffer(Guid SessionId, long Revision, string Destination, string? Error);
+
+    // Battle44 persists partial seconds without advancing the decision revision.
+    private readonly record struct SaveProgress(Guid SessionId, long Revision, int? FairyWoodsSteps);
+    private static SaveProgress ProgressOf(SessionSnapshot snapshot) =>
+        new(snapshot.SessionId, snapshot.Revision, snapshot.Story.FairyWoods.Steps);
+    private bool HasUnsavedProgress => _savedProgress != ProgressOf(_session!.Current);
+
+    private void MarkSaved(GameSession session)
+    {
+        if (_session == session) _savedProgress = ProgressOf(session.Current);
+    }
 
     private HostSaveOffer SaveOffer(bool previewMusic = false, bool church = false)
     {
@@ -477,7 +487,7 @@ public sealed partial class GameRoot
                     return field.Data is { } progress ? store.Write(slot, existing, progress) : new SlotWrite(false, field.Error);
                 });
                 if (!result.Success) { SaveError(result.Error!); return; }
-                _savedSession = offer.SessionId; _savedRevision = session.Current.Revision;
+                MarkSaved(session);
                 if (quit) { FinishConfirmedQuit(); return; }
                 void ReturnToPlay() { CloseSavePanel(); CloseSystemMenu(); }
                 _slots!.Cancel = ReturnToPlay;
@@ -504,7 +514,7 @@ public sealed partial class GameRoot
             if (_slots is not null) SaveError(error, GameText.Get("system.save-load-notice", Explain(error)));
             return;
         }
-        if (_savedSession == _session!.Current.SessionId && _savedRevision == _session.Current.Revision)
+        if (!HasUnsavedProgress)
         { load(); return; }
         OpenSavePanel();
         _slots!.Cancel = CloseSavePanel;
@@ -623,10 +633,10 @@ public sealed partial class GameRoot
             }
             // The admitted initial recipe runs ordinary on-load and starts fresh-map playback.
             // Settled savepoints instead restore their saved music/history generation.
-            await MountSession((SessionStarted)result, restoring: saved is not OpeningSaveRecord { Data.Recipe: "new-game" },
+            var started = (SessionStarted)result;
+            await MountSession(started, restoring: saved is not OpeningSaveRecord { Data.Recipe: "new-game" },
                 settledField: saved is FieldSnapshotRecord, recover: recover, witch: witch);
-            if (_session?.Current.SessionId == ((SessionStarted)result).Session.Current.SessionId)
-            { _savedSession = _session.Current.SessionId; _savedRevision = _session.Current.Revision; }
+            MarkSaved(started.Session);
         }
         catch (OperationCanceledException) { }
         catch (ArgumentException error) { SaveError(error.Message); }
@@ -720,8 +730,7 @@ public sealed partial class GameRoot
                 (GameText.Get("entry.cancel"), cancel));
             return;
         }
-        bool dirty = _savedSession != _session!.Current.SessionId || _savedRevision != _session.Current.Revision;
-        view.ShowChoices("confirm-quit", dirty ? GameText.Get("save.quit-dirty") : GameText.Get("save.quit-clean"),
+        view.ShowChoices("confirm-quit", GameText.Get(HasUnsavedProgress ? "save.quit-dirty" : "save.quit-clean"),
             (GameText.Get("entry.cancel"), cancel), (GameText.Get("entry.quit"), QuitGame));
     }
 }
