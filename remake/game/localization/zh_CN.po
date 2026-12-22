@@ -980,6 +980,18 @@ msgstr "施放{0}，返回上次的休息点？消耗至多 {1} MP，MP 不足�
 msgid "prepare.confirm-cast"
 msgstr "施放{0}？即使目标没有可解除的异常状态，也会消耗至多 {1} MP。"
 
+msgid "mandatory.choose-pack"
+msgstr "选择背包"
+
+msgid "mandatory.choose-item"
+msgstr "选择道具"
+
+msgid "mandatory.confirm-discard"
+msgstr "要丢弃第 {0} 格的{1}吗？"
+
+msgid "mandatory.protected"
+msgstr "这件道具受保护，无法丢弃。请选择其他道具。"
+
 msgid "prepare.drop-item"
 msgstr "丢弃哪件道具？"
 

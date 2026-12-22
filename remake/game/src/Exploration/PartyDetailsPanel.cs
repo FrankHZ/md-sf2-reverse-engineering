@@ -572,6 +572,16 @@ internal sealed partial class PartyDetailsPanel : Panel
         RefreshDetailPresentation();
     }
 
+    internal void BeginMemberReading(int pane, int itemSlot, MemberPageMode mode)
+    {
+        ResetReading();
+        FocusPane = pane;
+        ItemSlot = itemSlot;
+        _items.FollowFocus = mode != MemberPageMode.Browse;
+        _items.MouseBehaviorRecursive = mode == MemberPageMode.PickItem
+            ? MouseBehaviorRecursiveEnum.Enabled : MouseBehaviorRecursiveEnum.Inherited;
+    }
+
     internal void ResetReading(bool keepItemSlot = false)
     {
         _magic.ScrollVertical = 0;

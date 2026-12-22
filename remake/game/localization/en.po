@@ -980,6 +980,18 @@ msgstr "Cast {0}? Uses up to {1} MP, even when there is no ailment to cure."
 msgid "prepare.confirm-egress"
 msgstr "Cast {0} and return to your last refuge? Uses up to {1} MP, even when MP is low. Gold and progress are kept."
 
+msgid "mandatory.choose-pack"
+msgstr "Choose pack"
+
+msgid "mandatory.choose-item"
+msgstr "Choose item"
+
+msgid "mandatory.confirm-discard"
+msgstr "Discard {1} from slot {0}?"
+
+msgid "mandatory.protected"
+msgstr "This item is protected. Choose another item."
+
 msgid "prepare.drop-item"
 msgstr "Drop which item?"
 

@@ -8,6 +8,8 @@ using Sf2.Remake.GodotAdapter.Localization;
 
 namespace Sf2.Remake.GodotAdapter.UI;
 
+internal enum MemberPageMode { Browse, PickItem, Review }
+
 // Shared browse surface modeled on SF2's multi-frame layout: Roster | Portrait/Sprite/Records/Gold | Main Sheet.
 internal sealed partial class MemberPageView : Control
 {
@@ -34,6 +36,8 @@ internal sealed partial class MemberPageView : Control
     private int _walkFrameIndex;
     private bool _hasRecords;
     private readonly MemberRosterView _roster;
+    private HBoxContainer _body = null!, _arrows = null!;
+    private MemberPageMode _mode;
     private readonly MenuInteraction _interaction = new();
     private readonly Label _prepare = Text("Prepare");
     private readonly Label _footerNotice = new()
@@ -60,8 +64,8 @@ internal sealed partial class MemberPageView : Control
     private PanelContainer _prepareChip = null!, _closeChip = null!;
     private PanelContainer _preparePill = null!, _closePill = null!;
     private Label _prepareBadge = null!, _closeBadge = null!;
-    private Label _browseBadge = null!, _paneBadge = null!, _paneVerb = null!, _switchBadge = null!, _switchVerb = null!;
-    private string _summaryHint = "";
+    private (HBoxContainer Group, Label Badge, Label Verb) _browseHint, _paneHint, _switchHint;
+    private string? _summaryHint = "";
     internal Action? Primary { get; set; }
     internal Action? Refresh { get; set; }
     internal Action? Back { get; set; }
@@ -69,7 +73,7 @@ internal sealed partial class MemberPageView : Control
     internal ActorRef? Actor => _roster.Actor;
     internal int Index => _roster.Index;
     internal int Count { get; private set; }
-    internal string Hint => _summaryHint;
+    internal string Hint => _summaryHint ?? VisibleHint();
     private int? _portraitId;
     private bool _requiresRelease;
 
@@ -112,7 +116,8 @@ internal sealed partial class MemberPageView : Control
         page.AddThemeConstantOverride("separation", 14);
         AddChild(page);
 
-        page.AddChild(BuildBody());
+        _body = BuildBody();
+        page.AddChild(_body);
         page.AddChild(_footer);
         BuildFooter();
 
@@ -161,12 +166,12 @@ internal sealed partial class MemberPageView : Control
         _roster.SizeFlagsVertical = SizeFlags.ExpandFill;
         rosterColumn.AddChild(_roster);
 
-        var arrows = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        arrows.AddThemeConstantOverride("separation", 10);
-        rosterColumn.AddChild(arrows);
+        _arrows = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        _arrows.AddThemeConstantOverride("separation", 10);
+        rosterColumn.AddChild(_arrows);
         _previous.Text = "◀"; _next.Text = "▶";
-        arrows.AddChild(BuildActionChip(_previous, primary: false, minWidth: 88, minHeight: 48, expand: true, () => SwitchActor(-1)));
-        arrows.AddChild(BuildActionChip(_next, primary: false, minWidth: 88, minHeight: 48, expand: true, () => SwitchActor(1)));
+        _arrows.AddChild(BuildActionChip(_previous, primary: false, minWidth: 88, minHeight: 48, expand: true, () => SwitchActor(-1)));
+        _arrows.AddChild(BuildActionChip(_next, primary: false, minWidth: 88, minHeight: 48, expand: true, () => SwitchActor(1)));
 
         // 2. Right character sheet: SF2's tightly joined profile column + main details panel (0px seam).
         var characterSheet = new HBoxContainer { Name = "CharacterSheet", SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
@@ -263,9 +268,9 @@ internal sealed partial class MemberPageView : Control
         footerStack.AddChild(footerRow);
 
         _footerItems.AddThemeConstantOverride("separation", 22);
-        (_browseBadge, _) = AddHintPillGroup(_footerItems, _hint);
-        (_paneBadge, _paneVerb) = AddHintPillGroup(_footerItems, Text("PartyPaneVerb"));
-        (_switchBadge, _switchVerb) = AddHintPillGroup(_footerItems, Text("PartySwitchVerb"));
+        _browseHint = AddHintPillGroup(_footerItems, _hint);
+        _paneHint = AddHintPillGroup(_footerItems, Text("PartyPaneVerb"));
+        _switchHint = AddHintPillGroup(_footerItems, Text("PartySwitchVerb"));
         footerRow.AddChild(_footerItems);
 
         var actions = new HBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
@@ -279,7 +284,7 @@ internal sealed partial class MemberPageView : Control
         actions.AddChild(_closeChip);
     }
 
-    private (Label Badge, Label Verb) AddHintPillGroup(HBoxContainer parent, Label verb)
+    private (HBoxContainer Group, Label Badge, Label Verb) AddHintPillGroup(HBoxContainer parent, Label verb)
     {
         var group = new HBoxContainer
         {
@@ -306,7 +311,7 @@ internal sealed partial class MemberPageView : Control
         group.AddChild(pill);
         group.AddChild(verb);
         parent.AddChild(group);
-        return (badge, verb);
+        return (group, badge, verb);
     }
 
     private (PanelContainer Chip, PanelContainer Pill, Label Badge) BuildButtonChip(
@@ -426,12 +431,18 @@ internal sealed partial class MemberPageView : Control
         foreach (var (chip, normal) in _chips) chip.AddThemeStyleboxOverride("panel", normal);
     }
 
-    internal void Reset(int focusPane = 0)
+    internal void Reset(int focusPane = 0, MemberPageMode mode = MemberPageMode.Browse, int itemSlot = 0)
     {
-        _roster.Reset();
-        Details.FocusPane = focusPane;
-        Details.ResetReading();
         Suspend();
+        _roster.Reset();
+        _mode = mode;
+        bool browse = mode == MemberPageMode.Browse;
+        _arrows.Visible = browse;
+        _browseHint.Group.Visible = mode != MemberPageMode.Review;
+        _paneHint.Group.Visible = _switchHint.Group.Visible = browse;
+        // Keep native picking on the footer. Only the slot picker reopens the inventory below this body.
+        _body.MouseBehaviorRecursive = browse ? MouseBehaviorRecursiveEnum.Inherited : MouseBehaviorRecursiveEnum.Disabled;
+        Details.BeginMemberReading(focusPane, itemSlot, mode);
     }
 
     internal void PresentRoster(MemberRosterEntry[] entries, string title, GameInput input)
@@ -442,7 +453,7 @@ internal sealed partial class MemberPageView : Control
         Count = entries.Length;
         _roster.Present(entries);
         if (previous != _roster.Actor) Details.ResetReading(keepItemSlot: Details.FocusPane == 2);
-        _selector.Text = title + $"   {(Count == 0 ? 0 : Index + 1)} / {Count}";
+        _selector.Text = _mode == MemberPageMode.Browse ? title + $"   {(Count == 0 ? 0 : Index + 1)} / {Count}" : title;
         _portraitId = Count == 0 ? null : entries[Index].Portrait?.Id;
         _portrait.Texture = _roster.Portrait;
         _portrait.Visible = _portrait.Texture is not null;
@@ -526,19 +537,29 @@ internal sealed partial class MemberPageView : Control
     internal string FocusLabel => GameText.Get(Details.FocusPane switch
     { 1 => "party.magic", 2 => "party.items", _ => "party.member" });
 
-    internal void PresentFooter(string hint, GameInput input, string back, string? primary = null, string? notice = null)
+    private string VisibleHint()
+    {
+        List<string> hints = [];
+        foreach (var (group, badge, verb) in new[] { _browseHint, _paneHint, _switchHint })
+            if (group.Visible) hints.Add((badge.Text + " " + verb.Text).Trim());
+        if (_prepareChip.Visible) hints.Add((_prepareBadge.Text + " " + _prepare.Text).Trim());
+        if (_closeChip.Visible) hints.Add((_closeBadge.Text + " " + _close.Text).Trim());
+        return (_footerNotice.Visible ? _footerNotice.Text + "\n" : "") + string.Join(" · ", hints);
+    }
+
+    internal void PresentFooter(string? hint, GameInput input, string back, string? primary = null, string? notice = null)
     {
         _summaryHint = hint;
         string trimmedNotice = notice?.Trim() ?? "";
         _footerNotice.Text = trimmedNotice;
         _footerNotice.Visible = trimmedNotice.Length > 0;
 
-        _browseBadge.Text = input.VerticalMoveBadge();
+        _browseHint.Badge.Text = input.VerticalMoveBadge();
         _hint.Text = GameText.Get("actionbar.member-browse", FocusLabel);
-        _paneBadge.Text = input.ActionBadge(GameAction.Target);
-        _paneVerb.Text = GameText.Get("actionbar.member-pane");
-        _switchBadge.Text = input.HorizontalMoveBadge();
-        _switchVerb.Text = GameText.Get("actionbar.member-switch");
+        _paneHint.Badge.Text = input.ActionBadge(GameAction.Target);
+        _paneHint.Verb.Text = GameText.Get("actionbar.member-pane");
+        _switchHint.Badge.Text = input.HorizontalMoveBadge();
+        _switchHint.Verb.Text = GameText.Get("actionbar.member-switch");
 
         bool hasBack = back.Length > 0;
         _closeChip.Visible = hasBack;
@@ -618,9 +639,13 @@ internal sealed partial class MemberPageView : Control
         {
             case GameAction.Cancel: Back?.Invoke(); break;
             case GameAction.Confirm: Primary?.Invoke(); break;
-            case GameAction.Target: FocusPane((Details.FocusPane + 1) % 3); break;
-            case GameAction.Left: case GameAction.Right: SwitchActor(action == GameAction.Left ? -1 : 1); break;
-            case GameAction.Up: case GameAction.Down:
+            case GameAction.Target when _mode == MemberPageMode.Browse:
+                FocusPane((Details.FocusPane + 1) % 3);
+                break;
+            case GameAction.Left or GameAction.Right when _mode == MemberPageMode.Browse:
+                SwitchActor(action == GameAction.Left ? -1 : 1);
+                break;
+            case GameAction.Up or GameAction.Down when _mode != MemberPageMode.Review:
                 int step = action == GameAction.Up ? -1 : 1;
                 if (Details.FocusPane == 0) _roster.MoveFocus(step);
                 else if (Details.FocusPane == 1) Details.MoveSpellFocus(step);
@@ -640,7 +665,12 @@ internal sealed partial class MemberPageView : Control
             input,
             GetGlobalRect(),
             this,
-            position => { _roster.UpdateHover(position); Details.UpdateHover(position); },
+            position =>
+            {
+                if (_mode != MemberPageMode.Browse) return;
+                _roster.UpdateHover(position);
+                Details.UpdateHover(position);
+            },
             () => { _roster.ClearHover(); Details.ClearHover(); },
             () => RequestAction?.Invoke(GameAction.Cancel));
     }

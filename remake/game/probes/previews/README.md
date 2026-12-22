@@ -163,10 +163,13 @@ The authored names and follow-up dialogue are in English.
 - **Right, Enter, Enter, Enter** chooses Ally Jaro, selects a Medical Herb and confirms.
   One Sky Orb replaces one herb. Press **Enter** to resume the encounter briefing,
   then advance the dialogue to regain field control.
-- **Reset**, then **Enter, Down, Enter** tries Leader's protected Sky Orb. **Esc** returns
-  to the members. **Enter, Down, Down, Enter, Enter** drops the rare Achilles Sword into
-  Deals. Press **Enter** to return to member selection. The gift still needs an ordinary
-  discard.
+- **Reset**, then **Enter, Down, Enter** tries Leader's protected Sky Orb. Press **Down**
+  or click the third slot. The refusal clears and the details follow the Achilles Sword.
+  **Enter** opens **Confirm discard**. Press **Tab** twice, try the arrows, hover another
+  item and click it. The marker and details must stay on the sword. Right-click to
+  decline and return to member selection. Only slot selection and confirmation offer Back.
+- **Enter, Down, Down, Enter, Enter** drops the rare Achilles Sword into Deals. Press
+  **Enter** to return to member selection. The gift still needs an ordinary discard.
 
 Reselect the scene or press **Reset** to restart. **F5** switches to the separate Members sample.
 
