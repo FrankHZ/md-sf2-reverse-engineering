@@ -8,8 +8,8 @@ explains the design choices.
 The [shared visual language](ui-design-language.md) owns surfaces, reading,
 focus, Back and [relative layout](ui-design-language.md#relative-menu-placement-at-high-resolution-2457).
 [UI architecture](ui-architecture.md) owns adapter responsibilities, state and lifetime.
-The accepted F1–F10 [Godot preview](../../game/probes/previews/README.md) mounts the
-production presenters.
+The [Godot preview](../../game/probes/previews/README.md) mounts the production presenters
+through the scene dropdown and F1–F11 shortcuts.
 
 <a id="scenes-in-the-playable-demo"></a>
 
@@ -31,7 +31,7 @@ The [preview launcher](../../game/probes/previews/README.md#run-from-the-reposit
 production `Main.tscn` in a selectable production canvas (`1600×900` fit, `1920×1080` default,
 `2560×1440`, or representative near-4K `3560×2089`) below its toolbar with explicit internal-size
 labeling; native `Main.tscn` retains ownership of OS DPI (`192`/200%), non-zero window origin and
-real OS mouse picking ([#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)).
+real OS mouse picking (historical scope in [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434)).
 The paths below were checked against the [tab and sample selection](../../game/probes/previews/DesignPreview.cs),
 [authored inputs](../../game/probes/previews/DesignPreview.Samples.cs) and
 [host admission](../../game/src/Entry/PreviewHost.cs). A direct entry stages its named sample.
@@ -57,33 +57,47 @@ for world/UI layering and the [shared visual language](ui-design-language.md) fo
 | Battle results and control return | [Field delivery, results and return](battle-ui-composition.md#field-delivery-rewards-and-battle-return) · [Global stop](battle-ui-composition.md#mounted-global-battle-failure-2457) · [Round HUD](battle-ui-composition.md#current-round-order-2065) | Implemented on admitted routes. Round strip redesign deferred. [Outcome checks](../verification/battle-ui.md#outcomes-and-usable-return) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and coverage. |
 | System Menu, Settings and save recovery | [System](host-ui.md#system-menu) · [Settings and categories](host-ui.md#settings) · [Help](host-ui.md#controls-help) · [Binding editor](host-ui.md#change-controls) · [History and write prompts](host-ui.md#numbered-save-history) · [Load warning](host-ui.md#in-game-load-warning) · [Backup](host-ui.md#recover-backup) · [Quit](host-ui.md#quit) · [Window recovery](host-ui.md#window-recovery) | Implemented on admitted callers. [Host methods](../verification/host.md#choose-verification-by-changed-host-behavior) · [#2556](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2556) | See each page's evidence and remaining coverage. |
 
-**Confirmed, bounded preview navigation:** at 1600×900, starting directly in F10 reached Menu with Save unavailable and Confirm
-opened Settings. Switching to F5, F6 and F7 reached Member, Shop and Adventure in the same
-field session. F3 mounted the practice Church wait. The deeper choices in the table are mapped
-from production owners and the linked observations.
+**Preview navigation.** F5 Members, F6 Shop and F7 Field & Adventure share the live field
+session when switching directly between their default samples. F7 opens **Party, Magic, Item,
+Search, Depot**. Use **Reset** to restart the displayed sample. Only
+[specified samples](../../game/probes/previews/README.md#scene-ownership) also restart by
+reselecting the current dropdown row. F10 over an eligible caller toggles System.
+Closing it restores that caller. Selecting System directly from Adventure starts a field
+sample with its own save eligibility.
 
-**Confirmed, preview foundation and wide-canvas geometry baseline (#2716):**
-`DesignPreview` replaces its fixed tab bar with a 16-scene dropdown (`SceneSelect`, including
-top-level Caravan, Prepare, Church, Shop, Battle01, Map19 portrait dialogue and Settings) that
-loads registered campaign assets by default (`--authored-only` falls back to public authored
-packages) and auto-enters service UIs via ordinary gameplay input.
-[`ui_preview_geometry_observation.gd`](../../game/probes/previews/ui_preview_geometry_observation.gd)
-verified real-asset Shop (Granseal Map3), Member/Prepare (Granseal Map3) and Caravan (Map26 via
-registered `selection.json` + [`caravan-map26-start.json`](../../game/probes/previews/caravan-map26-start.json))
-across `1600×900` fit (`1920×1080` internal), `1920×1080` and `3560×2089` in Simplified Chinese and
-English (`22` preview samples, fixed `36`/`29` roles, zero glyph clip, live resize while open,
-dynamic preview pointer hit at `3560×2089`, nested Back focus preservation, real Shop Sell+Buy,
-Prepare auto-open + Back + Give persisting after close, Caravan auto-open + Join + Map26 return,
-plus Map19 portrait Yes/No, Map26 Church, Battle01 Turn 1 and Settings), alongside `native-main` on a
-`192` DPI Windows host at `1600×900`, `1920×1080` and `2560×1440` (`3` samples) and the existing
-`reading-relative-preview` regression (`50/50` checks). The earlier wide-screen `MenuReservation`
-overlaps and outer-edge service docking were subsequently resolved by decoupled UI scaling
-(`#2787`) and the central content workspace migration in
-[#2551](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2551), where lightweight root
-menus (`FieldMenu`, Shop root, Church root, Caravan root) stay right-corner docked while expanded
-Prepare, Shop, Caravan, Smith and Church subpages center cleanly inside `MenuArea` above
-`ActionHintBar` (verified with `--strict-layout`). Real OS mouse picking on scaled desktops
-remains owned by [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434).
+**Geometry and workflow checks.** Run the
+[dedicated preview check](../../game/probes/previews/README.md#bounded-geometry-and-workflow-check)
+with registered campaign media and `--strict-layout`. The
+[probe](../../game/probes/previews/ui_preview_geometry_observation.gd) waits for the selected
+campaign scene and visible production view. A load timeout reports the requested and current
+scene, preload status, read count and host presence. A rejected session reports its failure code.
+Check the two System callers in both languages. Save and Load should be enabled on the settled
+field with no save refusal. F10 over the active Shop should disable both with one shared busy
+reason. Settings, New Game and controller notices have independent conditions.
+
+Shop, Member and Caravan roots cover `1600×900` fit (`1920×1080` internal), `1920×1080` and
+`3560×2089` in Simplified Chinese and English. Additional checks cover live resize, pointer
+selection, Back, Shop Sell and Buy, Prepare Give, Caravan Join and return, Map19 portrait choice,
+Map26 Church, Battle01 Turn 1 and Settings. Inspect the report for the actual subpage, language
+and canvas of each sample. The
+[earlier geometry record](https://github.com/FrankHZ/md-sf2-reverse-engineering/blob/c9b0c0fcd51d76eada5e32f249fc2aa2500b558b/remake/docs/godot/ui-scene-review.md#ui-function-index)
+includes separate native window and reading checks. The embedded checks leave physical
+mouse picking on scaled desktops unverified.
+
+**Confirmed in the dedicated preview ([#3140](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3140)).**
+The strict campaign run completed with uncapped rendering and at 60 FPS. Both languages showed
+one shared Shop refusal after scrolling and no field refusal. F7 Reset replaced the sample.
+In-game Load → page 2 → slot 7 → recovery Cancel restored slot 7. Left then selected slot 6.
+
+For the separate [Modern guidance](objective-guidance.md#objective-and-next-step-panel) check,
+use a disposable copy of the [preview start](../../game/probes/previews/caravan-map26-start.json)
+with Map66 (6,6), facing Down (3), flags 0–2, 32–34, 700, 784 and 804. Launch with
+`--caravan-start <copy>`, wait for campaign preload, then press F11.
+Observe ordinary field control in that preview. This stages the long North Cliff text for layout
+only. At `3560×2089` the English panel moved below the player and the hint capsule obscured the
+last word. The bottom corners now use `StoryTheme.AboveActionBar`. At that size in English and
+at `4096×2304` in both languages the full last line cleared the capsule with a 12-unit panel gap.
+At fit and `1920×1080` the panel stayed top left. Natural progression to that setup is unverified.
 
 ### Typography coverage (#2457)
 
@@ -425,7 +439,7 @@ requirements in the host specification.
   desktop pointer delivery, mixed-DPI picking and reading comfort remain **Unknown**. Check whether focus returns to the intended row and whether a player can read the next action after a long
   choice or battle result. Text guidance and contextual hints retain their own design owners.
   [Human review](../verification/host.md#later-physical-focus-human-checklist-1456) ·
-  [#2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434) ·
+  [Historical pointer review #2434](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/2434) ·
   [Objective and pickup guidance](objective-guidance.md) ·
   [Context hints](presentation.md#minimal-contextual-hints-1544)
 
