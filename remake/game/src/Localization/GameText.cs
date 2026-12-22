@@ -133,6 +133,7 @@ internal static partial class GameText
         Arguments.Add("trial.record", 1);
         Arguments.Add("trial.unranked", 0);
         Arguments.Add("smith.title", 1);
+        Arguments.Add("smith.mithril-holder", 1);
         Arguments.Add("smith.empty", 0);
         Arguments.Add("slot.place.dwarven-village", 0);
         Arguments.Add("item-description.self", 1);

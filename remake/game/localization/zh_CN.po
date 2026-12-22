@@ -1693,6 +1693,9 @@ msgstr "攻击提升"
 msgid "smith.title"
 msgstr "铁匠铺 · 持有 {0} 金币"
 
+msgid "smith.mithril-holder"
+msgstr "秘银持有者 · {0}"
+
 msgid "smith.empty"
 msgstr "队伍中没有人携带物品。"
 
