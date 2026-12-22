@@ -129,7 +129,7 @@ Apply refresh the System row from the session. Resume restores the underlying cu
 
 - **Callers / entry.** System → New Game when the current session can wait at input.
 - **Regions & fields.** The replacement message, New Game and Settings. Settings starts
-  selected. The ordinary Title and Witch retain their own entry presentation.
+  selected on first entry. Canceling the write picker restores New Game.
 - **Actions.** New Game enters the [write picker](#numbered-save-history). Settings opens
   its draft and returns to this entry. Back restores System's New Game row.
 - **States.** The live caller stays paused until a new journey successfully replaces it.
@@ -356,11 +356,13 @@ for their input-version limits.
 
 - **Callers / entry.** Settled battle inspection → empty-ground Options → Speed.
 - **Regions & fields.** Two value rows show the text preset or existing custom rate and whether
-  ordinary hit/coin messages are shown. Reset this page stays outside the choices, while mapped
-  edit/apply/cancel cues live in the global bottom `ActionHintBar`.
-- **Actions.** Left/Right changes the focused value. Mapped Attack or Confirm on a value applies.
-  Confirm on the reset footer stages the two rows' defaults. Cancel discards edits. Apply or
-  Cancel restores the originating Options row and inspection cursor.
+  ordinary hit/coin messages are shown. Apply and Reset this page share a fixed footer.
+  The bottom `ActionHintBar` follows the focused row and input device.
+- **Actions.** Left/Right adjusts a value. Clicking a value cycles it in the draft.
+  Choose Apply, press Confirm on a value or press Attack to save both values.
+  Clicking Reset this page, confirming it or pressing Spell only stages the two defaults.
+  Cancel or a completed right-click discards edits. Both Apply and Cancel return to Speed
+  in Options with the inspection cursor unchanged.
 - **States.** The text setting is shared with Display & text. Held input drains before return.
   Read-only launch allows reading and closing. Required messages follow the battle reader.
 - **Status & evidence.** Implemented. **Confirmed** for the accepted selective message and input
@@ -504,8 +506,8 @@ for their input-version limits.
 
 | Caller | Eligibility and entry | Cancel / Back and successful outcome |
 | --- | --- | --- |
-| Title → Witch → Continue | The Witch initially focuses Continue when a primary is admitted, or New Game otherwise. Continue enters history through the Witch's reading sequence where supplied. A missing or invalid primary can still be examined from Continue. | Refusal Back or recovery Cancel restores the numbered row. History Back returns to the Witch. A valid primary or explicit recovery follows the remaining Witch dialogue where present, then mounts the saved field or battle. |
-| Witch New Game or System → New Game → replacement entry | The settled Witch or admitted replacement entry opens the write picker. Select a writable destination, choose the name and difficulty, then confirm Start. The replacement entry also offers Settings and keeps the live caller paused. | Name Back retains the draft and returns to the selected destination. Final confirmation Back returns to difficulty, then to the editor. Cancel from the picker returns to the Witch or replacement entry. Back from replacement restores New Game in System. Successful Start creates the new journey. |
+| Title → Witch → Continue | The Witch initially focuses Continue when a primary is admitted, or New Game otherwise. Continue enters history through the Witch's reading sequence where supplied. A missing or invalid primary can still be examined from Continue. | Refusal Back or recovery Cancel restores the numbered row. Back from the Continue prompt or history returns to Continue on the Witch menu. A valid primary or explicit recovery follows the remaining Witch dialogue where present, then mounts the saved field or battle. |
+| Witch New Game or System → New Game → replacement entry | The settled Witch or admitted replacement entry opens the write picker. Select a writable destination, choose the name and difficulty, then confirm Start. The replacement entry also offers Settings and keeps the live caller paused. | Name Back retains the draft and returns to the selected destination. Final confirmation Back returns to difficulty, then to the editor. Cancel from the picker restores New Game on the Witch or replacement menu. Back from replacement restores New Game in System. Successful Start creates the new journey. |
 | Settled field → System Save / Load, or mapped direct field Save | The live field offer checks the admitted visit, representable state/bindings and settled leader/followers, story, display and music. Menu-entry settlement may complete a moving field before admission. Busy text, choices, service, transition or story work retain their reasons. Safe Settings can be available separately. | System history Back or terminal error Back restores Save or Load. Direct Save Back returns to the field. Save and return acknowledges success then resumes walking. Load mounts the selected session. |
 | Church Record | The explicit service caller completes its existing parent sequence before using field Save admission. | Back or Save and return goes to the field from the completed service. Save and Quit exits only after publication. |
 | Battle → System Save / Load | The live battle offer requires an admitted journey at settled player Movement at the acting unit's origin. Provenance, encounter/return route, actor/queue, story and music predicates still apply. Movement preview, ActionChoice, list/target, confirmation, playback and enemy/round/outcome work can be covered but refuse Save and Load. | System child Back restores its command. Resume retains the phase, actor and candidate. Save and return resumes that battle. Load mounts the selected snapshot at its own entry boundary. |

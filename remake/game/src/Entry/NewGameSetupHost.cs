@@ -163,6 +163,6 @@ public sealed partial class GameRoot
     private void CancelNewGame()
     {
         if (_entryLoading) return;
-        ClearPreparedNewGame(); _newSlotSeen = null; CloseName(); CloseSavePanel(); _entry?.ReturnFromSetup(); DisarmInput();
+        ClearPreparedNewGame(); _newSlotSeen = null; CloseName(); CloseSavePanel();
     }
 }

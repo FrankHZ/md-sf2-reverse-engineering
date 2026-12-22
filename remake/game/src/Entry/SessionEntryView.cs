@@ -135,7 +135,7 @@ public sealed partial class SessionEntryView : Control
         foreach (var button in _buttons) button.Visible = !active;
         _dialogue.Visible = !active; _hint.Visible = !active;
     }
-    internal void ReturnFromSetup() { _activated = _setup = false; ShowMenu(); }
+    internal void ReturnFromSetup() { _activated = _setup = false; ShowMenu(restoreSelection: true); }
     internal void ShowContinueFarewell(string leader, Action acknowledged)
     {
         _activated = _setup = false;
@@ -197,7 +197,7 @@ public sealed partial class SessionEntryView : Control
         {
             if (action == GameAction.Equipment && _continueText == 0) { Latch(); ShowMenu(); }
             else if (action == GameAction.Confirm) Advance();
-            else if (action == GameAction.Cancel && _continueText == 225) { Latch(); ShowMenu(); }
+            else if (action == GameAction.Cancel && _continueText == 225) { Latch(); ShowMenu(restoreSelection: true); }
             else if (action == GameAction.Cancel && _continueText == 0) { Latch(); ShowTitle(); }
             else return false;
         }
@@ -235,19 +235,19 @@ public sealed partial class SessionEntryView : Control
         if (++_page >= 5) { ShowMenu(); return; }
         _backdrop.Arrival = false; EntryMessage(216 + _page);
     }
-    private void ShowMenu(bool startMusic = true)
+    private void ShowMenu(bool startMusic = true, bool restoreSelection = false)
     {
         _interaction.Suspend();
         _failure = null; _canRetry = false;
         _continueText = 0;
         _page = -2; _start.Hide(); _backdrop.Witch = true; _backdrop.Arrival = false;
-        if (!Replacement && !_failed && _assetError is null)
+        if (!restoreSelection && !Replacement && !_failed && _assetError is null)
             _continueDefault ??= CheckContinueDefault?.Invoke();
         if (startMusic && _assets is not null) _assets.Audio!.Play("MUSIC_WITCH");
         if (_assetError is not null) Message(GameText.Get("entry.assets"));
         else if (Replacement) Message(GameText.Get("entry.replacement"));
         else EntryMessage(221);
-        Select(Replacement ? 1 : 0);
+        Select(restoreSelection ? _selection : Replacement ? 1 : 0);
     }
     private void ShowTitle()
     {
