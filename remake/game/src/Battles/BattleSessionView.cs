@@ -640,18 +640,13 @@ public sealed partial class BattleSessionView : Control
         };
     }
 
-    internal UI.ActionHintSpec ReadActionHintSpec(Action showSystemMenu, bool menuEnabled)
+    internal UI.ActionHintSpec ReadActionHintSpec(UI.ActionBarButtonSpec menu)
     {
         if (_session is null || _input is null || !IsVisibleInTree())
-            return new(false, [], MenuAction: new("", "", false, false, null));
-        if (_startupFailure is not null)
-            return new(true, [], MenuAction: new(_input.MenuBadge(), GameText.Get("system.entry"),
-                Visible: true, Enabled: menuEnabled, OnPressed: showSystemMenu));
-        if (NativeMembers is not null)
-            return new(false, [], MenuAction: new(_input.MenuBadge(), GameText.Get("system.entry"), false, false, null));
+            return new(false, []);
+        if (_startupFailure is not null) return new(true, [], MenuAction: menu);
+        if (NativeMembers is not null) return new(false, []);
 
-        var menu = new UI.ActionBarButtonSpec(_input.MenuBadge(), GameText.Get("system.entry"),
-            Visible: true, Enabled: menuEnabled, OnPressed: showSystemMenu);
         List<UI.ActionHintItem> items = [];
         string? notice = null;
         UI.ActionBarButtonSpec? secondary = null;

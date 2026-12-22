@@ -441,13 +441,24 @@ public sealed partial class GameRoot : Node
 
     private UI.ActionHintSpec ReadGameplayActionHintSpec()
     {
-        if (_session is null) return new(false, [], MenuAction: new("", "", false, false, null));
+        if (_session is null || _input is null) return new(false, []);
         bool menuEnabled = _exploration?.PartyMenuOpen != true && _session.Current.Story.Ending is null;
+        // RouteGameplayInput resolves Menu only at a base. While settling, dispatch cancels entry.
+        bool shortcut = menuEnabled && _exploration?.MenuEntryPending != true &&
+            (_exploration?.SystemMenuBase == true || _battle?.SystemMenuBase == true);
+        // Page transitions can change shortcut availability without a device or binding change.
+        if (_menuButton is { } button && shortcut != (button.TooltipText.Length > 0))
+        {
+            if (shortcut) RefreshPersistentMenuHint();
+            else button.TooltipText = "";
+        }
+        var menu = new UI.ActionBarButtonSpec(shortcut ? _input.MenuBadge() : "", GameText.Get("system.entry"),
+            Visible: true, Enabled: menuEnabled, OnPressed: ShowSystemMenu);
         if (_exploration is { } field && GodotObject.IsInstanceValid(field) && field.IsVisibleInTree())
-            return field.ReadActionHintSpec(ShowSystemMenu, menuEnabled);
+            return field.ReadActionHintSpec(menu);
         if (_battle is { } battle && GodotObject.IsInstanceValid(battle) && battle.IsVisibleInTree())
-            return battle.ReadActionHintSpec(ShowSystemMenu, menuEnabled);
-        return new(false, [], MenuAction: new("", "", false, false, null));
+            return battle.ReadActionHintSpec(menu);
+        return new(false, []);
     }
 
     private void ArrangeMenuEntry()
@@ -499,9 +510,9 @@ public sealed partial class GameRoot : Node
     {
         if (_actionBar is not null)
         {
+            RefreshPersistentMenuHint();
             RefreshActionBar();
             ArrangeMenuEntry();
-            RefreshPersistentMenuHint();
         }
         if (_systemMenu is null) return;
         // Inspection Menu entry is pure, but Save must be reachable before its real
