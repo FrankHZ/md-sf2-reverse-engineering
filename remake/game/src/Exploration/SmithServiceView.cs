@@ -66,7 +66,7 @@ internal sealed partial class SmithServiceView : Control
             _failed = false;
             Build();
         }
-        else if (_language != GameText.Language) Build();
+        else if (_language != GameText.Language) Build(pageFocus: _index);
         if (AssetError is not null) return;
         Show();
         Render();
@@ -75,7 +75,7 @@ internal sealed partial class SmithServiceView : Control
     private PartyMemberDetails Member(ActorRef actor) => _party.Members.Single(m => m.Carried.Actor == actor);
     private string NameOf(ActorRef actor) => PartyStatusView.MemberName(Member(actor), _session);
 
-    private void Build()
+    private void Build(int? pageFocus = null)
     {
         Suspend();
         _language = GameText.Language;
@@ -140,7 +140,7 @@ internal sealed partial class SmithServiceView : Control
             _title += "\n" + GameText.Get("smith.empty");
             Add(GameText.Get("shop.back"), new BackSmith(wait.Token));
         }
-        _index = Math.Min(_focus.GetValueOrDefault(wait.Phase), _rows.Count - 1);
+        _index = Math.Min(pageFocus ?? _focus.GetValueOrDefault(wait.Phase), _rows.Count - 1);
     }
 
     private void Render()
@@ -208,7 +208,14 @@ internal sealed partial class SmithServiceView : Control
         {
             var layout = ServiceWorkspaceLayout.Compute(this);
             var packRect = new Rect2(layout.RightFull.Position.X, _page.ListFrameRect.Position.Y, layout.RightFull.Size.X, _page.ListFrameRect.Size.Y);
-            _pack.PresentWorkspace(Member(owner), NameOf(owner), _icons, packRect);
+            string packTitle = NameOf(owner);
+            int highlightedSlot = -1;
+            if (offer.Phase == SmithPhase.Confirm)
+            {
+                packTitle = GameText.Get("smith.mithril-holder", packTitle);
+                highlightedSlot = offer.MaterialSlot!.Value;
+            }
+            _pack.PresentWorkspace(Member(owner), packTitle, _icons, packRect, highlightedSlot);
         }
     }
 

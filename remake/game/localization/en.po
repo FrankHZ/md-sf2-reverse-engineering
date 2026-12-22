@@ -1693,6 +1693,9 @@ msgstr "Attack up"
 msgid "smith.title"
 msgstr "Blacksmith · Gold {0}"
 
+msgid "smith.mithril-holder"
+msgstr "Mithril holder · {0}"
+
 msgid "smith.empty"
 msgstr "No one is carrying any items."
 

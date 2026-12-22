@@ -376,13 +376,19 @@ uv run --locked python remake/game/probes/previews/launch_preview.py --tab smith
 uv run --locked python remake/game/probes/previews/launch_preview.py --tab smith-ready --lang en
 ```
 
-- **Order** — Press **Enter, Enter, ↓, ↓, Enter, ↑, Enter** to choose Bowie, Mithril in
-  slot 3 and Gyan. **Esc, Enter** declines the 5,000 gold quote and returns to Gyan.
-  **Enter, Enter** requests the quote again and pays. Advance twice and choose Yes
-  to place another order with the remaining Mithril.
-- **Pickup** — From the weapon announcement press **Enter, ↑, Enter** to select Gyan
-  and reach the equip question. Choose Yes, advance to the holder list, press **Esc**
-  and acknowledge the farewell to return to Map29.
+If the welcome dialogue is still on screen, press **Enter** once to advance it. Start
+the steps below when the smith introduces the service or announces the finished weapon.
+
+- **Order** — From the introduction, press **Enter, Enter, ↓, ↓, Enter, ↑, Enter**.
+  The quote names Gyan as the customer and highlights slot 3 in Bowie's pack.
+  Press **↓** to select **No**, tap **L** to switch languages, then press **Enter**.
+  Both pieces of Mithril and all 10,000 gold should remain. Press **Enter** to return
+  to Gyan, then **Enter** for a fresh quote. **Yes** is selected again. Confirm to
+  spend 5,000 gold and one Mithril. Advance twice to choose whether to order again.
+- **Pickup** — From the weapon announcement, press **Enter, ↑, Enter** to give Gyan
+  the weapon. At the equip question, choose **Yes** to wear it or **No** to keep it
+  in his pack. Advance to the holder list, press **Esc** and acknowledge the farewell
+  to return to Map29.
 
 **Reset** or reselect either scene to start over. The two samples are independent.
 [Setup](DesignPreview.Smith.cs) uses two [Hassan searches](../../../docs/application/campaign-field-search.md)
