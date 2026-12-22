@@ -262,14 +262,16 @@ uv run --locked python remake/game/probes/previews/launch_preview.py --tab endin
 | Tab ID | Shortest route |
 | --- | --- |
 | `ending-witch` | Wait through black for the old witch (238). The speech runs on timers. Wait for white and the restored witch (239). Enter can reveal typing. Esc cannot skip the farewell. Switch scenes before the long jewel hold. F1 opens the title. Press Enter there for the separate greeting. |
-| `completion-failed` | Press **Enter** to retry. A confirmed write resumes with the restored witch. |
-| `completion-check` | Press **Enter** to inspect. The record is missing. Press **Enter** again to retry and resume. |
+| `completion-failed` | Choose **Retry** under **Save completion record**. A confirmed write resumes with the restored witch. |
+| `completion-check` | Press **Enter** to check the record. The missing record changes **Check completion record** to **Save completion record**. Press **Enter** again to retry and resume. |
 | `bonus-terminal` | Press **Enter** to prepare the title in this host, or **Down, Enter** to quit to the F1 preview. |
 | `bonus-no-destination` | Press **Enter** to quit to F1. There is no return-to-title action. |
 
-Esc leaves both completion and bonus menus open. **Down, Enter** also quits either
-completion menu to F1. The preview window stays open. Returning to title keeps the
-bonus scene selected in the toolbar so **Reset** can replay it.
+On all four menus, **Esc** and right-click leave the selection in place. Hover each
+choice to check its tooltip. The bottom bar names the selected action and offers no Back.
+With **Quit** selected, press **L** and verify that Quit stays selected. **Enter**
+quits to F1 in the preview. Returning to title keeps the bonus scene selected in the
+toolbar so **Reset** can replay it. Compare **System → Save**, where Back still works.
 
 The [controlled start](DesignPreview.Ending.cs) enters the black Map20 WitchEnd program
 with one active leader. The completion samples advance to white and supply one

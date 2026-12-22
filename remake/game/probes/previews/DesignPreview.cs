@@ -440,7 +440,9 @@ public partial class DesignPreview : Control
         if (_tab == Tab.Ending && _assetMode == "campaign")
             _sceneSelect.TooltipText += _sample == Sample.Farewell
                 ? T("\n等女巫说完，画面会自动变白。按 L 切换语言。", "\nWait for the automatic fade to white. Press L to switch languages.")
-                : T("\n上下选择，Enter 确认。Esc 不关闭菜单。重载可重试。", "\nChoose with Up/Down and Enter. Esc keeps this menu open. Reset to repeat.");
+                : _sample == Sample.NoDestination
+                    ? T("\n按 Enter 退出到标题预览。Esc 不关闭菜单。", "\nPress Enter to quit to the title preview. Esc keeps this menu open.")
+                    : T("\n上下选择，Enter 确认。Esc 不关闭菜单。重载可重试。", "\nChoose with Up/Down and Enter. Esc keeps this menu open. Reset to repeat.");
         if (_sample == Sample.FairyTrial)
             _sceneSelect.TooltipText += T(
                 "\n按 Enter、F、Enter 攻击。按 Enter 读完成绩。邀请时按 Enter 再挑战，Esc 回码头。重载清空纪录。",

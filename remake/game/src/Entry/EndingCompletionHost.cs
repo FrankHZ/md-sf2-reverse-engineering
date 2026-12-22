@@ -54,9 +54,9 @@ public sealed partial class GameRoot
     {
         OpenSavePanel();
         bool retry = result is CompletionResult.Missing or CompletionResult.WriteFailed;
-        _slots!.Cancel = () => { };
-        _slots.ShowChoices("ending-completion", GameText.Get("completion." + result.ToString().ToLowerInvariant()),
-            (GameText.Get(retry ? "entry.retry" : "entry.inspect"), () => ResolveEndingCompletion(!retry)),
+        _slots!.ShowTerminalChoices("ending-completion", GameText.Get(retry ? "completion.title.write" : "completion.title.check"),
+            GameText.Get("completion." + result.ToString().ToLowerInvariant()),
+            (GameText.Get(retry ? "entry.retry" : "completion.check"), () => ResolveEndingCompletion(!retry)),
             (GameText.Get("entry.quit"), FinishConfirmedQuit));
         DisarmInput();
     }
