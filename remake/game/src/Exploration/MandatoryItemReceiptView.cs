@@ -17,10 +17,12 @@ internal sealed partial class MandatoryItemReceiptView : Control
     private GameInput _input = null!;
     private Func<SessionCommand, long, SessionResult> _submit = null!;
     private MandatoryItemWait? _wait;
-    private bool _emptyPack;
+    private bool _emptyPack, _emptySlot;
+    private bool CanGoBack => _wait?.Phase is MandatoryItemPhase.Slot or MandatoryItemPhase.Confirm;
     private long _revision;
     private object? _source;
-    private string? _error;
+    private (int Slot, string Key)? _error;
+    private string? Error => _error is { } error ? GameText.Get(error.Key) : null;
     internal string? AssetError { get; private set; }
     internal MemberPageView? NativeMembers => IsVisibleInTree() ? _page : null;
 
@@ -56,7 +58,13 @@ internal sealed partial class MandatoryItemReceiptView : Control
         if (_wait?.Token != wait.Token)
         {
             _error = null;
-            _page.Reset(wait.Phase == MandatoryItemPhase.Slot ? 2 : 0);
+            switch (wait.Phase)
+            {
+                case MandatoryItemPhase.Member: _page.Reset(); break;
+                case MandatoryItemPhase.Slot: _page.Reset(2, MemberPageMode.PickItem); break;
+                case MandatoryItemPhase.Confirm: _page.Reset(2, MemberPageMode.Review, wait.Slot!.Value); break;
+                case MandatoryItemPhase.Result: _page.Reset(mode: MemberPageMode.Review); break;
+            }
         }
         else if (_revision != session.Current.Revision) _page.Suspend();
         _revision = session.Current.Revision;
@@ -67,9 +75,10 @@ internal sealed partial class MandatoryItemReceiptView : Control
             .OrderBy(member => member.Deployment?.Initialization?.AllyPartyMember ?? int.MaxValue).ToArray();
         string title = wait.Phase switch
         {
-            MandatoryItemPhase.Member => GameText.Get("prepare.drop") + "\n" + GameText.Get("caravan.items.choose-pack"),
+            MandatoryItemPhase.Member => GameText.Get("prepare.drop") + "\n" + GameText.Get("mandatory.choose-pack"),
             MandatoryItemPhase.Slot => GameText.Get("prepare.drop-item"),
-            MandatoryItemPhase.Confirm => GameText.Get("depot.confirm-drop", ItemName((byte)(wait.Word!.Value & 127))),
+            MandatoryItemPhase.Confirm => GameText.Get("mandatory.confirm-discard", wait.Slot!.Value + 1,
+                ItemName((byte)(wait.Word!.Value & 127))),
             _ when wait.Received => GameText.Get("battle.scene.received", PartyStatusView.MemberName(members.Single(), session), ItemName(wait.Item)),
             _ => GameText.Get("battle.scene.dropped", PartyStatusView.MemberName(members.Single(), session), ItemName((byte)(wait.Word!.Value & 127)))
                 + GameText.Get("battle.discard-rare"),
@@ -84,6 +93,8 @@ internal sealed partial class MandatoryItemReceiptView : Control
         _page.PresentRecords(selected?.Carried.Kills?.ToString() ?? unavailable,
             selected?.Carried.Defeats?.ToString() ?? unavailable, session.Current.Exploration!.Party.Gold?.ToString() ?? unavailable);
         _emptyPack = wait.Phase == MandatoryItemPhase.Slot && selected?.Inventory.All(slot => slot.Empty == true) == true;
+        _emptySlot = wait.Phase == MandatoryItemPhase.Slot && selected?.Inventory[_page.Details.ItemSlot].Empty == true;
+        if (_error is { } rejection && rejection.Slot != _page.Details.ItemSlot) _error = null;
         PresentFooter(wait, input);
     }
 
@@ -94,24 +105,16 @@ internal sealed partial class MandatoryItemReceiptView : Control
 
     private void PresentFooter(MandatoryItemWait wait, GameInput input)
     {
-        string hint = wait.Phase == MandatoryItemPhase.Result
-            ? input.CompactHint(GameAction.Confirm) + ": " + GameText.Get("shop.continue")
-            : GameText.Get("shop.hint", input.CompactHint(GameAction.Up), input.CompactHint(GameAction.Down),
-                input.CompactHint(GameAction.Confirm), input.CompactHint(GameAction.Cancel))
-                + " · " + input.CompactHint(GameAction.Target) + ": " + _page.FocusLabel
-                + " · " + input.CompactHint(GameAction.Left) + "/" + input.CompactHint(GameAction.Right)
-                + ": " + GameText.Get("party.member");
-        List<string> notices = [];
-        if (_emptyPack)
+        string? primary = wait.Phase switch
         {
-            string empty = GameText.Get("caravan.items.result.empty-pack");
-            hint = empty + "\n" + hint;
-            notices.Add(empty);
-        }
-        if (_error is not null) { hint = _error + "\n" + hint; notices.Add(_error); }
-        _page.PresentFooter(hint, input, wait.Phase == MandatoryItemPhase.Result ? "" : GameText.Get("shop.back"),
-            GameText.Get(wait.Phase == MandatoryItemPhase.Result ? "shop.continue" : "shop.confirm"),
-            notices.Count > 0 ? string.Join("\n", notices) : null);
+            MandatoryItemPhase.Member => GameText.Get("mandatory.choose-pack"),
+            MandatoryItemPhase.Slot => _emptySlot ? null : GameText.Get("mandatory.choose-item"),
+            MandatoryItemPhase.Confirm => GameText.Get("actionbar.discard-confirm"),
+            _ => GameText.Get("actionbar.continue"),
+        };
+        string back = CanGoBack ? GameText.Get("actionbar.back") : "";
+        string? notice = _emptyPack ? GameText.Get("caravan.items.result.empty-pack") : Error;
+        _page.PresentFooter(null, input, back, primary, notice);
     }
 
     private string ItemName(byte item) => DisplayNames.Item(item, CaravanDepotQuery.Name(_session.Definition, item));
@@ -137,7 +140,7 @@ internal sealed partial class MandatoryItemReceiptView : Control
 
     private void Back()
     {
-        if (_wait is { Phase: not MandatoryItemPhase.Result } wait) Send(new BackMandatoryItem(wait.Token));
+        if (CanGoBack && _wait is { } wait) Send(new BackMandatoryItem(wait.Token));
     }
 
     private void Send(SessionCommand command)
@@ -145,9 +148,9 @@ internal sealed partial class MandatoryItemReceiptView : Control
         var result = _submit(command, _revision);
         if (result.Failure is { } failure)
         {
-            _error = GameText.Get(failure.Code switch
+            _error = (_page.Details.ItemSlot, failure.Code switch
             {
-                "discard-unsellable" => "battle.discard-protected",
+                "discard-unsellable" => "mandatory.protected",
                 "equipped-curse" => "depot.cursed",
                 _ => "caravan.failed",
             });
@@ -162,5 +165,5 @@ internal sealed partial class MandatoryItemReceiptView : Control
     }
     internal void HandlePointer(InputEvent input) => _page.RoutePointer(input);
     internal void Suspend() => _page.Suspend();
-    internal object Observe() => _page.Observe(IsVisibleInTree(), new { wait = _wait, revision = _revision, error = _error, AssetError });
+    internal object Observe() => _page.Observe(IsVisibleInTree(), new { wait = _wait, revision = _revision, error = Error, AssetError });
 }

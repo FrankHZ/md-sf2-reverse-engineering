@@ -154,8 +154,10 @@ internal static partial class GameText
             "actionbar.read-menu", "actionbar.playing", "actionbar.discard-confirm",
             "battle.attack-detail", "battle.magic-detail", "battle.item-detail",
             "workspace.item-details", "workspace.spell-details",
+            "mandatory.choose-pack", "mandatory.choose-item", "mandatory.protected",
         })
             Arguments.Add(key, 0);
+        Arguments.Add("mandatory.confirm-discard", 2);
         Arguments.Add("actionbar.member-browse", 1);
         Arguments.Add("workspace.gold", 1);
         Arguments.Add("workspace.price", 1);
