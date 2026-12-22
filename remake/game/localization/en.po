@@ -1732,7 +1732,7 @@ msgstr "Sell"
 
 #. Finite shop/supply consumer; semantic arguments retained.
 msgid "shop.repair"
-msgstr "Repair (unavailable)"
+msgstr "Repair"
 
 #. Finite shop/supply consumer; semantic arguments retained.
 msgid "shop.deals"

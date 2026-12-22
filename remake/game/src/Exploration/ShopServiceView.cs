@@ -24,6 +24,7 @@ internal sealed partial class ShopServiceView : Control
     private readonly List<string?> _trailings = [];
     private bool IsMenu => _wait?.Phase == ShopPhase.Menu;
     internal bool DescriptionCanScroll => Visible && _page.Visible && _page.DescriptionCanScroll;
+    internal bool EmptyStock => _wait?.Phase == ShopPhase.Stock && _options.Count == 0;
     private string _title = "";
     private string _workspaceTitle = "";
     private string _workspaceMeta = "";
@@ -275,7 +276,13 @@ internal sealed partial class ShopServiceView : Control
     private void Choose(ShopCommand? command)
     {
         if (_assetError is not null && command is not (BackShop or ContinueShop)) { _release = true; _interaction.Suspend(); return; }
-        if (command is null) { _release = true; _interaction.Suspend(); _error = GameText.Get("shop.unavailable"); Present(_session, _input, _submit); return; }
+        if (command is null)
+        {
+            Suspend();
+            _error = GameText.Get(_wait!.Phase == ShopPhase.Slot ? "battle.recovery.empty" : "shop.unavailable");
+            Present(_session, _input, _submit);
+            return;
+        }
         _focuses[_wait!.Phase] = _index; _release = true; _interaction.Suspend();
         var result = _submit(command, _revision);
         if (result.Failure is not null) _error = GameText.Get("shop.failed");
@@ -288,7 +295,7 @@ internal sealed partial class ShopServiceView : Control
         else if (action is GameAction.Left or GameAction.Right) { int step = action == GameAction.Left ? -112 : 112; if (IsMenu) _services.Wheel(step); else _page.Read(step); if (_pack.Visible && !(_page.Visible && _page.DescriptionCanScroll)) _pack.Wheel(step); return; }
         else if (_options.Count == 0) return;
         else if (action is GameAction.Up or GameAction.Down) { _index = MenuInteraction.StepIndex(_index, _options.Count, action == GameAction.Up ? -1 : 1); _error = null; }
-        else if (action == GameAction.Confirm) Choose(_options[_index].Command);
+        else if (action == GameAction.Confirm && !_page.RevealIfClipped()) Choose(_options[_index].Command);
         Present(_session, _input, _submit);
     }
     internal void HandlePointer(InputEvent input)
