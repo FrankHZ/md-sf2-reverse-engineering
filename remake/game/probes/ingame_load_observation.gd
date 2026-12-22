@@ -2,6 +2,13 @@ extends "res://probes/numbered_save_review.gd"
 
 # Disposable production-host inputs only. No session setters, screenshots or player files.
 func run() -> void:
+    if case_name == "trial-progress":
+        await trial_progress()
+        if is_instance_valid(host):
+            host.queue_free()
+            await frames(8)
+        finish()
+        return
     if case_name in ["inspect", "inspect-witch"]:
         await inspect_load()
         finish()
@@ -301,6 +308,132 @@ func inspect_witch(demo: Control) -> void:
         if find("ExplorationSessionView") != null or slots().get("state") == "confirm-load": break
         await process_frame
     check(state().get("map") == "map-19", "no discard prompt without a live session")
+
+# Windows, isolated numbered records at player Movement. No elapsed-time assumption.
+func progress_prompts(dirty: bool) -> bool:
+    var before := gameplay()
+    await choose_system_action("Quit")
+    var quit_panel := slots()
+    var message := "Quit? There may be unsaved changes. No automatic save is made." if dirty else "Quit to desktop? Your last save is safe."
+    if not require(quit_panel.get("state") == "confirm-quit" and quit_panel.selected == 0 and quit_panel.message == message,
+            "Quit reflects saved progress and defaults to Cancel"): return false
+    await key(KEY_ENTER)
+    await choose_system_action("Load")
+    if not await wait_slots("confirm-load" if dirty else "continue-slots"): return false
+    samples.append({"label": "progress", "revision": before.revision, "steps": before.progress.Story.FairyWoodsSteps,
+        "quit": quit_panel.message, "load": slots().state})
+    if dirty and not require(slots().selected == 0, "Load defaults to Cancel"): return false
+    await key(KEY_ENTER if dirty else KEY_ESCAPE)
+    return require(selected_menu() == "Load" and gameplay() == before, "paused prompts and Cancel preserve the full turn")
+
+func battle_menu() -> bool:
+    var button := find("SystemMenuEntry") as Button
+    if not require(button != null and button.is_visible_in_tree() and not button.disabled, "battle Menu available"): return false
+    button.pressed.emit()
+    await frames()
+    return require(selected_menu() != "" and not (find("SystemLoad") as Button).disabled, "settled turn admits replacement")
+
+func check_trial_tick(baseline: Dictionary) -> bool:
+    await frames(8)
+    if not await battle_menu(): return false
+    var now := gameplay()
+    var expected: Dictionary = baseline.progress.duplicate(true)
+    if not require(now.progress != null and now.progress.Story.FairyWoodsSteps != null, "timed save offer"): return false
+    var steps: Variant = now.progress.Story.FairyWoodsSteps
+    if not require(now.sessionId == baseline.sessionId and now.revision == baseline.revision and steps > expected.Story.FairyWoodsSteps,
+            "same session and revision, clock advanced"): return false
+    if expected.Story.FairyWoodsSteps == 0 and not require(steps < 60, "still within the first displayed second"): return false
+    expected.Story.FairyWoodsSteps = steps
+    if not require(now.progress == expected, "steps alone changed"): return false
+    return await progress_prompts(true)
+
+func inspect_trial() -> bool:
+    var now := gameplay()
+    var initial := history()
+    if not await uncertain_save(1): return false
+    await key(KEY_ENTER)
+    if not await wait_slots("continue-slots") or not await choose(numbered(2)): return false
+    if not require(slots().get("state") == "confirm-load" and slots().selected == 0 and gameplay() == now,
+            "Inspect guards a different slot after an uncertain write"): return false
+    await key(KEY_ENTER)
+    return require(gameplay() == now and history() == initial, "Inspect Cancel leaves session and records intact")
+
+func publish_trial() -> bool:
+    var now := gameplay()
+    await choose_system_action("Save")
+    if not await wait_slots("save-slots") or not await choose(numbered(1)): return false
+    if not await wait_slots("confirm-save"): return false
+    await key(KEY_DOWN)
+    await key(KEY_ENTER)
+    if not await wait_slots("saved"): return false
+    if not require(gameplay() == now, "publication preserves turn and steps"): return false
+    # Reopen the menu in the same frame, before another pacing step.
+    (find("SlotChoice0") as Button).pressed.emit()
+    if not await battle_menu() or not require(gameplay() == now, "reopened before any step"): return false
+    return await progress_prompts(false)
+
+func trial_progress() -> void:
+    var space := OS.get_environment("SF2_SAVE_NAMESPACE")
+    storage = OS.get_environment("SF2_SAVE_ROOT").replace("\\", "/").path_join(space).path_join("sf2-opening")
+    output = output.replace("\\", "/")
+    if not require(OS.get_name() == "Windows" and output.is_absolute_path() and space.begins_with("issue3135-")
+            and space.get_file() == space and storage.is_absolute_path() and not storage.contains("..")
+            and storage.simplify_path().begins_with(output.get_base_dir().simplify_path() + "/"),
+            "isolated trial profile under the report directory"): return
+    root.size = Vector2i(1600, 900)
+    node_added.connect(observe_node)
+    host = load("res://Main.tscn").instantiate()
+    root.add_child(host)
+    root.grab_focus()
+    await frames(6)
+    await key(KEY_E)
+    if not await open_continue() or not await choose(numbered(1)): return
+    for i in range(1200):
+        if restored.get("sessionId") != null: break
+        if observation(find("SessionEntryView"), "ReadEntryObservationJson").get("stage") == "continue-dialogue":
+            await key(KEY_ENTER)
+        await process_frame
+    if not require(restored.get("progress") != null and restored.progress.Battle.Encounter == "battle-44"
+            and restored.progress.Story.FairyWoodsSteps == 0, "timed zero restored"): return
+    if not await check_trial_tick(restored) or not await inspect_trial(): return
+    if not await publish_trial(): return
+    var first := gameplay()
+    await key(KEY_ESCAPE)
+    if not await check_trial_tick(first) or not await publish_trial(): return
+    var second := gameplay()
+    await choose_system_action("Load")
+    if not await wait_slots("continue-slots") or not await choose(numbered(1)): return
+    if not await replacement(second.sessionId): return
+    if not require(restored.progress == second.progress, "Load restores re-saved progress exactly"): return
+    if not await battle_menu() or not await progress_prompts(false): return
+    await key(KEY_ESCAPE)
+    if not await check_trial_tick(restored): return
+    for slot in [2, 3]:
+        var old := gameplay()
+        if slot == 2:
+            if not await load_history(): return
+        else:
+            await choose_system_action("Load")
+            if not await wait_slots("continue-slots"): return
+        if not await choose(numbered(slot)) or not await replacement(old.sessionId): return
+        await frames(8)
+        if not await battle_menu(): return
+        var untimed := gameplay()
+        if not require(untimed.progress.Story.FairyWoodsSteps == null and (untimed.progress.Battle.Encounter == "battle-44") == (slot == 2),
+                "legacy and ordinary battles remain untimed"): return
+        if not await progress_prompts(false): return
+    await key(KEY_ESCAPE)
+    var before := gameplay()
+    await key(KEY_ENTER)
+    if not require(state().get("stage") == "ActionChoice", "ordinary battle action selection"): return
+    (find("SystemMenuEntry") as Button).pressed.emit()
+    await frames()
+    if not require((find("SystemLoad") as Button).disabled, "action selection still refuses Load"): return
+    await key(KEY_ESCAPE)
+    await key(KEY_ESCAPE)
+    if not await battle_menu(): return
+    if not require(gameplay().revision > before.revision, "ordinary action advances the decision revision"): return
+    await progress_prompts(true)
 
 func battle_load() -> void:
     var story_checked := false
