@@ -166,7 +166,8 @@ internal sealed partial class MemberPageView : Control
         _roster.SizeFlagsVertical = SizeFlags.ExpandFill;
         rosterColumn.AddChild(_roster);
 
-        _arrows = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        // The full-pack page can measure this row at zero. Reserve the arrow glyph and both insets.
+        _arrows = new HBoxContainer { CustomMinimumSize = new(0, 65), MouseFilter = MouseFilterEnum.Ignore };
         _arrows.AddThemeConstantOverride("separation", 10);
         rosterColumn.AddChild(_arrows);
         _previous.Text = "◀"; _next.Text = "▶";

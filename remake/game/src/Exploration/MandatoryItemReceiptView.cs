@@ -75,7 +75,7 @@ internal sealed partial class MandatoryItemReceiptView : Control
             .OrderBy(member => member.Deployment?.Initialization?.AllyPartyMember ?? int.MaxValue).ToArray();
         string title = wait.Phase switch
         {
-            MandatoryItemPhase.Member => GameText.Get("prepare.drop") + "\n" + GameText.Get("caravan.items.choose-pack"),
+            MandatoryItemPhase.Member => GameText.Get("prepare.drop") + "\n" + GameText.Get("mandatory.choose-pack"),
             MandatoryItemPhase.Slot => GameText.Get("prepare.drop-item"),
             MandatoryItemPhase.Confirm => GameText.Get("mandatory.confirm-discard", wait.Slot!.Value + 1,
                 ItemName((byte)(wait.Word!.Value & 127))),
