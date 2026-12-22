@@ -144,11 +144,8 @@ namespace Sf2.Remake.GodotAdapter
             if (_slots?.State == "ending-preview-unavailable") EndingPreviewUnavailable();
             else if (_slots?.State == "ending-completion" && _session?.Current.Story.Ending is { } ending)
                 ShowCompletionChoices(ending.Completion);
-            else if (_slots?.State == "bonus-terminal" && !_returnPending)
-            {
-                RemoveSavePanel();
-                ProcessBonusTerminal();
-            }
+            else if (_bonusTerminal is { } terminal)
+                terminal.Refresh();
             else
             {
                 if (_session?.Current.Story.Ending is not null) _exploration?.RefreshEndingPreview();

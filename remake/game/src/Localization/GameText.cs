@@ -155,8 +155,12 @@ internal static partial class GameText
             "battle.attack-detail", "battle.magic-detail", "battle.item-detail",
             "workspace.item-details", "workspace.spell-details",
             "mandatory.choose-pack", "mandatory.choose-item", "mandatory.protected",
+            "completion.title.write", "completion.title.check", "completion.check",
+            "bonus.result",
         })
             Arguments.Add(key, 0);
+        Arguments.Add("slot.action-tooltip", 2);
+        Arguments.Add("bonus.nodestination", 1);
         Arguments.Add("mandatory.confirm-discard", 2);
         Arguments.Add("actionbar.member-browse", 1);
         Arguments.Add("workspace.gold", 1);

@@ -8,7 +8,7 @@ namespace Sf2.Remake.GodotAdapter;
 
 public sealed partial class GameRoot
 {
-    private (Guid Session, Action Quit)? _bonusTerminal;
+    private (Guid Session, Action Quit, Action Refresh)? _bonusTerminal;
     private bool _returnPending;
 
     private void ProcessBonusTerminal()
@@ -20,31 +20,51 @@ public sealed partial class GameRoot
         var session = _session;
         bool quitting = false;
         bool Owns() => !quitting && GodotObject.IsInstanceValid(this) && !IsQueuedForDeletion() && IsInsideTree() && _session == session && session.Current == current && _slots == panel;
-        panel.Cancel = () => { };
         void Quit()
         {
             if (!Owns()) return;
             quitting = true;
             FinishConfirmedQuit();
         }
-        _bonusTerminal = (current.SessionId, Quit);
-        if (_seedFile is not null || _outputFile is not null || !_startup.HasProfile)
+        string? failure = null;
+        _bonusTerminal = (current.SessionId, Quit, Present);
+        Present();
+
+        void Present()
         {
-            panel.ShowChoices("bonus-terminal", GameText.Get("completion.nodestination"), (GameText.Get("entry.quit"), Quit));
-            return;
-        }
-        panel.ShowChoices("bonus-terminal", GameText.Get("bonus.finished", GameText.Get("bonus." + current.BattleResult.Value.ToString().ToLowerInvariant())),
-            (GameText.Get("bonus.title"), () =>
+            if (!Owns()) return;
+            string title = GameText.Get("bonus.result");
+            if (failure is not null)
             {
-                if (!Owns() || _returnPending) return;
-                _returnPending = true;
-                Callable.From(ReturnToTitle).CallDeferred();
-            }), (GameText.Get("entry.quit"), Quit));
+                panel.ShowTerminalChoices("bonus-terminal-error", title, GameText.Get("bonus.unavailable", failure),
+                    (GameText.Get("entry.quit"), Quit));
+                return;
+            }
+            if (_returnPending)
+            {
+                panel.ShowLoading(GameText.Get("bonus.preparing"), null, title);
+                return;
+            }
+            string result = GameText.Get("bonus." + current.BattleResult.Value.ToString().ToLowerInvariant());
+            if (_seedFile is not null || _outputFile is not null || !_startup.HasProfile)
+            {
+                panel.ShowTerminalChoices("bonus-terminal", title, GameText.Get("bonus.nodestination", result),
+                    (GameText.Get("entry.quit"), Quit));
+                return;
+            }
+            panel.ShowTerminalChoices("bonus-terminal", title, GameText.Get("bonus.finished", result),
+                (GameText.Get("bonus.title"), () =>
+                {
+                    if (!Owns() || _returnPending) return;
+                    _returnPending = true;
+                    Callable.From(ReturnToTitle).CallDeferred();
+                }), (GameText.Get("entry.quit"), Quit));
+        }
 
         async void ReturnToTitle()
         {
             if (!Owns()) return;
-            panel.ShowLoading(GameText.Get("bonus.preparing"), null);
+            Present();
             var source = RestoreSource();
             EntryPresentationAssets? assets = null;
             try
@@ -75,9 +95,8 @@ public sealed partial class GameRoot
             catch (Exception error) when (error is ArgumentException or IOException or UnauthorizedAccessException or
                 System.Text.Json.JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
             {
-                if (Owns())
-                    panel.ShowChoices("bonus-terminal-error", GameText.Get("bonus.unavailable", error.Message),
-                        (GameText.Get("entry.quit"), Quit));
+                failure = error.Message;
+                Present();
             }
             finally { assets?.Dispose(); _returnPending = false; }
         }

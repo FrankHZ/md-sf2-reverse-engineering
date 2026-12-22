@@ -785,6 +785,9 @@ msgstr "Save: {0}"
 msgid "slot.tooltip"
 msgstr "{0} • Back: {1}"
 
+msgid "slot.action-tooltip"
+msgstr "{0} · {1}"
+
 msgid "new.confirm"
 msgstr "Start as {0} in Slot {1}?\nDifficulty: {2}\nYour first save resumes at the opening. If you overwrite a valid save, it becomes the backup. Unsaved progress is lost only after the new save succeeds."
 
@@ -4557,6 +4560,15 @@ msgstr "Explore the opening in the stone head."
 msgid "guidance.inspect-open-head"
 msgstr "Next: Approach the open statue from the south."
 
+msgid "completion.title.write"
+msgstr "Save completion record"
+
+msgid "completion.title.check"
+msgstr "Check completion record"
+
+msgid "completion.check"
+msgstr "Check record"
+
 msgid "completion.missing"
 msgstr "The completion record is absent. Retry to create it."
 
@@ -4570,13 +4582,19 @@ msgid "completion.unavailable"
 msgstr "The completion record could not be read."
 
 msgid "completion.uncertain"
-msgstr "Publication is uncertain. Inspect the completion record."
+msgstr "We couldn’t confirm whether the record was saved."
 
 msgid "completion.nodestination"
 msgstr "This session has no numbered profile for the completion record."
 
 msgid "ending.bonus-frontier"
 msgstr "The bonus battle is unavailable."
+
+msgid "bonus.result"
+msgstr "Bonus battle over"
+
+msgid "bonus.nodestination"
+msgstr "{0} You can’t return to the title screen without a numbered save profile."
 
 msgid "bonus.finished"
 msgstr "{0} Return to title to discard this finished journey. Your saved games remain available."

@@ -785,6 +785,9 @@ msgstr "保存：{0}"
 msgid "slot.tooltip"
 msgstr "{0}  •  返回：{1}"
 
+msgid "slot.action-tooltip"
+msgstr "{0} · {1}"
+
 msgid "new.confirm"
 msgstr "以{0}开始新旅程，保存到槽位 {1}？\n难度：{2}\n这份存档将从开场继续。被覆盖的有效存档会成为备份；新存档保存成功后，当前未保存的进度才会丢失。"
 
@@ -4557,6 +4560,15 @@ msgstr "调查石像头部打开的入口。"
 msgid "guidance.inspect-open-head"
 msgstr "下一步：从南侧走近已经打开的石像。"
 
+msgid "completion.title.write"
+msgstr "写入通关记录"
+
+msgid "completion.title.check"
+msgstr "检查通关记录"
+
+msgid "completion.check"
+msgstr "检查记录"
+
 msgid "completion.missing"
 msgstr "未找到通关记录。可重试创建。"
 
@@ -4570,13 +4582,19 @@ msgid "completion.unavailable"
 msgstr "无法读取通关记录。"
 
 msgid "completion.uncertain"
-msgstr "写入结果尚未确认，请检查通关记录。"
+msgstr "无法确认通关记录是否已写入。"
 
 msgid "completion.nodestination"
 msgstr "本次游戏没有可写入通关记录的编号档案。"
 
 msgid "ending.bonus-frontier"
 msgstr "额外战斗尚未开放。"
+
+msgid "bonus.result"
+msgstr "奖励战结束"
+
+msgid "bonus.nodestination"
+msgstr "{0}未设置编号存档位置，无法返回标题画面。"
 
 msgid "bonus.finished"
 msgstr "{0}返回标题画面将结束本次旅程。你可以继续读取之前的存档。"

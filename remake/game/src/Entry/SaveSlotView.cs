@@ -82,14 +82,20 @@ internal sealed partial class SaveSlotView : Control
         if (_shell is { } shell)
         {
             _interaction.Suspend();
-            shell.FitCentered(Size, maxWidth: 1040f, maxHeight: 860f);
+            shell.FitCentered(Size, maxWidth: 1040f, maxHeight: Cancel is null ? 420f : 860f);
         }
     }
 
     internal void RefreshInputHints()
     {
         foreach (var button in _buttons)
-            button.TooltipText = Input is null ? "" : GameText.Get("slot.tooltip", Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
+        {
+            if (Input is null) button.TooltipText = "";
+            else if (_loading || Cancel is null)
+                button.TooltipText = GameText.Get("slot.action-tooltip", _loading ? Input.CancelBadge() : Input.ConfirmBadge(), button.Text);
+            else
+                button.TooltipText = GameText.Get("slot.tooltip", Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
+        }
     }
 
     internal void ShowDetail(string detail, bool campaignMismatch = false)
@@ -98,10 +104,10 @@ internal sealed partial class SaveSlotView : Control
         _detail.Text = detail; _detail.Show();
     }
 
-    internal void ShowLoading(string message, Action? back)
+    internal void ShowLoading(string message, Action? back, string? title = null)
     {
-        ShowChoices("entry-loading", message, back is null ? [] : [(GameText.Get("entry.cancel"), back)]);
         _loading = true; _loadingBack = back;
+        PresentChoices("entry-loading", title, message, back is null ? [] : [(GameText.Get("entry.cancel"), back)]);
     }
     internal void FinishLoading() { _loading = false; _loadingBack = null; }
 
@@ -117,7 +123,8 @@ internal sealed partial class SaveSlotView : Control
         }
         List<ActionHintItem> items = [];
         if (_buttons.Count > 1) items.Add(new(Input.VerticalMoveBadge(), GameText.Get("actionbar.select")));
-        if (_buttons.Count > 0) items.Add(new(Input.ConfirmBadge(), GameText.Get("actionbar.confirm")));
+        if (_buttons.Count > 0)
+            items.Add(new(Input.ConfirmBadge(), Cancel is null ? _buttons[_selected].Text : GameText.Get("actionbar.confirm")));
         if (_turn is not null)
             items.Add(new(Input.HorizontalMoveBadge(), GameText.Get("actionbar.page")));
         else if (_reading?.GetVScrollBar().Visible == true)
@@ -158,7 +165,25 @@ internal sealed partial class SaveSlotView : Control
 
     internal void ShowChoices(string state, string message, params (string Label, Action Action)[] choices)
     {
+        FinishLoading();
+        PresentChoices(state, null, message, choices);
+    }
+
+    internal void ShowTerminalChoices(string state, string title, string message, params (string Label, Action Action)[] choices)
+    {
+        Cancel = null;
+        FinishLoading();
+        PresentChoices(state, title, message, choices);
+    }
+
+    private void PresentChoices(string state, string? title, string message, (string Label, Action Action)[] choices)
+    {
         _interaction.Suspend();
+        if (Cancel is null)
+        {
+            _column.SizeFlagsVertical = SizeFlags.ExpandFill;
+            ArrangeWindow();
+        }
         if (_pager is not null)
         {
             _pager.GetParent().RemoveChild(_pager);
@@ -167,19 +192,26 @@ internal sealed partial class SaveSlotView : Control
             _turn = null; _positionText = null;
         }
         _describeChoice = null;
-        _loading = false; _loadingBack = null; State = state; _message.Text = message;
+        State = state; _message.Text = message;
         _detail.Hide(); _detail.Text = "";
         _coverage.Text = string.Join("\n", new[] { GameText.Fallback("slot.", includeKey: true), GameText.Fallback("save.", includeKey: true),
             GameText.Fallback("new.", includeKey: true), GameText.Fallback("entry.", includeKey: true) }.Where(text => text != ""));
         _coverage.Visible = _coverage.Text != "";
         bool targeting = state is "enemy-targeting" or "confirm-enemy-targeting";
         _title.Visible = !OverEntry || targeting;
-        _title.Text = targeting ? GameText.Get("system.strategy") : state switch { "save-slots" => GameText.Get("slot.title.save"), "confirm-save" => GameText.Get("slot.title.confirm"),
-            "saved" => GameText.Get("slot.title.saved"), "confirm-quit" => GameText.Get("slot.title.quit"), "error" => GameText.Get("slot.title.error"),
-            "recover-backup" => GameText.Get("slot.title.recover"), _ => GameText.Get("slot.title.default") };
+        _title.Text = title ?? GameText.Get(state switch
+        {
+            _ when targeting => "system.strategy",
+            "save-slots" => "slot.title.save",
+            "confirm-save" => "slot.title.confirm",
+            "saved" => "slot.title.saved",
+            "confirm-quit" => "slot.title.quit",
+            "error" => "slot.title.error",
+            "recover-backup" => "slot.title.recover",
+            _ => "slot.title.default",
+        });
         _message.AddThemeColorOverride("font_color", state.Contains("error") || state.Contains("uncertain")
             ? new Color("ffc4ad") : Colors.White);
-        RefreshInputHints();
         foreach (var button in _buttons) { button.GetParent().RemoveChild(button); button.QueueFree(); }
         _buttons.Clear(); _actions.Clear(); _selected = 0;
         _confirmationActions.Visible = targeting || state is "error" or "recover-backup" or "confirm-save";
@@ -190,9 +222,9 @@ internal sealed partial class SaveSlotView : Control
             int index = _buttons.Count;
             var button = UiPrimitives.ChoiceButton("SlotChoice" + index, label, minHeight: 76f);
             button.Pressed += () => { if (_loading) { _loadingBack?.Invoke(); return; } Select(index); action(); };
-            button.TooltipText = Input is null ? "" : GameText.Get("slot.tooltip", Input.CompactHint(GameAction.Confirm), Input.CompactHint(GameAction.Cancel));
             actions.AddChild(button); _buttons.Add(button); _actions.Add(action);
         }
+        RefreshInputHints();
         _column.MoveChild(_detail, _column.GetChildCount() - 1);
         _column.MoveChild(_coverage, _column.GetChildCount() - 1);
         Select(0);
