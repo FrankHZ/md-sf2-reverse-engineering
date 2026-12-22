@@ -582,16 +582,19 @@ def _select_all(
         _selection_entry(selected, partition_id, reason)
 
 
-def _select_dependents(selected: dict[str, dict[str, set[str]]], root: Path, path: str) -> bool:
-    target_path = root / path
-    target_module = _module_for_source_path(target_path, root)
+def _reverse_imports(root: Path) -> dict[str, set[str]]:
     reverse: dict[str, set[str]] = defaultdict(set)
-    for source_path in (root / "src" / "sf2tool").rglob("*.py"):
-        module = _module_for_source_path(source_path, root)
+    for module, source_path in _source_module_paths(root).items():
         relative = source_path.relative_to(root).as_posix()
         for imported in _imports_for_path(root, relative):
             reverse[imported].add(module)
+    return reverse
 
+
+def _select_dependents(
+    selected: dict[str, dict[str, set[str]]], root: Path, path: str, reverse: dict[str, set[str]]
+) -> bool:
+    target_module = _module_for_source_path(root / path, root)
     pending = [target_module]
     seen = {target_module}
     while pending:
@@ -606,14 +609,15 @@ def _select_dependents(selected: dict[str, dict[str, set[str]]], root: Path, pat
         _selection_entry(selected, "h1-original", f"{path} reaches sf2tool.harness")
         matched = True
     for module in sorted(seen):
+        reason = path if module == target_module else f"{path} reaches {module}"
         if module.startswith("sf2tool.h2."):
             command = H2_MODULE_COMMANDS.get(module.rsplit(".", 1)[1])
             if command is not None:
-                _select_h2_command(selected, command, f"{path} reaches {module}")
+                _select_h2_command(selected, command, reason)
                 matched = True
         elif module.startswith("sf2tool.h3."):
             for command in H3_MODULE_COMMANDS.get(module.rsplit(".", 1)[1], ()):
-                _select_h3_command(selected, command, f"{path} reaches {module}")
+                _select_h3_command(selected, command, reason)
                 matched = True
     return matched
 
@@ -694,6 +698,7 @@ def plan_paths(
 
     selected: dict[str, dict[str, set[str]]] = {}
     unclassified: set[str] = set()
+    dependency_paths: list[str] = []
     _selection_entry(selected, "public-core", "always-run commit gate")
     _select_all(selected, include_partitions, "explicit --include-partition")
 
@@ -709,34 +714,20 @@ def plan_paths(
                 ("uv run --locked pytest tests/python/test_bizhawk_debug_bridge.py",),
             )
             if normalized.endswith(".py"):
-                _select_dependents(selected, root, normalized)
+                dependency_paths.append(normalized)
             continue
 
         if normalized.startswith("remake/") or normalized in ASSET_INPUTS:
             continue
 
         if normalized.startswith("src/sf2tool/h2/") and normalized.endswith(".py"):
-            module = Path(normalized).stem
-            command = H2_MODULE_COMMANDS.get(module)
-            if command is not None:
-                _select_h2_command(selected, command, normalized)
-            elif _select_dependents(selected, root, normalized):
-                pass
-            else:
-                _select_all(
-                    selected,
-                    H2_PARTITION_IDS,
-                    f"shared or unknown H2 module: {normalized}",
-                )
-                unclassified.add(normalized)
+            dependency_paths.append(normalized)
             continue
 
         if normalized.startswith("src/sf2tool/h3/") and normalized.endswith(".py"):
             module = Path(normalized).stem
-            commands = H3_MODULE_COMMANDS.get(module, ())
-            if commands:
-                for command in commands:
-                    _select_h3_command(selected, command, normalized)
+            if module in H3_MODULE_COMMANDS:
+                dependency_paths.append(normalized)
             else:
                 _select_all(
                     selected,
@@ -825,7 +816,7 @@ def plan_paths(
             "src/sf2tool/verification_plan.py",
             "src/sf2tool/verification_engine_paths.py",
         }:
-            _select_dependents(selected, root, normalized)
+            dependency_paths.append(normalized)
             continue
 
         if (normalized.startswith("tools/h4-comparison/") or normalized in H4_TOOL_PATHS) and (
@@ -835,7 +826,7 @@ def plan_paths(
 
         if normalized.startswith("src/sf2tool/") and normalized.endswith(".py"):
             _selection_entry(selected, "tooling-python", normalized)
-            _select_dependents(selected, root, normalized)
+            dependency_paths.append(normalized)
             continue
 
         if normalized.startswith("scripts/") and normalized.endswith(".ps1"):
@@ -859,6 +850,15 @@ def plan_paths(
                 f"unowned evidence input: {normalized}",
             )
             unclassified.add(normalized)
+
+    # A command owner can also feed other commands. Scan the checkout once per plan.
+    if dependency_paths:
+        reverse = _reverse_imports(root)
+        for path in dependency_paths:
+            matched = _select_dependents(selected, root, path, reverse)
+            if not matched and path.startswith("src/sf2tool/h2/"):
+                _select_all(selected, H2_PARTITION_IDS, f"shared or unknown H2 module: {path}")
+                unclassified.add(path)
 
     return {**_selection_rows(selected, unclassified), "scope": "research"}
 
