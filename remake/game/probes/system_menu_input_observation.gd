@@ -29,7 +29,7 @@ func run() -> void:
         push_error("Select a disposable issue2287-* namespace and output"); quit(2); return
     preference_path = save_root.path_join(space).path_join("sf2-preferences/input.json")
     if FileAccess.file_exists(preference_path): original_preferences = FileAccess.get_file_as_bytes(preference_path)
-    if case_name == "custom": menu_key = KEY_F6; cancel_key = KEY_Q
+    if case_name in ["custom", "multi"]: menu_key = KEY_F6; cancel_key = KEY_Q
     if case_name in ["legacy", "swapped", "occupied"]: menu_key = KEY_F10
     if case_name == "swapped": cancel_key = KEY_ENTER; confirm_key = KEY_ESCAPE
     if case_name == "occupied": cancel_key = KEY_Q
@@ -49,6 +49,7 @@ func run() -> void:
             await process_frame
         if not require(state().get("canWaitAtInput", false), "settled field"): finish(); return
         if case_name == "story": await story_inputs()
+        elif case_name == "choice": await choice_inputs()
         elif case_name == "service": await service_inputs()
         else: await field_inputs()
     finish()
@@ -62,6 +63,20 @@ func input_state() -> Dictionary:
 
 func menu_open() -> bool:
     return find("SystemMenuView") != null
+
+func check_menu_hint(context: String, shortcut: bool, enabled := true) -> void:
+    var entry := find("SystemMenuEntry") as Button
+    var badge := find("SystemMenuBadge") as Label
+    var title := find("SystemMenuEntryTitle") as Label
+    check(title.is_visible_in_tree() and not title.text.is_empty() and entry.disabled == (not enabled),
+        context + ": Menu retains its pointer admission")
+    if shortcut:
+        var installed: Dictionary = input_state().hints
+        check(badge.is_visible_in_tree() and badge.text == installed.badges.menu and
+            entry.tooltip_text.begins_with(installed.compact.Menu), context + ": installed Menu shortcut")
+    else:
+        check(not (badge.get_parent() as Control).is_visible_in_tree() and badge.text.is_empty() and entry.tooltip_text.is_empty(),
+            context + ": no Menu keycap or tooltip")
 
 func field_open() -> bool:
     return state().get("fieldMenu", {}).get("visible", false)
@@ -81,13 +96,14 @@ func field_inputs() -> void:
     var applied := input_state()
     samples.append({"label": "installed", "input": applied})
     check(applied.hints.compact.Menu == OS.get_keycode_string(menu_key), "installed Menu hint follows selected mapping")
-    check((find("SystemMenuEntry") as Button).tooltip_text.begins_with(applied.hints.compact.Menu), "Menu entry hint matches installed Menu")
+    check_menu_hint("field", true)
     var entry_events := InputMap.action_get_events("sf2_cancel").filter(func(e: InputEvent): return e is InputEventKey and not InputMap.event_is_action(e, "sf2_menu", true))
     check(applied.hints.gameplayCancel == OS.get_keycode_string(entry_events[0].keycode), "installed gameplay Cancel hint excludes shared Menu input")
     var expected_entry: String = applied.hints.badges.gameplayCancel
     check((find("FieldMenuEntry") as Label).text.begins_with(expected_entry), "Adventure hint follows active paradigm and excludes the shared Menu input")
     await key(cancel_key)
     check(field_open() and not menu_open(), "Cancel-only binding opens field action menu")
+    check_menu_hint("Adventure", false, false)
     await edge(menu_key, true)
     await frames(15)
     check(not field_open() and not menu_open(), "held Menu backs out of field child without opening system Menu")
@@ -109,24 +125,42 @@ func field_inputs() -> void:
     check(not menu_open() and not field_open(), "held host close cannot enter gameplay menu")
     await edge(menu_key, false)
     unchanged_preferences()
-    if case_name in ["default", "old-default", "custom"]:
+    if case_name in ["default", "old-default", "custom", "multi"]:
         await pad(JOY_BUTTON_START)
         check(menu_open(), "Start opens Menu with pad hints")
         check(input_state().hints.device == "pad", "pad input refreshes installed hints")
         check((find("SystemMenuEntry") as Button).tooltip_text == input_state().hints.compact.Menu, "pad Menu prompt follows actual Start mapping")
         await pad(JOY_BUTTON_START)
         check(not menu_open(), "Start closes Menu")
+        check_menu_hint("field after Start", true)
+    if case_name == "multi":
+        await key(KEY_ESCAPE)
+        check(menu_open(), "Secondary shared Escape opens Menu at base")
+        await key(KEY_ESCAPE)
+        await key(KEY_Q)
+        check_menu_hint("multi-binding Adventure", false, false)
+        await pad(JOY_BUTTON_START)
+        check(not field_open() and not menu_open(), "Shared Start returns from Adventure")
+        check_menu_hint("multi-binding field", true)
     if case_name == "custom":
         await key(KEY_ESCAPE)
         check(not menu_open() and not field_open(), "retired Escape has no raw shortcut")
     if case_name == "default":
         await edge(menu_key, true)
+        check(menu_open() and input_state().releaseBarrier, "held Menu arms the release barrier")
         root.emit_signal("focus_exited")
         await frames()
         root.emit_signal("focus_entered")
         await frames()
-        check(menu_open() and input_state().releaseBarrier, "held opener remains blocked across focus signals")
+        # HostFocusLost releases mapped holds. Only a fresh press may close Menu after focus returns.
+        var recovered := input_state()
+        check(menu_open() and not recovered.held and not recovered.releaseBarrier, "focus restores neutral input")
+        var repeat := InputEventKey.new()
+        repeat.keycode = menu_key; repeat.pressed = true; repeat.echo = true
+        Input.parse_input_event(repeat); await frames()
+        check(menu_open(), "opener echo cannot close Menu after focus recovery")
         await edge(menu_key, false)
+        check(menu_open(), "opener release cannot close Menu after focus recovery")
         await key(menu_key)
         check(not menu_open() and not field_open(), "fresh Menu closes after focus recovery")
         await remap_menu()
@@ -160,6 +194,7 @@ func remap_menu() -> void:
     check(input_state().hints.compact.Menu == "F6", "Apply refreshes Menu hint")
     await key(KEY_F6)
     check(not menu_open(), "remapped Menu closes host")
+    check_menu_hint("applied remap", true)
     await key(KEY_ESCAPE)
     check(field_open() and not menu_open(), "Escape resumes Cancel-only role after remap")
     await key(KEY_ESCAPE)
@@ -177,12 +212,39 @@ func story_inputs() -> void:
         if state().get("canWaitForText", false): break
         await process_frame
     if not require(state().get("canWaitForText", false), "ordinary NPC Talk reaches text"): return
+    check_menu_hint("NPC text", false)
     var before: Variant = state().get("revision")
     await pad(JOY_BUTTON_START)
     check(not menu_open() and state().get("revision") == before, "Menu-only Start neither covers nor acknowledges text")
+    check_menu_hint("NPC text after Start", false)
     await key(KEY_ESCAPE)
     check(not menu_open(), "Escape retains text Cancel semantics without opening host")
     sample("text-cancel")
+    unchanged_preferences()
+
+func choice_inputs() -> void:
+    await key(KEY_ENTER)
+    for i in range(600):
+        var current := state()
+        if current.canWaitForChoice and not current.choiceRequiresRelease: break
+        if current.canWaitForText: await key(KEY_ENTER)
+        await process_frame
+    var question := state()
+    if not require(question.canWaitForChoice and question.choice.Work.Yes, "Astral choice starts on Yes"): return
+    check_menu_hint("Yes/No", false)
+    await pad(JOY_BUTTON_START)
+    check(not menu_open() and state().token == question.token, "Start leaves the question open")
+    check_menu_hint("Yes/No after Start", false)
+    var entry := find("SystemMenuEntry") as Button
+    await mouse(entry, true); await mouse(entry, false)
+    if not require(menu_open(), "Clicking Menu covers the question"): return
+    await key(KEY_ESCAPE)
+    if not require(not menu_open() and state().token == question.token and state().choice.Work.Yes,
+            "Resume restores the unanswered question"): return
+    check_menu_hint("resumed Yes/No", false)
+    await edge(KEY_ESCAPE, true)
+    check(not menu_open() and state().choice != null and not state().choice.Work.Yes, "Escape answers No")
+    await edge(KEY_ESCAPE, false)
     unchanged_preferences()
 
 func service_inputs() -> void:
@@ -194,6 +256,7 @@ func service_inputs() -> void:
     if not require(state().shop.visible, "ordinary Talk opens Galam shop"): return
     await key(KEY_ENTER)
     samples.append({"label": "shop-child", "shop": state().shop})
+    check_menu_hint("shop child", false)
     await edge(KEY_ESCAPE, true)
     await frames(12)
     check(not menu_open() and state().shop.visible, "held Escape returns shop child without opening host")
@@ -210,6 +273,7 @@ func battle_inputs() -> void:
         await process_frame
         OS.delay_msec(1)
     if not require(state().get("stage") == "Movement", "connected battle reaches Movement"): return
+    check_menu_hint("Movement", true)
     await key(KEY_ESCAPE)
     check(menu_open(), "Escape opens host from Movement")
     await key(KEY_ESCAPE)
@@ -218,22 +282,28 @@ func battle_inputs() -> void:
     await pad(JOY_BUTTON_START)
     await key(KEY_ENTER)
     check(state().stage == "ActionChoice", "Confirm still opens battle actions")
+    check_menu_hint("battle actions", false)
     samples.append({"label": "battle-actions", "actor": state().actor, "choices": state().battleChoices})
     await key(KEY_I)
     await key(KEY_DOWN)
     await key(KEY_ENTER)
     samples.append({"label": "target", "stage": state().stage, "menu": state().menu})
     if not require(state().stage in ["TargetChoice", "CommitReady"], "offered Medical Herb reaches target selection"): return
+    check_menu_hint("target", false)
     await edge(KEY_ESCAPE, true)
     await frames(12)
     check(state().stage == "ActionChoice" and not menu_open(), "held target cancel returns actions without host")
     await edge(KEY_ESCAPE, false)
+    check_menu_hint("items", false)
     await pad(JOY_BUTTON_START)
     check(state().stage == "ActionChoice" and state().menu.page == "Main" and not menu_open(), "Start returns Item list to action root")
+    check_menu_hint("battle actions after Start", false)
     await key(KEY_ESCAPE)
     check(state().stage == "Movement" and not menu_open(), "Escape returns ActionChoice to Movement")
+    check_menu_hint("returned Movement", true)
     await key(KEY_X)
     if not require(state().inspection.active, "X retains battle inspection entry"): return
+    check_menu_hint("inspection", false)
     await key(KEY_ENTER)
     samples.append({"label": "inspection-child", "inspection": state().inspection})
     await edge(KEY_ESCAPE, true)
