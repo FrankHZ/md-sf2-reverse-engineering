@@ -445,6 +445,22 @@ def bind_field_item_icons(presentation, library, dest, scenes, items):
             path.write_text(json.dumps(chapter, separators=(",", ":")), encoding="utf-8")
 
 
+def spell_audio_commands(families: set[str], *, spell_only: bool) -> tuple[int, ...]:
+    """Keep each mount's audio row order and take the first selected BLAST binding."""
+    blast_1 = ("blast-1", 114)
+    freeze = ("freeze-family", 120)
+    bolt = ("bolt-family", 119)
+    blast = ("blast-family", 114)
+    desoul = ("desoul-family", 106)
+    ordered = (
+        (blast_1, freeze, bolt, blast, desoul)
+        if spell_only
+        else (blast_1, blast, desoul, bolt, freeze)
+    )
+    rules = (*ordered, ("neptun-family", 108), ("neptun-family", 115), ("aqua-family", 104))
+    return tuple(dict.fromkeys(command for family, command in rules if family in families))
+
+
 def mount(
     root,
     base,
@@ -583,15 +599,8 @@ def mount(
             main = read_json(base / "main-scenes.json")
             spell_scenes[int(main["encounter"].split("-")[-1])] = Path("main-scenes.json")
         spell_paths = set(spell_scenes.values())
-        if spell_families & {
-            "blast-1",
-            "freeze-family",
-            "bolt-family",
-            "blast-family",
-            "desoul-family",
-            "neptun-family",
-            "aqua-family",
-        }:
+        spell_commands = spell_audio_commands(spell_families, spell_only=spell_only)
+        if spell_commands:
             spell_paths.add(Path("world.json"))
         indra_only = selected == {"indra"}
         battle26_scene = Path("inputs/battle26/battle-scenes.json")
@@ -624,29 +633,11 @@ def mount(
                 spell_families,
                 load_filter(gfx_root)[1] if gfx_root is not None else None,
             )
-            if spell_families & {
-                "blast-1",
-                "freeze-family",
-                "bolt-family",
-                "blast-family",
-                "desoul-family",
-                "neptun-family",
-                "aqua-family",
-            }:
-                for family, command in (
-                    ("blast-1", 114),
-                    ("freeze-family", 120),
-                    ("bolt-family", 119),
-                    ("blast-family", 114),
-                    ("desoul-family", 106),
-                    ("neptun-family", 108),
-                    ("neptun-family", 115),
-                    ("aqua-family", 104),
-                ):
-                    if family in spell_families:
-                        mount_prepared_audio(
-                            root / f"sfx/{command}", command, dest, world["world"]["presentation"]
-                        )
+            if spell_commands:
+                for command in spell_commands:
+                    mount_prepared_audio(
+                        root / f"sfx/{command}", command, dest, world["world"]["presentation"]
+                    )
                 (dest / "world.json").write_text(
                     json.dumps(world, separators=(",", ":")), encoding="utf-8"
                 )
@@ -723,14 +714,8 @@ def mount(
             mount_phoenix_waves(root / "effects", Path(temp), scene)
         if upstream is not None and promotions:
             bind_promotion_progression(world, upstream, promotions)
-        if spell_families & {"blast-1", "blast-family"}:
-            mount_prepared_audio(root / "sfx/114", 114, dest, presentation)
-        if "desoul-family" in spell_families:
-            mount_prepared_audio(root / "sfx/106", 106, dest, presentation)
-        if "bolt-family" in spell_families:
-            mount_prepared_audio(root / "sfx/119", 119, dest, presentation)
-        if "freeze-family" in spell_families:
-            mount_prepared_audio(root / "sfx/120", 120, dest, presentation)
+        for command in spell_commands:
+            mount_prepared_audio(root / f"sfx/{command}", command, dest, presentation)
         mounted_commands = list(commands or (25, 87, 99))
         if shrine and 9 not in mounted_commands:
             mounted_commands.append(9)
