@@ -561,6 +561,14 @@ The synthetic observation checks those empty-binding cases and retains the mode,
 and empty display on rejection. Decode residency is temporary and repeated bindings share one
 decode per preparation call.
 
+DAO, APOLLO, NEPTUN and ATLAS each use the same Original group check during preparation
+and first playback. An entirely absent group keeps the default presentation. A partial group
+fails with the summon-specific `*-original-group-incomplete` error. With all Original keys
+present, one missing HD variant selects Original for every frame in that summon. The probe
+uses synthetic frames to exercise each group before any close-up is bound, checks the first
+frame bindings at both densities, and rejects an incomplete ATLAS group during a physical
+close-up without changing the active texture, graphics setting or pending wait token.
+
 ### Private battle artwork acceptance
 
 Use the [published complete package](asset-inventory.md#published-battle-package), its world,
