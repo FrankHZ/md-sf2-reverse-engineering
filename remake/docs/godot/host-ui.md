@@ -51,6 +51,11 @@ physical input and desktop/DPI behavior beyond the named samples remain **Unknow
 - **Actions.** A complete pointer activation or admitted mapped press opens [System](#system-menu).
   A viewport or client-transform change expires the old press. Back during pending field
   settlement cancels that request. A child back-out consumes that input.
+- **Service lists.** Scrolling a list or reading item details keeps the selected row.
+  In Shop, Caravan, Prepare and Smith, mapped Confirm first brings a clipped selection
+  back into view. A fresh Confirm chooses it. Back from a provisional page restores
+  the caller's row, including a declined Church promotion. Empty Deals stock offers
+  only Back. An unavailable Deals service explains the refusal at the Shop menu.
 - **States.** Custom and legacy bindings retain their assigned rows. A child, settlement failure
   or missing pad alternative can limit entry. The [input owner](input-remapping.md#system-menu-defaults-and-input-precedence-2287)
   defines precedence and keyboard fallback.

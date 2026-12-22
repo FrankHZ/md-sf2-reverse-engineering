@@ -119,6 +119,8 @@ internal sealed partial class FieldChoicePanel : Panel
         _body.AddChild(_errorLabel);
         _body.AddChild(_subtitleSpacer);
         _scroll.AddChild(_body);
+        // Returning from a short page changes the scroll range after PresentWorkspace.
+        _body.Resized += RevealSelection;
 
         _listColumn.AddChild(_headerRow);
         _listColumn.AddChild(_headerDivider);
@@ -456,6 +458,17 @@ internal sealed partial class FieldChoicePanel : Panel
     {
         if (IsInstanceValid(this) && IsVisibleInTree() && _focus >= 0 && _focus < _rows.Count)
             _scroll.EnsureControlVisible(_rows[_focus].Surface);
+    }
+    // Reading can move a list away from its selection. The first mapped press
+    // restores that row without submitting the choice or changing its owner.
+    internal bool RevealIfClipped()
+    {
+        if (!Visible) return false;
+        var row = _rows[_focus].Surface.GetGlobalRect();
+        var clip = _scroll.GetGlobalRect();
+        if (clip.Intersection(row).Size.Y >= MathF.Min(row.Size.Y, clip.Size.Y)) return false;
+        RevealSelection();
+        return true;
     }
     internal int Hit(Vector2 point) => _scroll.GetGlobalRect().HasPoint(point)
         ? _rows.FindIndex(r => r.Surface.Visible && r.Surface.GetGlobalRect().HasPoint(point))

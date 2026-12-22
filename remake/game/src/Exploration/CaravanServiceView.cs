@@ -360,7 +360,7 @@ internal sealed partial class CaravanServiceView : Control
         {
             _index = MenuInteraction.StepIndex(_index, _options.Count, action == GameAction.Up ? -1 : 1);
         }
-        else if (_options.Count > 0 && action == GameAction.Confirm)
+        else if (_options.Count > 0 && action == GameAction.Confirm && !_page.RevealIfClipped())
         {
             Choose(_options[_index].Command);
         }

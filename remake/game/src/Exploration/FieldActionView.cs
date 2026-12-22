@@ -435,7 +435,7 @@ internal sealed partial class FieldActionView : Control
             return;
         }
         if (action is GameAction.Up or GameAction.Down) _index = MenuInteraction.StepIndex(_index, _options.Count, action == GameAction.Up ? -1 : 1);
-        else if (action == GameAction.Confirm) _options[_index].Choose();
+        else if (action == GameAction.Confirm && !_page.RevealIfClipped()) _options[_index].Choose();
         Present();
     }
     internal void HandlePointer(InputEvent input)

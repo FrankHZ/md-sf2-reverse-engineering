@@ -90,6 +90,7 @@ internal sealed partial class ChurchServiceView : Control
         }
         if (_wait?.Token != wait.Token || _language != GameText.Language)
         {
+            var declined = _wait is { Result: null } ? _wait.Candidate : null;
             _wait = wait; _language = GameText.Language; _options.Clear();
             var members = session.QueryPartyDetails()!.Members;
             string Member(PromotionOffer offer) => PartyStatusView.MemberName(members.Single(m => m.Carried.Actor == offer.Member), session);
@@ -119,7 +120,10 @@ internal sealed partial class ChurchServiceView : Control
             {
                 _title.Text = GameText.Get("church.members");
                 foreach (var row in wait.Candidates!)
+                {
+                    if (row.Member == declined?.Member) _index = _options.Count;
                     _options.Add(($"{Member(row)}  Lv {row.Level}", new SelectPromotion(wait.Token, row)));
+                }
             }
             else if (wait.Phase is ChurchPhase.Consent or ChurchPhase.Special or ChurchPhase.Regular or ChurchPhase.ReplaceBook)
             {

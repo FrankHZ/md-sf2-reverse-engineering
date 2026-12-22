@@ -239,6 +239,7 @@ internal sealed partial class SmithServiceView : Control
     {
         _interaction.ResetForAction();
         if (_release || _wait is null) return;
+        if (action == GameAction.Confirm && _page.RevealIfClipped()) return;
         if (action is GameAction.Confirm or GameAction.Cancel) Choose(action == GameAction.Cancel);
         else if (action is GameAction.Up or GameAction.Down)
         {

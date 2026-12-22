@@ -115,8 +115,11 @@ public sealed partial class ExplorationSessionView
 
         if (ServiceActive || _fieldMenu.Open || _partyStatus.Open)
         {
-            items.Add(new(_input.VerticalMoveBadge(), Localization.GameText.Get("actionbar.select")));
-            items.Add(new(_input.ConfirmBadge(), Localization.GameText.Get("actionbar.confirm")));
+            if (!_shop.EmptyStock)
+            {
+                items.Add(new(_input.VerticalMoveBadge(), Localization.GameText.Get("actionbar.select")));
+                items.Add(new(_input.ConfirmBadge(), Localization.GameText.Get("actionbar.confirm")));
+            }
             if (_partyStatus.Open)
             {
                 secondary = new UI.ActionBarButtonSpec(_input.CancelBadge(), Localization.GameText.Get("actionbar.back"),
