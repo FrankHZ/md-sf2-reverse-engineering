@@ -1487,7 +1487,14 @@ def read(path):
     return value
 
 
-def write(path, value, *, resource_budget=None, defer_publication=False):
+def write(
+    path,
+    value,
+    *,
+    report_limit: tuple[int, str] | None = None,
+    resource_budget=None,
+    defer_publication=False,
+):
     path = (Path(path) if Path(path).is_absolute() else repo_path(path)).resolve()
     require(
         path.is_relative_to(repo_path("local").resolve()) and not path.exists(),
@@ -1521,6 +1528,9 @@ def write(path, value, *, resource_budget=None, defer_publication=False):
         stream.write("\n")
         stream.flush()
         os.fsync(stream.fileno())
+    if report_limit is not None:
+        limit_mib, message = report_limit
+        require(partial.stat().st_size <= limit_mib * 1024**2, message)
     if defer_publication:
         return partial
     partial.rename(path)
@@ -5310,8 +5320,7 @@ def main():
             milestonePass=False,
             binding=binding,
         )
-        require(len(json.dumps(report).encode("utf-8")) <= 1024 * 1024, "Scene report exceeds 1MiB")
-        write(args.output, report)
+        write(args.output, report, report_limit=(1, "Scene report exceeds 1MiB"))
         print(json.dumps(dict(result=verdict, coverage=binding["coverage"], milestonePass=False)))
         raise SystemExit(0 if binding["value"] is True else 1 if binding["value"] is False else 2)
     require(
@@ -5354,8 +5363,7 @@ def main():
             milestonePass=False,
             binding=binding,
         )
-        require(len(json.dumps(report).encode("utf-8")) <= 1024 * 1024, "Field report exceeds 1MiB")
-        write(args.output, report)
+        write(args.output, report, report_limit=(1, "Field report exceeds 1MiB"))
         print(json.dumps(dict(result=verdict, cases=len(binding["cases"]), milestonePass=False)))
         raise SystemExit(0 if binding["value"] is True else 1 if binding["value"] is False else 2)
     require(
@@ -5396,8 +5404,7 @@ def main():
             milestonePass=False,
             binding=binding,
         )
-        require(len(json.dumps(report).encode("utf-8")) <= 1024 * 1024, "AI report exceeds 1MiB")
-        write(args.output, report)
+        write(args.output, report, report_limit=(1, "AI report exceeds 1MiB"))
         print(
             json.dumps(
                 dict(result=verdict, occurrences=len(binding["occurrences"]), milestonePass=False)
@@ -5441,11 +5448,7 @@ def main():
         report = dict(
             profile="modern-reward-consumer", result=verdict, milestonePass=False, binding=binding
         )
-        require(
-            len(json.dumps(report).encode("utf-8")) <= 10 * 1024 * 1024,
-            "Reward report exceeds 10MiB",
-        )
-        write(args.output, report)
+        write(args.output, report, report_limit=(10, "Reward report exceeds 10MiB"))
         print(
             json.dumps(
                 dict(result=verdict, occurrences=len(binding["occurrences"]), milestonePass=False)
@@ -5491,11 +5494,7 @@ def main():
         report = dict(
             profile="modern-physical-consumer", result=verdict, milestonePass=False, binding=binding
         )
-        require(
-            len(json.dumps(report).encode("utf-8")) <= 10 * 1024 * 1024,
-            "Physical report exceeds 10MiB",
-        )
-        write(args.output, report)
+        write(args.output, report, report_limit=(10, "Physical report exceeds 10MiB"))
         print(
             json.dumps(
                 dict(result=verdict, occurrences=len(binding["occurrences"]), milestonePass=False)
@@ -5593,10 +5592,7 @@ def main():
             milestonePass=False,
             binding=binding,
         )
-        require(
-            len(json.dumps(report).encode("utf-8")) <= 10 * 1024 * 1024, "Map report exceeds 10 MiB"
-        )
-        write(args.output, report)
+        write(args.output, report, report_limit=(10, "Map report exceeds 10 MiB"))
         print(
             json.dumps(
                 dict(result=verdict_value, milestonePass=False, witnesses=len(binding["witnesses"]))
@@ -5644,10 +5640,7 @@ def main():
             milestonePass=False,
             binding=binding,
         )
-        require(
-            len(json.dumps(report).encode("utf-8")) <= 10 * 1024 * 1024, "W1 report exceeds 10 MiB"
-        )
-        write(args.output, report)
+        write(args.output, report, report_limit=(10, "W1 report exceeds 10 MiB"))
         print(
             json.dumps(
                 dict(result=verdict_value, milestonePass=False, polls=len(binding["occurrences"]))
@@ -5709,11 +5702,7 @@ def main():
             milestonePass=False,
             binding=binding,
         )
-        require(
-            len(json.dumps(report).encode("utf-8")) <= 10 * 1024 * 1024,
-            "HEAL report exceeds 10 MiB",
-        )
-        write(args.output, report)
+        write(args.output, report, report_limit=(10, "HEAL report exceeds 10 MiB"))
         print(
             json.dumps(
                 dict(
@@ -5753,10 +5742,7 @@ def main():
             context=context_path.as_posix(),
             binding=binding,
         )
-        require(
-            len(json.dumps(report).encode("utf-8")) <= 10 * 1024 * 1024, "W2 report exceeds 10 MiB"
-        )
-        write(args.output, report)
+        write(args.output, report, report_limit=(10, "W2 report exceeds 10 MiB"))
         print(
             json.dumps(
                 dict(
@@ -5811,11 +5797,7 @@ def main():
             actual=actual_path.as_posix(),
             binding=binding,
         )
-        require(
-            len(json.dumps(report, indent=2).encode("utf-8")) + 1 <= 1024 * 1024,
-            "turn-order report exceeds 1 MiB",
-        )
-        write(args.output, report)
+        write(args.output, report, report_limit=(1, "turn-order report exceeds 1 MiB"))
         print(
             json.dumps(
                 dict(
