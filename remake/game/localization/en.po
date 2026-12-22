@@ -4582,7 +4582,7 @@ msgid "completion.unavailable"
 msgstr "The completion record could not be read."
 
 msgid "completion.uncertain"
-msgstr "We couldn’t confirm whether the record was saved."
+msgstr "We could not confirm whether the record was saved."
 
 msgid "completion.nodestination"
 msgstr "This session has no numbered profile for the completion record."
@@ -4594,10 +4594,10 @@ msgid "bonus.result"
 msgstr "Bonus battle over"
 
 msgid "bonus.nodestination"
-msgstr "{0} You can’t return to the title screen without a numbered save profile."
+msgstr "{0} A numbered save profile is required\nto return to the title screen."
 
 msgid "bonus.finished"
-msgstr "{0} Return to title to discard this finished journey. Your saved games remain available."
+msgstr "{0} Returning to the title screen ends this journey.\nYour saved games remain available."
 
 msgid "bonus.victory"
 msgstr "Victory!"

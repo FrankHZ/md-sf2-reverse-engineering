@@ -4597,7 +4597,7 @@ msgid "bonus.nodestination"
 msgstr "{0}未设置编号存档位置，无法返回标题画面。"
 
 msgid "bonus.finished"
-msgstr "{0}返回标题画面将结束本次旅程。你可以继续读取之前的存档。"
+msgstr "{0}返回标题画面将结束本次旅程。\n之前的存档仍可读取。"
 
 msgid "bonus.victory"
 msgstr "战斗胜利！"
