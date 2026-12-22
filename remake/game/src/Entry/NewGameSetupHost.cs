@@ -138,7 +138,7 @@ public sealed partial class GameRoot
             }
             var audio = _preparedAudio; _preparedAudio = null; _preparedNewGame = null; _newSlotSeen = null;
             await MountSession(prepared.Started, audio);
-            _savedSession = _session!.Current.SessionId; _savedRevision = _session.Current.Revision;
+            MarkSaved(prepared.Started.Session);
         }
         catch (ArgumentException error) { NewGameError(error.Message); }
         catch (OperationCanceledException) { }

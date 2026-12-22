@@ -858,6 +858,36 @@ for reading during replacement, then releases it at `save-uncertain`.
 - `inspect-witch` blocks recovery of 7 from Witch Continue. Inspect and load 2 without a
   discard prompt. Check the original files and inspect process diagnostics separately.
 
+### Trial progress
+
+Use the Windows Debug setup and [observer](#inspect-after-an-uncertain-write) above with
+`SF2_HOST_UI_CASE=trial-progress`. Launch Main without the preview's `-- --lang en` arguments.
+Under the report directory, select a fresh `SF2_SAVE_ROOT` and an `issue3135-*` namespace.
+Set `{"formatVersion":1,"language":"en","runInBackground":true}` in the namespace's
+`sf2-preferences/input.json`. Prepare three disposable numbered records under `sf2-opening`
+with the registered campaign, its reviewed pins and no Mods. Use `OpeningNewGameReader` with
+seeds 305441741 and 305397760 and the initialized party. At each first player Movement,
+submit the matching battle music observation and require a successful `QueryBattleSave`
+and `CaptureBattleSave`. Write each `BattleSaveRecord` with `OpeningSaveJson` and check restore.
+
+1. Start on Map23 (30,24) with the [early flags](../application/battle19-village.md#check-ordinary-entry-and-the-v6-record),
+   walk Right and accept the invitation. Capture Battle44 before servicing any clock steps.
+2. Encode the same detached data with `FairyWoodsSteps = null` for an untimed legacy attempt.
+3. Use the [Map57 approach](battle-save.md) at (8,14) for an ordinary Battle01 turn.
+
+Continue slot 1. Check the complete saved turn before and after clock steps, including the
+unchanged revision. Compare Quit wording and Load's default Cancel. Block one overwrite,
+Inspect slot 2 and cancel. Save twice, reopening Menu before another step on each return,
+then Load the second save. Check both untimed controls and ordinary action selection.
+Keep all saves, reports and logs private.
+
+**Confirmed on controlled records** in Windows Debug for [#3135](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3135).
+Witch Continue mounted v19 at zero. At revision 0, steps alone changed the prompts at 15, 26
+and 37 steps, all within the first displayed second. Inspect defaulted to Cancel and preserved
+the original records. The second publication left 26 steps in the primary and 15 in the backup.
+Load restored the 26-step turn exactly. Both v9 controls stayed clean until ordinary input.
+This check starts from prepared records and makes no claim about a continuous campaign run.
+
 ### Historical Load driver and fixture
 
 The script below preserves the #2286 case inputs. The pinned driver expects the earlier
