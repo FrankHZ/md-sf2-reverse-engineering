@@ -860,10 +860,11 @@ internal sealed partial class BattleSceneView : Control
         var visual = ally ? _allyVisual! : _enemyVisual!;
         var resource = visual.Frames[frame];
         var body = ally ? _ally : _enemy;
-        // The installed allies also include native 96x96 originals. Use that
-        // Original footprint to lay out both densities.
+        // Use the Original frame footprint for both modes. Earlier packages
+        // already doubled the 96x96 ally and 128x96 enemy canvases.
         var original = Content!.Rasters[resource];
-        float scale = ally && original.Width == 96 && original.Height == 96 ? 1 : 0.5f;
+        int nativeWidth = ally ? 96 : 128;
+        float scale = original.Width == nativeWidth && original.Height == 96 ? 1 : 0.5f;
         Bind(body, resource, BattleSceneRaster.HasHdGroup(Content, visual.Frames), scale);
         if (ally) { _allyFrame = frame; _allyResource = resource; } else { _enemyFrame = frame; _enemyResource = resource; }
     }

@@ -878,9 +878,13 @@ segment to 256×96 and the ground to 96×32 in either mode. The background pair 
 to the existing logical canvas. Earlier double-density scenery keeps those same
 rectangles. The native check reads both transformed Sprite2D rectangles and the effective
 clip during entrance and at rest. At 1920×1080 the backdrop spans the centered canvas with
-equal side margins of about 343 pixels. The Prism Laser still hides both backdrop sprites
-and the ground during its projection. The two tactical Kraken head poses now use a complete HD group if present.
-Its Original path still samples the admitted 96×96 pose into a 48×48 logical sprite.
+equal side margins of about 343 pixels. The same exchange exposed half-size native enemy
+frames. The Griffin's 128×96 Original and 256×192 HD frames now draw at 128×96 from
+the existing enemy origin and animation offsets. The earlier 256×192 Original enemy
+frames still draw on the same 128×96 canvas. The Prism Laser still hides both backdrop
+sprites and the ground during its projection. The two tactical Kraken head poses use a
+complete HD group if present. The Original path still samples the admitted 96×96 pose
+into a 48×48 logical sprite.
 
 
 The published Debug run replayed Battle36's first three ordinary encounters from the same

@@ -82,9 +82,10 @@ Both formats draw at the native footprint in either graphics mode. The two backd
 segments remain adjacent at a 256-pixel repeat interval during scene motion. Only the
 backdrop sprites are clipped to the centered 256×224 logical scene canvas. The ground
 and actors use their existing layers and positions outside that clip.
-A native 96×96 ally frame and a 192×192 ally frame retain their respective scale rules
-when a denser texture is selected. Position, mirror and weapon order still follow the
-active scene frame. The tactical field exit uses the three scene-owned direction strips as one
+Close-up frames draw on 96×96 ally and 128×96 enemy canvases. Either may use native
+Original frames or frames stored at twice that density. The Original dimensions set the
+draw size for both graphics modes. Enemy frames keep the (16, 48) resting origin and the
+active frame's position offsets. Mirror and weapon order still follow the active scene frame. The tactical field exit uses the three scene-owned direction strips as one
 group and crops the selected half at the selected density.
 
 Battle Settings prepares the target graphics mode before writing preferences. Publishing

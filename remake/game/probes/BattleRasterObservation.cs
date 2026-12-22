@@ -52,11 +52,11 @@ public partial class BattleRasterObservation : Node
 
         Add("body/idle", 96, 96, 4);
         Add("body/strike", 192, 192, 2);
-        Add("foe/idle", 192, 192, 2);
-        Add("foe/strike", 192, 192);
+        int sceneryDensity = nativeScenery ? 1 : 2;
+        Add("foe/idle", 128 * sceneryDensity, 96 * sceneryDensity, 2);
+        Add("foe/strike", 128 * sceneryDensity, 96 * sceneryDensity);
         Add("weapon/idle", 64, 64, 4);
         Add("weapon/strike", 128, 128, 2);
-        int sceneryDensity = nativeScenery ? 1 : 2;
         Add("backdrop", 256 * sceneryDensity, 96 * sceneryDensity, 2);
         Add("ground", 96 * sceneryDensity, 32 * sceneryDensity, 2);
         string[] exits = ["exit/down", "exit/side", "exit/up"];
@@ -118,7 +118,9 @@ public partial class BattleRasterObservation : Node
             view.PublishGraphics();
             bool hd = mode == "hd";
             Expect(ally, 96, 96, hd ? 4 : 1, "native-size ally footprint");
-            Expect(foe, 96, 96, 2, "incomplete enemy group falls back as a whole");
+            Expect(foe, 128, 96, sceneryDensity, "incomplete enemy group falls back as a whole");
+            var enemyBounds = foe.Transform * foe.GetRect();
+            Check(enemyBounds == new Rect2(16, 48, 128, 96), "enemy canvas retains its authored anchor");
             Expect(weapon, 64, 64, hd ? 4 : 1, "native-size weapon footprint");
             Expect(background, 256, 96, sceneryDensity * (hd ? 2 : 1), "scenery footprint");
             Expect(ground, 96, 32, sceneryDensity * (hd ? 2 : 1), "ground footprint");
@@ -134,8 +136,9 @@ public partial class BattleRasterObservation : Node
         owner.AddChild(view);
         Check(ally.Texture == originalTexture && originalTexture.GetWidth() == 96, "borrow survives mode switch and reparent");
 
-        using var temporary = Image.CreateEmpty(384, 384, false, Image.Format.Rgba8);
-        variants["foe/strike"] = Encoded(384, 384, "png", temporary.SavePngToBuffer()[..33]);
+        int invalidWidth = 256 * sceneryDensity, invalidHeight = 192 * sceneryDensity;
+        using var temporary = Image.CreateEmpty(invalidWidth, invalidHeight, false, Image.Format.Rgba8);
+        variants["foe/strike"] = Encoded(invalidWidth, invalidHeight, "png", temporary.SavePngToBuffer()[..33]);
         try
         {
             view.PrepareGraphics("hd", content);
