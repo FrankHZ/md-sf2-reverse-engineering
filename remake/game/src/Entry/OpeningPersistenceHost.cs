@@ -492,14 +492,24 @@ public sealed partial class GameRoot
     private void ShowInGameLoad()
     {
         if (_session is null || _slots is not null || _entryLoading || _entry is not null) return;
+        RequestInGameLoad(ShowContinue);
+    }
+
+    private void RequestInGameLoad(Action load)
+    {
         // Replacement admits the same settled boundary as Save; opening a host menu
         // during an action never grants permission to discard its pending consumers.
-        if (_fieldEntryFailure is not null || SaveOffer(previewMusic: _battle?.Inspecting == true).Error is not null) return;
-        if (_savedSession == _session.Current.SessionId && _savedRevision == _session.Current.Revision)
-        { ShowContinue(); return; }
+        if ((_fieldEntryFailure ?? SaveOffer(previewMusic: _battle?.Inspecting == true).Error) is { } error)
+        {
+            if (_slots is not null) SaveError(error, GameText.Get("system.save-load-notice", Explain(error)));
+            return;
+        }
+        if (_savedSession == _session!.Current.SessionId && _savedRevision == _session.Current.Revision)
+        { load(); return; }
         OpenSavePanel();
-        _slots!.ShowChoices("confirm-load", GameText.Get("save.load-dirty"),
-            (GameText.Get("entry.cancel"), CloseSavePanel), (GameText.Get("entry.load-menu"), ShowContinue));
+        _slots!.Cancel = CloseSavePanel;
+        _slots.ShowChoices("confirm-load", GameText.Get("save.load-dirty"),
+            (GameText.Get("entry.cancel"), CloseSavePanel), (GameText.Get("entry.load-menu"), load));
         DisarmInput();
     }
 
@@ -534,8 +544,16 @@ public sealed partial class GameRoot
             Action back = _entry is not null ? returnToHistory : CloseSavePanel;
             int? target = inspect ? _historySlot ?? _pendingInspections.Values.First() : null;
             await ShowHistory(store, admitted.Definition, "continue-slots", GameText.Get("save.choose"),
-                (slot, seen) => ContinueSlot(slot, seen, store, admitted.Definition, witch, back, returnToHistory), CloseSavePanel,
-                inspectSlot: target, review: !returning);
+                Choose, CloseSavePanel, inspectSlot: target, review: !returning);
+
+            void Choose(int slot, SlotRead seen)
+            {
+                // Inspect must remain available even when the current action forbids replacement.
+                void Load() => ContinueSlot(slot, seen, store, admitted.Definition, witch, back, returnToHistory);
+                if (inspect && _session is not null && (seen.Primary is not null || seen.CanRecover))
+                    RequestInGameLoad(Load);
+                else Load();
+            }
         }
         catch (ArgumentException error) { SaveError(error.Message); }
         catch (OperationCanceledException) { }

@@ -562,7 +562,9 @@ and [battle Options Quit](../application/battle-save-and-continue.md#empty-groun
   Witch row refusal Back restores history. In-game Load and terminal Save errors return to
   their callers. A failed history read has no selectable result.
   New Game error offers Back to slot selection, Retry as the error permits and Cancel to entry.
-  An uncertain publication exposes Inspect to reopen Continue history.
+  An uncertain publication exposes Inspect to reopen Continue history. Inspection stays
+  available during a busy action. Choosing a primary or recoverable backup with a live
+  session uses the [in-game Load warning](#in-game-load-warning) and its admission rules.
 - **States.** Damaged, unknown format/shape and unreadable primaries stay protected. An
   invalid or unreadable backup blocks writes. An explicitly incompatible primary with
   an admissible backup state can reach overwrite confirmation. Reading a protected slot,
@@ -582,8 +584,12 @@ and [battle Options Quit](../application/battle-save-and-continue.md#empty-groun
 
 - **Callers / entry.** System → Load at the shared settled save boundary. Clean progress
   opens [history](#numbered-save-history) directly. Unsaved progress opens the warning.
+  From Inspect, the same check happens on selection. A busy session shows the Save/Load
+  refusal. Without a live session there is no progress to discard.
 - **Regions & fields.** Replacement consequence with Cancel and Load.
 - **Actions.** Cancel starts selected and returns to Load in System. Load opens history.
+  From Inspect, Cancel returns to the caller and Load rechecks the selected file and
+  content before continuing. Backup recovery still requires its own confirmation.
   Activating a valid record in history prepares its replacement before switching. Back
   or a refusal returns to the same live session and caller.
 - **States.** File and content checks can refuse a changed selection. Successful Load closes
