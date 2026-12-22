@@ -454,7 +454,9 @@ internal sealed partial class MemberPageView : Control
         Count = entries.Length;
         _roster.Present(entries);
         if (previous != _roster.Actor) Details.ResetReading(keepItemSlot: Details.FocusPane == 2);
-        _selector.Text = _mode == MemberPageMode.Browse ? title + $"   {(Count == 0 ? 0 : Index + 1)} / {Count}" : title;
+        string separator = title.Contains('\n') ? "\n" : "   ";
+        _selector.Text = _mode == MemberPageMode.Browse
+            ? title + separator + $"{(Count == 0 ? 0 : Index + 1)} / {Count}" : title;
         _portraitId = Count == 0 ? null : entries[Index].Portrait?.Id;
         _portrait.Texture = _roster.Portrait;
         _portrait.Visible = _portrait.Texture is not null;
