@@ -92,7 +92,7 @@ public partial class BattleRasterObservation : Node
         owner.AddChild(view);
         view.Configure(session, input, null);
         view.Present();
-        ObserveEmptyPreparation(view, content, originals, settings, session);
+        ObserveEmptyPreparation(view, content, originals, variants, settings, session);
 
         Submit(session, new Confirm());
         Submit(session, new ChooseAction(SessionAction.PhysicalAttack));
@@ -136,19 +136,27 @@ public partial class BattleRasterObservation : Node
         owner.AddChild(view);
         Check(ally.Texture == originalTexture && originalTexture.GetWidth() == 96, "borrow survives mode switch and reparent");
 
-        int invalidWidth = 256 * sceneryDensity, invalidHeight = 192 * sceneryDensity;
-        using var temporary = Image.CreateEmpty(invalidWidth, invalidHeight, false, Image.Format.Rgba8);
-        variants["foe/strike"] = Encoded(invalidWidth, invalidHeight, "png", temporary.SavePngToBuffer()[..33]);
-        try
-        {
-            view.PrepareGraphics("hd", content);
-            throw new Exception("declared broken image was accepted");
-        }
-        catch (InvalidOperationException error) when (error.Message == "raster-decode")
-        {
-            Check(settings.GraphicsMode == "original" && ally.Texture == originalTexture, "failed prepare keeps current binding");
-        }
+        variants["foe/strike"] = BrokenPng(256 * sceneryDensity, 192 * sceneryDensity);
+        RejectHd("raster-decode");
         variants.Remove("foe/strike");
+        originals.Add(AtlasEffectView.Resources[0], originals["body/idle"]);
+        RejectHd("atlas-original-group-incomplete");
+        originals.Remove(AtlasEffectView.Resources[0]);
+
+        void RejectHd(string failure)
+        {
+            try
+            {
+                view.PrepareGraphics("hd", content);
+                throw new Exception($"active scene expected {failure}");
+            }
+            catch (InvalidOperationException error) when (error.Message == failure)
+            {
+                Check(settings.GraphicsMode == "original" && ally.Texture == originalTexture &&
+                    ReferenceEquals(session.Current.BattleScene, action) && session.Current.BattleScene?.Token == action!.Token,
+                    "failed prepare keeps mode, binding and pending wait");
+            }
+        }
 
         for (int step = 0; session.Current.BattleScene is { } state; step++)
         {
@@ -352,22 +360,23 @@ public partial class BattleRasterObservation : Node
     }
 
     private static void ObserveEmptyPreparation(BattleSceneView view, BattleSceneDefinition content,
-        Dictionary<string, ExplorationRaster> originals, InputSettings settings, GameSession session)
+        Dictionary<string, ExplorationRaster> originals, Dictionary<string, ExplorationRaster> variants,
+        InputSettings settings, GameSession session)
     {
-        using var image = Image.CreateEmpty(192, 192, false, Image.Format.Rgba8);
-        var broken = Encoded(192, 192, "png", image.SavePngToBuffer()[..33]);
+        var broken = BrokenPng(192, 192);
         var before = session.Current;
         var sprite = view.GetNode<Sprite2D>("SceneCanvas/Ally");
-        Check(sprite.Texture is null, "movement preparation has no close-up bindings");
-        void Reject(string mode)
+        Check(before.Selection?.Stage == BattleSelectionStage.Movement && sprite.Texture is null,
+            "movement preparation has no close-up bindings");
+        void Reject(string mode, string failure = "raster-decode", string? resource = null)
         {
             string previous = settings.GraphicsMode;
             try
             {
                 view.PrepareGraphics(mode, content);
-                throw new Exception("empty-view preparation accepted broken selected Original");
+                throw new Exception($"movement preparation in {mode} expected {failure} for {resource}");
             }
-            catch (InvalidOperationException error) when (error.Message == "raster-decode")
+            catch (InvalidOperationException error) when (error.Message == failure)
             {
                 Check(settings.GraphicsMode == previous && sprite.Texture is null &&
                     ReferenceEquals(session.Current, before), "rejected prepare retains mode, display and state");
@@ -386,6 +395,57 @@ public partial class BattleRasterObservation : Node
         Reject("original");
         originals["foe/strike"] = foe;
         view.PrepareGraphics("original", content);
+
+        view.PrepareGraphics("hd", content); // No summon groups installed.
+        var frames = typeof(BattleSceneView).GetMethod("Frames", Private)!
+            .CreateDelegate<Func<IReadOnlyList<string>, Func<int, BattleSceneRaster>>>(view);
+        var original = Raster(8, 8, Colors.Red);
+        var dense = Raster(16, 16, Colors.Blue, 2);
+        foreach (var (name, keys) in new[] { ("dao", DaoEffectView.Resources), ("apollo", ApolloEffectView.Resources),
+            ("neptun", NeptunEffectView.Resources), ("atlas", AtlasEffectView.Resources) })
+        {
+            foreach (string key in keys)
+            {
+                originals.Add(key, original);
+                variants.Add(key, dense);
+            }
+            originals[keys[0]] = BrokenPng(8, 8);
+            view.PrepareGraphics("hd", content);
+            settings.GraphicsMode = "hd";
+            Reject("original", resource: keys[0]);
+            CheckFrames(true);
+
+            // Missing the last variant must select Original even for the first frame.
+            settings.GraphicsMode = "original";
+            variants.Remove(keys[^1]);
+            Reject("hd", resource: keys[0]);
+            originals[keys[0]] = original;
+            variants[keys[0]] = BrokenPng(16, 16);
+            view.PrepareGraphics("original", content);
+            Reject("hd", resource: keys[0]); // An incomplete HD group still has to validate its declarations.
+            variants[keys[0]] = dense;
+            view.PrepareGraphics("hd", content);
+            settings.GraphicsMode = "hd";
+            CheckFrames(false);
+
+            originals.Remove(keys[^1]);
+            Reject("original", $"{name}-original-group-incomplete");
+            settings.GraphicsMode = "original";
+            Reject("hd", $"{name}-original-group-incomplete");
+            foreach (string key in keys)
+            {
+                originals.Remove(key);
+                variants.Remove(key);
+            }
+
+            void CheckFrames(bool hd)
+            {
+                var frame = frames(keys);
+                for (int i = 0; i < keys.Length; i++)
+                    Check(frame(i).Hd == hd, $"{name} first binding selects the whole group");
+                view.Present(); // Retire the borrowers before the next empty-view check.
+            }
+        }
     }
 
     private static void Expect(Sprite2D node, int width, int height, int density, string label)
@@ -401,6 +461,12 @@ public partial class BattleRasterObservation : Node
         image.FillRect(new(width / 2, 0, density, density), Colors.Transparent);
         image.FillRect(new(width / 2 + density, density, density, density), Colors.Black);
         return Encoded(width, height, "rgba8", image.GetData());
+    }
+
+    private static ExplorationRaster BrokenPng(int width, int height)
+    {
+        using var image = Image.CreateEmpty(width, height, false, Image.Format.Rgba8);
+        return Encoded(width, height, "png", image.SavePngToBuffer()[..33]);
     }
 
     private static ExplorationRaster Encoded(int width, int height, string format, byte[] bytes) =>
