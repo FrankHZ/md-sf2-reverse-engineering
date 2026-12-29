@@ -12,6 +12,21 @@ pushes update that history; field observation is never used for an active battle
 music is still refused. See the [persistence contract](../application/battle-save-and-continue.md#implemented-ordinary-host-boundary-c)
 and [native restart observations](../verification/battle-save.md), including retained exit warnings.
 
+## Battle music across Burst Rock explosions
+
+[BattleSceneView](../../game/src/Battles/BattleSceneView.cs) remembers whether Initialize
+started close-up music until the scene ends. When an attack leads into one or more
+[explosion passes](../domain/burst-rock-design.md#scene-delivery), the last End uses the ordinary
+half-second fade and restores the remembered battlefield cue once. A rock acting on its own
+leaves the battlefield loop running. Its [short presentation](../../game/src/Battles/BattleSceneView.BurstRock.cs)
+does not request a fade or push another music history entry.
+
+Check the [Battle38 cases](../application/battle38-geshp.md#battle-music-after-an-explosion)
+with `ReadAudioObservationJson`. Follow receipt sequence numbers through the close-up and the next
+independent attack. Sample during long animations as well as at token changes to stay within the
+64-receipt window. Check the actual menu observation and Continue against the playing cue and
+bounded history. The paused menu can report `musicPaused` while the battle holds the loop.
+
 ## Map initialization and field music
 
 **Confirmed, original source.** At pinned SF2DISASM `c834c652b6862bc5679fd7f69a38a7093206efc6`,

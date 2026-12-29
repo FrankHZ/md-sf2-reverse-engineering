@@ -4,7 +4,7 @@
 catalog for the Map77 south scroll and the Map66 admission to Geshp's opening and first action
 menu. The outcome candidate extends that pair through Geshp's last scene and ordinary walking
 on Map66. Paid EGRESS and leader defeat return control at the recorded refuge. An independent encounter covers the first Burst Rock explosion, Geshp and the White Dragon.
-The formal campaign selection ends at Battle31. [Campaign boundary](remaining-campaign-risk-baseline.md) ·
+The [music check](#battle-music-after-an-explosion) uses the selected campaign. [Campaign boundary](remaining-campaign-risk-baseline.md) ·
 [Map66 admission research](../../../docs/research/chapters/moun-nazca-grans/granseal-overworld-return-and-battle38-admission.md)
 
 ## Map77 south scroll and the Geshp opening
@@ -244,6 +244,36 @@ damage and next player input. [Spell rows](https://github.com/ShiningForceCentra
 
 The standalone party, vitals and seeds below are controlled starts. Its 220-HP Bowie belongs
 to the rock encounter check. The world-entry cases use the field party.
+
+## Battle music after an explosion
+
+**Confirmed in a controlled Godot 4.7.2 Mono Debug session** for
+[#3175](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3175). Use the
+[registered selection](../content/metadata/selection.json), original crossing, no mods, zh-CN,
+Original graphics, instant text and Dummy audio. Start on Map66 at (30,8) with flags 0, 32,
+488, 537 and 910 set, seeds 123 and 456, and only Bowie active. Set his level to 30, current
+and maximum HP to 120, base ATT to 140 and DEF and AGI to 100. Step south into Battle38.
+Open and close the system menu at first control, walk south from (13,11) to (13,15) and Stay.
+
+In round two choose Attack, move right twice to enemy-11 (slot 139) at (14,15) and confirm.
+The physical hit led into the explosion under the same `MUSIC_ATTACK`. The rock went from
+45 HP to zero and Bowie from 52 to 38. The final End issued one fade, stopped the attack
+cue and started `MUSIC_MAIN_THEME` once. The action committed after field cleanup.
+Later in the same round enemy-13 exploded on its own. The battlefield loop continued without
+a fade, stop or restart. Enemy-9 then started its own attack music and returned to the loop.
+
+For the control, confirm the default enemy-4 without moving right. Its HP fell from 68 to
+6 and the ordinary close-up restored the loop once. In both runs the round-three system menu
+bound `MUSIC_MAIN_THEME` with the nine most recent previous cues. Save and Load were available.
+Confirm after returning to the board opened ActionChoice and Back returned to Movement.
+
+Save the enemy-11 case to a disposable slot. In a fresh process choose Continue and select
+that record. Bowie returned at (13,15) with 6 HP on round three. The playing cue, all nine
+previous entries and both seeds matched. Reopening the menu, Confirm on the board and Back
+worked again. [Audio observations](../godot/audio.md#battle-music-across-burst-rock-explosions)
+cover the host state and receipts. Godot reported ObjectDB instances at exit in both attack
+cases and on Continue. Their cause, listening quality, a natural campaign run, a lethal spell
+prefix and the Windows export remain unverified here.
 
 ## Reproduce with registered inputs
 
