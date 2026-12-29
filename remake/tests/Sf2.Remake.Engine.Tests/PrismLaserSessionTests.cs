@@ -149,6 +149,22 @@ public sealed class PrismLaserSessionTests
         Assert.Equal(new[] { Companion, Sentry }, facts.Where(e => e.Kind == "death-cleanup").Select(e => e.Actor!.Value));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SilenceExpiresAndSlowTicksAfterEitherLaserDecision(bool onRay)
+    {
+        var b = Battle(onRay);
+        var placed = b.With(actors: b.Actors.Select(a => a.Actor == Flower ? a.With(status: 0x0D00) :
+            a.Actor == Leader ? a.With(status: 0x3000) : a));
+        var (after, events) = MuddleConfusedTurnTests.Play(placed, Flower, Leader, 0);
+        Assert.Equal(onRay ? 6 : 0, events.Count(e => e.Kind == "rng-prism-damage"));
+        Assert.Single(events, e => e.Kind == "rng-silence-expiry" && e.Actor == Flower);
+        Assert.Equal(0x0800, after.GetActor(Flower).Status);
+        Assert.Equal(0x3000, after.GetActor(Leader).Status);
+        Assert.Equal(onRay ? 44 : 60, after.GetActor(Leader).Hp);
+    }
+
     [Fact]
     public void SleepingFlowerUsesExistingSkipRecoveryAndRetainsOrdinarySceneCredit()
     {

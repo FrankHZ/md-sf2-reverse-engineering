@@ -644,7 +644,7 @@ living units and forces zero allies for zero-HP leader; defeat precedes victory.
 `PoisonTurnRules` supplies fixed clamping and eligibility. In an opted-in encounter, pure poison allows movement, physical,
 admitted healing/items, Give, free Equip/Drop and growth. Sleep and silence may combine with poison
 through the finite lifecycle above; other mixed statuses, poison infliction, DETOX/cure,
-regeneration/buffs and PrismLaser's separate status-free profile remain outside scope. Content uses
+regeneration and buffs remain outside this poison profile. Content uses
 an explicit standalone opt-in and initial retained credit; [admission](../content/profiles-and-trust.md#authored-poison-admission)
 and [execution](../application/session-and-programs.md#poison-after-turn-continuation) own those boundaries.
 Private initialized low status bits do not enable this capability: the physical, source-AI and
@@ -1043,30 +1043,31 @@ See [Burst Rock rules and managed acceptance](burst-rock-design.md) and the
 ## Finite Prism laser
 
 `PrismLaserDefinition` binds each actor to an explicit source combatant slot (allies 0–29,
-enemies 128–159). Slots must agree with any supplied initialization slot map. Each flower has a
+enemies 128–159). Slots must agree with any supplied initialization slot map. Each shooter has a
 fixed ray direction (0 right, 1 up, 2 left, 3 down) independent of display facing.
-`PrismLaserDecision` runs the kind 93 decision under ordinary automatic enemy control.
-An initialized flower requires STARTING deployment, unconditional 15/15 regions and a non-SWARM
-commandset. It can fire with bit 0 clear. Sleep skips the action and MUDDLE 1 uses the shared
-after-turn recovery. Conditional flower activation, standby and special control remain unsupported.
+`PrismLaserDecision` serves Prism Flowers (93) and [Zeon Guards (38)](../../../docs/research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md)
+under automatic enemy control. Initialized shooters require STARTING deployment, unconditional
+15/15 regions and a non-SWARM commandset. They can fire with activation bit 0 clear. Sleep and
+stun skip the turn before decision. Silence, stat counters and MUDDLE 1 allow a shot or Stay,
+then use normal after-turn processing. [MUDDLE 2](hostile-spells-design.md#muddle-2-automatic-action-design)
+requires a separate automatic strategy. Conditional activation and special control remain unsupported.
 
 **Confirmed static source:** SF2DISASM pin `c834c652b6862bc5679fd7f69a38a7093206efc6`,
-`code/gameflow/battle/ai/startaicontrol.asm` (`StartAiControl`, `ProcessLineAttackerAi`),
+`code/gameflow/battle/battlefunctions/executeindividualturn.asm` (`ExecuteIndividualTurn`),
+`ai/startaicontrol.asm` (`StartAiControl`, `ProcessLineAttackerAi`), `battlefield/buildtargetsarray.asm`,
 `getlaserfacing.asm` (`GetLaserFacing`), `battleactions/battleactionsengine_1.asm`
 (`battlesceneScript_DetermineTargetsByAction`, `battlesceneScript_InitializeActors`),
 `battleactions/battleactionsengine_2.asm` (`battlesceneScript_ApplyActionEffect`),
 `battleactions/inflictdamage.asm` (`battlesceneScript_InflictDamage`), `battleloop/processkilledcombatants.asm` (`ProcessKilledCombatants`) and `code/common/stats/combatantstats_2.asm`
-(`IncreaseKills`). The [laser research owner](../../../docs/research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md)
-retains the source ray/occupancy/RNG/message boundary; its historical consumer-gap audit describes
-its inspected baseline, not this authored implementation. No new original runtime finding is claimed.
+(`IncreaseKills`). See [source targeting, damage and presentation](../../../docs/research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md).
 
-Decision scans one cardinal ray over48×48 tactical coordinates, omitting HP0, absent/off-grid and
-neutral-bit3 actors, and chooses the nearest eligible ally or Stay without movement or RNG.
-Preparation uses current occupancy from both factions, sorts by explicit source slot, and ignores
-whether the old focus remains eligible. Walls, terrain, ordinary range and rendered crop do not stop
-the ray. Eligible overlap is explicitly rejected instead of approximating source overwrite semantics.
-The MUDDLE 1 counter is admitted on living occupants. Edge origins, signed-high/malformed HP,
-unknown activation words, other target statuses and special kinds remain closed.
+Decision scans one cardinal ray over 48×48 tactical coordinates, omitting HP 0, absent/off-grid
+and neutral-bit-3 actors. It chooses the nearest eligible ally or Stay without movement or RNG.
+Preparation rebuilds targets from both factions in slot order regardless of the old focus. Walls, terrain,
+ordinary range and rendered crop do not stop the ray. On and off the ray, occupants use
+`SilenceRules.SupportedInBattle` with the encounter's poison policy. Sleep, stun and valid confusion
+leave occupancy and damage unchanged. A confusion flag without a counter, eligible overlap, edge
+origins, malformed HP, unknown activation words and unsupported kinds still reject.
 
 With normal initialization, the laser reads each enemy's declared priority nibble as installed by
 `BattleInitializationRules`. Ordinary occupants can carry the primary (OR 1) or secondary (OR 3)
@@ -1092,19 +1093,17 @@ replaces prior credit even with zero targets. Ally deaths increment their own de
 and leader sweeps remove without kills, EXP, gold or invented drops. Unknown credit still rejects
 before death publication. Ordinary physical and healing validators keep their own target rules.
 
-`PrismLaserInitializationTests` uses an authored encounter and a fresh controlled battle start.
-Movement onto and off the ray exercises automatic turns, ordered HP writes, acknowledgement and
-return to player input with initialized priorities and regional activation. With the flower as the
-only AI that clears the mask, both decisions let the next round activate a newly entered region
-while an earlier flag stays set after the player leaves it. To reproduce from
-`remake/` after locked restore, run
-`& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests --no-restore --filter FullyQualifiedName~PrismLaserInitializationTests`
-with the [configured SDK](../development-and-verification.md#locked-net-workflow). Private Battle36
-encounter admission and its scenes are separate integration work.
+`PrismLaserInitializationTests` moves onto and off the ray. After either decision a new region
+can trigger next round while an earlier flag stays set. From `remake/` with the
+[configured SDK](../development-and-verification.md#locked-net-workflow) after locked restore, run
+`& $env:DOTNET_BIN test tests/Sf2.Remake.Engine.Tests --no-restore --filter FullyQualifiedName~PrismLaser`.
+[Campaign tests](../../tests/Sf2.Remake.Engine.Tests/PrismLaserCampaignTests.cs) use the selected
+world for Battle36, Battle43 and Battle00. Off-ray Power Ring or enemy silence permits Stay.
+On-ray BOOST survives damage. Both paths reach the next action menu.
 
 `PrismLaserTests` and `PrismLaserSessionTests` exercise the rule and actual automatic/scene/field
 consumers, including empty reconstruction, changed IDs/order, stale completion and retry after a
-later accounting failure. The authored [host observation](../development-and-verification.md#prism-laser-authored-observation)
+later accounting failure. The authored [host observation](../evidence/development-verification-records.md#prism-laser-authored-observation)
 establishes usable modern delivery; natural original reach and hardware fidelity remain **Unknown**.
 
 
