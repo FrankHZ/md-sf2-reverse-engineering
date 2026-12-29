@@ -105,7 +105,7 @@ internal static class PrivateFieldPreparation
     }
 
     internal static FieldPreparationDefinition Read(PrivateBattleDefinitions source, ExplorationDefinition? world = null, IEnumerable<string>? wingMaps = null,
-        FieldEgressDefinition? egress = null)
+        FieldEgressDefinition? egress = null, IEnumerable<BattleDefinition>? encounters = null)
     {
         var weapons = Weapons(source);
         var rings = Rings(source).Select(ring => ring.ItemId).ToHashSet();
@@ -119,6 +119,11 @@ internal static class PrivateFieldPreparation
         pickupIds.UnionWith((world?.Programs.Values ?? []).SelectMany(program => program.Instructions).OfType<ReceiveMandatoryItem>().Select(row => row.Item));
         pickupIds.UnionWith((world?.Programs.Values ?? []).SelectMany(program => program.Instructions).OfType<OpenShop>()
             .SelectMany(shop => shop.Definition.Stock));
+        // Carry a possible drop across encounters without granting Use or assuming the enemy still holds it.
+        foreach (var encounter in encounters ?? [])
+            if (encounter.ItemDrops is { } drops)
+                pickupIds.UnionWith(drops.Rows.Where(row => row.Battle == drops.Battle &&
+                    drops.EnemySlots.Values.Contains(row.EnemySlot)).Select(row => row.ItemId));
         var eventItems = (world?.Maps.Values ?? []).SelectMany(map =>
                 map.Events.Concat(map.Setups.Values.SelectMany(setup => setup.Events)))
             .Where(row => row.Kind == ExplorationEventKind.UseItem).Select(row => row.Item!.Value).ToHashSet();
