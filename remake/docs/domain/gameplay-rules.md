@@ -957,10 +957,11 @@ of a player ally and scripted writes to the activation bit have separate entry c
   `@HandleAiCommandset` with6, skipping enemy checked-word clear, activation/standby, special-attacker,
   dead-follow promotion and path-mode preprocessing.
 - `data/battles/global/aicommandsets.asm:AiCommandset06` orders ATTACK1, HEAL1, SUPPORT, MOVE1, STAY.
-  `ai/command/support.asm:aiCommand_Support` immediately fails for an ally. The admitted loadout has
-  four empty item127 slots and four source spell63 slots, no learned spells, ordinary range1 physical
-  attack and difficulty0. The authored conversion profile excludes item/spell, neutral occupancy,
-  global auto-battle and other difficulties.
+  `ai/command/support.asm:aiCommand_Support` immediately fails for an ally.
+  In `ai/getnextuseableaiaction.asm`, `GetNextUsableAttackItem` requires equipment or AI-use
+  permission after the battle usability check. `GetNextUsableHealingItem` requires AI-use
+  permission except for Healing Rain. A bare Angel Wing or Healing Seed qualifies for neither
+  [item scan](../../../docs/research/battle/battle-ai.md#item-filtering-and-asymmetry).
 - `ai/command/attack/prioritizetargets.asm:AdjustTargetPriorityForAttackByDifficulty` selects Script3
   for an ally at difficulty0. Opponent targets follow ascending source slots; reachable priorities
   draw thinking RNG in reverse order. `PhysicalTargetRules.ScriptThree` is reused only for that raw
@@ -972,6 +973,15 @@ of a player ally and scripted writes to the activation bit have separate entry c
   reads the final cost in d0, not the mover ID. The shared `AiMovementRules.Pursue` is reused only for
   complete0..127 raw target costs, stable nearest-target order, approach and legal occupancy. No
   attack runs HEAL1/SUPPORT failure then MOVE1 without RNG. Unreachable/128 costs remain Unsupported.
+
+**Remake scope.** Peter and converted Jaro retain the activation-driven physical strategy.
+It accepts bare carried IDs 0–126 and empty slots (127). Equipped or damaged words still
+require admitted gear, with damage limited to breakable gear. The strategy keeps the items
+and applies ordinary equipment effects. It requires a physical profile, empty source spell
+slots (63) and no learned spells. Item selection, including Healing Rain, remains outside
+this strategy. [Temporary ally turns](hostile-spells-design.md#temporary-ally-commandset-06)
+retain their own item and spell choices. Neutral occupancy, global auto-battle and nonzero
+source difficulty remain outside the authored conversion profile.
 
 The abbreviated AI paths above share `code/gameflow/battle/`. The accepted
 [conversion research](../../../docs/research/chapters/moun-nazca-grans/battle32-activation-jaro-and-first-turn-dispatch.md#logical-conversion-membership-and-physical-aliases)

@@ -135,7 +135,7 @@ public sealed class SourceAllyAiTests
     {
         var before = Initial();
         var ally = before.GetActor(Ally);
-        var loadout = new BattleSourceLoadout([147, 127, 127, 127], [63, 63, 63, 63]);
+        var loadout = new BattleSourceLoadout([147, 4, 1, 127], [63, 63, 63, 63]);
         var equipment = new BattleEquipmentDefinition(ally.Attack, [], allowChanges: false,
             rings: [new(19, "Power Ring", uint.MaxValue, RingStat.Attack, 5)]);
         var equipped = new BattleActorState(ally.Deployment with { Definition = ally.Definition.WithEquipment(equipment) },
@@ -143,6 +143,7 @@ public sealed class SourceAllyAiTests
         var result = Decide(before.With(actors: before.Actors.Select(a => a.Actor == Ally ? equipped : a)));
         Assert.Equal(Sentry, result.Target);
         Assert.Equal(ally.Attack + 5, result.Battle.GetActor(Ally).Attack);
+        Assert.Equal(loadout.Items, result.Battle.GetActor(Ally).SourceLoadout!.Items);
         Assert.DoesNotContain(result.Effects, effect => effect.Kind == "item-used");
     }
 
@@ -178,13 +179,48 @@ public sealed class SourceAllyAiTests
     }
 
     [Theory]
-    [InlineData("item")] [InlineData("spell")] [InlineData("neutral")]
-    public void UnsupportedCategoriesRejectBeforePublishingDraws(string category)
+    [InlineData(0)]   // Medical Herb
+    [InlineData(1)]   // Healing Seed
+    [InlineData(4)]   // Angel Wing
+    [InlineData(8)]   // Healing Rain
+    [InlineData(123)] // Mithril
+    public void CarriedItemsLeaveTheAutomaticPhysicalChoiceAndDrawsUnchanged(ushort item)
+    {
+        var b = Initial();
+        var empty = Decide(b);
+        var pack = new BattleSourceLoadout([item, 127, 127, 127], [63, 63, 63, 63]);
+        var action = Decide(b.With(actors: b.Actors.Select(a => a.Actor == Ally ? a.With(sourceLoadout: pack) : a)));
+        Assert.Equal(Sentry, action.Target);
+        Assert.Null(action.ChosenAction);
+        Assert.Equal(pack.Items, action.Battle.GetActor(Ally).SourceLoadout!.Items);
+        Assert.Equal(empty.Effects, action.Effects);
+        Assert.Equal(empty.Battle.ThinkingSeed, action.Battle.ThinkingSeed);
+        Assert.Equal(empty.Battle.MainSeed, action.Battle.MainSeed);
+    }
+
+    [Theory]
+    [InlineData(4, 1)]      // unsupported spell alongside a legal item
+    [InlineData(0x84, 63)]  // equipped Angel Wing
+    [InlineData(0x104, 63)] // broken Angel Wing
+    [InlineData(512, 63)]   // outside the packed item range
+    public void UnsupportedLoadoutsRejectBeforePublishingDraws(ushort item, byte spell)
+    {
+        var b = Initial();
+        var pack = new BattleSourceLoadout([item, 127, 127, 127], [spell, 63, 63, 63]);
+        b = b.With(actors: b.Actors.Select(a => a.Actor == Ally ? a.With(sourceLoadout: pack) : a));
+        var before = b.ThinkingSeed;
+        var error = Assert.Throws<BattleRuleException>(() => Decide(b));
+        Assert.True(error.Unsupported);
+        Assert.Equal("source-ally-action-categories", error.Code);
+        Assert.Equal("actor.loadout", error.Field);
+        Assert.Equal(before, b.ThinkingSeed);
+    }
+
+    [Fact]
+    public void NeutralOpponentRejectsBeforePublishingDraws()
     {
         var b = Initial(); b = b.With(actors: b.Actors.Select(a =>
-            a.Actor == Ally ? a.With(sourceLoadout: new(category == "item" ? [4, 127, 127, 127] : [127, 127, 127, 127],
-                    category == "spell" ? [1, 63, 63, 63] : [63, 63, 63, 63])) :
-            a.Actor == Sentry && category == "neutral" ? a.With(activationWord: 8) : a));
+            a.Actor == Sentry ? a.With(activationWord: 8) : a));
         var before = b.ThinkingSeed;
         Assert.True(Assert.Throws<BattleRuleException>(() => Decide(b)).Unsupported);
         Assert.Equal(before, b.ThinkingSeed);

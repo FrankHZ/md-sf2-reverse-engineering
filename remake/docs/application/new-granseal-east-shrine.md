@@ -22,6 +22,26 @@ May, shop and church callbacks are available as soon as walking control returns.
 
 **Unknown** in the original: the earliest ordinary story and travel state that can reach the shrine bank, and original runtime timing on these routes. The supplied position establishes the behavior after reaching the entrance. The source owners cover the [year-later event](../../../docs/research/chapters/eastern-parmecia/new-granseal-castle-year-later-control.md), [Peter's audience](../../../docs/research/chapters/eastern-parmecia/peter-castle-audience-through-town-return.md), [Battle09 and Ribble](../../../docs/research/chapters/eastern-parmecia/battle09-outcomes-through-ribble-welcome.md), [optional May and Battle10](../../../docs/research/chapters/eastern-parmecia/ribble-may-through-battle10-admission.md), [the shrine](../../../docs/research/chapters/eastern-parmecia/battle10-outcomes-through-east-shrine-visit.md) and [the cave request](../../../docs/research/chapters/eastern-parmecia/east-shrine-return-through-battle11-admission.md).
 
+### Peter's first automatic turn
+
+**Confirmed** in a controlled campaign session for [#3159](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3159).
+Use `OpeningNewGameReader` with seeds `0x90430000` and `0x8c340000`. Start on Map69
+at (2,1) facing Down, speed 32, with flags 0–7, 32–39, 67, 411, 501–508, 700–702
+and 705–707. Set Peter's activation word to 4 and keep his initial empty pack.
+Give Bowie a Medical Herb, Angel Wing and Healing Seed after his first item.
+From independent starts, use field Give to transfer one of these items to Peter or leave
+his pack empty. Step Down once to enter Battle09.
+
+On `2ee99903` the wing and seed each stopped round 1 with
+`UnsupportedCapability: source-ally-action-categories (actor.loadout)`. The empty pack
+and herb reached the next player. With the [carry rule](../domain/gameplay-rules.md#jaro-conversion-and-source-ally-commandset6),
+Peter moved from (7,1) to (8,2) in all four cases with his items intact.
+At ally 6's Movement, supply the Map69 area 0 battle cue with empty history through
+`ObserveBattleMusic`, then capture and serialize the battle record. Confirm opened the
+action menu both immediately and after a fresh process restored the record.
+Clearing the activation bit at the same start gave Peter manual Movement.
+The reported player's encounter and inventory remain **Unknown**.
+
 ### Year-later assembly display
 
 **Confirmed** from pinned source. At `c834c652b6862bc5679fd7f69a38a7093206efc6`,
