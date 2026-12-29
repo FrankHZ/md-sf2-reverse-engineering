@@ -170,7 +170,8 @@ public sealed partial class FieldServiceTests
                     5, [], physical: row.Definition.Physical! with { Promoted = true },
                     equipment: new(20, [new(101, "Demon Rod", 1u << 17, 50, 1, 1, DamageOnUse: true,
                         Stats: new([new(RingStat.Attack, 50), new(RingStat.Agility, -10)]), Cursed: true)],
-                        rings: [new(24, "Black Ring", 1u << 17, RingStat.Attack, 10, DamageOnUse: true, Cursed: true)])),
+                        rings: [new(19, "Power Ring", uint.MaxValue, RingStat.Attack, 5),
+                            new(24, "Black Ring", 1u << 17, RingStat.Attack, 10, DamageOnUse: true, Cursed: true)])),
             });
         }
         var battle = new BattleDefinition(source.Encounter, source.Map, source.Width, source.Height,

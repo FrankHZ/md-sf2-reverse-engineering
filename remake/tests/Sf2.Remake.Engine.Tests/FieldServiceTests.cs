@@ -13,6 +13,86 @@ namespace Sf2.Remake.Engine.Tests;
 public sealed partial class FieldServiceTests
 {
     [Theory]
+    [InlineData(0, 229, 101, 20)]
+    [InlineData(147, 485, 357, 25)] // Power Ring and damaged Demon Rod
+    public void CureQuotesTheWornRodAndKeepsOtherEquipment(ushort first, ushort rod, ushort removed, int attack)
+    {
+        var session = Session(gold: 10000, hp: 100, status: 4, curseItems: [first, rod, 127, 127]);
+        Choose(session, ChurchAction.Cure);
+        var wait = Wait(session);
+        Assert.Equal(new ChurchOffer(First, ChurchEffect.Curse, 3125, 100, 4, 1, rod), wait.Offer);
+        var pay = new AnswerChurch(wait.Token, wait.Offer!, true);
+        Accept(session, pay);
+        Assert.Equal(ChurchResultKind.Paid, Wait(session).Result!.Kind);
+        Assert.False(Wait(session).CurseUnavailable);
+        var paid = session.Current;
+        Assert.Equal(6875u, paid.Exploration!.Party.Gold);
+        var member = session.QueryPartyDetails()!.Members.Single(m => m.Carried.Actor == First);
+        Assert.Equal(new ushort[] { first, removed, 127, 127 }, member.Carried.SourceLoadout!.Items);
+        Assert.Equal(0, member.Carried.Status);
+        Assert.Equal(attack, member.Attack!.Value);
+        Assert.Equal(20, member.Agility!.Value);
+        Assert.NotNull(Send(session, pay).Failure);
+        Assert.Same(paid, session.Current);
+
+        Continue(session);
+        Accept(session, new LeaveChurch(Wait(session).Token));
+        Assert.True(session.Current.CanWaitAtInput);
+        Accept(session, new Move(ExplorationDirection.South));
+        FieldEgressTests.Settle(session);
+        Assert.Equal(new MapPosition(2, 3), session.Current.Exploration!.PlayerEntity.Position);
+    }
+
+    [Fact]
+    public void CureRejectsAChangedWornRodEvenWhenThePriceIsUnchanged()
+    {
+        var session = Session(gold: 10000, hp: 100, status: 4, curseItems: [101, 229, 127, 127]);
+        Choose(session, ChurchAction.Cure);
+        var wait = Wait(session);
+        Assert.Equal(new ChurchOffer(First, ChurchEffect.Curse, 6250, 100, 4, 1, 229), wait.Offer);
+
+        // Keep the wait and price, but damage the worn copy before confirmation.
+        var current = session.Current;
+        var field = current.Exploration!;
+        var member = Member(session, First);
+        var damaged = FieldInventory.WithLoadout(member, BattleInventory.SetWord(member.SourceLoadout!, 1, 485));
+        var stale = new SessionSnapshot(current.SessionId, current.Revision, current.ObservationSequence,
+            new ActiveExploration(field.WithParty(FieldInventory.Replace(field.Party, [damaged]))),
+            current.Story, current.StopReason);
+        var rejected = FieldService.Submit(session.Definition, stale,
+            new AnswerChurch(wait.Token, wait.Offer!, true), session.Rules);
+        Assert.Equal("stale-service-offer", rejected.Failure!.Code);
+        Assert.Same(stale, rejected.Snapshot);
+    }
+
+    [Theory]
+    [InlineData(3124u, true, ChurchResultKind.InsufficientGold)]
+    [InlineData(3125u, false, ChurchResultKind.Declined)]
+    public void UnpaidRodTreatmentLeavesGoldAndGearIntact(uint gold, bool yes, ChurchResultKind expected)
+    {
+        var session = Session(gold: gold, hp: 100, status: 4, curseItems: [229, 127, 127, 127]);
+        var before = session.Current.Exploration!.Party;
+        Choose(session, ChurchAction.Cure);
+        Answer(session, yes);
+        Assert.Equal(expected, Wait(session).Result!.Kind);
+        Assert.Same(before, session.Current.Exploration.Party);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    public void CarriedRodCannotQualifyAnOrdinaryRingForCure(ushort status)
+    {
+        var session = Session(gold: 10000, hp: 100, status: status, curseItems: [101, 147, 127, 127]);
+        var before = session.Current.Exploration!.Party;
+        Choose(session, ChurchAction.Cure);
+        Assert.Null(Wait(session).Offer);
+        Assert.Equal(ChurchResultKind.NoApplicableMember, Wait(session).Result!.Kind);
+        Assert.Equal(status == 4, Wait(session).CurseUnavailable);
+        Assert.Same(before, session.Current.Exploration.Party);
+    }
+
+    [Theory]
     [InlineData(4374u, true, ChurchResultKind.InsufficientGold)]
     [InlineData(4375u, false, ChurchResultKind.Declined)]
     [InlineData(4375u, true, ChurchResultKind.Paid)]

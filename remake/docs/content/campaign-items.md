@@ -333,7 +333,7 @@ equipment consumer scope is recorded in [#2268](https://github.com/FrankHZ/md-sf
 | 98 Freeze Staff | WIZ, SORC | +ATT37; 1–1 | FREEZE3; BREAKABLE | yes / all keys | other/future | implemented; E checked |
 | 99 Goddess Staff | VICR | +ATT31; 1–1 | AURA2; BREAKABLE | yes / all keys | other/future | implemented; E checked |
 | 100 Mystery Staff | WIZ, SORC, VICR | +ATT39, MP_RECOVERY2; 1–1 | —; — | yes / all keys | other/future | implemented; E checked |
-| 101 Demon Rod | WIZ, SORC, VICR | +ATT50, −AGI10; 1–1 | SPOIT1; CURSED,BREAKABLE | yes / all keys | other/future | implemented; E checked |
+| 101 Demon Rod | WIZ, SORC, VICR | +ATT50, −AGI10; 1–1 | SPOIT1; CURSED,BREAKABLE | yes / all keys | [Search on Map29 (44,19), F195](../application/dwarven-village-smithing.md#next-candidate-for-the-crossing-and-village) | implemented; E checked |
 | 102 Iron Ball | NONE | +ATT44; 1–1 | BLAZE3; CURSED,BREAKABLE | NONE / enemy path | other/future | intentional player refusal; E checked |
 | 103 Short Knife | THIF | +ATT5; 1–1 | —; — | yes / all keys | shop | implemented; E checked |
 | 104 Dagger | THIF | +ATT8; 1–1 | —; — | yes / all keys | shop | implemented; E checked |
