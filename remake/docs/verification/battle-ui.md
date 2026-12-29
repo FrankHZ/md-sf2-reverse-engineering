@@ -331,6 +331,57 @@ The [three-way comparison and map feedback recipes](https://github.com/FrankHZ/m
 belong to that revision. The [earlier records](../evidence/development-verification-records.md#battle-animation-setting-observations-2439)
 retain their original limits and failures.
 
+## Campaign Prism lasers
+
+Use the [controlled launch](../development-and-verification.md#locked-net-workflow) and a
+disposable Debug profile with the selected campaign, original crossing, no Mods, instant text
+and full-screen battles. Start each pair independently with controlled Normal 0, seeds 123/456
+and only Bowie active at level 30 with DEF and AGI 100. Keep all enemies and the campaign
+loadouts. Use the [Title probe](../../game/probes/PreVoyageLocalizationObservation.cs) in a
+disposable source copy. For 43 and 00 take the initialized roster as in the
+[Guard](../../tests/Sf2.Remake.Engine.Tests/Battle43ContentTests.cs) and
+[Flower](../../tests/Sf2.Remake.Engine.Tests/Battle00ContentTests.cs) cases, keeping reserves
+absent. Set the starting cell and seeds before mounting. All living units on the board
+start with zero status. Confirm the destination and choose Stay on both visits.
+
+| Battle | Language and graphics | Bowie at entry | Trigger | Control | Expected shooter and ray |
+| --- | --- | --- | --- | --- | --- |
+| [36](../evidence/mid-late-showcase-e2e.md#battle36-prism-flowers) | Simplified Chinese, Original | (19,5), 80 HP | Left ×4 to (15,5) | Stay at entry | 134 north from (15,20) |
+| [43](../application/battle43-zeon.md#the-guards-line-and-arch-demons-spell) | Simplified Chinese, Original | (12,10), 120 HP | Up to (12,9) | Stay at entry | 132 east from (7,9) |
+| [00](../application/battle00-bonus.md#player-input) | English, HD | (11,21), 120 HP | Up to (11,20) | Stay at entry | 138 east from (5,20) |
+
+Follow the automatic decision and damage draws through `scene-prepared`. Check that Initialize
+advances and the announcement waits for Confirm. Observe the [close-up](../godot/battle-scenes.md#authored-prism-laser)
+canvas and the same ActionAnimation token through charge, visible beam and settle. Compare
+each target and HP change with the prepared order and acknowledge each result separately.
+Require End to retire the shot. The controls must reach the next turn without a shot.
+Check host errors throughout. In 43 also repeat the trigger with 200 HP to survive later
+attacks. At the next player turn open Bowie's Main menu and return to Movement.
+
+**Confirmed** on the [selected campaign](../content/metadata/selection.json) with Godot
+4.7.2 Mono Debug, 1920×1080, Dummy audio and ordinary Debug commands. The probe observed
+session events and the live presenter. Each animation token held through all three stages.
+All three controls returned to the round-two menu and back without laser damage draws.
+
+| Battle | Initialize → animation → End tokens | HP changes in result order | Next input |
+| --- | --- | --- | --- |
+| 36 | 209 → 214 → 278 | Bowie 78 → 65, Dragonewt 60 → 44 | Round 2 Main and Back |
+| 43 | 131 → 136 → 262 | Bowie 65 → 53, Horseman 67 → 54, Demon Master 73 → 61, Arch Demon 99 → 85 | Later Flame Breath defeated Bowie. The standalone start lacked a defeat route (`outcome-route`). |
+| 43, 200 HP | 131 → 136 → 262 | Bowie 145 → 133, same three enemy results | Round 2 Main and Back at 63 HP |
+| 00 | 161 → 166 → 199 | Bowie 120 → 104 | Round 2 Main and Back at 100 HP |
+
+For the [status regression](../../tests/Sf2.Remake.Engine.Tests/PrismLaserCampaignTests.cs)
+repeat the 00 trigger with only Bowie's initial status changed to BOOST `0x3000`.
+**Confirmed** with the generated queue and the same seeds. After Stay, `0x2000` persisted
+through two shots by slot 138. Animation token 167 preceded 16 damage to Bowie. On the next round
+token 623 preceded Bowie taking 14 and Willard taking 12. Each shot ended and committed.
+The next Confirm opened Main in round three at 71 HP and Back returned to Movement.
+
+The first launch used an undersized client and timed out before battle. An observer waiting
+only for round two timed out after player control returned in round three. Some runs,
+including controls, warned of ObjectDB leaks at exit. Cause **Unknown**. These short starts
+do not establish connected arrival, physical input, export behavior or original visual fidelity.
+
 ## Authored fallback projections
 
 Use the [native launcher](field-programs.md#field-reader-reading-sizes-2457) with disposable

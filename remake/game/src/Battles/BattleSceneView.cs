@@ -173,12 +173,14 @@ internal sealed partial class BattleSceneView : Control
         try
         {
             _burstRock.Hide(); _laser.Hide(); _aura.Hide();
-            if (state.Laser is not null && !state.IsFieldDeath)
+            if (state.Laser is { } shot && !state.IsFieldDeath)
             {
                 if (Content is null && _session.Definition.PrivateDefinitions is not null)
                     throw new InvalidOperationException("battle-scene-content-required");
-                if (Content is { } scenes && (scenes.Encounter != "battle-36" ||
-                    scenes.Encounter != _session.Current.Battle.Definition.Encounter))
+                var current = _session.Current.Battle;
+                if (Content is { } scenes && (scenes.Encounter != current.Definition.Encounter ||
+                    current.Definition.PrismLaser?.Combatants.GetValueOrDefault(state.Actor)?.Direction != shot.Direction ||
+                    current.GetActor(state.Actor).Position != shot.Origin))
                     throw new InvalidOperationException("prism-private-presentation-unsupported");
             }
             if (Compact) { PresentCompact(state); return; }
