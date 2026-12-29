@@ -95,12 +95,10 @@ internal sealed class SourceAllyAi : IBattleDecisionRule
     internal static bool SupportsOpponentOccupancy(BattleActorState actor) =>
         !IsPlacedOpponent(actor) || actor.ActivationWord is { } word && (word & 8) == 0;
 
-    // Activation-driven ally control retains its existing physical capability.
+    // Activation-driven allies only choose physical actions. Bare item IDs and the
+    // empty slot carry no equipment effects. Flagged words still need valid gear.
     internal static bool PhysicalOnly(BattleActorState actor, BattleSourceLoadout loadout) =>
         loadout.Spells.All(spell => spell == 63) && actor.Spells.Count == 0 &&
         actor.Definition.Physical is not null &&
-        loadout.Items.All(word => word is 127 or 19 or 0 ||
-            word <= 511 && actor.Definition.Equipment is { } equipment &&
-            (equipment.Weapons.ContainsKey((byte)(word & 127)) || equipment.Rings.ContainsKey((byte)(word & 127))) &&
-            ((word & BattleInventory.Broken) == 0 || BattleEquipment.CanBeDamaged(actor.Definition, (byte)(word & 127))));
+        loadout.Items.All(word => word <= 127 || BattleEquipment.OrdinaryItem(actor.Definition, word, allowHerb: false));
 }
