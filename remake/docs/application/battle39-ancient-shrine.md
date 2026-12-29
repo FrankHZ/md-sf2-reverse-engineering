@@ -169,8 +169,34 @@ the same west step. Both returns preserve F489, membership, equipment and item c
 The campaign action-drop table binds Evil Bishop 130 to Evil Ring 25 and once bit 15, and
 Minotaur 136 to Holy Thunder 18 and once bit 16. Neither the debug victory nor its empty
 after grants either item. The standalone encounter still admits its controlled start with
-unknown drop custody. Natural Hydra defeat and actual item acquisition remain **Unknown**.
+unknown drop custody. Natural Hydra defeat and acquisition of the Evil Ring remain **Unknown**.
 [Source drop conditions](../../../docs/research/chapters/final-confrontations-ending/battle39-outcomes-and-force-sword-route.md#two-conditional-drops-and-actual-inventory)
+
+### Holy Thunder custody
+
+**Confirmed in a controlled managed session.** From the same Map66 approach, Bowie carried
+`[199,0,4,127]`. With Minotaur 136 at (9,9) on 1 HP, main seed 123 and Bowie queued before
+Peter, Bowie's ordinary physical attack killed the Minotaur, removed its Holy Thunder and
+filled slot 3 with bare item 18. Bit 16 was set alongside the earlier bit 14. With Bowie's
+pack already full, a separate kill sent one copy to Deals instead.
+
+Both battle Give and Discard listed all four slots after receipt. After two battle record
+round trips, a controlled next Bowie turn at (8,9) allowed an exchange with Peter at (7,9).
+One branch discarded the herb and traded the Angel Wing while keeping Holy Thunder.
+Another traded Holy Thunder for a herb from Peter's full pack. Peter received the next
+input, discarded Holy Thunder and retained one copy in Deals through reload.
+
+On a separate branch Bowie used the Wing to retreat to Roft. Field Give exchanged Holy
+Thunder with Peter. Field Drop added one copy to Deals. Repeated field restores and a
+controlled return to the shrine battle with that party preserved bit 16. Killing the same
+Minotaur again added nothing to the party or Deals and returned control to Peter.
+
+Separate file checks used New Game and a fresh restore process. Both the v9/v8 and
+v15/v14 battle/field pairs kept bit 16 and one Holy Thunder. The battle record restored
+Bowie's full pack. In Roft, Bowie gave Peter the herb and Holy Thunder in turn. The field
+record restored both in Peter's pack. Dropping Holy Thunder sent it to Deals and walking
+resumed. Active `THUNDR` use remains unavailable.
+[Drop and inventory rules](../../tests/Sf2.Remake.Engine.Tests/EnemyItemDropTests.cs)
 
 ### Reproduce the outcome
 
