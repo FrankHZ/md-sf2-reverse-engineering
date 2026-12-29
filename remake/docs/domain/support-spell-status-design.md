@@ -1,4 +1,4 @@
-# Sarah's SLOW and Karna's BOOST in battle
+# SLOW, BOOST and ATTACK in battle
 
 **Accepted design, [#1966](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/1966).** Sarah's SLOW 1/2 and Karna's BOOST 1/2 use the ordinary Magic command. Use the existing packed status word for duration. Derive current DEF and AGI from earned bases, the counters used at the last stat refresh and equipped items. A failed recast can advance duration without refreshing either stat. This difference can survive into player input and a battle save. High rigor applies because losing it changes later damage, initiative and cold Continue. [Campaign agreement](../application/remaining-campaign-risk-baseline.md) · [Battle save agreement](../application/battle-save-and-continue.md)
 
@@ -7,6 +7,41 @@
 The ordinary Magic command offers Sarah’s learned SLOW ranks 1 and 2 and Karna’s learned BOOST ranks 1 and 2 when the encounter supplies their source terms. Engine cases exercise movement, cancellation, per-target results, MP and EXP, then follow effective stats through combat, expiry, death, return and battle Save/Continue. [Magic and per-target behavior cases](../../tests/Sf2.Remake.Engine.Tests/SupportSpellActionTests.cs) · [Engine behavior cases](../../tests/Sf2.Remake.Engine.Tests/SupportStatusCoreTests.cs)
 
 **Confirmed** in the remake at `d45e2764`. Two existing Pacalon castle field slots (v3, Map36) have active PRST40 Sarah with packed spell byte 68 (ID 4, highest rank 2). The independent Chinese party also has active PRST28 Karna with byte 3 (ID 3, rank 1). English chose Eric. To reproduce from either private `issue1955/slots/castle-*.json`, decode the envelope's base64 `payload` as UTF-8 JSON, verify the envelope SHA-256, select `data.allies` by `actor` (`ally-1`, `ally-15`) and check `data.activeAllies`, class, level and spells. Both checksums matched. The pinned `data/stats/allies/stats/allystats01.asm` and `allystats15.asm` PRST lists teach Sarah SLOW at 19/29 and Karna BOOST at 12/30. These field slots establish the learned ranks. Each encounter binds the supported ranks independently. [Recruitment](../content/campaign-characters.md#creed-and-the-mine) · [Pacalon inputs and replay route](../application/pacalon-first-visit.md#reproduction) · [Private bindings](../../src/Sf2.Remake.Content/Scenarios/PrivateSupportSpellBindings.cs)
+
+### Frayja learns ATTACK 1
+
+**Confirmed in the pinned source.** [Frayja’s VICR spell list](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/allies/stats/allystats22.asm#L4-L23)
+places ATTACK at effective level 49. [LevelUp](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/common/stats/levelup.asm#L101-L138)
+adds 20 to the new promoted level before matching the threshold. VICR 29 therefore learns
+ATTACK 1 in the fourth slot after HEAL, DETOX and AURA. The [spell row](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/data/stats/spells/spelldefs.asm#L154-L160)
+specifies 7 MP, range 1–3, radius zero, teammates and silence sensitivity.
+
+The campaign Magic command reads the learned book and selects one other living ally.
+Cancel or insufficient MP leaves the battle unchanged. A confirmed cast pays once, including
+when silence suppresses the effect. For a fresh hit, the ATT bonus is the base ATT times
+the counter divided by eight, rounded down. The counter starts at three and falls by one
+after each completed recipient turn. [Construction and recasts](../../../docs/design/contracts/battle/spell-resolution.md#confirmed-attack-1-construction-subset)
+and [stat refresh](equipment-use-repair-design.md#selection-and-effects) are shared with
+equipment Use. Only the item caller checks wear. Enemy SUPPORT still excludes ATTACK.
+[Growth and Magic cases](../../tests/Sf2.Remake.Engine.Tests/SupportSpellAttackTests.cs) ·
+[BUFF presentation](../godot/spell-presentation.md#buff-family-playback-2282)
+
+**Confirmed in a controlled Battle42 start.** Use the [selected campaign](../content/metadata/selection.json)
+and apply `BattleGrowthRules.LevelUp` to its VICR 13 Frayja through level 29 with growth
+seed `0x12340000`. The packed book changes from `[64,194,129,63]` at 28 to
+`[64,194,129,5]`. Start with Frayja at (13,31) and Bowie at (13,32), agility 100 and 90,
+main/thinking seeds 123/456. In the Chinese Godot host, all ten ranks were enabled at 50 MP.
+Selecting 强攻 1 targeted only Bowie. Back returned to the same row at 50 MP. Confirming
+again spent 7 MP and earned 5 EXP with unchanged inventory. The close-up showed BUFF1
+selector 8, green flashes, 14 pulses and Bowie's +2 result. Bowie had ATT 9→11 and status
+`0xC000` when his turn opened. Confirm and Back returned him to Movement. At 6 MP the
+disabled row left resources unchanged and HEAL 1 still reached targeting. The engine cases
+cover expiry. Natural training, hardware timing and audible output remain **Unknown**.
+
+The same campaign bound Power Ring, Valkyrie and Wish Staff to the same ATTACK effect as
+Magic in every encounter. The only enemy books containing ATTACK belonged to Dark Soldier
+and Chaos Warrior. Each had ATTACK alone, so the [enemy selector](../../src/Sf2.Remake.Domain/Gameplay/Sf2/EnemySupportDecision.cs)
+cannot lose a later DISPEL or MUDDLE choice in these books.
 
 ### Battle26 ordinary input and reproduction
 
@@ -56,7 +91,7 @@ unaffordable selection spends nothing. A valid silenced cast pays once without c
 reactions or EXP, as specified by the shared cost-before-silence rule below. Initiative and
 physical reads use effective stats from the same actor, including after v5 restore. Protect
 Ring Use selects BOOST 1 explicitly. Enemy books can carry `0x43`. The original SUPPORT gate
-rejects it, and the remake's current enemy SUPPORT selector admits DISPEL 1 only.
+rejects it, and the remake's current enemy SUPPORT selector admits DISPEL 1 and MUDDLE 2 only.
 [Target and effect](../../src/Sf2.Remake.Domain/Gameplay/Sf2/Sf2SupportSpellAction.cs) ·
 [Resolution](../../src/Sf2.Remake.Domain/Battles/Rules/BattleActionResolution.cs) ·
 [Original enemy admission](../../../docs/research/battle/battle-ai.md#unreachable-attack-and-boost-2-support-routes)
