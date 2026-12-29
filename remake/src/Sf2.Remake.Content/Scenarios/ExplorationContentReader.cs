@@ -351,7 +351,10 @@ internal static class ExplorationContentReader
         return new(encounter, NullableNumber(route, "unlockedFlag", 65535), completed,
             NullableNumber(route, "introFlag", 65535), Location(route.GetProperty("before")), Location(route.GetProperty("start")),
             route.TryGetProperty("load", out var load) ? Location(load) : null,
-            route.TryGetProperty("outcome", out var outcome) ? ReadOutcome(outcome, map) : null,
+            // Released private Nazca routes omitted paidRetreat. An explicit value still wins.
+            route.TryGetProperty("outcome", out var outcome) ? ReadOutcome(outcome, map,
+                legacyPaidRetreat: battle.Definition.PrivateDefinitions is not null &&
+                    map.Value == "map-55" && encounter == "battle-34") : null,
             route.TryGetProperty("triggerX", out _) ? Number(route, "triggerX", 0, 63) : null,
             route.TryGetProperty("triggerY", out _) ? Number(route, "triggerY", 0, 63) : null,
             // Older private packages predate the explicit route field.
@@ -394,7 +397,7 @@ internal static class ExplorationContentReader
         return new(Hook("after"), Hook("defeated"), Hook("defeat"), Number(bonus, "joinMember", 0, 0), anchors.AsReadOnly());
     }
 
-    private static ExplorationOutcomeRoute ReadOutcome(JsonElement row, MapId battleMap)
+    private static ExplorationOutcomeRoute ReadOutcome(JsonElement row, MapId battleMap, bool legacyPaidRetreat)
     {
         ObjectOptional(row, "outcome", ["after", "joinMember", "defeated", "defeat", "return", "victoryFacing", "egress"],
             "battleOrigin", "paidRetreat", "completedDefeatMap", "deathPositions", "defeatedScene", "fixedEgress");
@@ -418,7 +421,7 @@ internal static class ExplorationContentReader
             Required("defeated"), Required("defeat"), Required("return"), battleMap,
             (byte)Number(row, "victoryFacing", 0, 3), new(Id(egress, "map")), Position(egress.GetProperty("position")), (byte)Number(egress, "facing", 0, 3),
             row.TryGetProperty("battleOrigin", out var origin) ? Position(origin) : null,
-            row.TryGetProperty("paidRetreat", out _) && Boolean(row, "paidRetreat"),
+            row.TryGetProperty("paidRetreat", out _) ? Boolean(row, "paidRetreat") : legacyPaidRetreat,
             row.TryGetProperty("completedDefeatMap", out _) ? new MapId(Id(row, "completedDefeatMap")) : null,
             positions, row.TryGetProperty("defeatedScene", out _) && Boolean(row, "defeatedScene"),
             row.TryGetProperty("fixedEgress", out _) && Boolean(row, "fixedEgress"));

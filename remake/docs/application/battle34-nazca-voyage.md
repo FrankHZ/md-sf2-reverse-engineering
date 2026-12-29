@@ -1130,6 +1130,36 @@ entry effect included. Natural battle victory, native rendering and audio,
 and save continuity remain **Unknown**. The boarding extension below consumes
 this victory candidate.
 
+### Battle34 paid retreat
+
+The [source return rules](../../../docs/research/chapters/moun-nazca-grans/battle34-outcomes-and-sky-orb-handoff.md#defeat-egress-and-angel-wing-returns)
+charge EGRESS or Angel Wing before the shared return. With F534 clear, F434 stays
+set. The current church determines the landing. Moun (20,8) Up is the route fallback.
+
+The [outcome producer](../../../src/sf2tool/remake_battle34_content.py) enables
+`paidRetreat` on the Map55 battle route. The [reviewed world](campaign-ending-publication.md#resolved-content)
+omits that field. The [reader](../../src/Sf2.Remake.Content/Scenarios/ExplorationContentReader.cs)
+defaults it to true only for private Battle34 on Map55, before binding either action.
+Explicit values take precedence. Battle01 retains its separate restriction.
+Battle saves resolve the same map and route ordinal on restore. Both crossings
+retain their existing campaign and Mod identities.
+
+**Confirmed** with the reviewed HD selection and [managed cases](../../tests/Sf2.Remake.Engine.Tests/Battle34ContentTests.cs)
+`NazcaEgressReturnsToMounAndAllowsRetry` and `NazcaWingHonorsTheRecordedChurchAndAllowsRetry`.
+Enter from Map75 (48,16) West with F484 set. Cancel preserves both resources.
+Seven MP and an empty slot are rejected. Confirm charges eight MP or removes
+the selected Wing once, even on repeated input. Field recovery restores MP.
+The default crossing returned to Moun and continuous voyage @4 to the recorded
+Pacalon church (41,10) Up. Both kept gold, F434 and F484, left F534 clear,
+restored a field save and accepted South. A controlled restart at the entrance
+with the restored party and flags admitted Battle34 and accepted Stay.
+
+A separate default-crossing check captured a v9 battle record at Bowie's turn
+with the reader from `7c6bca38` and both choices disabled. The corrected reader
+restored the unchanged record twice. Each choice returned to Moun and a v8
+field record reopened for the next step. These checks cover controlled engine
+sessions. Natural travel back from church and native presentation remain **Unknown**.
+
 ### First Nazca ship visit and ordinary return
 
 **Confirmed** in the managed opening/world reader and GameSession from a controlled
