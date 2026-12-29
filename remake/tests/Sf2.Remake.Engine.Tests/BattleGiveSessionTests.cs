@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Gameplay;
@@ -21,6 +22,99 @@ public sealed class BattleGiveSessionTests
     }
     private static void Target(GameSession session)
     { Accept(session, new Confirm()); Accept(session, new SelectTarget(Recipient)); Accept(session, new Confirm()); }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(0x38, false)]
+    [InlineData(0x38, true)]
+    [InlineData(0xC0, false)]
+    [InlineData(0x01, false)]
+    public void HitAllyCanReceiveWithoutActingOrLosingStatus(ushort status, bool full)
+    {
+        var started = StartWithEnemyStrike(status, full);
+        var session = started.Session;
+        var giver = new ActorRef("mage");
+        var recipient = new ActorRef("priest");
+        var hit = FinishBattleScenes(session, started.Result);
+        Assert.Contains(hit.Observations, o => o.Kind == "hp" && o.Actor == recipient);
+        var before = session.Current.Battle;
+        Assert.Equal(25, before.GetActor(recipient).Hp);
+        Assert.Equal(status, before.GetActor(recipient).Status);
+        Assert.Equal(giver, session.Current.Selection!.Actor);
+        Accept(session, new Confirm());
+        Assert.Equal(recipient, Assert.Single(session.QueryBattleChoices().Give.Targets));
+        Accept(session, new BeginGive());
+        Accept(session, new Confirm());
+        Accept(session, new SelectTarget(recipient));
+        Accept(session, new Confirm());
+        if (full)
+        {
+            Assert.Equal(new ushort[] { 0, 1, 0, 1 }, session.QueryBattleChoices().Give.Returns.Select(item => item.Word));
+            Accept(session, new SelectGiveReturn(2));
+            Accept(session, new Confirm());
+        }
+        Assert.Equal(BattleSelectionStage.GiveCommitReady, session.Current.Selection!.Stage);
+        Accept(session, new Cancel());
+        Assert.Same(before, session.Current.Battle);
+        Accept(session, new Confirm());
+        var transfer = Accept(session, new Confirm());
+        Assert.Single(transfer.Observations, o => o.Kind == "give-committed" && o.Target == recipient);
+        var token = session.Current.BattleGive!.Token;
+        Accept(session, new CompleteTextReveal(token));
+        var completed = Accept(session, new Acknowledge(token));
+        Assert.Single(completed.Observations, o => o.Kind == "after-turn" && o.Actor == giver);
+        Assert.Equal(giver, session.Current.Selection!.Actor);
+        Accept(session, new Confirm());
+        Assert.Equal(BattleSelectionStage.ActionChoice, session.Current.Selection!.Stage);
+        var after = session.Current.Battle;
+        Assert.Equal(status, after.GetActor(recipient).Status);
+        Assert.Equal(25, after.GetActor(recipient).Hp);
+        Assert.Equal(full ? new ushort[] { 0, 127, 127, 127 } : new ushort[] { 127, 127, 127, 127 },
+            after.GetActor(giver).SourceLoadout!.Items);
+        Assert.Equal(full ? new ushort[] { 0, 1, 1, 1 } : new ushort[] { 1, 127, 127, 127 },
+            after.GetActor(recipient).SourceLoadout!.Items);
+    }
+
+    private static SessionStarted StartWithEnemyStrike(ushort status, bool full)
+    {
+        // The enemy can reach only the priest. Two mage turns keep the next input
+        // ahead of the priest's own recovery or temporary AI turn.
+        var yard = Document("silence-watch");
+        yard["battleGive"] = true;
+        yard["items"] = JsonNode.Parse("""
+            [{"id":0,"name":"Herb","effect":"consumable-healing","power":10,"minimumRange":0,"maximumRange":1},
+             {"id":1,"name":"Seed","effect":"consumable-healing","power":20,"minimumRange":0,"maximumRange":1}]
+            """);
+        var actors = yard["actors"]!;
+        actors[0]!["agility"] = 60;
+        actors[0]!["extraRoundAction"] = true;
+        actors[0]!["items"] = new JsonArray(1);
+        actors[1]!["agility"] = 20;
+        actors[1]!["spells"] = new JsonArray();
+        if (full) actors[1]!["items"] = new JsonArray(0, 1, 0, 1);
+        actors[2]!["spells"] = new JsonArray();
+        var placement = yard["encounters"]![0]!["placements"]![2]!;
+        placement["x"] = 3;
+        placement["y"] = 4;
+        var read = Assert.IsType<ScenarioReadAccepted>(Reader(yard).Read());
+        var battle = Assert.Single(read.Definition.Encounters.Values);
+        var enemy = battle.Deployments.Single(d => d.Faction == BattleFaction.Enemy).Definition;
+        var critical = status switch
+        {
+            0 => PhysicalCriticalRule.OneIn32WithHalfBonus,
+            0x38 => PhysicalCriticalRule.Reaper,
+            0xC0 => PhysicalCriticalRule.EvilBeast,
+            0x01 => PhysicalCriticalRule.ChaosWarrior,
+            _ => throw new ArgumentOutOfRangeException(nameof(status)),
+        };
+        var attacker = new BattleActorDefinition(enemy.Actor, enemy.ClassRule, enemy.Level, enemy.MaxHp, enemy.MaxMp,
+            enemy.Attack, enemy.Defense, 100, false, enemy.Move, [], enemy.Physical! with { Critical = critical },
+            BattleMover.Regular, enemy.SourceLoadout);
+        var encounter = battle.WithDeployments(battle.Deployments.Select(d =>
+            d.Actor == enemy.Actor ? d with { Definition = attacker } : d));
+        var start = read.Start.WithSeeds(2u << 16, read.Start.ThinkingSeed);
+        return Assert.IsType<SessionStarted>(GameSession.Start(new ScenarioDefinition("give-after-hit", [encounter]), start));
+    }
 
     [Fact]
     public void UnknownRecipientIsATypedRejectionWithoutChangingSessionOrCustody()
@@ -141,7 +235,7 @@ public sealed class BattleGiveSessionTests
 
     [Theory]
     [InlineData("word")] [InlineData("return-word")] [InlineData("capacity")]
-    [InlineData("range")] [InlineData("status")] [InlineData("movement")]
+    [InlineData("range")] [InlineData("invalid-confusion")] [InlineData("giver-stunned")] [InlineData("movement")]
     public void ConfirmationRevalidatesLiveTwoActorStateAndPublishesNoPartialMutation(string change)
     {
         var session = Selection(true); Target(session); Accept(session, new Confirm());
@@ -151,7 +245,8 @@ public sealed class BattleGiveSessionTests
         if (change == "return-word") target = target.With(sourceLoadout: new([0, 189, 0, 50], [63, 63, 63, 63]));
         if (change == "capacity") target = target.With(sourceLoadout: new([189, 0, 0, 127], [63, 63, 63, 63]));
         if (change == "range") target = target.With(position: new(3, 3));
-        if (change == "status") target = target.With(status: 1);
+        if (change == "invalid-confusion") target = target.With(status: 0x08);
+        if (change == "giver-stunned") giver = giver.With(status: 1);
         if (change == "movement") target = target.With(position: new(1, 2));
         battle = battle.With(actors: battle.Actors.Select(a => a.Actor == Giver ? giver : a.Actor == Recipient ? target : a));
         var current = new SessionSnapshot(selected.SessionId, selected.Revision, selected.ObservationSequence,
