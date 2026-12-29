@@ -492,10 +492,16 @@ reports target list, displayed recipient, HP/amount, elapsed time and actual dra
 
 ## Authored Prism laser
 
-[Battle36](../evidence/mid-late-showcase-e2e.md#battle36-prism-flowers) uses this
-project-drawn close-up with the campaign's names and damage messages. The selected scene and the
-current private encounter to agree on `battle-36`. Other private encounters stay
-unsupported. Authored scenarios without private content retain their existing path.
+The Prism Flowers in [Battle36](../application/battle36-prism-galam.md) and
+[Battle00](../application/battle00-bonus.md) and the Zeon Guards in
+[Battle43](../application/battle43-zeon.md#the-guards-line-and-arch-demons-spell) share the
+project-drawn close-up with campaign names and damage messages. The
+[encounter reader](../../src/Sf2.Remake.Content/Scenarios/PrivateBattleScenarioReader.cs)
+binds the firing slots and directions. For private play,
+[`BattleSceneView`](../../game/src/Battles/BattleSceneView.cs) requires scene content for the
+current encounter, a matching direction for the acting unit and a shot originating at that
+unit's cell. It displays the prepared target order. Authored scenarios without private
+content retain their existing path.
 
 `PrismLaserView` draws a deterministic ray in Godot primitives. The purple origin charges
 for 0.35 s, fires for 0.30 s and settles for 0.25 s. These durations belong to the authored
@@ -508,7 +514,7 @@ animation, sound/music, art or timing claim. Diagnostic `laser` exposes stage/be
 origin/direction, focus, targets and current target side. `BattleSessionView.deathCredit` is read-only
 and preserves `itemCustody`.
 
-[Native method](../verification/battle-ui.md#authored-fallback-projections)
+[Campaign checks](../verification/battle-ui.md#campaign-prism-lasers) · [Authored method](../verification/battle-ui.md#authored-fallback-projections)
 · [Authored observation](../evidence/development-verification-records.md#prism-laser-authored-observation).
 
 ## Leader survivor field removal

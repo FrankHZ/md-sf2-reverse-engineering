@@ -147,10 +147,12 @@ production definition for Arch Demon (141) casts BOLT 3 through ordinary AI, spe
 20 MP and damages both allies two tiles apart. Both results precede the next ally's
 action menu. The spell has power 25, range 1–3 and radius 2. [Session cases](../../tests/Sf2.Remake.Engine.Tests/Battle43ContentTests.cs)
 
-**Unknown:** Natural victory and native laser presentation
-remain open. The private laser renderer retains
-`prism-private-presentation-unsupported`. Original DEMON message 276 and its graphics/audio
-remain open. The [ending candidate](ending-granseal-return.md) starts at the managed return described below.
+The [native Debug check](../verification/battle-ui.md#campaign-prism-lasers) follows the
+same four targets through the full-screen beam and individual confirmations. The 120 HP
+start ends in defeat after later attacks. With 200 HP Bowie reaches the next menu.
+
+**Unknown:** Natural victory, original DEMON message 276 and its graphics/audio remain open.
+The [ending candidate](ending-granseal-return.md) starts at the managed return described below.
 `MounEntrySkip` retains its separate scope.
 [Campaign boundary](remaining-campaign-risk-baseline.md) · [Galam's return](battle42-galam.md#galams-outcome-and-the-map59-return)
 
