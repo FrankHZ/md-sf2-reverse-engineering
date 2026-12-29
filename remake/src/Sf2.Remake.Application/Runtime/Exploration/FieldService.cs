@@ -287,14 +287,17 @@ internal static class FieldService
         if (!CurseRules.Present(member.Carried.Status) || definition.PrivateDefinitions is not { } source ||
             member.Deployment is not { } deployment) return null;
         var loadout = FieldInventory.Loadout(member);
-        if (BattleEquipment.EquippedRingSlot(deployment.Definition, loadout) is not { } slot ||
-            (!BattleEquipment.WornCurse(deployment.Definition, loadout.Items[slot]) ||
-             !CaravanDepotQuery.Cursed(definition, loadout.Items[slot]))) return null;
-
+        // Price every held curse, but bind the offer to a worn one for confirmation.
+        int? wornSlot = null;
         uint cost = 0;
-        foreach (ushort held in loadout.Items)
-            if (CaravanDepotQuery.Cursed(definition, held))
-                cost += (uint)source.Items[(byte)(held & 127)].Price >> 2;
+        for (int i = 0; i < loadout.Items.Count; i++)
+        {
+            ushort held = loadout.Items[i];
+            if (!CaravanDepotQuery.Cursed(definition, held)) continue;
+            cost += (uint)source.Items[(byte)(held & 127)].Price >> 2;
+            if (BattleEquipment.WornCurse(deployment.Definition, held)) wornSlot ??= i;
+        }
+        if (wornSlot is not { } slot) return null;
         return new(member.Carried.Actor, ChurchEffect.Curse, cost, member.Carried.Hp, member.Carried.Status,
             slot, loadout.Items[slot]);
     }
