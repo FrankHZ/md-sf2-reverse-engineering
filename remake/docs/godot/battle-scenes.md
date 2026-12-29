@@ -856,6 +856,21 @@ uses the item sequence, keeps one effect across AURA recipients and drains at Sp
 DETOX reuses its existing mote/trail and end wait; both cure notices remain readable.
 There is no separate equipment amount, RNG or presentation clock authority.
 
+### Enemy item gestures
+
+[The scene reader](../../src/Sf2.Remake.Content/Scenarios/BattleSceneContentReader.cs) requires
+`idle`, `attack` and `dodge` on both sides and `item` on allies. For enemy Use,
+[the presenter](../../game/src/Battles/BattleSceneView.cs) plays an explicit `item` sequence
+when present. Otherwise it uses the required ordinary `attack` frames while keeping the item
+selector and message. Borrowing the pose cannot trigger the physical Phoenix Wave effect.
+
+**Confirmed in the [selected campaign](../content/metadata/selection.json)** by checking the admitted actors and
+`world.json` → `encounters[].battleScenes`. Blue Shaman 102 in
+[Battle43](../application/battle43-zeon.md#blue-shaman-using-healing-rain) slot 143 and
+[Battle44](../../../docs/research/chapters/eastern-parmecia/battle44-fairy-woods-trial-and-records.md)
+slot 129 both bind sprite 43, palette 1. Both omit `item` and use sequence 43 for
+`attack` and `cast`. Battle44 use and original timing remain unverified.
+
 ### Medical Herb scenes
 
 The admitted item family uses the same typed scene continuation. Inventory compaction and its two

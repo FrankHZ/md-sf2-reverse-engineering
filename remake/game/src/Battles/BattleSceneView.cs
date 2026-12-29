@@ -299,7 +299,9 @@ internal sealed partial class BattleSceneView : Control
                     // battlesceneScript_PerformAnimation selects the ordinary sequence for these
                     // casters. Earlier packages expose it as ally idle or enemy attack.
                     if ((_preparedAttackSpell || PreparedDesoul(state) || PreparedSummon(state) || PreparedDebuff(state) || PreparedBuff(state)) && sequence == "cast" && !sequences.ContainsKey(sequence)) sequence = actor.IsAlly ? "idle" : "attack";
-                    var animation = sequences[sequence];
+                    // Enemy item poses are optional. Borrow the ordinary frames without firing attack-only effects.
+                    var pose = sequence == "item" && !actor.IsAlly && !sequences.ContainsKey("item") ? "attack" : sequence;
+                    var animation = sequences[pose];
                     _animationIndex = animation.Index;
                     int skippedFrames = actor.IsAlly ? 1 : 0;
                     _frames = animation.Frames.Skip(skippedFrames).ToArray();

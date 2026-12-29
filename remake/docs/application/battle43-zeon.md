@@ -132,7 +132,27 @@ The Shaman kept 109 ATT, 60 MP and words 225, 8, 127, 127. Drop bit 19 stayed cl
 In a fresh process [OpeningRestoreReader](../../src/Sf2.Remake.Content/Persistence/OpeningRestoreReader.cs)
 and `SaveRecordRestore` restored the v9 record. Recapture matched byte for byte
 with the same envelope, and Confirm opened ActionChoice.
-Natural reach, native presentation and the actual drop award remain **Unknown**.
+Natural reach and the actual drop award remain **Unknown**.
+
+**Confirmed in the native host** for [#3174](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3174).
+Use the same selection, no Mods and seeds 123/456 in Godot 4.7.2 Mono Debug, Original,
+Simplified Chinese, instant text and full close-ups. For this separate controlled start,
+initialize the full Battle43 enemy roster with only Bowie deployed (level 30, 120 HP,
+100 DEF and AGI). Remount the initialized positions and loadouts as a direct battle start
+with Bowie at (13,16), slot 143 active (`0x3001`, status zero) and Zeon at 250/500 HP.
+Confirm and Stay, then acknowledge the scene messages.
+
+The Shaman chose Rain. Confirming its message returned normally and displayed
+[sequence 43](../godot/battle-scenes.md#enemy-item-gestures), frames 2 and 3.
+One slot-1 payment left 225, 8, 127, 127 and 60 MP. All 16 recovery receipts matched
+the displayed recipients in slots 128–143, including 15 already at full HP. Zeon reached 500.
+Changing only his starting HP to 251 selected AURA 3, spent 15 MP, kept both items and
+restored him to 288. Both scenes ended and committed once with no native errors.
+On round two Confirm opened ActionChoice and Back returned to Movement.
+
+In both direct starts the Shaman retained 93 ATT (64 + 29), 54 DEF and 51 AGI.
+The direct roster has no new-battle policy. [Item removal](../../src/Sf2.Remake.Domain/Battles/Rules/BattleEquipment.cs)
+uses that roster's base, whereas the campaign entry above retains the initialized 109 ATT.
 
 ## The Guard's line and Arch Demon's spell
 
