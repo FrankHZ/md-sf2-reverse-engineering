@@ -1960,15 +1960,15 @@ order; the field caller differs.
 `BuildSpellRangeGridForItemGive` uses the teammate grid and `SpellRange1`;
 `disasm/data/stats/spells/spellranges.asm` defines offsets (0,1), (1,0), (0,-1), (-1,0),
 excluding self/diagonals. `buildtargetsarray.asm` filters zero HP, neutral activation bit and
-unplaced coordinates. The completed Give writes STAY and exits player control. Modern selection
-retains provisional movement until commit; modern result text is authored, not source dialogue
-or original timing evidence.
+unplaced coordinates. The completed Give writes STAY and exits player control.
 
-This standalone agreement excludes curses, rings, broken items, general status effects, field/service inventory
-and changed frozen profiles. The connected product extension below owns private admission and persistence.
-Carryability is separate from use or class
-equip eligibility. **Unknown:** natural original reach, original presentation/timing and wider
-status behavior. #1047's twelve Unknowns remain unchanged; #638 remains paused.
+Only the giver needs [player control](../../../docs/design/contracts/battle/battle-functions-control-flow.md#actor-and-controller-route).
+A living, deployed adjacent ally can receive or return an item while muddled, asleep or stunned.
+Give preserves the recipient's status, validates both status words and loadouts, and checks both
+selected items for equipped curses. Movement stays provisional until commit. Result text is authored.
+Standalone content excludes cursed, ring and broken items, field services and frozen profile changes.
+Connected bindings own private admission and persistence. Carrying grants no use or equip rights.
+**Unknown** original reach, presentation, timing and wider status behavior. #1047 and #638 remain unchanged.
 
 ### Connected battle Give agreement
 

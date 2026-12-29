@@ -72,7 +72,24 @@ public sealed class BattleGiveTests
     }
 
     [Theory]
-    [InlineData("dead")] [InlineData("unplaced")] [InlineData("neutral")] [InlineData("status")]
+    [InlineData(0x01)] [InlineData(0xC0)] [InlineData(0x30)] [InlineData(0x38)]
+    public void OnlyTheGiverNeedsPlayerControlForAnEquippedExchange(ushort status)
+    {
+        var battle = Battle(d => d["actors"]![1]!["items"] = new JsonArray(189, 0, 0, 50));
+        var affected = Replace(battle, battle.GetActor(Recipient).With(status: status));
+        var result = BattleGive.Prepare(affected, Giver, new(1, 2), 0, 178, Recipient, 0, 189).Battle;
+        Assert.Equal(status, result.GetActor(Recipient).Status);
+        Assert.Equal(new ushort[] { 0, 50, 61, 127 }, result.GetActor(Giver).SourceLoadout!.Items);
+        Assert.Equal(new ushort[] { 0, 0, 50, 50 }, result.GetActor(Recipient).SourceLoadout!.Items);
+
+        var blocked = Replace(battle, battle.GetActor(Giver).With(status: status));
+        Assert.Equal("give-status", Assert.Throws<BattleRuleException>(() =>
+            BattleGive.Prepare(blocked, Giver, new(1, 2), 0, 178, Recipient, 0, 189)).Code);
+    }
+
+    [Theory]
+    [InlineData("dead")] [InlineData("unplaced")] [InlineData("uninitialized")] [InlineData("neutral")]
+    [InlineData("invalid-confusion")] [InlineData("unsupported-poison")]
     [InlineData("broken")] [InlineData("unknown")] [InlineData("stats")]
     public void UnadmittedLiveRecipientNeverMutates(string change)
     {
@@ -80,7 +97,8 @@ public sealed class BattleGiveTests
         target = change switch
         {
             "dead" => target.With(hp: 0), "unplaced" => target.With(clearPosition: true),
-            "neutral" => target.With(activationWord: 8), "status" => target.With(status: 1),
+            "uninitialized" => target.With(initialized: false), "neutral" => target.With(activationWord: 8),
+            "invalid-confusion" => target.With(status: 0x08), "unsupported-poison" => target.With(status: 2),
             "broken" => target.With(sourceLoadout: new([189, 256, 0, 127], [63, 63, 63, 63])),
             "unknown" => target.With(sourceLoadout: new([189, 90, 0, 127], [63, 63, 63, 63])),
             _ => target.With(attack: 26),
