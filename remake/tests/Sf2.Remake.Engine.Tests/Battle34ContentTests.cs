@@ -1,5 +1,6 @@
 using Sf2.Remake.Application.Content.Scenarios;
 using Sf2.Remake.Application.Runtime;
+using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Runtime.Exploration;
 using Sf2.Remake.Content.Localization;
 using Sf2.Remake.Content.Scenarios;
@@ -116,20 +117,116 @@ public sealed class Battle34ContentTests
     }
 
     private static GameSession StartApproach(int id, MapPosition position, byte facing, int[]? flags = null,
-        BattleStartInput? party = null)
+        BattleStartInput? party = null, ExplorationReadAccepted? admitted = null, MapId? refuge = null)
     {
-        var admitted = Approach.Value;
+        admitted ??= Approach.Value;
         var map = admitted.Definition.Exploration!.Maps[new($"map-{id}")];
         var palette = map.BasePalette!;
         var start = new ExplorationStartInput(map.Map, new("entity-0"), position, facing, 32, flags ?? ApproachFlags,
             party ?? admitted.Start.Party, display: new(3, palette, palette, FullFadeVisibility.BaseRestored),
-            textSettings: new(2, 0, 0), stepCounter: 0, egressMap: new("map-31"));
+            textSettings: new(2, 0, 0), stepCounter: 0, egressMap: refuge ?? new("map-31"));
         var outcome = GameSession.Start(admitted.Definition, start);
         Assert.True(outcome is SessionStarted, (outcome as SessionStartFailed)?.Failure.ToString());
         var started = Assert.IsType<SessionStarted>(outcome);
         Assert.Null(started.Result.Failure);
         Complete(started.Session);
         return started.Session;
+    }
+
+    [PrivateInputFact(VoyageModJourneyTests.Media)]
+    public void NazcaEgressReturnsToMounAndAllowsRetry() =>
+        RetreatAndRetry(VoyageModJourneyTests.Read(false).World, wing: false, new("map-31"), new(20, 8));
+
+    [PrivateInputFact(VoyageModJourneyTests.Media)]
+    public void NazcaWingHonorsTheRecordedChurchAndAllowsRetry() =>
+        RetreatAndRetry(VoyageModJourneyTests.Read(true).World, wing: true, new("map-2"), new(41, 10));
+
+    private static void RetreatAndRetry(ExplorationReadAccepted admitted, bool wing, MapId refuge, MapPosition anchor)
+    {
+        var opening = admitted.Definition.Encounters["battle-1"];
+        Assert.Empty(opening.RetreatSpells);
+        Assert.Empty(opening.RetreatItems);
+        var party = admitted.Start.Party;
+        var bowie = party.Actors.Single(actor => actor.Actor == Player);
+        var pack = BattleInventory.Add(bowie.SourceLoadout!, 4, out int slot);
+        party = FieldInventory.Replace(party, [FieldInventory.WithLoadout(bowie, pack)], gold: 101);
+        var session = Enter(party, [.. ApproachFlags, 399, 484, 530]);
+        for (int turn = 0; session.Current.Selection!.Actor != Player; turn++)
+        {
+            Assert.True(turn < 12);
+            Stay(session);
+            Complete(session, until: state => state.HasBattleControl && state.StopReason == SessionStopReason.PlayerInput);
+        }
+
+        var spell = new SpellRef("egress", 1);
+        var choices = session.QueryBattleChoices();
+        Assert.True(choices.Spells.Single(choice => choice.Spell == spell).Enabled);
+        Assert.True(choices.Items[slot].Enabled);
+        var before = session.Current.Battle.GetActor(Player);
+        Assert.Equal(8, before.Mp);
+        Accept(session, new Confirm());
+        var menu = session.Current;
+        var poor = menu.Battle.With(actors: menu.Battle.Actors.Select(a => a.Actor == Player ? a.With(mp: 7) : a));
+        var shortOfMp = new SessionSnapshot(menu.SessionId, menu.Revision, menu.ObservationSequence,
+            new ActiveBattle(poor, menu.Selection), menu.Story, menu.StopReason);
+        var rejected = BattleCommandDispatcher.Submit(shortOfMp, new SelectSpell(spell), session.Rules);
+        Assert.Equal("insufficient-mp", rejected.Failure?.Code);
+        Assert.Same(shortOfMp, rejected.Snapshot);
+        Assert.Equal("empty-item-slot", Send(session, new SelectItem(3)).Failure?.Code);
+        Assert.Same(menu, session.Current);
+
+        SessionCommand action = wing ? new SelectItem(slot) : new SelectSpell(spell);
+        Accept(session, action);
+        Accept(session, new SelectTarget(Player));
+        FinishMovement(session, Accept(session, new Cancel()));
+        Assert.Equal(before.Mp, session.Current.Battle.GetActor(Player).Mp);
+        Assert.Equal(pack.Items, session.Current.Battle.GetActor(Player).SourceLoadout!.Items);
+        Accept(session, new Confirm());
+        Accept(session, action);
+        Accept(session, new SelectTarget(Player));
+        var ready = session.Current;
+        var commit = new CommandEnvelope(ready.SessionId, ready.Revision, Player, new Confirm());
+        var paid = session.Submit(commit);
+        Assert.Null(paid.Failure);
+        Assert.Single(paid.Observations, row => row.Kind == (wing ? "retreat-item-paid" : "retreat-mp-paid"));
+        Assert.Equal("stale-input", session.Submit(commit).Failure?.Code);
+        Assert.Same(paid.Snapshot, session.Current);
+        var items = wing ? bowie.SourceLoadout!.Items : pack.Items;
+        Assert.Equal(wing ? 8 : 0, session.Current.Battle.GetActor(Player).Mp);
+        Assert.Equal(items, session.Current.Battle.GetActor(Player).SourceLoadout!.Items);
+
+        Complete(session);
+        var field = session.Current.Exploration!;
+        Assert.Equal(refuge, field.Map);
+        Assert.Equal(refuge, session.Current.Story.EgressMap);
+        Assert.Equal(anchor, field.PlayerEntity.Position);
+        Assert.Equal(1, field.PlayerEntity.Motion.Facing);
+        Assert.Equal(101u, field.Party.Gold);
+        Assert.Contains(434, session.Current.Story.Flags);
+        Assert.Contains(484, session.Current.Story.Flags);
+        Assert.DoesNotContain(534, session.Current.Story.Flags);
+        var returned = field.Party.Actors.Single(a => a.Actor == Player);
+        Assert.Equal(before.MaxMp, returned.Mp);
+        Assert.Equal(items, returned.SourceLoadout!.Items);
+        var restored = ColdRestore(session);
+        Accept(restored, new Move(ExplorationDirection.South));
+        Complete(restored);
+        Assert.NotEqual(anchor, restored.Current.Exploration!.PlayerEntity.Position);
+        Assert.Equal(refuge, restored.Current.Story.EgressMap);
+
+        // Carry the restored party and flags to the entrance without replaying the overworld walk.
+        var retry = Enter(restored.Current.Exploration.Party, restored.Current.Story.Flags.ToArray());
+        Assert.Equal(items, retry.Current.Battle.GetActor(Player).SourceLoadout!.Items);
+        Assert.Contains(Stay(retry).Observations, row => row.Kind == "action-committed");
+
+        GameSession Enter(BattleStartInput carried, int[] flags)
+        {
+            var start = StartApproach(75, new(48, 16), 2, flags, carried, admitted, refuge);
+            Accept(start, new Move(ExplorationDirection.West));
+            Complete(start, until: state => state.HasBattleControl && state.StopReason == SessionStopReason.PlayerInput);
+            Assert.Equal("battle-34", start.Current.Battle.Definition.Encounter);
+            return start;
+        }
     }
 
     private static GameSession EnterSeenBattle(bool completed)

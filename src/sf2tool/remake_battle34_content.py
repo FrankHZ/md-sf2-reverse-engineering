@@ -495,7 +495,7 @@ def prepare_outcome(args):
     (battlefield,) = [row for row in world["maps"] if row["id"] == "map-55"]
     selection = read_json(repo_path("remake/content/private/pre-voyage-opening.json"))
     selection.update(maps=[55], battles=[34], unavailableBattles=[], unavailablePrograms=[],
-                     outcomeBattles=[34], outcomeEgressMap={"34": 31}, paidRetreatBattles=[])
+                     outcomeBattles=[34], outcomeEgressMap={"34": 31}, paidRetreatBattles=[34])
     compiler = map_compiler(canonical, args.upstream, selection, [])
     for name in ("beforebattle", "afterbattle"):
         compiler.register_file(f"disasm/data/battles/entries/battle34/cs_{name}.asm")
