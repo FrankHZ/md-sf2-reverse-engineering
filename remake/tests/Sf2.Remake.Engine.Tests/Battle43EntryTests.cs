@@ -1,8 +1,10 @@
 using System.Text.Json.Nodes;
 using Sf2.Remake.Application.Content.Scenarios;
+using Sf2.Remake.Application.Gameplay;
 using Sf2.Remake.Application.Runtime;
 using Sf2.Remake.Application.Runtime.Battles;
 using Sf2.Remake.Application.Runtime.Exploration;
+using Sf2.Remake.Application.Runtime.Persistence;
 using Sf2.Remake.Content.Localization;
 using Sf2.Remake.Content.Scenarios;
 using Sf2.Remake.Domain.Battles;
@@ -87,6 +89,63 @@ public sealed class Battle43EntryTests
         Battle43OutcomeTests.CheckLayout(session.Current.Battle.Layout!,
             session.Definition.Exploration!.Maps[new("map-59")].Layout, 54);
         ConfirmFirstMenu(session, completed: true);
+    }
+
+    [Theory]
+    [InlineData(FullFadeVisibility.Black, 0, true)]
+    [InlineData(FullFadeVisibility.Black, 0x222, false)]
+    [InlineData(FullFadeVisibility.Transitioning, 0, false)]
+    public void BattleLoadSettlesOnlyTheClearedFieldPairAfterDelivery(
+        FullFadeVisibility visibility, ushort baseColor, bool settled)
+    {
+        var (basis, original) = BattleSaveFixture.Create();
+        var world = basis.Exploration!;
+        var route = original.Story.EnteringBattle! with { LoadProgram = new("load", 0) };
+        var map = world.Maps[route.Outcome!.BattleMap];
+        var target = new ExplorationMapDefinition(map.Map, map.Layout, map.Traversal, map.Entities, map.Events,
+            battle: route, population: map.Population, basePalette: map.BasePalette, viewAreas: map.ViewAreas);
+        var load = new StoryProgram("load", [new PresentCue(PresentationCueKind.BattleLoad),
+            new PresentCue(PresentationCueKind.FadeIn, "black"), new EndProgram()]);
+        var definition = new ScenarioDefinition(basis.Package, basis.Encounters.Values,
+            exploration: new(world.Maps.Values.Select(m => m == map ? target : m), world.Programs.Values.Append(load),
+                provenance: world.Provenance, partyFlags: world.PartyFlags, visuals: world.Visuals),
+            encounterStarts: basis.EncounterStarts.Values) { SaveRecipeRevision = 1 };
+        var display = new ExplorationDisplay(3, new(baseColor, 0), new(0, 0), visibility);
+        var story = original.Story.Copy(route.LoadProgram, enteringBattle: route,
+            continuation: ProgramContinuation.BattleLoadFinished, display: display);
+        var rules = RuleCompositions.Sf2();
+        var result = ProgramRunner.Run(definition, new(original.SessionId, 0, 0,
+            new ActiveBattle(original.Battle, null), story, SessionStopReason.SimulationWait), [], rules);
+        foreach (var kind in new[] { PresentationCueKind.BattleLoad, PresentationCueKind.FadeIn })
+        {
+            var pending = result.Snapshot;
+            var wait = Assert.IsType<PresentationWait>(pending.Story.Wait);
+            Assert.Equal(kind, wait.Cue.Kind);
+            Assert.Equal(display, pending.Story.Display);
+            Assert.Equal("save-battle-busy", BattleSave.Query(definition, pending, rules).Error);
+            Assert.False(EnemyTargetingCommand.Query(pending, rules).Allowed);
+            result = ExplorationDispatcher.Submit(definition, pending, new CompletePresentation(wait.Token, kind), rules);
+            Assert.Null(result.Failure);
+        }
+        var ready = result.Snapshot;
+        Assert.Equal(BattleSelectionStage.Movement, ready.Selection!.Stage);
+        Assert.Equal(settled, EnemyTargetingCommand.Query(ready, rules).Allowed);
+        if (!settled)
+        {
+            Assert.Equal(display, ready.Story.Display);
+            Assert.Equal("save-battle-story-busy", BattleSave.Query(definition, ready, rules).Error);
+            return;
+        }
+
+        var music = original.Story.Music!;
+        var observed = BattleMusicObservation.Submit(definition, ready, rules,
+            new ObserveBattleMusic(music.Map, music.Area, new(music.Cue, music.Previous)));
+        Assert.Null(observed.Failure);
+        var data = BattleSaveFixture.Capture(definition, observed.Snapshot);
+        Assert.Equal(display with { Visibility = FullFadeVisibility.BaseRestored }, data.Story.Display);
+        var invalid = data with { Story = data.Story with { Display = display } };
+        var failed = Assert.IsType<SessionStartFailed>(GameSession.RestoreBattle(definition, invalid, rules));
+        Assert.Equal("save-battle-display", failed.Failure.Code);
     }
 
     [Fact]

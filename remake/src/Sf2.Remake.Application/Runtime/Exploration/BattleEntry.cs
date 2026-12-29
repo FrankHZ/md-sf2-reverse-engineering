@@ -56,11 +56,20 @@ internal static class BattleEntry
             if (view is { Scrolling: true })
                 view = view with { AX = new(view.AX.Position), AY = new(view.AY.Position),
                     BX = new(view.BX.Position), BY = new(view.BY.Position), HideWindows = false };
+            // The field return can skip its reveal when the script cleared BASE to an
+            // already black CURRENT. Once the battle loader has finished, the field
+            // pair is at its base. Keep both colors and leave any other fade alone.
+            var display = story.Display;
+            if (selected is { LoadProgram: not null, Outcome: not null } &&
+                display is { Visibility: FullFadeVisibility.Black, Base.Black: true, Current.Black: true,
+                    Scene: null, Special: null, Colors: null })
+                display = display with { Visibility = FullFadeVisibility.BaseRestored };
             bool skipStart = selected.IntroFlag is { } flag && story.Flags.Contains(flag);
             current = ProgramRunner.Commit(current, current.Active,
                 story.Copy(skipStart ? null : selected.StartProgram,
                     flags: selected.IntroFlag is { } intro ? ProgramRunner.Flags(story, intro, true) : story.Flags,
-                    continuation: ProgramContinuation.BattleStartFinished, logicalView: view, clearCameraEntity: true, clearCameraTarget: true),
+                    continuation: ProgramContinuation.BattleStartFinished, display: display, logicalView: view,
+                    clearCameraEntity: true, clearCameraTarget: true),
                 observations, "battle-loaded");
             return BattleEntryProgram.Begin(definition, current, observations);
         }

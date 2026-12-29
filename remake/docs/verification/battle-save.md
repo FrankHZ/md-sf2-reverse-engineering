@@ -63,13 +63,33 @@ enemy's ATT 8 and 10 respectively from base 7. At Movement the v12 pair 1/0 and 
 1/3 restored ally-2 at cursor 0, reproduced the bytes on capture and accepted Confirm.
 The first probe expected a bound music cue before observation. The working route submits
 `ObserveBattleMusic` with the battle map's looped cue before Apply and capture.
-[Battle42 → 43](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs) consumed
-Super on the queued warp and initialized the Blue Shaman at 129 ATT. The attempted music
-observation returned `save-battle-story-busy`. Both field palette values remained black
-after [Galam's return](../application/battle43-zeon.md#from-galams-victory-to-zeons-first-action),
-so this Movement input did not qualify for suspend or another change. With the separate
-stairway entry (F443/F493/F542), Super → pending Hard, capture, restore and Confirm succeeded.
-The short campaign checks use managed commands. The [native trial](host.md#difficulty-trial) covers v13 Start, v14 field Save and a mixed v15 battle Continue.
+The [native trial](host.md#difficulty-trial) covers v13 Start, v14 field Save and a mixed v15 battle Continue.
+
+**[Galam's return](../application/battle43-zeon.md#from-galams-victory-to-zeons-first-action).**
+The [#3172 reproduction](https://github.com/FrankHZ/md-sf2-reverse-engineering/issues/3172)
+recorded `save-battle-story-busy` at Movement. For both original and continuous-voyage@4
+use [AtStairs](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs) with F442,
+Normal and a north step. In a controlled Battle42 v15 start put Bowie first at
+(12,18), Galam at (13,18) with 1 HP and main seed 123. Restore in a new process,
+choose Physical Attack on enemy-0 and confirm. Both scene palette waits rejected
+capture. Deliver their matching presentations after logical completion.
+
+Peter reached Battle43 Movement with 3,561 G and both field colors still black.
+Query with MUSIC_FINAL_BATTLE, submit the observation and set Hard next. Normal
+stayed active. The action menu refused saving. Cancel restored eligibility and
+Stay passed control to Bowie. Separate configured `OpeningRestoreReader` processes
+reproduced both actors' v15 saves byte for byte and accepted Confirm. EGRESS cost
+8 MP and returned to Map56 with the same gold, F542 set and F543 clear. Field
+capture first reported `field-visit-action-pending`. After [field services](../../tests/Sf2.Remake.Engine.Tests/MitulaReturnTests.cs)
+settled, the field record round-tripped with Hard pending. Original selection
+refused the @4 record with unchanged bytes.
+
+The [connected and direct F443/F493/F542 cases](../../tests/Sf2.Remake.Engine.Tests/Battle42OutcomeTests.cs)
+also check Super, the Blue Shaman's 129 ATT and pending Hard on Continue. The
+[public loader cases](../../tests/Sf2.Remake.Engine.Tests/Battle43EntryTests.cs) keep
+unfinished delivery, unequal colors, an ongoing transition and a stored blackout
+ineligible. These are managed short starts. Native input and a continuous playthrough
+remain outside this check.
 
 **Two-choice baseline.** Build the three managed projects and
 [`LocalSaveStore`](../../game/src/Persistence/LocalSaveStore.cs) from the current checkout

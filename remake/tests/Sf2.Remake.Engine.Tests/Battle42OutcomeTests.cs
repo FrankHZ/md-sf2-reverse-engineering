@@ -148,15 +148,9 @@ public sealed class Battle42OutcomeTests
         Assert.Equal(EnemyTargeting.Super, session.QueryEnemyTargeting().ThisBattle);
         Assert.Equal(EnemyTargeting.Super, session.QueryEnemyTargeting().NextBattle);
         Accept(session, new Cancel());
-        var battle = session.Current.Battle;
-        var shaman = battle.GetActor(battle.Definition.Initialization!.SourceCombatants[143]);
-        Assert.Equal(129, shaman.Attack);
-        // Galam's queued warp leaves the field display black. Movement works but the
-        // existing suspend boundary still requires a restored field palette.
-        var before = session.Current;
-        Assert.Equal(FullFadeVisibility.Black, before.Story.Display!.Visibility);
-        Assert.Equal("enemy-targeting-busy", Send(session, new SetEnemyTargeting(EnemyTargeting.Hard)).Failure!.Code);
-        Assert.Same(before, session.Current);
+        var display = session.Current.Story.Display!;
+        Assert.True(display.Base.Black && display.Current.Black);
+        CheckZeonContinue(session);
     }
 
     [PrivateInputFact("SF2_PRIVATE_EXPLORATION_CONTENT", "SF2_PRIVATE_BATTLE_SCENE_CONTENT")]
@@ -166,15 +160,28 @@ public sealed class Battle42OutcomeTests
         Accept(session, new SetEnemyTargeting(EnemyTargeting.Super));
         Accept(session, new Move(North));
         Complete(session, until: s => s.CanDebugWinBattle);
-        var battle = session.Current.Battle;
+        CheckZeonContinue(session);
+    }
+
+    private static void CheckZeonContinue(GameSession session)
+    {
+        var before = session.Current;
+        Assert.Equal(BattleSelectionStage.Movement, before.Selection!.Stage);
+        Assert.Equal(FullFadeVisibility.BaseRestored, before.Story.Display!.Visibility);
+        var battle = before.Battle;
         var shaman = battle.GetActor(battle.Definition.Initialization!.SourceCombatants[143]);
         Assert.Equal(129, shaman.Attack);
         var map = session.Current.Story.EnteringBattle!.Outcome!.BattleMap;
         var visuals = session.Definition.Exploration!.Visuals!;
         int music = visuals.Maps[map].Music[0].Battle;
         string cue = visuals.Audio.Single(row => row.Value.Command == music).Key;
-        Accept(session, new ObserveBattleMusic(map, 0, new(cue, [])));
+        var observation = new ObserveBattleMusic(map, 0, new(cue, []));
+        Assert.Null(session.QueryBattleSave(observation).Error);
+        Assert.Same(before, session.Current);
+        Accept(session, observation);
         Accept(session, new SetEnemyTargeting(EnemyTargeting.Hard));
+        Assert.Same(battle, session.Current.Battle);
+        Assert.Equal(EnemyTargeting.Super, session.QueryEnemyTargeting().ThisBattle);
         var capture = session.CaptureBattleSave(session.Current.SessionId, session.Current.Revision);
         Assert.Null(capture.Error);
         var data = capture.Data!;
@@ -183,6 +190,9 @@ public sealed class Battle42OutcomeTests
         var record = new BattleSaveRecord(1, 1, DateTimeOffset.UnixEpoch, data);
         var cold = Assert.IsType<SessionStarted>(SaveRecordRestore.Restore(session.Definition,
             OpeningSaveJson.ReadRecord(OpeningSaveJson.WriteRecord(record), 1), session.Rules)).Session;
+        Assert.Equal(before.Story.Display, cold.Current.Story.Display);
+        Assert.Equal(before.Selection.Actor, cold.Current.Selection!.Actor);
+        Assert.Equal(EnemyTargeting.Super, cold.QueryEnemyTargeting().ThisBattle);
         Assert.Equal(129, cold.Current.Battle.GetActor(shaman.Actor).Attack);
         Assert.Equal(EnemyTargeting.Hard, cold.QueryEnemyTargeting().NextBattle);
         Accept(cold, new Confirm());

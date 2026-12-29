@@ -22,7 +22,15 @@ music at the warp. SessionAudio switched from MUSIC_ZEON_ATTACK to
 MUSIC_FINAL_BATTLE on battle entry. Both field palette values stayed black
 while the battle view drew terrain and textured actors. F493 was set and
 Confirm at (13,16) opened the first visible action menu. This did not test
-[suspend at the handoff](../verification/battle-save.md).
+[suspend at the handoff](../verification/battle-save.md#journey-targeting-and-rollback).
+
+[Battle entry](../../src/Sf2.Remake.Application/Runtime/Exploration/BattleEntry.cs)
+keeps the field blackout through the battle load and its FadeIn wait. When that
+program finishes, a black CURRENT already equal to the cleared BASE needs no
+field reveal. The loader records the pair as BaseRestored with both colors still
+black. A different base, a transition in progress or an active palette effect
+keeps its own state. The start program and turn selection still run before
+[saving at Movement](battle-save-and-continue.md).
 
 With F493 already held, a local stairway entry skips both empty hooks, keeps F443
 and reaches the same menu. With F543 held, the session selects 43 and consumes
