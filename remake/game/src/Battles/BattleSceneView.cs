@@ -167,7 +167,7 @@ internal sealed partial class BattleSceneView : Control
             return;
         }
         _messagePanel.ResetReading();
-        _state = state; _elapsed = _revealed = 0; _frameIndex = _logicalReaction = -1; _completed = _sceneMusicStarted = false; _frames = []; _animationIndex = null;
+        _state = state; _elapsed = _revealed = 0; _frameIndex = _logicalReaction = -1; _completed = false; _frames = []; _animationIndex = null;
         PresentStatus(state);
         _canvas.Visible = !Compact;
         try
@@ -213,6 +213,9 @@ internal sealed partial class BattleSceneView : Control
                 throw new InvalidOperationException("kiwi-original-group-incomplete");
             _preparedAttackSpell = preparedResources is not null &&
                 Content is { } preparedContent && preparedResources.All(preparedContent.Rasters.ContainsKey);
+            // A reactive explosion inherits the opening music change. A self-detonation never makes one.
+            if (state.Phase == BattleScenePhase.Initialize) _sceneMusicStarted = false;
+            if (state.Phase == BattleScenePhase.End && _sceneMusicStarted) _audio?.BeginSceneEnd();
             if (state.IsBurstRock) { PresentBurstRock(state); return; }
             if (UsesMessagePlayback(state))
             {
@@ -347,7 +350,6 @@ internal sealed partial class BattleSceneView : Control
             _message.VisibleCharacters = _settings.TextMode == "instant" || !state.RequiresAcknowledgement ? -1 : 0;
             if (state.Phase == BattleScenePhase.Initialize) { _castSoundPlayed = false; _blastSoundPlayed = false; _audio?.BeginBattleScene(actor.IsAlly ? 2 : 5); }
             PlayResultSound(state);
-            if (state.Phase == BattleScenePhase.End) _audio?.BeginSceneEnd();
             ProjectHealing(state);
         }
         catch (InvalidOperationException error) { Error = error.Message; }
@@ -475,7 +477,7 @@ internal sealed partial class BattleSceneView : Control
         {
             return state.Healing is { LogicalComplete: false, AtTimedInput: false } ? new AdvanceSimulation(state.Token) : null;
         }
-        if (state.IsBurstRock) return AdvanceBurstRock(state);
+        if (state.IsBurstRock && (state.Phase != BattleScenePhase.End || !_sceneMusicStarted)) return AdvanceBurstRock(state);
         if (UsesMessagePlayback(state))
         {
             if (_elapsed < 0.25) return null;

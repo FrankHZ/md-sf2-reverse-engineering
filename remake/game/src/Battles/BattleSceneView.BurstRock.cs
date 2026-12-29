@@ -42,7 +42,6 @@ internal sealed partial class BattleSceneView
         PresentMessage(state);
         _message.VisibleCharacters = _settings.TextMode == "instant" || !state.RequiresAcknowledgement ? -1 : 0;
         PlayResultSound(state);
-        if (state.Phase == BattleScenePhase.End) _audio?.BeginSceneEnd();
     }
 
     private SessionCommand? AdvanceBurstRock(BattleSceneState state)
