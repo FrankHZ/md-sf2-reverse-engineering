@@ -398,10 +398,12 @@ placed party and consumes the exact slot once. Engine turns cover the competing 
 item categories, the occupied-slot stop, Black Ring wear and destruction, and the Rain
 priority and fallback thresholds.
 
-[Finite Prism Laser](gameplay-rules.md#finite-prism-laser) is authored-only, with no private
-binding through Battle26. Its existing ray and ordered reactions now accept the MUDDLE 1
-counter on the Flower or its occupants. The Flower completes the shared MUDDLE after-turn
-step. A controlled engine turn covers the shot with both shooter and target affected.
+[Finite Prism laser](gameplay-rules.md#finite-prism-laser) accepts MUDDLE 1 on shooters
+and occupants. A controlled shot with both affected exercises the shooter's shared recovery.
+Laser reactions preserve a valid MUDDLE 2 word on another combatant. Selecting a susceptible
+line attacker for MUDDLE 2 still fails `MuddleRules.CanTurn` before payment. Its special
+strategy cannot run the confused turn required by `BattleAdvancer`. In Battle43 the player
+can cancel this selection. SLOW 1 on the same Guard allows its turn and counter decay.
 The registered #2001 priority-v1 Battle26 scene has both spell-7 icons and the Chinese
 catalog has its name.
 [Source item getter](https://github.com/ShiningForceCentral/SF2DISASM/blob/c834c652b6862bc5679fd7f69a38a7093206efc6/disasm/code/gameflow/battle/ai/getnextuseableaiaction.asm#L196-L341) ·
@@ -541,7 +543,7 @@ existing roles. Preserve opposing counter credit, support/DETOX halving and sett
 | Battle26 Lesser Demon, Dark Bishop and Wizard | Exercise actual enemy physical and BLAST 3 or BLAZE 3 area turns. Dark Bishop's AURA is skipped while confused. The carrier's Black Ring initializes bare and cannot enter that enemy's attack-item list. Preserve Wizard move orders. The first encounter's neutral Higins is a scene sprite without a turn or target entry. Use the existing controlled Kazin setup for the short cast witness. [Battle26 formation][battle26roster] · [Enemy definitions][enemies] · [Battle26](../application/battle26-higins.md) · [Rank-1 witness](#muddle-1-implementation-and-evidence) |
 | Black Ring, offensive books and promoted Kiwi | Use the existing controlled ally commandset with eligible Black Ring wear and a real learned elemental cast. Healing Rain, DESOUL and enemy AQUA supply excluded-choice controls. The bound MNST physical-to-breath conversion inherits the relation after the guard. No learned KIWI entry enters the six-family scan. [Item and category rules](#temporary-ally-commandset-06) · [Monster conversion][turn] · [Promoted Monster](../application/ordinary-promotion-classes.md#monster-controlled-reproduction-and-ordinary-pilot) |
 | Battle16 Kraken and Battle18 Taros | Kraken arm/head reach and SWARM orders are current consumers. Keep the live slot-128 guard and Kraken approach table. Taros has STATUS immunity, so ordinary MUDDLE 2 casts cannot confuse him into using the sword on his side. His existing BOLT 2 and target effectiveness keep their owners. [Kraken formation][kraken] · [Enemy definitions][enemies] · [Taros](../application/taros-caravan.md) |
-| Authored profiles and campaign limits | Use one finite turn check for a temporary player-controlled ally and a supported activation-driven ally. A Move/Stay-only actor without required operands, the unconnected Prism Laser and later special AI are outside this binding. Natural ally confusion, a selected self action in ordinary play and natural leader collateral remain **Unknown**. Use controlled legal inputs for those consumers. |
+| Authored profiles and campaign limits | Use one finite turn check for a temporary player-controlled ally and a supported activation-driven ally. A Move/Stay-only actor without required operands, Prism laser shooters and other special AI are outside this binding. Natural ally confusion, a selected self action in ordinary play and natural leader collateral remain **Unknown**. Use controlled legal inputs for those consumers. |
 
 ### Internal automatic turns
 

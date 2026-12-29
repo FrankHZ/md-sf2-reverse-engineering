@@ -88,7 +88,8 @@ internal sealed class PrismLaser : IBattleActionRule
         binding.RequireDefinition(battle.Definition);
         var flower = battle.GetActor(actor);
         if (!binding.Combatants.TryGetValue(actor, out var source) || source.Direction is null || flower.IsAlly ||
-            flower.Control != BattleControl.Automatic || flower.Hp == 0 || (flower.Status & ~MuddleRules.CounterMask) != 0 ||
+            flower.Control != BattleControl.Automatic || flower.Hp == 0 ||
+            !MuddleRules.SupportedRankOne(flower.Status, battle.Definition.Poison) || (flower.Status & 0xC1) != 0 ||
             flower.Position is not { X: > 0 and < 47, Y: > 0 and < 47 } ||
             !AdmitsActivation(flower, occupant: false) ||
             battle.StartPolicy is { AllyAutoBattle: true } or { OpponentControl: true })
@@ -115,7 +116,8 @@ internal sealed class PrismLaser : IBattleActionRule
         foreach (var unit in battle.Actors)
         {
             if (unit.Hp == 0 || unit.Position is not { X: >= 0 and < 48, Y: >= 0 and < 48 } position) continue;
-            if (unit.Hp > unit.MaxHp || unit.MaxHp >= 32768 || (unit.Status & ~MuddleRules.CounterMask) != 0 ||
+            if (unit.Hp > unit.MaxHp || unit.MaxHp >= 32768 ||
+                !SilenceRules.SupportedInBattle(unit.Status, battle.Definition.Poison) ||
                 !AdmitsActivation(unit, occupant: true))
                 throw new BattleRuleException("prism-target-state", "actors", true);
             if ((unit.ActivationWord & Neutral) != 0) continue;

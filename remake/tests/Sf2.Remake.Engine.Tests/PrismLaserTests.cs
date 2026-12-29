@@ -96,10 +96,42 @@ public sealed class PrismLaserTests
         Assert.Empty(action.Reactions); Assert.Empty(action.ConstructionEffects); Assert.Equal(changed.MainSeed, action.Prepared.MainSeed);
         Assert.Equal(Leader, action.Laser!.Focus);
     }
+    [Fact]
+    public void LiveStatusesDoNotChangeFocusDamageOrReactionWords()
+    {
+        var b = Battle();
+        b = b.With(actors: b.Actors.Select(a => a.Actor == Flower ? a.With(status: 0x0F00) :
+            a.Actor == Leader ? a.With(status: 1) : a.Actor == Companion ? a.With(status: 0xC0) :
+            a.With(status: 0x3038)));
+        Assert.Equal(Leader, Decide(b).Target);
+        var shot = Prepare(b);
+        Assert.Equal(new[] { Companion, Leader, Sentry }, shot.Laser!.Targets);
+        Assert.Equal(new ushort?[] { 0xC0, 1, 0x3038 }, shot.Reactions.Select(r => r.StatusWrite));
+        Assert.Equal(new[] { 16, 16, 14 }, shot.Reactions.Select(r => r.Amount));
+        Assert.Equal(0x0F00, shot.Prepared.GetActor(Flower).Status);
+        Assert.Equal(b.ThinkingSeed, shot.Prepared.ThinkingSeed);
+    }
+
+    [Theory]
+    [InlineData(0x0008, false)] // Confusion without its counter.
+    [InlineData(0x0008, true)]
+    [InlineData(0x0002, false)] // Encounter has no poison lifecycle.
+    [InlineData(0x0038, true)]  // No confused-turn strategy for a line attacker.
+    [InlineData(0x0040, true)]  // A skipped turn cannot directly prepare a shot.
+    [InlineData(0x0001, true)]
+    public void UnsupportedStatusRejectsBeforeDecisionAndPreparation(ushort status, bool shooter)
+    {
+        var b = Battle(false);
+        b = b.With(actors: b.Actors.Select(a => a.Actor == (shooter ? Flower : Leader) ? a.With(status: status) : a));
+        string code = shooter ? "prism-actor-state" : "prism-target-state";
+        Assert.Equal(code, Assert.Throws<BattleRuleException>(() => Decide(b)).Code);
+        Assert.Equal(code, Assert.Throws<BattleRuleException>(() => Prepare(b)).Code);
+    }
+
     [Theory]
     [InlineData("overlap")]
     [InlineData("edge")]
-    [InlineData("status")]
+    [InlineData("invalid-word")]
     [InlineData("unknown-word")]
     [InlineData("hp")]
     public void UnsafeOrUnboundStatesRejectBeforePreparation(string invalid)
@@ -108,7 +140,7 @@ public sealed class PrismLaserTests
         {
             "overlap" when a.Actor == Sentry => a.With(position: b.GetActor(Leader).Position),
             "edge" when a.Actor == Flower => a.With(position: new(0, 4)),
-            "status" when a.Actor == Leader => a.With(status: 1),
+            "invalid-word" when a.Actor == Leader => a.With(activationWord: 4),
             "unknown-word" when a.Actor == Leader => new BattleActorState(a.Deployment, a.Hp, a.Mp, a.Exp, a.Position, a.Kills, a.Defeats),
             "hp" when a.Actor == Leader => a.With(hp: 32768),
             _ => a
