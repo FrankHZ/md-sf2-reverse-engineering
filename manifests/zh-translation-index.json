@@ -212,8 +212,8 @@
       "source": "docs/design/synthesis/analyses/srpg-randomness-and-transparency.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/analyses/srpg-randomness-and-transparency.md",
-      "sourceSha256": "a6f4f043987631446d8d27fedd1673eacc7171651e6f3a616a85c33c186eac2f",
-      "mirrorSha256": "09bbddc69e09ae89a69152738bb6c81736b4351096b7fd8ad0a287c241ec522e",
+      "sourceSha256": "8e4b322a9bab165e372dba80570be66b578dba37f961a95f461b121245d03811",
+      "mirrorSha256": "4bd468c3304878ed065ef709d3170ae4efdc87c7b46fe1e57d721a0f37b06a39",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-29"
     },
@@ -394,8 +394,8 @@
       "source": "docs/design/synthesis/themes/randomness-and-combat-variance.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/themes/randomness-and-combat-variance.md",
-      "sourceSha256": "a7ce625b441348f60991432d8d96bdac6e6005b95b264a330e88fdcc44f38db1",
-      "mirrorSha256": "63f0c1106159ba33887cb6fef03f3ce0170230963116323625e4e69c69f696ad",
+      "sourceSha256": "130f2b3916595c3b05408eed62b4a880265fcf5746844e08d052e3492e37307d",
+      "mirrorSha256": "2d27eb4067c542a7aed0c9d0f346c610ec7f85d8aedbf7a91d5110271a82ca28",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-29"
     },

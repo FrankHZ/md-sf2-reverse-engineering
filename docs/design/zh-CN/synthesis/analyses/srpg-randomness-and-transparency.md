@@ -2,7 +2,7 @@
 
 **为什么在 1993 年的《光明力量 II》里挥空一斧像是在黑夜里一脚踩空，而在现代战棋里对着屏幕上的 `95%` 打偏却让人怀疑系统作弊——又为什么有一批现代战棋干脆把命中骰子彻底删掉了？**
 
-每一款战棋都在和玩家签订一份关于**不确定性**的契约：一回合里究竟藏了多少颗骰子，按下确认之前界面又愿意把多少算术亮给玩家看。当我们把美版《光明力量 II》（*Shining Force II*）完整的 68000 随机流与战斗计算链逐层剖开（见配套参考[随机数流与战斗方差机制拆解](../themes/randomness-and-combat-variance.md)），会看到一张极其密集的隐性随机网——从每轮重洗的出手顺序、四档分类闪避表，到不可见的武艺字节与偏高的地形减伤显示。顺着这条边界横向追踪三十年，能看到战棋史上最剧烈的一次交互范式迁移：**从不透明的「黑盒搏命」，走向透明、可预期、且顾及人类概率直觉的可预测风险。**
+每一款战棋都在和玩家签订一份关于**不确定性**的契约：一回合里究竟藏了多少颗骰子，按下确认之前界面又愿意把多少算术亮给玩家看。当我们把美版《光明力量 II》（*Shining Force II*）完整的 68000 随机流与战斗计算链逐层剖开（见配套参考[随机数流与战斗方差机制拆解](../themes/randomness-and-combat-variance.md)），会看到一张极其密集的隐性随机网——从每轮重洗的出手顺序、四档分类闪避表，到不可见的特殊攻击字节（`prowess`）与偏高的地形减伤显示。顺着这条边界横向追踪三十年，能看到战棋史上最剧烈的一次交互范式迁移：**从不透明的「黑盒搏命」，走向透明、可预期、且顾及人类概率直觉的可预测风险。**
 
 本文是一篇以**推断**为主的策划演化分析，所有原版机械事实均直接承接[随机数流与战斗方差机制拆解](../themes/randomness-and-combat-variance.md)与[核心战斗数值与成长速查](../themes/battle-numbers.md)中**已确认**的实证底座。本文不重复罗列底层随机全表，而是回答四个策划问题：1993 年战棋为何呈现「多重黑盒方差」、现代战棋经历了哪三阶透明度跃迁、每一种选择付出了什么隐性代价，以及哪些 RNG 工程暗坑至今仍在项目里重演。
 
@@ -11,8 +11,8 @@
 回到[Battle02 首次接敌](battle02-first-contact.md)与[核心战斗数值](../themes/battle-numbers.md#手算示例-1battle02-站平原还是站道路条件推演推断)中那场极早期的道路小战：贾哈（Jaha）上前砍巨鼠。哪怕全员连法术和异常都还没齐备，在极简的 1993 原版界面下，三层互不透明的方差依然在同时叠加（详见[原版战斗界面信息边界](../themes/randomness-and-combat-variance.md#3-1993-原版战斗界面的可见与隐藏信息边界)）：
 
 1. **每轮重洗且不可见的出手顺序：** 每轮回合都按 `AGI + RNG(spread) - RNG(spread) + RNG(3) - 1` 重排 `BATTLE_TURN_ORDER`（见[整轮出手顺序](../themes/randomness-and-combat-variance.md#21-整轮出手顺序先攻浮动)，经 `sf2-turn-order-boundaries-v1`、`tests/fixtures/h3/turn-order-boundaries-v1.json` **已确认**）。玩家只能看到原始 `AGI`，看不到排好的本轮队列。莎拉（`AGI 5`）第 2 轮可以靠 `6–6` 平分抢在巨鼠（`AGI 7`）前面，第 3 轮却可能掉到它后面，让巨鼠跨轮连咬两口、中间毫无治疗窗口。
-2. **确认前零预告的多重战斗骰子：** 按下攻击前既无战果预测框，队员页（`MemberScreen`）和目标小卡上也完全不显示命中、暴击、连击或反击概率。一次普通攻击在 `RANDOM_SEED` 上最多顺序穿过八道随机检定（见[物理攻击结算链](../themes/randomness-and-combat-variance.md#22-物理攻击结算链停手闪避暴击浮动诅咒与追击)）：诅咒/麻痹停手（`1/4`）、分类闪避（`0% / 3.125% / 12.5% / 50%`——**AGI 对闪避完全无效**，出乎许多老战棋玩家直觉）、隐藏暴击或异常武艺（最高 `1/4`）、双掷向下伤害浮动（`max(d - rng1 - rng2, 1)`）、己方诅咒反噬（`1/2`）、二连击（最高 `1/4`）以及反击（最高 `1/4`）。施法侧同样面对不可见的 2 位元素/状态抗性（`0..3`）：`SLEEP`/`MUDDLE 2`/`DESOUL`/`DISPEL` 对应 `37.5% / 25% / 12.5% / 0%`，而 `SLOW` 在 0 抗性下却直接跳成 `100%`（见[法术与状态检定](../themes/randomness-and-combat-variance.md#23-法术暴击异常抗性阈值与回合后自然解除)）。
-3. **连界面上少数可见的数字也与真实算法错位：** 原版战场极少数给出百分比的窗口 `LandEffectWindow`（`LAND EFFECT 0% / 15% / 30%`）直接用 `mulu.w #15,d0` 算出显示值，而 `calculatedamage.asm` 实际乘的是 `256/256`、`230/256`（减伤 **≈10.2%**）与 `205/256`（减伤 **≈19.9%**）（经 `sf2-physical-damage-land-archer-v1`、`tests/fixtures/h3/physical-damage-v1.json` **已确认**）。若玩家按界面 `30%` 去心算 `20` 点攻防差，会以为只掉 `14` 血，实际浮动前伤害高达 `16`。
+2. **确认前零预告的多重战斗骰子：** 按下攻击前既无战果预测框，队员页（`MemberScreen`）和目标小卡上也完全不显示命中、暴击、连击或反击概率。进入 `WriteBattlesceneScript` 后，一次普通攻击在 `RANDOM_SEED` 上最多顺序穿过八道随机检定（见[物理攻击结算链](../themes/randomness-and-combat-variance.md#22-物理攻击结算链停手闪避暴击浮动诅咒与追击)）：攻击前诅咒/眩晕停手（`1/4`）、`MMNK`/`RBT` 特殊暴击标志（`1/16`，在闪避之前掷出）、分类闪避（`0% / 3.125% / 12.5% / 50%`——**AGI 对闪避完全无效**，出乎许多老战棋玩家直觉）、隐藏暴击或异常特殊攻击概率（最高 `1/4`）、双掷向下伤害浮动（`max(d - rng1 - rng2, 1)`）、吸魔异常或己方诅咒反噬（`1/2`）、二连击（最高 `1/4`）以及反击（最高 `1/4`）。施法侧同样面对不可见的 2 位元素/状态抗性（`0..3`）：`SLEEP`/`MUDDLE 2`/`DESOUL`/`DISPEL` 对应 `37.5% / 25% / 12.5% / 0%`，而 `SLOW` 对未迟缓的 0 抗性目标却直接跳成 `100%`（见[法术与状态检定](../themes/randomness-and-combat-variance.md#23-法术暴击异常抗性阈值与回合后自然解除)）。
+3. **连界面上少数可见的数字也存在遮蔽或与真实算法错位：** 原版战场极少数给出百分比的窗口 `LandEffectWindow`（`LAND EFFECT 0% / 15% / 30%`）直接用 `mulu.w #15,d0` 算出显示值，而 `calculatedamage.asm` 实际乘的是 `256/256`、`230/256`（减伤 **≈10.2%**）与 `205/256`（减伤 **≈19.9%**）（经 `sf2-physical-damage-land-archer-v1`、`tests/fixtures/h3/physical-damage-v1.json` **已确认**）。若玩家按界面 `30%` 去心算 `20` 点攻防差，会以为只掉 `14` 血，实际浮动前伤害高达 `16`。就连 `MemberScreen` 也会把敌方 `LV`/`EXP` 遮成 `N/A`、把 `>= 100` 的属性显示为 `??`，并屏蔽 `AGI` 的第 7 位（`$7F` 掩码）。
 
 **推断**（体验后果）：在这种不透明的多重随机模型下，玩家无法单靠界面去抠 1 HP 的极限斩杀或承伤线。理性策略必然转向**留足安全冗余**——阵型抱团推进、把鲍伊血线维持在远高于致死线的位置，并把偶发的闪避、暴击或二连击当成战场天气，而不是可精确计算的筹码。
 
@@ -24,7 +24,7 @@
 flowchart LR
     subgraph S1["第一阶：1993 黑盒 1RN（SF2）"]
         A1["无战果预告 / 无行动时间轴"] --> A2["原始 1RN 多重串行骰子"]
-        A2 --> A3["隐藏抗性与武艺 + 地形百分比偏高"]
+        A2 --> A3["隐藏抗性与特殊攻击概率 + 地形百分比偏高"]
     end
     subgraph S2["第二阶：可预测风险（火纹 / XCOM / 三角战略）"]
         B1["确认前战果预测与可见时间轴"] --> B2["明示命中暴击 % + 平滑曲线或擦伤"]
@@ -63,7 +63,7 @@ flowchart LR
 | **战果预告** | 无；`LandEffectWindow` 显示 `15%/30%` 高于实际 `~10.2%/19.9%` | 确认前明示 HP 变动 / 命中% / 暴击% / 追击 | 精确显示必中伤害、位移与连锁结果 | 预告支撑 1 HP 极限操作，却把重心从「战场直觉」拉向「表格精算」。 |
 | **出手顺序** | 每轮按 `AGI` 浮动重洗，队列隐藏 | 可见时间轴，支持用技能推拉顺序 | 固定敌我交替回合（Player / Enemy Phase） | 可见时间轴消灭「奶妈随机排晚」的挫败，但也拿走了跨轮变数的戏剧张力。 |
 | **命中与暴击** | 隐藏原始 `1RN` 闪避（`0–50%`）、暴击/连击/反击（`3.125%–25%`）与双掷向下浮动 | 公开百分比，常搭配概率平滑曲线、擦伤或必中技能 | 零命中/暴击随机（完全确定性结果） | 裸露原始 `1RN` 极易引发「95% 贴脸打空」怒气；零随机则失去极限暴击/丝血闪避的传奇战报。 |
-| **尾部风险兜底** | 战内无兜底（鲍伊倒下即败北，整战重来） | 单战有限悔棋 / 回溯次数 | 单回合无限试走或重置 | 悔棋大幅降低小概率劝退率，但也稀释了永久阵亡与一着不慎的心理分量。 |
+| **尾部风险兜底** | 战内无悔棋/回溯（鲍伊倒下即败北、金币减半并退回撤离点重开整战，仅保留已得经验；战中只有 `EGRESS`/`Angel Wing` 可主动撤退） | 单战有限悔棋 / 回溯次数 | 单回合无限试走或重置 | 悔棋大幅降低小概率劝退率，但也稀释了永久阵亡与一着不慎的心理分量。 |
 | **长期成长方差** | 双掷随机成长 + `+1` 最低期望保底 | 随机成长、固定成长模式切换或确定性职业模板 | 确定性技能树 / 固定机体配置 | 带保底的随机成长造就每局独一无二的队员养成型态；固定成长更利于后期数值精调。 |
 
 在这条光谱上，策划最容易掉进两个经典陷阱：
@@ -76,8 +76,8 @@ flowchart LR
 除了策划视角的体验取舍，[随机数流与战斗方差机制拆解 §4](../themes/randomness-and-combat-variance.md#4-源码级已确认的随机数怪癖与确定性陷阱)列出的 7 处原版怪癖，从工程视角可**推断**提炼为四类至今高频复发的 RNG 反模式：
 
 1. **预告显示与结算公式分家：** `landeffectwindow.asm` 用 `mulu.w #15,d0` 算界面数字（`0% / 15% / 30%`），`calculatedamage.asm` 却按 `256 / 230 / 205` 除以 `256` 结算（`0% / ~10.2% / ~19.9%`）。只要 UI 预测不是直接调用战斗结算同一套纯函数，界面迟早会背叛玩家。
-2. **隐性种子消耗与跨流污染：** 在 SF2 中，`GenerateRandomNumber(0)` 排低敏捷先攻时依然推进 `RANDOM_SEED`；`dropenemyitem.asm` 对已拿过的稀有武器仍先耗掉 `RNG(32)`；`symbol_wait1` 与 `ExecuteDiamondMenu` 会把主随机 `GenerateRandomNumber(256)` 覆写进 `RANDOM_SEED_COPY` 高字节（经 `sf2-random-services-matrix-runtime-v1`、`tests/fixtures/h3/random-services-v1.json` **已确认**）。在原版硬件上，音乐等待与菜单轮询节奏会同步扰动两条随机流。现代引擎必须把表现/UI 随机、AI 思考流与核心战斗流彻底隔离，并在中途存档里显式托管随机状态。
-3. **位打包算术与注释盲区：** `processafterturneffects.asm` 注释写着 `1/4, 1/3, 1/2` 提前苏醒，实际位掩码算出的概率却是 **`1/3, 1/2, 100%`**；`GenerateRandomNumberUnderD6` 注释宣称下界 `2`，代码却放行 `0..range-1` 且可连续重试 57 步；`AGI 127` 在先攻有符号排序里卷绕成 `-121`；`Ninja Katana` 的 `INCREASE_DOUBLE` 顺手抹掉了 `NINJ` 的反击武艺位（`0x94 → 0x24`）。绝不能拿打包位直接套随机掩码，更不能把注释当规格。
+2. **隐性种子消耗与跨流污染：** 在 SF2 中，`GenerateRandomNumber(0)` 排低敏捷先攻时依然推进 `RANDOM_SEED`；`dropenemyitem.asm` 对已拿过的稀有武器仍先耗掉 `RNG(32)`；`symbol_wait1`、`@wait2` 与 `ExecuteDiamondMenu` 会把主随机 `GenerateRandomNumber(256)` 覆写进 `RANDOM_SEED_COPY` 高字节（经 `sf2-random-services-matrix-runtime-v1`、`tests/fixtures/h3/random-services-v1.json` **已确认**）。在原版硬件上，文本等待与菱形菜单的 VInt 轮询节奏会同步扰动两条随机流。现代引擎必须把表现/UI 随机、AI 思考流与核心战斗流彻底隔离，并在中途存档里显式托管随机状态。
+3. **位打包算术与注释盲区：** `processafterturneffects.asm` 注释写着 `1/4, 1/3, 1/2` 提前苏醒，实际位掩码算出的概率却是 **`1/3, 1/2, 100%`**；`GenerateRandomNumberUnderD6` 注释宣称下界 `2`，代码却放行 `0..range-1` 且可连续重试 57 步；`AGI 127` 在先攻有符号排序里卷绕成 `-121`；`Ninja Katana` 的 `INCREASE_DOUBLE` 顺手抹掉了 `NINJ` 的反击特殊攻击位（`0x94 → 0x24`）。绝不能拿打包位直接套随机掩码，更不能把注释当规格。
 4. **稀缺奖励周边的静默死代码：** `dropenemyitem.asm` 无条件跳过一段 `j_IsBattleUpgradable` + `RNG(3)` 死分支，还有两项随机入口（`WaitForRandomValueToMatch`、`GenerateRandomValueUnsigned`）在正常流程里零调用。死分支不仅误导后续排查，还容易在版本微调时引爆意外回归。
 
 ## 5. 现代战棋随机性与信息透明的七条实战准则
@@ -99,7 +99,7 @@ flowchart LR
 | 本文涉及范围 | 证据层级 | 规范所有者 | 开放边界（**未知**） |
 | --- | --- | --- | --- |
 | SF2 双 PRNG 公式、131/26/6 调用清单、闪避/暴击/浮动/状态/回合后/经验/掉落/升级保底规则、原版 UI 窗口与 `mulu.w #15` 显示偏差及 7 项怪癖 | **已确认**（美版零售 ROM + `SF2DISASM` `c834c652b6862bc5679fd7f69a38a7093206efc6`） | [随机数流与战斗方差机制拆解](../themes/randomness-and-combat-variance.md) · [核心战斗数值](../themes/battle-numbers.md) · [随机服务合同（英文源）](../../../contracts/system/randomness.md) · [物理交战合同（英文源）](../../../contracts/battle/combat-resolution.md) · [法术结算合同（英文源）](../../../contracts/battle/spell-resolution.md) · [升级成长合同（英文源）](../../../contracts/party/level-up.md) | 自然全流程调用时序、跨调用种子副本生命周期及未测暴击/装备损坏运行分支 |
-| 受限运行时 RNG、先攻卷绕、物理地形效果与种子副本实测 | **已确认**（受限 H3 运行时） | `sf2-rng-generate-random-number-v1`（`tests/fixtures/h3/rng-v1.json`） · `sf2-random-services-matrix-runtime-v1`（`tests/fixtures/h3/random-services-v1.json`） · `sf2-turn-order-boundaries-v1`（`tests/fixtures/h3/turn-order-boundaries-v1.json`） · `sf2-physical-damage-land-archer-v1`（`tests/fixtures/h3/physical-damage-v1.json`） | 多回合自然通关随机轨迹与硬件音频/VInt 时序差异 |
+| 受限运行时 RNG、先攻卷绕、物理地形效果与种子副本实测 | **已确认**（受限 H3 运行时） | `sf2-rng-generate-random-number-v1`（`tests/fixtures/h3/rng-v1.json`） · `sf2-random-services-matrix-runtime-v1`（`tests/fixtures/h3/random-services-v1.json`） · `sf2-turn-order-boundaries-v1`（`tests/fixtures/h3/turn-order-boundaries-v1.json`） · `sf2-physical-damage-land-archer-v1`（`tests/fixtures/h3/physical-damage-v1.json`） | 多回合自然通关随机轨迹与文本等待/菱形菜单 VInt 轮询时序差异 |
 | 三阶信息透明度框架、现代战棋对比、取舍总表、四类 RNG 工程反模式与七条实战准则 | **推断**（基于公开可见机制的比较设计综合） | 本文（L2 设计分析） | 现代闭源战棋内部实现以及未经证实的 1993 年原作者主观意图 |
 
 [English Source](../../../synthesis/analyses/srpg-randomness-and-transparency.md) · [随机数流与战斗方差机制拆解](../themes/randomness-and-combat-variance.md) · [核心战斗数值](../themes/battle-numbers.md) · [重制设计地图](../../design-map.md)
