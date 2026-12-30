@@ -98,7 +98,7 @@ label in L0 → L1 → L2 order:
 - `Gameplay-Overview` (`L1 · 玩法总览`)
 - `Tactical-Battle-Loop` (`L2 · 战术战斗循环`)
 - `Battle-Numbers` (`L2 · 核心战斗数值与成长速查`)
-- `SRPG-AI-Evolution` (`L2 · 战棋 AI 的真相与演化`)
+- `Battle-AI-Mechanics` (`L2 · 战斗 AI 机制拆解`)
 - `Progression-and-Economy` (`L2 · 成长与经济`)
 - `Map-Design-Principles` (`L2 · 地图设计原则`)
 - `UI-and-Modernization` (`L2 · 界面、交互与现代化体验`)

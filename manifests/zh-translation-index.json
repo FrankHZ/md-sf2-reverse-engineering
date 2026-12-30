@@ -11,8 +11,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "f53b725a6cf74a5da3e7647a54273f889d5950cc4c0898a08bb527048e6aa7c5",
-      "mirrorSha256": "f523e58f03251b7844e22fb23088761f6dfa8c8ba61406e3784ea94e5f1fda85",
+      "sourceSha256": "011a3d253a4cf34ba7961b8c22f2ff5948b7ef09a80c022f915a051ef8498cb5",
+      "mirrorSha256": "d3f62244521b07539cd8f98ee30e6674320f5be5e82d74bfd6d812bd912d592a",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-29"
     },
@@ -333,6 +333,15 @@
       "translatedDate": "2026-12-20"
     },
     {
+      "source": "docs/design/synthesis/themes/battle-ai-mechanics.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/themes/battle-ai-mechanics.md",
+      "sourceSha256": "e665e5024e6aed0c37500e89b03e20b7e3d73efc45e8703b6c325faecaa7b092",
+      "mirrorSha256": "5869baf978ac99e8a3b5e6f0a9af0c82f0e50b76483c9525ea0f5bd2f4c72db5",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-29"
+    },
+    {
       "source": "docs/design/synthesis/themes/battle-numbers.md",
       "status": "translated",
       "scope": "design-excerpt",
@@ -371,15 +380,6 @@
       "mirrorSha256": "a0a85cf2d95da7b4324be4a1c760e297503ac4242fa441a9fac417b0aa818777",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
-    },
-    {
-      "source": "docs/design/synthesis/themes/srpg-ai-evolution.md",
-      "status": "translated",
-      "mirror": "docs/design/zh-CN/synthesis/themes/srpg-ai-evolution.md",
-      "sourceSha256": "90e6ec5b85450f2dc77898188115b0279f59ff4b5bd39519a07e0119546f01e2",
-      "mirrorSha256": "b5bd8f3e629cf5f15b4f613d2ed0f49169c15ecc9974e951ef3d798ebcc0f65a",
-      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-29"
     },
     {
       "source": "docs/design/synthesis/themes/story-progression.md",
