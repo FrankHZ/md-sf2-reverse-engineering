@@ -62,7 +62,7 @@ flowchart TD
 
 | 法术 / 状态类别 | 随机规则 | 已确认概率、特例与验证边界 |
 | --- | --- | --- |
-| 攻击法术暴击 | `RNG(n) == 0` 在共用向下浮动前追加 `floor(adjustedPower / 4)` | 源码枚举分母（含 `castspell.asm:rjt_SpellEffects` 共用别名）：`1/32`（`BLAZE`、`FREEZE`、`BLAST`、`DAO`、`APOLLO` 及别名 `KATON`、`F.BALL`、`SNOW`、`BREZAD`、`KIWI`）、`1/16`（`FLAME_BREATH`、`NEPTUN`）、`1/8`（`BOLT`、`ATLAS`、`BUBBLE_BREATH`/`SPELL_AQUA` 及别名 `RAIJIN`、`THUNDR`、`ODDEYE`）、`0`（`DEMON_BREATH`）；`BLAZE` 已获 H3 实测，其余法术族为静态源码（运行时**未知**） |
+| 攻击法术暴击 | `RNG(n) == 0` 在共用向下浮动前追加 `floor(adjustedPower / 4)` | 源码枚举分母（含 `castspell.asm:rjt_SpellEffects` 共用别名）：`1/32`（`BLAZE`、`FREEZE`、`BLAST`、`DAO`、`APOLLO` 及别名 `KATON`、`F.BALL`、`SNOW`、`BREZAD`）、`1/16`（`FLAME_BREATH`、`NEPTUN` 及别名 `KIWI`）、`1/8`（`BOLT`、`ATLAS`、`BUBBLE_BREATH`/`SPELL_AQUA` 及别名 `RAIJIN`、`THUNDR`、`ODDEYE`）、`0`（`DEMON_BREATH`）；`BLAZE` 已获 H3 实测，其余法术族为静态源码（运行时**未知**） |
 | 共用法术伤害浮动 | `InflictDamage`：`range = floor(d / 8) + 1`，`max(d - rng1 - rng2, 1)` | 与物理攻击共用双掷向下浮动（已获 H3 实测）；`HEAL`/`AURA` 不掷浮动 |
 | 状态法术（`SLEEP`、`MUDDLE 2`、`DESOUL`、`DISPEL`） | `RNG(8) >= 5 + setting`（`setting` 为 2 位 `STATUS` 抗性 `0..3`） | 抗性 `0/1/2/3` 对应命中率：**`3/8`（`37.5%`）、`2/8`（`25%`）、`1/8`（`12.5%`）、`0/8`（`0%` 免疫）**；目标不会法术时 `DISPEL` 亦强设阈值 `8` |
 | `SLOW` 与 `MUDDLE 1` 特例 | 首次对未迟缓目标施放 `SLOW` 抗性 `0` → 阈值 `0`（`100%` 必中；对已迟缓目标重施会进入第二道阈值 `8` 检查），`1/2/3` → `6/7/8`；`MUDDLE 1` 无视抗性取阈值 `5`（`3/8`），仅当已带 `MUDDLE 2` 位（`0x0008`）时改判阈值 `8`（`0%`） | 状态法术并不共用同一张抗性阈值表 |
