@@ -11,8 +11,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "011a3d253a4cf34ba7961b8c22f2ff5948b7ef09a80c022f915a051ef8498cb5",
-      "mirrorSha256": "d3f62244521b07539cd8f98ee30e6674320f5be5e82d74bfd6d812bd912d592a",
+      "sourceSha256": "cb406a0ee0506ead9590cd51c97908c5f11ac21271a978a98dfadd97fcc3504e",
+      "mirrorSha256": "72a83771a66b744280d983fc974de8f02765c931fd1a79662e93744cbcb494a5",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-29"
     },
@@ -209,6 +209,15 @@
       "translatedDate": "2026-12-15"
     },
     {
+      "source": "docs/design/synthesis/analyses/srpg-randomness-and-transparency.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/analyses/srpg-randomness-and-transparency.md",
+      "sourceSha256": "8e4b322a9bab165e372dba80570be66b578dba37f961a95f461b121245d03811",
+      "mirrorSha256": "4bd468c3304878ed065ef709d3170ae4efdc87c7b46fe1e57d721a0f37b06a39",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-29"
+    },
+    {
       "source": "docs/design/synthesis/chapters/eastern-parmecia/chapter-overview.md",
       "status": "translated",
       "scope": "design-excerpt",
@@ -380,6 +389,15 @@
       "mirrorSha256": "a0a85cf2d95da7b4324be4a1c760e297503ac4242fa441a9fac417b0aa818777",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
+    },
+    {
+      "source": "docs/design/synthesis/themes/randomness-and-combat-variance.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/themes/randomness-and-combat-variance.md",
+      "sourceSha256": "4ff19916a9b019459a2350ed70b5cc64e330c3ceac12e680a4aba1a944b62746",
+      "mirrorSha256": "b59879f0f1ed5c0a0e0bb5c1947b29db7e674b7ec6bde1a0d842966ede20bb09",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-30"
     },
     {
       "source": "docs/design/synthesis/themes/story-progression.md",

@@ -90,7 +90,7 @@ Inspect `Home.md`, `_Sidebar.md`, and body pages from `$reader`, then repeat the
 ## Managed pages and candidate rehearsal boundary
 
 `Home`, `_Sidebar`, and `Design-Documentation` are fixed managed entries. The body
-[mapping](wiki-mirrors.tsv) lists the **10** tracked Chinese L0–L2 design pages (**13** managed
+[mapping](wiki-mirrors.tsv) lists the **12** tracked Chinese L0–L2 design pages (**15** managed
 pages total with the three fixed entries), each with its stable Wiki title and Chinese navigation
 label in L0 → L1 → L2 order:
 
@@ -99,6 +99,8 @@ label in L0 → L1 → L2 order:
 - `Tactical-Battle-Loop` (`L2 · 战术战斗循环`)
 - `Battle-Numbers` (`L2 · 核心战斗数值与成长速查`)
 - `Battle-AI-Mechanics` (`L2 · 战斗 AI 机制拆解`)
+- `Randomness-and-Combat-Variance` (`L2 · 随机数流与战斗方差机制拆解`)
+- `SRPG-Randomness-Transparency` (`L2 分析 · 随机性与信息透明演化`)
 - `Progression-and-Economy` (`L2 · 成长与经济`)
 - `Map-Design-Principles` (`L2 · 地图设计原则`)
 - `UI-and-Modernization` (`L2 · 界面、交互与现代化体验`)

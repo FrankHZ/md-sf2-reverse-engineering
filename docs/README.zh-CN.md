@@ -18,6 +18,8 @@
 | --- | --- |
 | 移动、目标、法术、回合与战斗结果 | [战术战斗循环](design/zh-CN/synthesis/themes/tactical-battle-loop.md) · [核心战斗数值与成长速查](design/zh-CN/synthesis/themes/battle-numbers.md) |
 | 敌方 AI 决策流程、区域触发、指令集与难度矩阵 | [战斗 AI 机制拆解](design/zh-CN/synthesis/themes/battle-ai-mechanics.md) |
+| 双 RNG 流、暴击/闪避/异常/掉落方差与战前可见信息 | [随机数流与战斗方差机制拆解](design/zh-CN/synthesis/themes/randomness-and-combat-variance.md) |
+| 战棋随机性、信息透明与 30 年设计演化（推断分析） | [随机性与信息透明：从「黑盒搏命」到「确定性 / 可预测风险」](design/zh-CN/synthesis/analyses/srpg-randomness-and-transparency.md) |
 | 加入、出战、职业、装备、学习及服务 | [成长与经济](design/zh-CN/synthesis/themes/progression-and-economy.md) |
 | 交互、地图重入、车辆和返回 | [地图设计原则](design/zh-CN/synthesis/themes/map-design-principles.md) |
 | 章节、遭遇与可选条件 | [剧情推进](design/zh-CN/synthesis/themes/story-progression.md#分段阅读故事内容)（含 [Grans](design/zh-CN/synthesis/chapters/grans-opening/chapter-overview.md) · [东部 Parmecia](design/zh-CN/synthesis/chapters/eastern-parmecia/chapter-overview.md) · [南方旅行与 Creed](design/zh-CN/synthesis/chapters/southern-travel-creed/chapter-overview.md) · [北方旅行至首次 Pacalon](design/zh-CN/synthesis/chapters/northern-travel-mitula/chapter-overview.md) · [寻找 Mitula，雨后重返 Pacalon](design/zh-CN/synthesis/chapters/northern-travel-mitula/mitula-and-rain-return.md) · [从 Moun 解围到 Nazca 飞船坠毁后离船](design/zh-CN/synthesis/chapters/moun-nazca-grans/chapter-overview.md) · [经 Roft 返回格兰希尔，直至古代神殿前](design/zh-CN/synthesis/chapters/moun-nazca-grans/road-to-granseal.md) · [拔出神力之剑、登塔封印 Zeon，直到重回格兰希尔](design/zh-CN/synthesis/chapters/final-confrontations-ending/chapter-overview.md) · [谁能唤醒 Elis？从议事到隐藏战斗与返回](design/zh-CN/synthesis/chapters/final-confrontations-ending/epilogue-and-bonus.md)） |
