@@ -12,7 +12,7 @@
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
       "sourceSha256": "f53b725a6cf74a5da3e7647a54273f889d5950cc4c0898a08bb527048e6aa7c5",
-      "mirrorSha256": "50c7d2d04a62ba59ca7ac504c55af9225de13cd723a5811f803683e429569c3b",
+      "mirrorSha256": "f523e58f03251b7844e22fb23088761f6dfa8c8ba61406e3784ea94e5f1fda85",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-29"
     },
@@ -376,8 +376,8 @@
       "source": "docs/design/synthesis/themes/srpg-ai-evolution.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/themes/srpg-ai-evolution.md",
-      "sourceSha256": "0bc5e8b953b4dec12bfb7802d618bae1bae9fe2008e5aa437a12d5a8a9b6aa8e",
-      "mirrorSha256": "96db3b4d03161fa43d98a670e8338bfe72638b12548c5457276da2e96ab63ce4",
+      "sourceSha256": "90e6ec5b85450f2dc77898188115b0279f59ff4b5bd39519a07e0119546f01e2",
+      "mirrorSha256": "b5bd8f3e629cf5f15b4f613d2ed0f49169c15ecc9974e951ef3d798ebcc0f65a",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-29"
     },

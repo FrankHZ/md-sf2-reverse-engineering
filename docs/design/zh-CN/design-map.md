@@ -8,7 +8,7 @@
 | 想做的决定 | 从哪里读起 | 换一个条件再看 |
 | --- | --- | --- |
 | 贾哈该往哪儿走？ | [战术战斗循环](synthesis/themes/tactical-battle-loop.md)讲怎样给莎拉留出接应的位置。 | [Battle02 的两条路](synthesis/analyses/battle02-first-contact.md)都能接应。假如贾哈有一斧落空，治疗前又挨了两次普通攻击，平原和道路就有了生死之别。用[战斗数值](synthesis/themes/battle-numbers.md)核算伤害和出手顺序。 |
-| 敌人为何原地待机、死守阵型或在高难下疯狂集火？ | [战棋 AI 的真相与 30 年演化](synthesis/themes/srpg-ai-evolution.md)全量拆解 45 场战斗的区域触发器、`SWARM` 涌入、16 套命令集与 4×4 难度脚本矩阵。 | 将 1993 年 68000 源码决策闸门与已知怪癖，对照现代战棋的可见危险区、意图预告与效用 AI 演化。 |
+| 敌人为何原地待机、死守阵型或在高难下疯狂集火？ | [战棋 AI 的真相与 30 年演化](synthesis/themes/srpg-ai-evolution.md)全量拆解 45 场战斗的区域触发器、`SWARM` 涌入、16 套 AI 指令集与 4×4 难度脚本矩阵。 | 将 1993 年 68000 源码决策闸门与已知怪癖，对照现代战棋的可见危险区、意图预告与效用 AI 演化。 |
 | 莎拉来不及，贾哈能自救吗？ | [玩法总览](synthesis/gameplay-overview.md)从出发前把药草交给谁，讲到战后回城该补什么。 | 如果药草占了最后一格，还接得住敌人的掉落吗？[成长与经济](synthesis/themes/progression-and-economy.md)讲斯莱德背包装满时该让谁补刀。 |
 | 何时值得让全队掩护鲍伊直取首领？ | [重制愿景](game-vision.md)从阿喀琉斯之剑讲起。罗德第一次提出同行时，军团里有人带着剑就行。用普通攻击伤到塔罗斯，得由鲍伊亲自装备。 | 对读[神殿和精灵村外的两战](synthesis/analyses/battle18-20-interest.md)。换成村外的首领，队友也能补上最后一击。再从[逐场战例索引](synthesis/analyses/battle-design-index.md)找出哪些仗打倒首领也不能收兵。 |
 

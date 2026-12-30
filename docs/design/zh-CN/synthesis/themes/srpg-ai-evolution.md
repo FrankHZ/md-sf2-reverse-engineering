@@ -11,30 +11,30 @@
 ```mermaid
 flowchart TD
     R["整轮准备：ActivateEnemies 与 TriggerRegionsAndActivateEnemies"] --> S["进入 StartAiControl"]
-    S --> SP{"是否特殊攻击者？（Prism Flower 93、Zeon Guard 38、Burst Rock 32）"}
-    SP -->|"射线型敌人 93 / 38"| LA["仅检测己方射线 -> 选定行动 6 激光或待机"]
-    SP -->|"爆裂岩 32"| BR["全员 B_ROCK 范围检测 -> 思考随机 RNG(6)=4 自爆，否则 Move1+待机"]
-    SP -->|"常规敌人"| SW{"命令集 15 SWARM 且满血并处于第 16/20/22 战？"}
+    S --> SW{"AI 指令集 15 SWARM 且满血并处于第 16/20/22 战？"}
     SW -->|"已击倒计数未达阈值"| SWW["强制待机并终止移动路径"]
     SW -->|"满足条件或非 SWARM"| REG{"配置了触发区域且尚未激活？"}
     REG -->|"未激活"| STB["执行待机巡逻 RNG(8) -> 强制行动为待机"]
-    REG -->|"已激活或无区域限制 (15/15)"| ORD["若主跟随目标已倒下则提升副移动指令"]
-    ORD --> CMD["命令集循环：ExecuteAiCommand（首个成功即停）"]
-    CMD --> ACT["行动筛选器、估伤模型与 4×4 目标优先级脚本"]
-    ACT --> RNG["行动类别抽签：主随机 RNG(6) / AQUA 直通 / 思考随机 RNG(2)"]
-    RNG --> TIE["有符号字节最高分 -> 职业队列 / 最大移动消耗平分决胜"]
-    TIE --> MOV["执行 Move 或 MoveOrder 并施加临时地形雕刻（第 6–7 位）"]
-    LA --> CLN["退出清理：所有出口一律清除临时地形阻挡位 6–7"]
-    BR --> CLN
-    SWW --> CLN
+    REG -->|"已激活或无区域限制 (15/15)"| SP{"是否特殊攻击者？（Prism Flower 93、Zeon Guard 38、Burst Rock 32）"}
+    SP -->|"射线型敌人 93 / 38"| LA["仅检测己方射线 -> 选定行动 6 激光或待机"]
+    SP -->|"Burst Rock 32（自爆石）"| BR["全员 B_ROCK 范围检测 -> 思考随机 RNG(6)=4 自爆，否则 Move1+待机"]
+    SP -->|"常规敌人"| ORD["若主跟随目标已倒下则提升副移动指令"]
+    ORD --> PREP["寻路准备模式：施加临时地形雕刻（第 6–7 位）"]
+    PREP --> CMD["AI 指令集循环：ExecuteAiCommand（首个成功即停）"]
+    CMD -->|"攻击 / 治疗 / 辅助"| ACT["行动筛选、估伤打分、4×4 优先级脚本、双随机流与平分决胜"]
+    CMD -->|"移动 / 移动指令"| MOV["生成移动路径（常规、封锁不可达或全封雕刻）"]
+    SWW --> CLN["退出清理：所有出口一律清除临时地形阻挡位 6–7"]
     STB --> CLN
+    LA --> CLN
+    BR --> CLN
+    ACT --> CLN
     MOV --> CLN
 ```
 
 这条流水线把战棋 AI 清晰拆成了两块完全不同的策划工作面：
 
-1. **宏观关卡节奏层（命令分派之前）：** 多边形触发区域、隐藏/重生波次、待机巡逻微动、击杀阈值 `SWARM` 闸门、主/副移动指令与临时地形雕刻。这一层决定敌人**什么时候参战**、**守住什么阵型**。
-2. **微观战术决策层（命令集内部）：** 16 套命令集配方、轻量估伤模型、4×4 难度×激活列优先级脚本矩阵、治疗/辅助准入闸门与双随机流抽签。这一层决定已经苏醒的敌人**这一回合具体打谁、出什么招**。
+1. **宏观关卡节奏层（指令集分派之前）：** 多边形触发区域、隐藏/重生波次、待机巡逻微动、击杀阈值 `SWARM` 闸门、主/副移动指令与临时地形雕刻。这一层决定敌人**什么时候参战**、**守住什么阵型**。
+2. **微观战术决策层（指令集内部）：** 16 套 AI 指令集配方、轻量估伤模型、4×4 难度×激活列优先级脚本矩阵、治疗/辅助触发闸门与双随机流抽签。这一层决定已经苏醒的敌人**这一回合具体打谁、出什么招**。
 
 ## 2. 宏观关卡节奏：区域多边形、移动指令、巡逻与涌入
 
@@ -45,15 +45,15 @@ flowchart TD
 | 至少配置 1 个 AI 触发多边形的战斗 | 40 / 45 | 88.9% | 全作仅第 02、16、20、22、39 战零区域 |
 | 使用 AI 触发区域或 `SWARM` 击杀阈值的战斗 | 43 / 45 | 95.6% | 5 场零区域战斗中有 3 场（16、20、22）正好就是全部 3 场 `SWARM` 战；仅第 02 与第 39 战两者皆无 |
 | 受至少 1 个 AI 触发区域门控的敌方单位 | 301 / 627 | 48.0% | 223 个仅主区域 + 78 个主副双区域 |
-| 受命令集 15 `SWARM` 门控的敌方单位（均配 `15/15` 无区域） | 20 / 627 | 3.2% | 第 16 战 8 名、第 20 战 3 名、第 22 战 9 名 |
+| 受 AI 指令集 15 `SWARM` 门控的敌方单位（均配 `15/15` 无区域） | 20 / 627 | 3.2% | 第 16 战 8 名、第 20 战 3 名、第 22 战 9 名 |
 | 合计被空间或击杀波次暂缓出击的敌人 | 321 / 627 | 51.2% | 全作**超过一半**的敌人不会在第一回合直接全员压上 |
 | 开战即自由行动（既无区域门控也非 `SWARM`）的敌人 | 306 / 627 | 48.8% | 共 `326` 名敌人为 `15/15` 无区域，扣除 20 名 `SWARM` 后剩 306 名首发单位 |
 | 带有明确主移动指令（Move Order）的敌人 | 312 / 627 | 49.8% | 191 名 `FOLLOW_ENEMY`（含 3 条槽位 16 的 `144\|0` 编码）、79 名 `FOLLOW_TARGET`（76 名盯鲍伊、3 名盯莎拉）、42 名 `MOVE_TO` 路径点 |
 | 配有副移动指令作为后备方案的敌人 | 28 / 627 | 4.5% | 主跟随目标倒下时自动提拔副指令（21 条 `FOLLOW_ENEMY`、6 条 `FOLLOW_TARGET`、1 条 `MOVE_TO`） |
 | 声明了至少 1 个 AI 路径点的战斗 | 34 / 45 | 75.6% | 全作共 37 个锚点坐标（单场 `0–2` 个；第 00、29、43 战各 2 个） |
-| 非开场出场模式（`HIDDEN` / `RESPAWN \| HIDDEN`） | 34 / 627 | 5.4% | 25 名 `HIDDEN` 伏兵（分布于第 15、30、35、38、42 战）+ 9 名模式 3 `RESPAWN \| HIDDEN`（仅第 44 战） |
+| 非开场出场模式（`HIDDEN` / `RESPAWN \| HIDDEN`） | 34 / 627 | 5.4% | 25 名 `HIDDEN` 伏兵（分布于第 15、30、35、38、42、44 战）+ 9 名模式 3 `RESPAWN \| HIDDEN`（仅第 44 战） |
 
-全作空间编排最密集的是 **Battle 44（妖精森林限时试炼）**，单场埋设了 **14 个 AI 触发区域**，并独占全作全部 **9** 个模式 3 隐藏重生槽位；其次是 **Battle 34（Cameela，6 个区域）**，以及并列 **5 个区域** 的 **Battle 18（塔罗斯神殿）** 与 **Battle 41（古塔登攀）**。
+全作空间编排最密集的是 **Battle 44（Fairy Woods 计时试炼）**，单场埋设了 **14 个 AI 触发区域**、**5** 名 `HIDDEN` 伏兵，并独占全作全部 **9** 个模式 3 隐藏重生槽位；其次是 **Battle 34（Cameela，6 个区域）**，以及并列 **5 个区域** 的 **Battle 18（塔罗斯神殿）** 与 **Battle 41（古塔外）**。
 
 ### 2.1 多边形触发器怎样塑形关卡：Battle 01 实战拆解
 
@@ -81,11 +81,11 @@ flowchart TD
 
 ### 2.3 击杀阈值涌入（SWARM）：三场无区域关卡的节奏替身
 
-**已确认**（静态源码）：在三场玩家开局便与敌方大阵近距离对峙的零区域特色战里，SF2 用 **命令集 15（`SWARM`）** 替代了多边形区域。`SWARM` 单位**仅在同时满足三个条件时**原地等待（强制 `STAY` 并截断移动串）：自身仍处于满血（`currentHP == maxHP`）、当前属于三场硬编码战斗之一（`16`、`20`、`22`）、且其槽位对应的阈值字节非零并大于 `CountDefeatedEnemies` 的返回计数：
+**已确认**（静态源码）：在三场玩家开局便与敌方大阵近距离对峙的零区域特色战里，SF2 用 **AI 指令集 15（`SWARM`）** 替代了多边形区域。`SWARM` 单位**仅在同时满足三个条件时**原地等待（强制 `STAY` 并截断移动串）：自身仍处于满血（`currentHP == maxHP`）、当前属于三场硬编码战斗之一（`16`、`20`、`22`）、且其槽位对应的阈值字节非零并大于 `CountDefeatedEnemies` 的返回计数：
 
 | 战斗编号与名称 | `SWARM` 单位 / 敌方总数 | 完整槽位阈值表（`槽位 0..N-1`） | 实际被计数槽位（`CountDefeatedEnemies`） | 因己方长度缺陷被漏计的敌方槽位 |
 | --- | ---: | --- | --- | --- |
-| `16` Kraken（克拉肯） | 8 / 11 | `5, 4, 2, 2, 3, 0, 0, 4, 1, 3, 0`（头部槽位 0 阈值为 `5`） | `128..138`（检测 11 次，恰好覆盖全部 11 敌） | 无（`allies = 12 → 11` 次循环刚好覆盖全员） |
+| `16` Kraken | 8 / 11 | `5, 4, 2, 2, 3, 0, 0, 4, 1, 3, 0`（头部槽位 0 阈值为 `5`） | `128..138`（检测 11 次，恰好覆盖全部 11 敌） | 无（`allies = 12 → 11` 次循环刚好覆盖全员） |
 | `20` Harpy Pond（鹰身女妖之池） | 3 / 12 | `3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1`（鹰身女妖 128/134/139） | `128..138`（检测 11 次） | 敌 `139`（本身阈值为 `1` 的鹰身女妖）被排除在计数之外 |
 | `22` Chessboard（国际象棋盘） | 9 / 16 | `0, 0, 0, 6, 1, 3, 0, 1, 3, 6, 6, 1, 0, 3, 3, 0`（三档波次 `1 / 3 / 6`） | `128..138`（检测 11 次） | 敌 `139..143`（五名兵，含两名开局即活跃的 set-7 兵）阵亡从不增加计数 |
 
@@ -101,13 +101,13 @@ flowchart TD
 
 **推断**（策划拆解）：`block-and-carve` 本质上是现代 Boss 拴绳半径（Tether / Leash Radius）的 1993 年原型。与其在寻路器里塞一堆「别离国王太远」的权重公式，SF2 直接把全图其余格子临时变成墙，让标准寻路在 13 格或 41 格的「气泡」里自由找最优落脚点，算完再把隐形墙擦掉。
 
-## 3. 微观战术决策：命令集、估伤打分、难度矩阵与双随机流
+## 3. 微观战术决策：AI 指令集、估伤打分、难度矩阵与双随机流
 
-当敌人通过触发区域、待机与 `SWARM` 闸门后，`StartAiControl` 会按顺序执行该单位的**命令集（Commandset）**——一条按优先级排列的字节指令表——并在**第一条返回成功的命令处立刻结束循环**。
+当敌人通过触发区域、待机与 `SWARM` 闸门后，`StartAiControl` 会按顺序执行该单位的**AI 指令集（Commandset）**——一条按优先级排列的字节指令表——并在**第一条返回成功的命令处立刻结束循环**。
 
-### 3.1 纸面 16 套命令集，实战只用了 10 套
+### 3.1 纸面 16 套 AI 指令集，实战只用了 10 套
 
-**已确认**（源自 `data/battles/global/aicommandsets.asm` 与 45 战全量编成普查）：引擎共定义了 16 条命令集指针（配套一张 18 字节寻路模式表），所有由 AI 托管的己方单位一律走命令集 `6`（`ATTACKER1`）。但在全流程 **627** 名敌方单位的实际配置中，有 **6 套命令集一次也没被使用**，而仅仅 **4 套攻击型命令集就覆盖了全作 79.9% 的敌人**：
+**已确认**（源自 `data/battles/global/aicommandsets.asm` 与 45 战全量编成普查）：引擎共定义了 16 条 AI 指令集指针（配套一张 18 字节寻路模式表），所有由 AI 托管的己方单位一律走指令集 `6`（`ATTACKER1`）。但在全流程 **627** 名敌方单位的实际配置中，有 **6 套指令集一次也没被使用**，而 `ATTACKER1/2/3`（`442` 名，70.5%）加上 `SENTRY`（`59` 名，9.4%）就合计覆盖了全作 **501 / 627（79.9%）** 的敌人：
 
 | 编号 | 枚举名 | 顺序命令链（首个成功即停止） | 寻路准备模式 | 实装敌人数（共 627） | 占比 |
 | ---: | --- | --- | --- | ---: | ---: |
@@ -174,13 +174,13 @@ flowchart TD
 
 **已确认**（静态源码）：在非攻击命令上，SF2 并没有通用效用评分，而是靠极窄的硬闸门保证行为可控：
 
-- **治疗（`aiCommand_Heal`）：** 混乱施法者直接退出。系统最先检查**治愈之雨（Healing Rain，`ITEM 8`）**并绕过常规 AI 使用位——但前提是 0 号敌方槽位（`COMBATANT_ENEMIES_START`）已跌至半血及以下（`2 × HP <= maxHP`）。查遍全部 103 种敌人定义，`BLUE_SHAMAN_0`（敌 102，Battle 43）是**全作唯一**携带治愈之雨的敌人，换言之这条规则就是专门写来给半血泽翁（Zeon）救急的！若未触发治愈之雨，命令仅接受 `HEAL`（至少 3 MP）或 `AURA`（至少 7 MP），失败再回退普通恢复道具（若法术与道具同时走到行动装载阶段，则道具胜出）。同阵营目标需满足 `3 × currentHP <= 2 × maxHP`（恰好 2/3 即达标），按缺血量选等级（`0–2` 不放、`3–14` 放 1 级、`15–28` 会 3 级则放 3 级否则 1 级、`29+` 优先 4 级→3 级→1 级），急救权重则把 `CRITICAL/LEADER` 排在最高 `13`、`Healer` `12`、`Mage` `11`、弓手 `10/9/8`、飞行 `7/6`，一路递减至水栖 `1`，再按每名范围受众累加 `priority + 4` 并存为单字节。
-- **辅助（`aiCommand_Support`）：** 严格限敌方使用（混乱直接待机）。它**只看 0 号槽起找到的第一个辅助法术**，只要该法术不是精确的 **`MUDDLE 2`**（`0x47`，要求范围至少命中 3 人）或 **`DISPEL 1`**（`0x06`，要求范围至少命中 2 名持有可用攻击或治疗法术的目标），就直接待机，不再继续向后扫描。即便算出了最高分中心格，只要该格找不到合法施法站位，命令也会直接待机，不会退而求其次尝试第二名。更惊人的是，`enemydefs.asm` 中有 4 种敌人（携带 `ATTACK` 的 `DARK_SOLDIER` 18、`CHAOS_WARRIOR` 34；携带 `BOOST 2` 的 `DEVIL_SOLDIER` 23、`LESSER_DEMON` 45）被这道准入闸门彻底锁死，常规 `aiCommand_Support` 下**永远放不出这两个增益法术**。
-- **绕过命令集的特殊攻击者直通车（`StartAiControl` 入口截胡）：**
+- **治疗（`aiCommand_Heal`）：** 混乱施法者直接退出。系统最先检查**治愈之雨（Healing Rain，`ITEM 8`）**并绕过常规 AI 使用位——但前提是 0 号敌方槽位（`COMBATANT_ENEMIES_START`）已跌至半血及以下（`2 × HP <= maxHP`）。查遍全部 103 种敌人定义，`BLUE_SHAMAN_0`（敌 102）是**全作唯一**携带治愈之雨的敌人定义，实装于 Battle 43（15 号位，且编成中额外带有一件治愈之雨，0 号位为泽翁 Zeon）与 Battle 44（1 号位，0 号位为 `BUBBLING_OOZE`）。若未触发治愈之雨，命令仅接受 `HEAL`（至少 3 MP）或 `AURA`（至少 7 MP），失败再回退普通恢复道具（若法术与道具同时走到行动装载阶段，则道具胜出）。同阵营目标需满足 `3 × currentHP <= 2 × maxHP`（恰好 2/3 即达标），按缺血量选等级（`0–2` 不放、`3–14` 放 1 级、`15–28` 会 3 级则放 3 级否则 1 级、`29+` 优先 4 级→3 级→1 级），急救权重则把 `CRITICAL/LEADER` 排在最高 `13`、`Healer` `12`、`Mage` `11`、弓手 `10/9/8`、飞行 `7/6`，一路递减至水栖 `1`，再按每名范围受众累加 `priority + 4` 并存为单字节。
+- **辅助（`aiCommand_Support`）：** 严格限敌方使用（混乱直接待机）。它**只看 0 号槽起找到的第一个辅助法术**，只要该法术不是精确的 **`MUDDLE 2`**（`0x47`，要求范围至少命中 3 人）或 **`DISPEL 1`**（`0x06`，要求范围至少命中 2 名持有可用攻击或治疗法术的目标），就直接待机，不再继续向后扫描。即便算出了最高分中心格，只要该格找不到合法施法站位，命令也会直接待机，不会退而求其次尝试第二名。更惊人的是，`enemydefs.asm` 中有 4 种敌人（携带 `ATTACK` 的 `DARK_SOLDIER` 18、`CHAOS_WARRIOR` 34；携带 `BOOST 2` 的 `DEVIL_SOLDIER` 23、`LESSER_DEMON` 45）被这道放行闸门彻底锁死，常规 `aiCommand_Support` 下**永远放不出这两个增益法术**。
+- **激活后、指令集分发前的特殊攻击者截胡（`StartAiControl`）：**
   - **Prism Flower（`93`，Battle 36）与 Zeon Guard（`38`，Battle 43）：** `ProcessLineAttackerAi` 先用**仅己方**占位表（`BuildTargetsArrayWithAllies`），按 `laserbattles.asm` 里的固定方向在 48×48 全网格上扫出一条贯穿射线（无视墙体、地形与可见裁剪框）。只要射线上有至少 1 名己方单位，就提交行动 `6`（棱镜激光）并截断移动串；光有敌人在射线上绝不会触发开火。但等到 `WriteBattlesceneScript` 真正发射行动 `6` 时，`DetermineTargetsByAction` 却改用**全员占位表**（`BuildTargetsArrayWithAllCombatants`）重建射线——导致**已确认的敌方友军误伤**（例如 Battle 43 中 Guard 132 向右开火会穿透 Horseman 131 与 Arch Demon 137，Guard 135 向左开火会打到 Blue Shaman 143）。
-  - **Burst Rock（`32`，Battle 38）：** `ProcessExploderAi` 调用 `PopulateTargetsListForSpell` 计算 `SPELL_B_ROCK` 范围（曼哈顿距离 1–2 的 12 个格子，不含自身原点），但该函数直接用 `BuildTargetsArrayWithAllCombatants` **覆盖掉了**己方占位表。于是只要周围 2 格内有敌方单位（哪怕是另一块爆裂岩），就会触发思考随机 `RNG(6) == 4` 的自爆检定（对自己发动行动 `4`，基础伤害 18）。其余未引爆的情况会执行 `MOVE1`，再强行把行动改写为 `STAY` 同时保留移动路径，让岩石一步步逼近。
+  - **Burst Rock（自爆石，`32`，Battle 38）：** `ProcessExploderAi` 调用 `PopulateTargetsListForSpell` 计算 `SPELL_B_ROCK` 范围（曼哈顿距离 1–2 的 12 个格子，不含自身原点），但该函数直接用 `BuildTargetsArrayWithAllCombatants` **覆盖掉了**己方占位表。于是只要周围 2 格内有敌方单位（哪怕是另一块 Burst Rock），就会触发思考随机 `RNG(6) == 4` 的自爆检定（对自己发动行动 `4`，基础伤害 18）。其余未引爆的情况会执行 `MOVE1`，再强行把行动改写为 `STAY` 同时保留移动路径，让岩石一步步逼近。
 
-### 3.5 双随机流抽签、AQUA 直通与平分决胜
+### 3.5 双随机流抽签、AQUA 1 直通与平分决胜
 
 **已确认**（静态源码，并经 Battle 01 行动选择 14 例 H3 运行时矩阵复现：`sf2-battle-ai-action-choice-runtime-v1`，`tests/fixtures/h3/battle-ai-action-choice-v1.json`）：当 `aiCommand_Attack` 算完可达的物理、法术与攻击道具候选列表后，`DetermineBattleactionForAttackAiCommand` 使用**两条彼此独立的随机流**裁定最终行动类别：
 
@@ -190,7 +190,7 @@ flowchart TD
 | 仅物理可行 | 物理攻击 | 不消耗任何随机数 |
 | 仅法术 / 仅道具可行 | 选中唯一可行的特殊类别 | 常规分支在发现物理列表为空前，仍会先消耗并丢弃一次主 `RNG(6)` |
 | 物理 + 普通法术 | 主 `RNG(6)`：`2, 4` → 法术（2/6）；`0, 1, 3, 5` → 物理（4/6） | 让敌方法师在平砍与施法间自然穿插，而不是机械复读法术 |
-| 物理 + `AQUA` 法术 | **必放 `AQUA`**（绕过 `RNG(6)`） | 确保 `KRAKEN_HEAD`（87）与 `BUBBLING_OOZE`（16）稳定喷出招牌水吐息 |
+| 物理 + `AQUA 1` 法术（`0x28`） | **必放 `AQUA 1`**（绕过 `RNG(6)`） | 直接将 `ATTACK_COMMAND_SPELL` 与 `0x0028` 整字比较且不屏蔽等级位：命中 `KRAKEN_HEAD`（87，`AQUA 1`），而 `BUBBLING_OOZE`（16，`AQUA 2` = `0x68`）则落回常规 `RNG(6)` |
 | 物理 + 攻击道具 | 主 `RNG(6)`：`3, 5` → 道具（2/6）；`0, 1, 2, 4` → 物理（4/6） | 与法术概率相同，仅中奖点数略有平移 |
 | 法术 + 攻击道具（不论物理是否可行） | **直接忽略物理**；思考随机流按 `(seed × 541 + 12345) & 0xFF` 迭代 `RANDOM_SEED_COPY` 字节直至 `< 2`：`0` → 法术，`1` → 道具 | 独立于主战斗 `RANDOM_SEED`，防止 AI 犹豫干扰核心战斗随机序列 |
 
@@ -218,10 +218,10 @@ flowchart TD
 | --- | --- | --- | --- | --- |
 | **1. 关卡节奏与仇恨触发** | 40/45 战使用不可见的 3/4 顶点触发多边形（共 133 块）；3 战使用 `SWARM` 击杀阈值；51.2% 敌人开局暂缓出击。 | **可见危险区、拉怪范围预览、小队视野激活（Pod Activation）与援军落点预警**（如《火焰纹章》红框攻击范围、*XCOM* 遇敌小队激活、《铃兰之剑》危险格与援军标记）。 | **保留：** 分波控场仍是战棋关卡设计的绝对核心。**改变：** 靠试错背板的隐形边界，演化成玩家可主动检视的明牌信息。 | 边界全透明会削弱初见伏击的戏剧冲击，倒逼策划改用回合倒计时、多线目标或明牌援军来制造压迫感。 |
 | **2. 决策透明度与随机性** | 隐藏估伤打分 + 脚本 3 的 `RNG(3)` 游离 + `RNG(6)` 4:2 物理/法术抽签 + 独立思考随机字节。 | **确定性索敌连线与显式意图预告**（*Into the Breach* 提前一整回合明示敌军攻击与击退方向；现代《火焰纹章》移动预览即显示敌军锁敌红线）。 | **保留：** 浅层 1 步战术评估依旧压倒深层搜索树。**改变：** 决策层的隐性掷骰让位于可反制的确定性意图。 | 高度确定性让战棋变得像精密残局解谜，但也折损了 SF2 那种「战场摩擦带来意外变数」的有机史诗感。 |
-| **3. 微观决策架构** | 刚性「首个成功即停」命令集（`ATTACKER1/3` 占 61.2%）+ 4 条手写优先级脚本（`1..4`）。 | **可组合效用 AI（Utility AI）与职业原型曲线**（将斩杀、击退地形杀、夹击、异常联动、治疗急救做成可加权评分因子，仍以 1 步评估和有限协同为主）。 | **保留：** 与重型战斗结算解耦的轻量启发式打分。**改变：** 僵硬顺序表升级为可扩展的数据驱动权重系统。 | 效用 AI 若调得过于理性、回合回合死盯脆皮集火，玩家只会感到「赖皮」；现代策划在普通难度下依旧要**主动给 AI 限速**（就像 SF2 的脚本 3 那样）。 |
+| **3. 微观决策架构** | 刚性「首个成功即停」AI 指令集（`ATTACKER1/3` 占 61.2%）+ 4 条手写优先级脚本（`1..4`）。 | **可组合效用 AI（Utility AI）与职业原型曲线**（将斩杀、击退地形杀、夹击、异常联动、治疗急救做成可加权评分因子，仍以 1 步评估和有限协同为主）。 | **保留：** 与重型战斗结算解耦的轻量启发式打分。**改变：** 僵硬顺序表升级为可扩展的数据驱动权重系统。 | 效用 AI 若调得过于理性、回合回合死盯脆皮集火，玩家只会感到「赖皮」；现代策划在普通难度下依旧要**主动给 AI 限速**（就像 SF2 的脚本 3 那样）。 |
 | **4. 难度阶梯设计** | `Hard` 不加一分攻击，仅把 86.0% 敌人从脚本 3 切到脚本 1；`Super` 全员脚本 2 + 两次 `5/4` ATT；`Ouch` 因缺陷回落至单次 `5/4` ATT。 | **多维难度阶梯：** 更紧的集火策略、高难专属敌方技能/被动、增派编成与更紧目标回合，尽量避免单纯把敌人变成高血高攻「海绵」。 | **保留：** SF2 从 `Normal` 到 `Hard` 靠行为提质而非数值注水的理念领先了三十年。**改变：** 现代作品把高难变化外显到敌方词条上，让玩家看懂「难在哪里」。 | 在小网格战棋里，纯 AI 智商提升的天花板并不高——一旦敌人已经会集火残血，更高难度仍需靠技能词条与关卡编成撑出层次。 |
 | **5. 阵型维持与站位约束** | `FOLLOW_ENEMY`（191）、`FOLLOW_TARGET`（79）、`MOVE_TO`（42），叠加 `block-and-carve` 临时地形位 6–7 造出 13 / 41 格活动气泡。 | **影响力图（Influence Maps）、拴绳半径、守备区域与护卫标签**，直接接入关卡编辑器的巡逻样条与威胁热力图。 | **保留：** 策划始终需要声明式地表达「守桥 / 护送法师」。**改变：** 往地形网格写临时墙位被独立的空间影响力层取代。 | 影响力图更易维护，但纯软权重容易让守卫被风筝「漏岗」，往往仍须搭配类似 `block-and-carve` 的硬性活动半径限制。 |
-| **6. 机制 Boss 与特殊脚本** | 按敌人 ID 硬编码截胡（`Prism Flower 93`、`Zeon Guard 38`、`Burst Rock 32`、`Kraken` 专属移动消耗、`BLUE_SHAMAN_0` 治愈之雨）。 | **数据驱动的 Boss 阶段状态机、明牌范围预警与机制化友军误伤/位移解谜**（*Into the Breach* 直接把敌方友伤做成了玩家核心武器）。 | **保留：** 令人难忘的战役依然靠「有意打破常规 AI」出彩。**改变：** 写死在主分发器里的特例变成了可复用机制模块，意外友伤升级为刻意设计。 | 把 Boss 特例硬编码进核心 AI 入口无法支撑大型长线项目；数据化阶段触发与清晰范围预警是现代必备基础设施。 |
+| **6. 机制 Boss 与特殊脚本** | 按敌人 ID 与道具槽位硬编码截胡（`Prism Flower 93`、`Zeon Guard 38`、`Burst Rock 32`、`Kraken` 专属移动消耗、治愈之雨 8 号道具 / 0 号敌槽闸门）。 | **数据驱动的 Boss 阶段状态机、明牌范围预警与机制化友军误伤/位移解谜**（*Into the Breach* 直接把敌方友伤做成了玩家核心武器）。 | **保留：** 令人难忘的战役依然靠「有意打破常规 AI」出彩。**改变：** 写死在主分发器里的特例变成了可复用机制模块，意外友伤升级为刻意设计。 | 把 Boss 特例硬编码进核心 AI 入口无法支撑大型长线项目；数据化阶段触发与清晰范围预警是现代必备基础设施。 |
 
 横跨三十年，最反直觉的延续其实是这一点：**现代战棋几乎从不靠把搜索树算深三步来赢过《光明力量 II》。** 在战术网格上，一个冷酷的 3 步极大极小 AI 很快就会学会第二回合全员集火秒掉你的主角或奶妈——这带来的是挫败而不是戏剧张力。三十年来真正进化的，是**可读性、可编排性与设计意图的外显**：把隐形多边形变成可读的威胁图，把黑盒随机摇摆变成可博弈的意图预告，把整场战斗的三幕节奏牢牢交回关卡策划手中。
 
@@ -233,9 +233,9 @@ flowchart TD
 2. **明确拉怪与伏兵的「信息可见性契约」：** 只要关卡存在触发区或援军，就必须显式决定玩家在行动前能否预览边界；若游戏主打精密策略解谜，切忌留下一踩即炸的隐形多边形。
 3. **把「集火严格度」做成独立的难度杠杆：** SF2 的 `Normal → Hard` 证明，改变敌人斩杀与补刀的可靠度（86% 敌人从脚本 3 切到脚本 1）比单纯拉高攻防倍率优雅得多。
 4. **保留轻量估伤与真实结算的解耦，但严测边界下限：** 近似估伤是极佳的工程取舍，前提是地形/抗性截断不会算出荒谬的 `0` 伤假象，范围累加也不会发生有符号溢出。
-5. **在构建期校验「敌人配置 → AI 可达性」：** 只要配置表给敌人挂了法术、道具或命令集，CI 就必须验证 AI 评估器确实能合法选中它，杜绝 SF2 那样 6 套闲置命令集与 4 种被锁死的增益法术敌人。
+5. **在构建期校验「敌人配置 → AI 可达性」：** 只要配置表给敌人挂了法术、道具或 AI 指令集，CI 就必须验证 AI 评估器确实能合法选中它，杜绝 SF2 那样 6 套闲置指令集与 4 种被锁死的增益法术敌人。
 6. **把阵型拴绳与输出评分拆开维护：** 为关卡策划提供声明式的守点、护卫与活动半径约束（即 `MOVE_TO`、`FOLLOW_ENEMY` 与 `block-and-carve` 的现代等价物），避免重甲前排为了追诱饵丢掉隘口。
-7. **把友军误伤与占位过滤统一到同一套规则合同：** 若机制攻击（激光、自爆、击退）在决策时只看敌对阵营、结算时却波及全员，应将其升级为明牌可利用的机制，而非两个辅助函数口径不一留下的意外。
+7. **把友军误伤与占位过滤统一到同一套规则口径：** 若机制攻击（激光、自爆、击退）在决策时只看敌对阵营、结算时却波及全员，应将其升级为明牌可利用的机制，而非两个辅助函数口径不一留下的意外。
 8. **为难度曲线、背包顺序与退化状态补齐不变式测试：** 自动化校验难度单调性、背包筛选与槽位顺序无关、网格坐标不越界，以及目标列表为空或跟随目标阵亡时的安全退回。
 
 ## 7. 证据依据、验证夹具与开放边界
@@ -246,14 +246,14 @@ flowchart TD
 | --- | --- | --- | --- |
 | AI 子树清单、法术/道具筛选器与停止/跳过不对称 | **已确认**（静态） | [Battle AI 研究（英文源）](../../../../research/battle/battle-ai.md#spell-filtering) · [AI 决策合同（英文源）](../../../contracts/battle/battle-ai-decision.md#canonical-decision-state) · `sf2-battle-ai-static-v1`（`tests/fixtures/h2/battle-ai-static-v1.json`） | 自然游玩中背包排序遮蔽与己方强制过滤的完整调用方表现 |
 | 估伤模型、4×4 `pt_TargetPriorityScripts` 矩阵与职业修正表 | **已确认**（静态） | [难度与激活矩阵（英文源）](../../../../research/battle/battle-ai.md#difficulty-and-activation-script-matrix) · [优先级评分合同（英文源）](../../../contracts/battle/battle-ai-decision.md#priority-is-a-scoring-model-not-resolution) · `sf2-battle-ai-priority-static-v1`（`tests/fixtures/h2/battle-ai-priority-static-v1.json`） | 四个难度在自然通关下的综合难度体感；物理高半字节越界（`4–15`）后果 |
-| 治疗准入、5 位 MP 移位缺陷、治愈之雨与急救权重表 | **已确认**（静态） | [治疗规则（英文源）](../../../../research/battle/battle-ai.md#healing-eligibility-and-entry-choice) · `sf2-battle-ai-healing-static-v1`（`tests/fixtures/h2/battle-ai-healing-static-v1.json`） | 运行时范围治疗单字节溢出与自然多回合治愈之雨触发 |
-| 辅助准入（`MUDDLE 2` / `DISPEL 1`）与不可达 `ATTACK` / `BOOST 2` | **已确认**（静态） | [辅助规则（英文源）](../../../../research/battle/battle-ai.md#support-admission-and-reachable-scoring) · `sf2-battle-ai-support-static-v1`（`tests/fixtures/h2/battle-ai-support-static-v1.json`） | 调试模式或外挂入口能否直接调用休眠辅助例程 |
-| 行动类别双随机流、AQUA 直通与平分决胜 | **已确认**（静态 + 受限 H3 运行时） | [最终行动选择（英文源）](../../../../research/battle/battle-ai.md#final-attack-action-and-target-choice) · [行动选择合同（英文源）](../../../contracts/battle/battle-ai-decision.md#final-attack-action-and-target-choice) · `sf2-battle-ai-action-choice-static-v1`（`tests/fixtures/h2/battle-ai-action-choice-static-v1.json`） · `sf2-battle-ai-action-choice-runtime-v1`（`tests/fixtures/h3/battle-ai-action-choice-v1.json`） | 优先级 `127/128/255` 边界、移动值 `> 127` 与关键优先级 `15+` 职业分组的实机复现 |
-| Move、Move Order、克拉肯移动消耗与临时地形雕刻 | **已确认**（静态） | [移动与地形辅助（英文源）](../../../../research/battle/battle-ai.md#move-and-move-order-commands) · `sf2-battle-ai-movement-static-v1`（`tests/fixtures/h2/battle-ai-movement-static-v1.json`） | 自然地图上的实际走位路线、图边雕刻效应与混乱无效目标恢复 |
-| 16 套命令集、待机 16 态资格、`SWARM` 与特殊攻击者 | **已确认**（静态） | [顶层控制、涌入与特殊攻击者（英文源）](../../../../research/battle/battle-ai.md#top-level-control-swarm-and-special-attackers) · `sf2-battle-ai-remaining-static-v1`（`tests/fixtures/h2/battle-ai-remaining-static-v1.json`） | 待机巡逻自然频次、坐标 48 下游拒收以及满血重入 `SWARM` 的完整实机周期 |
+| 治疗触发条件、5 位 MP 移位缺陷、治愈之雨与急救权重表 | **已确认**（静态） | [治疗规则（英文源）](../../../../research/battle/battle-ai.md#healing-eligibility-and-entry-choice) · `sf2-battle-ai-healing-static-v1`（`tests/fixtures/h2/battle-ai-healing-static-v1.json`） | 运行时范围治疗单字节溢出与自然多回合治愈之雨触发 |
+| 辅助触发条件（`MUDDLE 2` / `DISPEL 1`）与不可达 `ATTACK` / `BOOST 2` | **已确认**（静态） | [辅助规则（英文源）](../../../../research/battle/battle-ai.md#support-admission-and-reachable-scoring) · `sf2-battle-ai-support-static-v1`（`tests/fixtures/h2/battle-ai-support-static-v1.json`） | 调试模式或外挂入口能否直接调用休眠辅助例程 |
+| 行动类别双随机流、AQUA 1 直通与平分决胜 | **已确认**（静态 + 受限 H3 运行时） | [最终行动选择（英文源）](../../../../research/battle/battle-ai.md#final-attack-action-and-target-choice) · [行动选择合同（英文源）](../../../contracts/battle/battle-ai-decision.md#final-attack-action-and-target-choice) · `sf2-battle-ai-action-choice-static-v1`（`tests/fixtures/h2/battle-ai-action-choice-static-v1.json`） · `sf2-battle-ai-action-choice-runtime-v1`（`tests/fixtures/h3/battle-ai-action-choice-v1.json`） | 优先级 `127/128/255` 边界、移动值 `> 127` 与关键优先级 `15+` 职业分组的实机复现 |
+| Move、Move Order、Kraken 移动消耗与临时地形雕刻 | **已确认**（静态） | [移动与地形辅助（英文源）](../../../../research/battle/battle-ai.md#move-and-move-order-commands) · `sf2-battle-ai-movement-static-v1`（`tests/fixtures/h2/battle-ai-movement-static-v1.json`） | 自然地图上的实际走位路线、图边雕刻效应与混乱无效目标恢复 |
+| 16 套 AI 指令集、待机 16 态资格、`SWARM` 与特殊攻击者 | **已确认**（静态） | [顶层控制、涌入与特殊攻击者（英文源）](../../../../research/battle/battle-ai.md#top-level-control-swarm-and-special-attackers) · `sf2-battle-ai-remaining-static-v1`（`tests/fixtures/h2/battle-ai-remaining-static-v1.json`） | 待机巡逻自然频次、坐标 48 下游拒收以及满血重入 `SWARM` 的完整实机周期 |
 | 全 45 战编成普查（500 己方、627 敌方、133 区域、37 路径点） | **已确认**（静态） | [战斗编成数据清单（英文源）](../../../../research/battle/battle-spriteset-data.md) · [战斗循环（英文源）](../../../../research/battle/battle-loop.md) · `sf2-battle-spriteset-data-static-v1`（`tests/fixtures/h2/battle-spriteset-data-static-v1.json`） | 受限夹具之外的自然通关全流程敌方行动分布 |
 | Battle 01 主/副区域触发激活 | **已确认**（受限 H3 运行时） | [Battle01 布阵研究（英文源）](../../../../research/chapters/grans-opening/battle01-placement.md) · `sf2-battle01-region-activation-v1`（`tests/fixtures/h3/battle01-region-activation-v1.json`） · `sf2-battle01-secondary-activation-v1`（`tests/fixtures/h3/battle01-secondary-activation-v1.json`） | Battle 01 自然多回合玩家走位与敌方后续追击轨迹 |
-| 难度攻击倍率与典型战例（第 02、16、20、22、36、38、43 战） | **已确认**（静态） | [Battle02 攻击与激活（英文源）](../../../../research/chapters/grans-opening/battle02-initialization-and-first-control.md#enemy-refresh-entity-load-and-activation) · [Battle16（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md) · [Battle20（英文源）](../../../../research/chapters/southern-travel-creed/battle20-initialization-and-first-control.md) · [Battle22（英文源）](../../../../research/chapters/southern-travel-creed/battle22-initialization-and-first-control.md#zero-regions-swarm-count-and-re-waiting) · [Battle36 激光（英文源）](../../../../research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md) · [Battle38 爆裂岩（英文源）](../../../../research/chapters/moun-nazca-grans/battle38-burst-rock-explosion.md) · [Battle43 守卫激光（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) | 完整自然通关表现、动画演出时序以及未证实的原版作者意图 |
+| 难度攻击倍率与典型战例（第 02、16、20、22、36、38、43 战） | **已确认**（静态） | [Battle02 攻击与激活（英文源）](../../../../research/chapters/grans-opening/battle02-initialization-and-first-control.md#enemy-refresh-entity-load-and-activation) · [Battle16（英文源）](../../../../research/chapters/southern-travel-creed/battle16-initialization-and-first-control.md) · [Battle20（英文源）](../../../../research/chapters/southern-travel-creed/battle20-initialization-and-first-control.md) · [Battle22（英文源）](../../../../research/chapters/southern-travel-creed/battle22-initialization-and-first-control.md#zero-regions-swarm-count-and-re-waiting) · [Battle36 激光（英文源）](../../../../research/chapters/moun-nazca-grans/battle36-prism-flower-laser.md) · [Battle38 Burst Rock（英文源）](../../../../research/chapters/moun-nazca-grans/battle38-burst-rock-explosion.md) · [Battle43 守卫激光（英文源）](../../../../research/chapters/final-confrontations-ending/battle43-zeon-guard-laser.md) | 完整自然通关表现、动画演出时序以及未证实的原版作者意图 |
 
 其余 20 项成组模拟器待证问题继续登记于[Battle AI 运行时问题队列（英文源）](../../../../research/battle/battle-ai.md#runtime-question-queue)。如需查阅重制边界或按单场战例继续深挖，可转至[保真与现代化边界（英文源）](../../../contracts/battle/battle-ai-decision.md#fidelity-and-modernization-boundary)与[逐场战例索引](../analyses/battle-design-index.md)。
 
