@@ -11,10 +11,10 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "68d4037c953e5cb0dab071ed555f7695cca54b9bf6a170e7c2bd0eaa1ce95e34",
-      "mirrorSha256": "826db340f445b00a9637bc73a10bc423836a788ddd84302bde8ea7521d6306ea",
+      "sourceSha256": "011a3d253a4cf34ba7961b8c22f2ff5948b7ef09a80c022f915a051ef8498cb5",
+      "mirrorSha256": "d3f62244521b07539cd8f98ee30e6674320f5be5e82d74bfd6d812bd912d592a",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-15"
+      "translatedDate": "2026-12-29"
     },
     {
       "source": "docs/design/game-vision.md",
@@ -331,6 +331,15 @@
       "mirrorSha256": "e1c6e7da33b71534729c273d616647e7eeedcdf251c099e6a53a1a964014ea01",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-20"
+    },
+    {
+      "source": "docs/design/synthesis/themes/battle-ai-mechanics.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/themes/battle-ai-mechanics.md",
+      "sourceSha256": "e665e5024e6aed0c37500e89b03e20b7e3d73efc45e8703b6c325faecaa7b092",
+      "mirrorSha256": "5869baf978ac99e8a3b5e6f0a9af0c82f0e50b76483c9525ea0f5bd2f4c72db5",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-29"
     },
     {
       "source": "docs/design/synthesis/themes/battle-numbers.md",
