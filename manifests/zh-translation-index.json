@@ -11,10 +11,10 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "68d4037c953e5cb0dab071ed555f7695cca54b9bf6a170e7c2bd0eaa1ce95e34",
-      "mirrorSha256": "826db340f445b00a9637bc73a10bc423836a788ddd84302bde8ea7521d6306ea",
+      "sourceSha256": "f53b725a6cf74a5da3e7647a54273f889d5950cc4c0898a08bb527048e6aa7c5",
+      "mirrorSha256": "50c7d2d04a62ba59ca7ac504c55af9225de13cd723a5811f803683e429569c3b",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
-      "translatedDate": "2026-12-15"
+      "translatedDate": "2026-12-29"
     },
     {
       "source": "docs/design/game-vision.md",
@@ -371,6 +371,15 @@
       "mirrorSha256": "a0a85cf2d95da7b4324be4a1c760e297503ac4242fa441a9fac417b0aa818777",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-15"
+    },
+    {
+      "source": "docs/design/synthesis/themes/srpg-ai-evolution.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/themes/srpg-ai-evolution.md",
+      "sourceSha256": "0bc5e8b953b4dec12bfb7802d618bae1bae9fe2008e5aa437a12d5a8a9b6aa8e",
+      "mirrorSha256": "96db3b4d03161fa43d98a670e8338bfe72638b12548c5457276da2e96ab63ce4",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-29"
     },
     {
       "source": "docs/design/synthesis/themes/story-progression.md",
