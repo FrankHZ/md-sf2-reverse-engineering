@@ -223,4 +223,4 @@ flowchart TD
 
 其余 20 项成组模拟器待证问题继续登记于[Battle AI 运行时问题队列（英文源）](../../../../research/battle/battle-ai.md#runtime-question-queue)。如需查阅重制边界或按单场战例继续深挖，可转至[保真与现代化边界（英文源）](../../../contracts/battle/battle-ai-decision.md#fidelity-and-modernization-boundary)与[逐场战例索引](../analyses/battle-design-index.md)。
 
-[English Source](../../../synthesis/themes/battle-ai-mechanics.md) · [重制设计地图](../../design-map.md) · [战术战斗循环](tactical-battle-loop.md)
+[English Source](../../../synthesis/themes/battle-ai-mechanics.md) · [战棋 AI 设计与 30 年演化分析](../analyses/srpg-ai-design-and-evolution.md) · [重制设计地图](../../design-map.md) · [战术战斗循环](tactical-battle-loop.md)

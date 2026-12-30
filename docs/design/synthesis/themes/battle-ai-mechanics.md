@@ -223,4 +223,4 @@ Every original-game claim on this page is bound to the pinned USA retail ROM (`S
 
 Remaining 20 grouped emulator questions stay tracked in the [Battle AI runtime question queue](../../../research/battle/battle-ai.md#runtime-question-queue). For remake product boundaries and per-encounter studies, see [Fidelity and Modernization Boundary](../../contracts/battle/battle-ai-decision.md#fidelity-and-modernization-boundary) and the [Per-Battle Tactical Design Index](../analyses/battle-design-index.md).
 
-[简体中文版](../../zh-CN/synthesis/themes/battle-ai-mechanics.md) · [Remake Design Map](../../design-map.md) · [Tactical Battle Loop](tactical-battle-loop.md)
+[简体中文版](../../zh-CN/synthesis/themes/battle-ai-mechanics.md) · [SRPG AI Design & 30-Year Evolution](../analyses/srpg-ai-design-and-evolution.md) · [Remake Design Map](../../design-map.md) · [Tactical Battle Loop](tactical-battle-loop.md)

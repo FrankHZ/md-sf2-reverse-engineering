@@ -11,8 +11,8 @@
       "status": "translated",
       "scope": "design-excerpt",
       "mirror": "docs/design/zh-CN/design-map.md",
-      "sourceSha256": "011a3d253a4cf34ba7961b8c22f2ff5948b7ef09a80c022f915a051ef8498cb5",
-      "mirrorSha256": "d3f62244521b07539cd8f98ee30e6674320f5be5e82d74bfd6d812bd912d592a",
+      "sourceSha256": "21932efe392914c9439762d536ec7f272dccfbba31953d489df7d9083af4f1b0",
+      "mirrorSha256": "d7a98746231ae18583cb360f6ebb5000c61e3f42290d7b53910f63e2d953e115",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-29"
     },
@@ -209,6 +209,15 @@
       "translatedDate": "2026-12-15"
     },
     {
+      "source": "docs/design/synthesis/analyses/srpg-ai-design-and-evolution.md",
+      "status": "translated",
+      "mirror": "docs/design/zh-CN/synthesis/analyses/srpg-ai-design-and-evolution.md",
+      "sourceSha256": "94b579944b4cf3bd53304e8e57115286786f29263131d92f56e496a0da5664c6",
+      "mirrorSha256": "18e949d92899ce7ce439fa377fa1a0f7fa09e3e19251b1010bffd4580705684c",
+      "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
+      "translatedDate": "2026-12-29"
+    },
+    {
       "source": "docs/design/synthesis/chapters/eastern-parmecia/chapter-overview.md",
       "status": "translated",
       "scope": "design-excerpt",
@@ -336,8 +345,8 @@
       "source": "docs/design/synthesis/themes/battle-ai-mechanics.md",
       "status": "translated",
       "mirror": "docs/design/zh-CN/synthesis/themes/battle-ai-mechanics.md",
-      "sourceSha256": "e665e5024e6aed0c37500e89b03e20b7e3d73efc45e8703b6c325faecaa7b092",
-      "mirrorSha256": "5869baf978ac99e8a3b5e6f0a9af0c82f0e50b76483c9525ea0f5bd2f4c72db5",
+      "sourceSha256": "62b7b3376c304bc80ef2cb040ff355c2761746b633185b3a83c88ae3d6a2924e",
+      "mirrorSha256": "998906d5f4c13d9b19cbcd9f37c8745919fb37854b4d2c78b9fcbf43cdce07a1",
       "glossarySha256": "1134d85e8c5774626778a4ac5c46ec770271e03936aac773e4b32ccbd9b1ee2d",
       "translatedDate": "2026-12-29"
     },
